@@ -2503,6 +2503,14 @@
     "unreadThreads_other": "스레드: 읽지 않은 답글이 있는 스레드 {{count}}개",
     "unreadNotifications_other": "읽지 않은 알림 {{count}}개"
   },
+  "aiChoice": {
+    "autoEffort": "선택한 모델로 작업마다 얼마나 생각할지 고릅니다."
+  },
+  "agentsBulk": {
+    "change": "변경",
+    "aiFor_other": "에이전트 {{count}}개의 AI 변경",
+    "stays": "그대로 유지되는 에이전트"
+  },
   "agentGroups": {
     "group": "부서",
     "none": "부서 없음",
@@ -3038,6 +3046,11 @@
     "nameLabel": "이름",
     "nameHelp": "모두에게 바뀌어요. 예전 링크도 계속 작동해요.",
     "replyInThreads": "에이전트가 스레드에서 답장",
+    "agentsReply": "에이전트 답장 위치",
+    "replyWhere": {
+      "channel": "채널에서",
+      "thread": "스레드에서"
+    },
     "replyInChannel": "에이전트가 채널에서 답장",
     "replyInThreadsHelp": "채널에서 부른 에이전트는 그 메시지 아래 스레드에서 답하고, 채널에는 그 스레드가 한 줄로 보여요. 이미 진행 중인 작업은 그대로예요.",
     "nameTaken": "#{{name}}이(가) 이미 있어요.",
@@ -3203,7 +3216,6 @@
       "connect": "컴퓨터 연결"
     },
     "actsAsYou": "당신의 권한으로 일해요",
-    "composerHint": "당신 없이는 아무것도 바뀌지 않아요",
     "intro": {
       "greeting": "안녕하세요, {{name}}예요. 당신과 함께 팀을 꾸려요.",
       "greetingPersonal": "안녕하세요, {{name}}예요. 당신과 함께 에이전트를 준비할게요.",
@@ -5290,16 +5302,16 @@
     "seeScreen": "화면 보기",
     "otherAnswer": "다른 답변",
     "bar": {
-      "approval": "<b>{{name}}</b>이(가) 승인을 기다려요 · {{what}}",
-      "secret": "<b>{{name}}</b>이(가) 비밀 정보를 기다려요 · {{what}}",
-      "question": "<b>{{name}}</b>이(가) 답변을 기다려요 · {{what}}",
-      "browser": "<b>{{name}}</b>이(가) 브라우저에서 도움이 필요해요 · {{what}}",
-      "desktop": "<b>{{name}}</b>이(가) 컴퓨터에서 도움이 필요해요 · {{what}}",
-      "proposal": "<b>{{name}}</b>이(가) 변경을 제안해요 · {{what}}",
-      "agent": "<b>{{name}}</b>이(가) 새 에이전트를 제안해요 · {{what}}",
-      "team": "<b>{{name}}</b>가 팀을 제안해요 · {{what}}",
-      "firstTask": "<b>{{name}}</b>가 첫 작업을 제안해요 · {{what}}",
-      "code": "<b>{{name}}</b>가 코드 세션을 제안해요 · {{what}}",
+      "approval": "<b>{{name}}</b>이(가) 승인을 기다려요",
+      "secret": "<b>{{name}}</b>이(가) 비밀 정보를 기다려요",
+      "question": "<b>{{name}}</b>이(가) 답변을 기다려요",
+      "browser": "<b>{{name}}</b>이(가) 브라우저에서 도움이 필요해요",
+      "desktop": "<b>{{name}}</b>이(가) 컴퓨터에서 도움이 필요해요",
+      "proposal": "<b>{{name}}</b>이(가) 변경을 제안해요",
+      "agent": "<b>{{name}}</b>이(가) 새 에이전트를 제안해요",
+      "team": "<b>{{name}}</b>가 팀을 제안해요",
+      "firstTask": "<b>{{name}}</b>가 첫 작업을 제안해요",
+      "code": "<b>{{name}}</b>가 코드 세션을 제안해요",
       "more": "+{{count}}",
       "here_other": "여기서 내 확인을 기다리는 항목 {{count}}개",
       "see": "보기"
@@ -6918,9 +6930,6 @@
       "rule": "규칙"
     },
     "verified": "확인됨",
-    "unverified": "확인되지 않음",
-    "verifiedTitle": "사람이나 실제 결과로 확인됐어요.",
-    "unverifiedTitle": "에이전트만 한 말이에요. 표시된 힌트로 컨텍스트에 들어가요.",
     "pinned": "항상 컨텍스트에 포함",
     "lowTrust": "외부 출처, 신뢰할 수 없음",
     "used_other": "{{count}}번 사용됨",
@@ -6932,6 +6941,13 @@
     "unpin": "고정 해제",
     "archive": "보관",
     "restore": "복원",
+    "actions": {
+      "decision": "이 결정에 대한 작업",
+      "fact": "이 사실에 대한 작업",
+      "preference": "이 선호에 대한 작업",
+      "lesson": "이 교훈에 대한 작업",
+      "rule": "이 규칙에 대한 작업"
+    },
     "emptySearch": "“{{q}}”에 대한 결과가 없어요.",
     "emptyTab": "지금은 아무것도 없어요.",
     "emptyTitle": "{{name}}의 메모리는 여기서 시작돼요",
@@ -9183,6 +9199,7 @@
       "nexts": "다음 실행",
       "who": "담당",
       "onAirLine": "때가 되면 알아서 실행돼요",
+      "waitingWhy": "기다리는 이유",
       "offAirLine": "켤 때까지 실행되지 않아요",
       "reportHint": {
         "always": "새로운 내용이 없어도",
@@ -10264,6 +10281,7 @@
     "selection": "선택한 스레드",
     "selected_other": "{{count}}개 선택됨",
     "selectAll_other": "{{count}}개 모두 선택",
+    "selectGroup_other": "{{place}}의 스레드 {{count}}개 모두 선택",
     "clearSelection": "선택 지우기",
     "someone": "누군가",
     "undo": "실행 취소",
@@ -11216,6 +11234,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "AI 계정 추가",
+      "done": "{{label}} 연결됨",
+      "another": "다른 {{brand}} 계정 추가"
+    },
     "held": {
       "state": "보류됨",
       "note": "{{maker}}이(가) 이 계정을 보류했어요. 이의를 제기하거나 에이전트에게 다른 계정을 골라 주세요.",
@@ -13905,7 +13928,7 @@
       "addressesText": "에이전트가 이 메일함으로 연락할 수 있는 상대예요.",
       "bandTitle_other": "연결할 수 있는 서비스 {{count}}개",
       "bandText": "{{names}} 등.",
-      "appMissing": "이 서버의 앱이 아직 만들어지지 않았어요",
+      "appMissing": "아직 만들어지지 않음",
       "appEvents": "앱에 이벤트가 빠져 있어요",
       "appLine": "이 서버의 앱",
       "eventsLine": "이벤트"
@@ -19279,6 +19302,10 @@
       "failedWhy": "막힘 · 끝내지 못함: {{why}}"
     },
     "working": "백그라운드"
+  },
+  "agentTalk": {
+    "asked_other": "{{from}} → {{to}} 요청",
+    "askedGroup_other": "{{from}} → {{to}} 요청"
   },
   "chat": {
     "request": {

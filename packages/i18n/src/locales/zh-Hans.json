@@ -2503,6 +2503,14 @@
     "unreadThreads_other": "话题：{{count}} 个有未读回复",
     "unreadNotifications_other": "{{count}} 条未读通知"
   },
+  "aiChoice": {
+    "autoEffort": "在你选的模型上，为每个任务决定思考多少。"
+  },
+  "agentsBulk": {
+    "change": "更改",
+    "aiFor_other": "更换 {{count}} 个智能体的 AI",
+    "stays": "保持不变的智能体"
+  },
   "agentGroups": {
     "group": "部门",
     "none": "无部门",
@@ -3038,6 +3046,11 @@
     "nameLabel": "名称",
     "nameHelp": "对所有人生效。旧链接仍然有效。",
     "replyInThreads": "智能体在话题中回复",
+    "agentsReply": "智能体回复位置",
+    "replyWhere": {
+      "channel": "在频道中",
+      "thread": "在话题中"
+    },
     "replyInChannel": "智能体在频道中回复",
     "replyInThreadsHelp": "在频道中被叫到的智能体会在该消息下的话题中回答，频道只为它显示一行。已在进行的工作保持原处。",
     "nameTaken": "已存在 #{{name}}。",
@@ -3202,7 +3215,6 @@
       "connect": "连接一台电脑"
     },
     "actsAsYou": "以你的权限行事",
-    "composerHint": "没有你，什么都不会变",
     "intro": {
       "greeting": "你好，我是 {{name}}。我和你一起组建团队。",
       "greetingPersonal": "你好，我是 {{name}}。我和你一起准备你的智能体。",
@@ -5291,16 +5303,16 @@
     "seeScreen": "查看屏幕",
     "otherAnswer": "其他回答",
     "bar": {
-      "approval": "<b>{{name}}</b> 正在等你审批 · {{what}}",
-      "secret": "<b>{{name}}</b> 正在等待机密信息 · {{what}}",
-      "question": "<b>{{name}}</b> 正在等待回答 · {{what}}",
-      "browser": "<b>{{name}}</b> 需要你在浏览器中操作 · {{what}}",
-      "desktop": "<b>{{name}}</b> 需要你在电脑上操作 · {{what}}",
-      "proposal": "<b>{{name}}</b> 提议一项更改 · {{what}}",
-      "agent": "<b>{{name}}</b> 提议创建新智能体 · {{what}}",
-      "team": "<b>{{name}}</b> 提议了一个团队 · {{what}}",
-      "firstTask": "<b>{{name}}</b> 建议了第一个任务 · {{what}}",
-      "code": "<b>{{name}}</b> 建议开一个代码会话 · {{what}}",
+      "approval": "<b>{{name}}</b> 正在等你审批",
+      "secret": "<b>{{name}}</b> 正在等待机密信息",
+      "question": "<b>{{name}}</b> 正在等待回答",
+      "browser": "<b>{{name}}</b> 需要你在浏览器中操作",
+      "desktop": "<b>{{name}}</b> 需要你在电脑上操作",
+      "proposal": "<b>{{name}}</b> 提议一项更改",
+      "agent": "<b>{{name}}</b> 提议创建新智能体",
+      "team": "<b>{{name}}</b> 提议了一个团队",
+      "firstTask": "<b>{{name}}</b> 建议了第一个任务",
+      "code": "<b>{{name}}</b> 建议开一个代码会话",
       "more": "+{{count}}",
       "here_other": "这里有 {{count}} 件事等你处理",
       "see": "查看"
@@ -6964,9 +6976,6 @@
       "rule": "规则"
     },
     "verified": "已验证",
-    "unverified": "未验证",
-    "verifiedTitle": "已由人或实际结果确认。",
-    "unverifiedTitle": "只是智能体这么说的。会作为带标记的提示进入上下文。",
     "pinned": "始终在上下文中",
     "lowTrust": "外部来源，不可信",
     "used_other": "已使用 {{count}} 次",
@@ -6978,6 +6987,13 @@
     "unpin": "取消置顶",
     "archive": "归档",
     "restore": "恢复",
+    "actions": {
+      "decision": "此决定的操作",
+      "fact": "此事实的操作",
+      "preference": "此偏好的操作",
+      "lesson": "此经验的操作",
+      "rule": "此规则的操作"
+    },
     "emptySearch": "没有找到与“{{q}}”相关的内容。",
     "emptyTab": "这里暂时没有内容。",
     "emptyTitle": "{{name}} 的记忆从这里开始",
@@ -9229,6 +9245,7 @@
       "nexts": "接下来",
       "who": "由谁来做",
       "onAirLine": "到时间会自动运行",
+      "waitingWhy": "为什么在等待",
       "offAirLine": "在你开启之前不会运行",
       "reportHint": {
         "always": "即使没有新内容",
@@ -10313,6 +10330,7 @@
     "selection": "已选话题",
     "selected_other": "已选 {{count}} 个",
     "selectAll_other": "全选 {{count}} 个",
+    "selectGroup_other": "选择 {{place}} 中的全部 {{count}} 个话题",
     "clearSelection": "清除选择",
     "someone": "某人",
     "undo": "撤销",
@@ -11265,6 +11283,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "添加 AI 账号",
+      "done": "{{label}} 已连接",
+      "another": "再添加一个 {{brand}} 账号"
+    },
     "held": {
       "state": "已暂停",
       "note": "{{maker}} 暂停了这个账号。你可以申诉，或为其智能体选择其他账号。",
@@ -13980,7 +14003,7 @@
       "addressesText": "智能体可以通过这个邮箱联系的人。",
       "bandTitle_other": "{{count}} 个可连接的服务",
       "bandText": "{{names}} 等。",
-      "appMissing": "这个服务器的应用还没有创建",
+      "appMissing": "尚未创建",
       "appEvents": "应用缺少事件",
       "appLine": "这个服务器的应用",
       "eventsLine": "事件"
@@ -19350,6 +19373,10 @@
       "failedWhy": "已阻塞 · 未完成：{{why}}"
     },
     "working": "后台进行中"
+  },
+  "agentTalk": {
+    "asked_other": "{{from}} 向 {{to}} 提出了请求",
+    "askedGroup_other": "{{from}} 向 {{to}} 提出了请求"
   },
   "chat": {
     "request": {

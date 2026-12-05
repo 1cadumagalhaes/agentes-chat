@@ -307,3 +307,18 @@ test("a role too long for its whole line, wrapped out of sight under the name, s
     "ellipsis",
   ]);
 });
+
+test("a section's head has no plate: hovering it brightens its name, and its buttons end 8 in, as the rows' ends do", () => {
+  const plated = declarations(css, ".sidebar__section-head:hover").filter(([p]) => p.startsWith("background"));
+  expect(plated).toEqual([]);
+  expect(value(".sidebar__section-head", "background")).toBeUndefined();
+  expect(value(".sidebar__section-head", "padding-right")).toBe("var(--space-2)");
+  expect(value(".sidebar__section--category .sidebar__section-head:hover .sidebar__label", "color")).toBe(
+    "var(--ink2)",
+  );
+});
+
+test("the workspace's line under its name is one fact, never cut with an ellipsis", () => {
+  for (const selector of [".sidebar__org-meta", ".sidebar__org-line"])
+    expect([selector, value(selector, "text-overflow")]).toEqual([selector, undefined]);
+});

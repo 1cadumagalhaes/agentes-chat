@@ -2759,6 +2759,17 @@
     "unreadNotifications_many": "{{count}} nieprzeczytanych powiadomień",
     "unreadNotifications_other": "{{count}} nieprzeczytane powiadomienia"
   },
+  "aiChoice": {
+    "autoEffort": "Wybiera, ile myśleć przy każdym zadaniu, na wybranym modelu."
+  },
+  "agentsBulk": {
+    "change": "Zmień",
+    "aiFor_one": "Zmień AI {{count}} agenta",
+    "aiFor_few": "Zmień AI {{count}} agentów",
+    "aiFor_many": "Zmień AI {{count}} agentów",
+    "aiFor_other": "Zmień AI {{count}} agenta",
+    "stays": "Agenci, którzy zostają bez zmian"
+  },
   "agentGroups": {
     "group": "Dział",
     "none": "Bez działu",
@@ -3398,6 +3409,11 @@
     "nameLabel": "Nazwa",
     "nameHelp": "Zmienia się dla wszystkich. Stare linki nadal działają.",
     "replyInThreads": "Agenci odpowiadają w wątkach",
+    "agentsReply": "Agenci odpowiadają",
+    "replyWhere": {
+      "channel": "Na kanale",
+      "thread": "W wątku"
+    },
     "replyInChannel": "Agenci odpowiadają na kanale",
     "replyInThreadsHelp": "Agent wywołany na kanale odpowiada w wątku pod tą wiadomością, a kanał pokazuje dla wątku jedną linię. Praca, która już trwa, zostaje tam, gdzie jest.",
     "nameTaken": "Kanał #{{name}} już istnieje.",
@@ -3619,7 +3635,6 @@
       "connect": "Połącz komputer"
     },
     "actsAsYou": "działa z twoimi uprawnieniami",
-    "composerHint": "nic się nie zmienia bez ciebie",
     "intro": {
       "greeting": "Cześć, tu {{name}}. Zbuduję z tobą zespół.",
       "greetingPersonal": "Cześć, tu {{name}}. Skonfiguruję z tobą twoich agentów.",
@@ -5911,16 +5926,16 @@
     "seeScreen": "Zobacz ekran",
     "otherAnswer": "Inna odpowiedź",
     "bar": {
-      "approval": "<b>{{name}}</b> czeka na twoje zatwierdzenie · {{what}}",
-      "secret": "<b>{{name}}</b> czeka na sekret · {{what}}",
-      "question": "<b>{{name}}</b> czeka na odpowiedź · {{what}}",
-      "browser": "<b>{{name}}</b> potrzebuje cię w przeglądarce · {{what}}",
-      "desktop": "<b>{{name}}</b> potrzebuje cię przy komputerze · {{what}}",
-      "proposal": "<b>{{name}}</b> proponuje zmianę · {{what}}",
-      "agent": "<b>{{name}}</b> proponuje nowego agenta · {{what}}",
-      "team": "<b>{{name}}</b> proponuje zespół · {{what}}",
-      "firstTask": "<b>{{name}}</b> proponuje pierwsze zadanie · {{what}}",
-      "code": "<b>{{name}}</b> proponuje sesję kodu · {{what}}",
+      "approval": "<b>{{name}}</b> czeka na twoje zatwierdzenie",
+      "secret": "<b>{{name}}</b> czeka na sekret",
+      "question": "<b>{{name}}</b> czeka na odpowiedź",
+      "browser": "<b>{{name}}</b> potrzebuje cię w przeglądarce",
+      "desktop": "<b>{{name}}</b> potrzebuje cię przy komputerze",
+      "proposal": "<b>{{name}}</b> proponuje zmianę",
+      "agent": "<b>{{name}}</b> proponuje nowego agenta",
+      "team": "<b>{{name}}</b> proponuje zespół",
+      "firstTask": "<b>{{name}}</b> proponuje pierwsze zadanie",
+      "code": "<b>{{name}}</b> proponuje sesję kodu",
       "more": "+{{count}}",
       "here_one": "{{count}} czeka tu na ciebie",
       "here_few": "{{count}} czekają tu na ciebie",
@@ -7791,9 +7806,6 @@
       "rule": "zasada"
     },
     "verified": "Zweryfikowane",
-    "unverified": "Niezweryfikowane",
-    "verifiedTitle": "Potwierdzone przez osobę lub rzeczywisty wynik.",
-    "unverifiedTitle": "Mówili to tylko agenci. Trafia do kontekstu jako oznaczona wskazówka.",
     "pinned": "Zawsze w kontekście",
     "lowTrust": "Źródło zewnętrzne, niezaufane",
     "used_one": "użyte {{count}} raz",
@@ -7808,6 +7820,13 @@
     "unpin": "Odepnij",
     "archive": "Archiwizuj",
     "restore": "Przywróć",
+    "actions": {
+      "decision": "Działania dla tej decyzji",
+      "fact": "Działania dla tego faktu",
+      "preference": "Działania dla tej preferencji",
+      "lesson": "Działania dla tej lekcji",
+      "rule": "Działania dla tej reguły"
+    },
     "emptySearch": "Nic nie znaleziono dla „{{q}}”.",
     "emptyTab": "Na razie nic tu nie ma.",
     "emptyTitle": "Tu zaczyna się pamięć: {{name}}",
@@ -10218,6 +10237,7 @@
       "nexts": "Następne",
       "who": "Kto ją wykonuje",
       "onAirLine": "Uruchamia się sama, gdy przyjdzie pora",
+      "waitingWhy": "Dlaczego czeka",
       "offAirLine": "Nie uruchomi się, dopóki jej nie włączysz",
       "reportHint": {
         "always": "Nawet gdy nie ma nic nowego",
@@ -11476,6 +11496,10 @@
     "selectAll_few": "Zaznacz wszystkie: {{count}}",
     "selectAll_many": "Zaznacz wszystkie: {{count}}",
     "selectAll_other": "Zaznacz wszystkie: {{count}}",
+    "selectGroup_one": "Zaznacz wątek w {{place}}",
+    "selectGroup_few": "Zaznacz wszystkie wątki w {{place}}: {{count}}",
+    "selectGroup_many": "Zaznacz wszystkie wątki w {{place}}: {{count}}",
+    "selectGroup_other": "Zaznacz wszystkie wątki w {{place}}: {{count}}",
     "clearSelection": "Wyczyść zaznaczenie",
     "someone": "Ktoś",
     "undo": "Cofnij",
@@ -12575,6 +12599,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Dodaj konto AI",
+      "done": "Połączono {{label}}",
+      "another": "Dodaj kolejne konto {{brand}}"
+    },
     "held": {
       "state": "Wstrzymane",
       "note": "{{maker}} wstrzymał to konto. Odwołaj się albo wybierz inne konto dla jego agentów.",
@@ -15605,7 +15634,7 @@
       "bandTitle_many": "{{count}} usług do połączenia",
       "bandTitle_other": "{{count}} usługi do połączenia",
       "bandText": "{{names}} i inne.",
-      "appMissing": "Aplikacja tego serwera nie została jeszcze utworzona",
+      "appMissing": "Jeszcze nie utworzona",
       "appEvents": "Aplikacji brakuje zdarzeń",
       "appLine": "Aplikacja tego serwera",
       "eventsLine": "Zdarzenia"
@@ -21246,6 +21275,16 @@
       "failedWhy": "Zablokowane · nie zakończono: {{why}}"
     },
     "working": "W tle"
+  },
+  "agentTalk": {
+    "asked_one": "Prośba od {{from}} do {{to}}",
+    "asked_few": "Prośby od {{from}} do {{to}}",
+    "asked_many": "Prośby od {{from}} do {{to}}",
+    "asked_other": "Prośby od {{from}} do {{to}}",
+    "askedGroup_one": "Prośba od {{from}} do {{to}}",
+    "askedGroup_few": "Prośby od {{from}} do {{to}}",
+    "askedGroup_many": "Prośby od {{from}} do {{to}}",
+    "askedGroup_other": "Prośby od {{from}} do {{to}}"
   },
   "chat": {
     "request": {

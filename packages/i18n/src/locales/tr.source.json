@@ -6430,6 +6430,21 @@
       "other": "{{count}} unread notifications"
     }
   },
+  "aiChoice.autoEffort": {
+    "value": "Picks how much to think for each task, on the model you picked."
+  },
+  "agentsBulk.change": {
+    "value": "Change"
+  },
+  "agentsBulk.aiFor": {
+    "value": {
+      "one": "Change AI for {{count}} agent",
+      "other": "Change AI for {{count}} agents"
+    }
+  },
+  "agentsBulk.stays": {
+    "value": "Agents that stay as they are"
+  },
   "agentGroups.group": {
     "value": "Department"
   },
@@ -7858,6 +7873,15 @@
   "channel.replyInThreads": {
     "value": "Agents reply in threads"
   },
+  "channel.agentsReply": {
+    "value": "Agents reply"
+  },
+  "channel.replyWhere.channel": {
+    "value": "In the channel"
+  },
+  "channel.replyWhere.thread": {
+    "value": "In a thread"
+  },
   "channel.replyInChannel": {
     "value": "Agents reply in the channel"
   },
@@ -8331,9 +8355,6 @@
   },
   "rightHand.actsAsYou": {
     "value": "acts with your permissions"
-  },
-  "rightHand.composerHint": {
-    "value": "nothing changes without you"
   },
   "rightHand.intro.greeting": {
     "value": "Hi, I'm {{name}}. I'll build the team with you."
@@ -13540,34 +13561,34 @@
     "value": "Another answer"
   },
   "ask.bar.approval": {
-    "value": "<b>{{name}}</b> is waiting for your approval · {{what}}"
+    "value": "<b>{{name}}</b> is waiting for your approval"
   },
   "ask.bar.secret": {
-    "value": "<b>{{name}}</b> is waiting for a secret · {{what}}"
+    "value": "<b>{{name}}</b> is waiting for a secret"
   },
   "ask.bar.question": {
-    "value": "<b>{{name}}</b> is waiting for an answer · {{what}}"
+    "value": "<b>{{name}}</b> is waiting for an answer"
   },
   "ask.bar.browser": {
-    "value": "<b>{{name}}</b> needs you in the browser · {{what}}"
+    "value": "<b>{{name}}</b> needs you in the browser"
   },
   "ask.bar.desktop": {
-    "value": "<b>{{name}}</b> needs you on the computer · {{what}}"
+    "value": "<b>{{name}}</b> needs you on the computer"
   },
   "ask.bar.proposal": {
-    "value": "<b>{{name}}</b> proposes a change · {{what}}"
+    "value": "<b>{{name}}</b> proposes a change"
   },
   "ask.bar.agent": {
-    "value": "<b>{{name}}</b> proposes a new agent · {{what}}"
+    "value": "<b>{{name}}</b> proposes a new agent"
   },
   "ask.bar.team": {
-    "value": "<b>{{name}}</b> proposes a team · {{what}}"
+    "value": "<b>{{name}}</b> proposes a team"
   },
   "ask.bar.firstTask": {
-    "value": "<b>{{name}}</b> suggests a first task · {{what}}"
+    "value": "<b>{{name}}</b> suggests a first task"
   },
   "ask.bar.code": {
-    "value": "<b>{{name}}</b> suggests a code session · {{what}}"
+    "value": "<b>{{name}}</b> suggests a code session"
   },
   "ask.bar.more": {
     "value": "+{{count}}"
@@ -17827,15 +17848,6 @@
   "memory.verified": {
     "value": "Verified"
   },
-  "memory.unverified": {
-    "value": "Not verified"
-  },
-  "memory.verifiedTitle": {
-    "value": "Confirmed by a person or a real outcome."
-  },
-  "memory.unverifiedTitle": {
-    "value": "Only agents said this. It goes into context as a marked hint."
-  },
   "memory.pinned": {
     "value": "Always in context"
   },
@@ -17872,6 +17884,21 @@
   },
   "memory.restore": {
     "value": "Restore"
+  },
+  "memory.actions.decision": {
+    "value": "Actions for this decision"
+  },
+  "memory.actions.fact": {
+    "value": "Actions for this fact"
+  },
+  "memory.actions.preference": {
+    "value": "Actions for this preference"
+  },
+  "memory.actions.lesson": {
+    "value": "Actions for this lesson"
+  },
+  "memory.actions.rule": {
+    "value": "Actions for this rule"
   },
   "memory.emptySearch": {
     "value": "Nothing found for “{{q}}”."
@@ -23248,6 +23275,9 @@
   "routines.panel.onAirLine": {
     "value": "Runs by itself when it's time"
   },
+  "routines.panel.waitingWhy": {
+    "value": "Why it's waiting"
+  },
   "routines.panel.offAirLine": {
     "value": "Doesn't run until you turn it on"
   },
@@ -26009,6 +26039,12 @@
       "other": "Select all {{count}}"
     }
   },
+  "threads.selectGroup": {
+    "value": {
+      "one": "Select the thread in {{place}}",
+      "other": "Select all {{count}} threads in {{place}}"
+    }
+  },
   "threads.clearSelection": {
     "value": "Clear selection"
   },
@@ -28484,6 +28520,15 @@
   },
   "aiHub.modes.replyOwner": {
     "value": "Only the agent's owner"
+  },
+  "aiAccounts.addFlow.title": {
+    "value": "Add an AI account"
+  },
+  "aiAccounts.addFlow.done": {
+    "value": "{{label}} is connected"
+  },
+  "aiAccounts.addFlow.another": {
+    "value": "Add another {{brand}} account"
   },
   "aiAccounts.held.state": {
     "value": "On hold"
@@ -35497,7 +35542,7 @@
     "value": "{{names}} and more."
   },
   "connectors.store.appMissing": {
-    "value": "This server's app isn't created yet"
+    "value": "Not created yet"
   },
   "connectors.store.appEvents": {
     "value": "The app is missing events"
@@ -43959,7 +44004,7 @@
     "value": "Only as backup: anyone's agents come here when their computer is full or away, using the AI account their owner signed in on this computer. First for my agents: your agents' asks, routines and long work start here whenever it is free."
   },
   "devices.helpWorkspace": {
-    "value": "Computers help when the team's is full or away"
+    "value": "Computers help when the team's computer is full or away"
   },
   "devices.helpWorkspaceHint": {
     "value": "Each computer helps only if its owner allows it. Off: none helps, whatever its owner chose."
@@ -49117,6 +49162,18 @@
   },
   "work.working": {
     "value": "In the background"
+  },
+  "agentTalk.asked": {
+    "value": {
+      "one": "{{from}} asked {{to}}",
+      "other": "{{from}} asked {{to}}"
+    }
+  },
+  "agentTalk.askedGroup": {
+    "value": {
+      "one": "{{from}} asked {{to}}",
+      "other": "{{from}} asked {{to}}"
+    }
   },
   "chat.request.asksYou": {
     "value": "{{name}} asks you"

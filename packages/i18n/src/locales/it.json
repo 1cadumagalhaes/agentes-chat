@@ -2673,6 +2673,16 @@
     "unreadNotifications_many": "{{count}} notifiche non lette",
     "unreadNotifications_other": "{{count}} notifiche non lette"
   },
+  "aiChoice": {
+    "autoEffort": "Sceglie quanto ragionare per ogni attività, con il modello che hai scelto."
+  },
+  "agentsBulk": {
+    "change": "Cambia",
+    "aiFor_one": "Cambia IA di {{count}} agente",
+    "aiFor_many": "Cambia IA di {{count}} agenti",
+    "aiFor_other": "Cambia IA di {{count}} agenti",
+    "stays": "Agenti che restano come sono"
+  },
   "agentGroups": {
     "group": "Reparto",
     "none": "Nessun reparto",
@@ -3276,6 +3286,11 @@
     "nameLabel": "Nome",
     "nameHelp": "Cambia per tutti. I vecchi link continuano a funzionare.",
     "replyInThreads": "Gli agenti rispondono nei thread",
+    "agentsReply": "Gli agenti rispondono",
+    "replyWhere": {
+      "channel": "Nel canale",
+      "thread": "In un thread"
+    },
     "replyInChannel": "Gli agenti rispondono nel canale",
     "replyInThreadsHelp": "Un agente chiamato nel canale risponde nel thread sotto quel messaggio, e il canale mostra una riga per il thread. Il lavoro già in corso resta dov'è.",
     "nameTaken": "Esiste già #{{name}}.",
@@ -3477,7 +3492,6 @@
       "connect": "Connetti un computer"
     },
     "actsAsYou": "agisce con i tuoi permessi",
-    "composerHint": "nulla cambia senza di te",
     "intro": {
       "greeting": "Ciao, sono {{name}}. Costruisco il team con te.",
       "greetingPersonal": "Ciao, sono {{name}}. Preparo i tuoi agenti con te.",
@@ -5701,16 +5715,16 @@
     "seeScreen": "Vedi lo schermo",
     "otherAnswer": "Un'altra risposta",
     "bar": {
-      "approval": "<b>{{name}}</b> aspetta la tua approvazione · {{what}}",
-      "secret": "<b>{{name}}</b> aspetta un segreto · {{what}}",
-      "question": "<b>{{name}}</b> aspetta una risposta · {{what}}",
-      "browser": "<b>{{name}}</b> ha bisogno di te nel browser · {{what}}",
-      "desktop": "<b>{{name}}</b> ha bisogno di te sul computer · {{what}}",
-      "proposal": "<b>{{name}}</b> propone una modifica · {{what}}",
-      "agent": "<b>{{name}}</b> propone un nuovo agente · {{what}}",
-      "team": "<b>{{name}}</b> propone un team · {{what}}",
-      "firstTask": "<b>{{name}}</b> suggerisce un primo compito · {{what}}",
-      "code": "<b>{{name}}</b> suggerisce una sessione di codice · {{what}}",
+      "approval": "<b>{{name}}</b> aspetta la tua approvazione",
+      "secret": "<b>{{name}}</b> aspetta un segreto",
+      "question": "<b>{{name}}</b> aspetta una risposta",
+      "browser": "<b>{{name}}</b> ha bisogno di te nel browser",
+      "desktop": "<b>{{name}}</b> ha bisogno di te sul computer",
+      "proposal": "<b>{{name}}</b> propone una modifica",
+      "agent": "<b>{{name}}</b> propone un nuovo agente",
+      "team": "<b>{{name}}</b> propone un team",
+      "firstTask": "<b>{{name}}</b> suggerisce un primo compito",
+      "code": "<b>{{name}}</b> suggerisce una sessione di codice",
       "more": "+{{count}}",
       "here_one": "{{count}} ti aspetta qui",
       "here_many": "{{count}} ti aspettano qui",
@@ -7522,9 +7536,6 @@
       "rule": "regola"
     },
     "verified": "Verificato",
-    "unverified": "Non verificato",
-    "verifiedTitle": "Confermato da una persona o da un risultato reale.",
-    "unverifiedTitle": "Lo hanno detto solo gli agenti. Entra nel contesto come indizio segnalato.",
     "pinned": "Sempre nel contesto",
     "lowTrust": "Fonte esterna, non attendibile",
     "used_one": "usato {{count}} volta",
@@ -7538,6 +7549,13 @@
     "unpin": "Rimuovi dai fissati",
     "archive": "Archivia",
     "restore": "Ripristina",
+    "actions": {
+      "decision": "Azioni per questa decisione",
+      "fact": "Azioni per questo fatto",
+      "preference": "Azioni per questa preferenza",
+      "lesson": "Azioni per questa lezione",
+      "rule": "Azioni per questa regola"
+    },
     "emptySearch": "Niente trovato per “{{q}}”.",
     "emptyTab": "Per ora niente qui.",
     "emptyTitle": "La memoria di {{name}} inizia qui",
@@ -9910,6 +9928,7 @@
       "nexts": "Prossime",
       "who": "Chi la svolge",
       "onAirLine": "Viene eseguita da sola quando è il momento",
+      "waitingWhy": "Perché aspetta",
       "offAirLine": "Non viene eseguita finché non la attivi",
       "reportHint": {
         "always": "Anche senza novità",
@@ -11122,6 +11141,9 @@
     "selectAll_one": "Seleziona {{count}}",
     "selectAll_many": "Seleziona tutti i {{count}}",
     "selectAll_other": "Seleziona tutti i {{count}}",
+    "selectGroup_one": "Seleziona il thread in {{place}}",
+    "selectGroup_many": "Seleziona tutti i {{count}} thread in {{place}}",
+    "selectGroup_other": "Seleziona tutti i {{count}} thread in {{place}}",
     "clearSelection": "Annulla selezione",
     "someone": "Qualcuno",
     "undo": "Annulla",
@@ -12171,6 +12193,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Aggiungi un account IA",
+      "done": "{{label}} è collegato",
+      "another": "Aggiungi un altro account {{brand}}"
+    },
     "held": {
       "state": "Sospeso",
       "note": "{{maker}} ha sospeso questo account. Fai ricorso, o scegli un altro account per i suoi agenti.",
@@ -15071,7 +15098,7 @@
       "bandTitle_many": "{{count}} servizi da collegare",
       "bandTitle_other": "{{count}} servizi da collegare",
       "bandText": "{{names}} e altri.",
-      "appMissing": "L'app di questo server non è ancora stata creata",
+      "appMissing": "Non ancora creata",
       "appEvents": "All'app mancano degli eventi",
       "appLine": "App di questo server",
       "eventsLine": "Eventi"
@@ -18518,7 +18545,7 @@
     },
     "helpUseHint": "Solo come riserva: i tuoi agenti vengono qui quando il computer del team è pieno o assente. Prima per i miei agenti: le loro richieste, routine e lavori lunghi iniziano qui ogni volta che è libero, e le risposte alle persone solo quando quello del team è pieno o assente. Entrambe usano gli account di IA collegati su questo computer.",
     "helpUseTeamHint": "Solo come riserva: gli agenti di chiunque vengono qui quando il loro computer è pieno o assente, usando l'account di IA che il loro proprietario ha collegato su questo computer. Prima per i miei agenti: le richieste, routine e lavori lunghi dei tuoi agenti iniziano qui ogni volta che è libero.",
-    "helpWorkspace": "I computer aiutano quando quello del team è pieno o assente",
+    "helpWorkspace": "I computer aiutano quando il computer del team è pieno o assente",
     "helpWorkspaceHint": "Ogni computer aiuta solo se il suo proprietario lo permette. Disattivato: nessuno aiuta, qualunque cosa abbia scelto il proprietario.",
     "shareInternet": "Gli agenti usano la connessione internet di questo computer",
     "shareInternetHint": "Le connessioni degli agenti escono dall’internet di questo computer, quindi siti e server vedono la tua posizione: siti web, git, SSH, database e altre connessioni TCP. Mai nulla della tua rete, né email sulla porta 25. L’IA degli agenti, le ricerche dei nomi, le chiamate e il resto del traffico UDP usano la connessione abituale, come tutto il resto finché questo computer è offline.",
@@ -20617,6 +20644,14 @@
       "failedWhy": "Bloccato · non terminato: {{why}}"
     },
     "working": "In background"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} ha fatto una richiesta a {{to}}",
+    "asked_many": "{{from}} hanno fatto una richiesta a {{to}}",
+    "asked_other": "{{from}} hanno fatto una richiesta a {{to}}",
+    "askedGroup_one": "{{from}} ha fatto una richiesta a {{to}}",
+    "askedGroup_many": "{{from}} hanno fatto una richiesta a {{to}}",
+    "askedGroup_other": "{{from}} hanno fatto una richiesta a {{to}}"
   },
   "chat": {
     "request": {

@@ -16,9 +16,10 @@ import {
   MenuItem,
   MenuRadioGroup,
   MenuSeparator,
+  MenuSub,
   MoreMenu,
 } from "@agenteschat/ui";
-import { type DragEvent, type ReactNode, useState } from "react";
+import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";
 import type { MenuEntry } from "@/lib/context-menu";
@@ -243,29 +244,25 @@ export function GroupMenu({ className, ...choices }: GroupChoices & { className?
   );
 }
 
-/** An agent row's "…" (owners and admins): its group, a new group with it, its place inside its group. */
-export function AgentGroupMenu({
+/** An agent row's Setor ▸ (owners and admins): its group, a new group with it, its place inside its group. */
+export function AgentGroupSub({
   agent,
   groups,
   onNewGroup,
-  children,
 }: {
   agent: Agent;
   groups: AgentGroup[];
   onNewGroup: () => void;
-  /** More of the row's choices after the setor's (Equipe › Lista: Responde a). */
-  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const action = useAgentGroupAction(org.id);
   const current = groupOf(groups, agent.id);
   const at = current ? current.agentIds.indexOf(agent.id) : -1;
-  const label = t("agentGroups.options", { name: agent.name });
   const moveTo = (groupId: string | null, index?: number) =>
     action.mutate({ type: "move", agentId: agent.id, groupId, index });
   return (
-    <MoreMenu label={label}>
+    <MenuSub icon="members" label={t("agentGroups.group")}>
       <MenuRadioGroup
         label={t("agentGroups.group")}
         value={current?.id ?? NO_GROUP}
@@ -295,13 +292,7 @@ export function AgentGroupMenu({
           </MenuItem>
         </>
       )}
-      {children && (
-        <>
-          <MenuSeparator />
-          {children}
-        </>
-      )}
-    </MoreMenu>
+    </MenuSub>
   );
 }
 

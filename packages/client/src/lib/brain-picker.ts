@@ -461,14 +461,14 @@ export function modelRows(
   return rows.map((r) => ({ ...r, checked: r.value === chosen }));
 }
 
-/** What picking a model saves, as the web's dialog does: Automático picks the effort too; a fixed one after it, Médio. */
+/** What picking a model saves, as the web's dialog does: Automático picks the effort too; a fixed one keeps the effort. */
 export function modelInput(
   value: string,
-  view: Pick<AgentBrain, "effort" | "options" | "brain">,
+  view: Pick<AgentBrain, "options" | "brain">,
 ): Pick<AgentBrainInput, "model" | "effort"> {
   if (isAuto(value)) return { model: AUTO, effort: AUTO };
   const defaultModel = view.options.find((o) => o.kind === view.brain)?.defaultModel;
-  return { model: value === defaultModel ? null : value, ...(isAuto(view.effort) ? { effort: "medium" } : {}) };
+  return { model: value === defaultModel ? null : value };
 }
 
 /** Those rows as a select's options: what each is under its name, grouped by maker where a plan has several. */

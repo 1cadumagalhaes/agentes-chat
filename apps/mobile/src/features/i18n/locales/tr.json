@@ -3343,6 +3343,7 @@
     "keyFallbackHint": "Son hesaptan sonra ajanlar, kullanım başına ücretlendirilen çalışma alanı API anahtarıyla devam eder. Görevler hiçbir zaman anahtara geçmez.",
     "keyFallbackLocked": "Bunu yalnızca bir yönetici değiştirir.",
     "limits": "Sınırlar",
+    "usage": "Ajana göre kullanım",
     "permissions": "İzinler",
     "manage": "Yönet",
     "manageSub": "Yeniden adlandır, tekrar giriş yap, kaldır",

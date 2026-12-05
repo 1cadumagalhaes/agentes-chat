@@ -2592,6 +2592,15 @@
     "unreadNotifications_one": "{{count}} ongelezen melding",
     "unreadNotifications_other": "{{count}} ongelezen meldingen"
   },
+  "aiChoice": {
+    "autoEffort": "Kiest per taak hoeveel er wordt nagedacht, met het model dat je koos."
+  },
+  "agentsBulk": {
+    "change": "Wijzigen",
+    "aiFor_one": "AI wijzigen voor {{count}} agent",
+    "aiFor_other": "AI wijzigen voor {{count}} agenten",
+    "stays": "Agenten die blijven zoals ze zijn"
+  },
   "agentGroups": {
     "group": "Afdeling",
     "none": "Geen afdeling",
@@ -3161,6 +3170,11 @@
     "nameLabel": "Naam",
     "nameHelp": "Verandert voor iedereen. Oude links blijven werken.",
     "replyInThreads": "Agents antwoorden in threads",
+    "agentsReply": "Agents antwoorden",
+    "replyWhere": {
+      "channel": "In het kanaal",
+      "thread": "In een thread"
+    },
     "replyInChannel": "Agents antwoorden in het kanaal",
     "replyInThreadsHelp": "Een agent die in het kanaal wordt aangeroepen, antwoordt in de thread onder dat bericht, en het kanaal toont er één regel voor. Werk dat al loopt, blijft waar het is.",
     "nameTaken": "Er is al een #{{name}}.",
@@ -3344,7 +3358,6 @@
       "connect": "Een computer koppelen"
     },
     "actsAsYou": "handelt met jouw rechten",
-    "composerHint": "niets verandert zonder jou",
     "intro": {
       "greeting": "Hoi, ik ben {{name}}. Ik bouw het team samen met jou.",
       "greetingPersonal": "Hoi, ik ben {{name}}. Ik richt je agents samen met jou in.",
@@ -5518,16 +5531,16 @@
     "seeScreen": "Scherm bekijken",
     "otherAnswer": "Ander antwoord",
     "bar": {
-      "approval": "<b>{{name}}</b> wacht op je goedkeuring · {{what}}",
-      "secret": "<b>{{name}}</b> wacht op een geheim · {{what}}",
-      "question": "<b>{{name}}</b> wacht op een antwoord · {{what}}",
-      "browser": "<b>{{name}}</b> heeft je nodig in de browser · {{what}}",
-      "desktop": "<b>{{name}}</b> heeft je nodig op de computer · {{what}}",
-      "proposal": "<b>{{name}}</b> stelt een wijziging voor · {{what}}",
-      "agent": "<b>{{name}}</b> stelt een nieuwe agent voor · {{what}}",
-      "team": "<b>{{name}}</b> stelt een team voor · {{what}}",
-      "firstTask": "<b>{{name}}</b> stelt een eerste taak voor · {{what}}",
-      "code": "<b>{{name}}</b> stelt een codesessie voor · {{what}}",
+      "approval": "<b>{{name}}</b> wacht op je goedkeuring",
+      "secret": "<b>{{name}}</b> wacht op een geheim",
+      "question": "<b>{{name}}</b> wacht op een antwoord",
+      "browser": "<b>{{name}}</b> heeft je nodig in de browser",
+      "desktop": "<b>{{name}}</b> heeft je nodig op de computer",
+      "proposal": "<b>{{name}}</b> stelt een wijziging voor",
+      "agent": "<b>{{name}}</b> stelt een nieuwe agent voor",
+      "team": "<b>{{name}}</b> stelt een team voor",
+      "firstTask": "<b>{{name}}</b> stelt een eerste taak voor",
+      "code": "<b>{{name}}</b> stelt een codesessie voor",
       "more": "+{{count}}",
       "here_one": "{{count}} wacht hier op jou",
       "here_other": "{{count}} wachten hier op jou",
@@ -7266,9 +7279,6 @@
       "rule": "regel"
     },
     "verified": "Geverifieerd",
-    "unverified": "Niet geverifieerd",
-    "verifiedTitle": "Bevestigd door een persoon of een echte uitkomst.",
-    "unverifiedTitle": "Alleen agents zeiden dit. Het gaat als gemarkeerde hint mee in de context.",
     "pinned": "Altijd in de context",
     "lowTrust": "Externe bron, niet vertrouwd",
     "used_zero": "nooit gebruikt",
@@ -7282,6 +7292,13 @@
     "unpin": "Losmaken",
     "archive": "Archiveren",
     "restore": "Terugzetten",
+    "actions": {
+      "decision": "Acties voor dit besluit",
+      "fact": "Acties voor dit feit",
+      "preference": "Acties voor deze voorkeur",
+      "lesson": "Acties voor deze les",
+      "rule": "Acties voor deze regel"
+    },
     "emptySearch": "Niets gevonden voor „{{q}}”.",
     "emptyTab": "Hier is voorlopig niets.",
     "emptyTitle": "Het geheugen van {{name}} begint hier",
@@ -9598,6 +9615,7 @@
       "nexts": "Volgende",
       "who": "Wie het doet",
       "onAirLine": "Draait vanzelf als het tijd is",
+      "waitingWhy": "Waarom hij wacht",
       "offAirLine": "Draait niet tot je hem aanzet",
       "reportHint": {
         "always": "Ook als er niets nieuws is",
@@ -10752,6 +10770,8 @@
     "selected_other": "{{count}} geselecteerd",
     "selectAll_one": "{{count}} selecteren",
     "selectAll_other": "Alle {{count}} selecteren",
+    "selectGroup_one": "De thread in {{place}} selecteren",
+    "selectGroup_other": "Alle {{count}} threads in {{place}} selecteren",
     "clearSelection": "Selectie wissen",
     "someone": "Iemand",
     "undo": "Ongedaan maken",
@@ -11753,6 +11773,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "AI-account toevoegen",
+      "done": "{{label}} is verbonden",
+      "another": "Nog een {{brand}}-account toevoegen"
+    },
     "held": {
       "state": "Geblokkeerd",
       "note": "{{maker}} heeft dit account geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",
@@ -14575,7 +14600,7 @@
       "bandTitle_one": "{{count}} dienst om te koppelen",
       "bandTitle_other": "{{count}} diensten om te koppelen",
       "bandText": "{{names}} en meer.",
-      "appMissing": "De app van deze server is nog niet gemaakt",
+      "appMissing": "Nog niet gemaakt",
       "appEvents": "De app mist gebeurtenissen",
       "appLine": "App van deze server",
       "eventsLine": "Gebeurtenissen"
@@ -17975,7 +18000,7 @@
     },
     "helpUseHint": "Alleen als reserve: je agents komen hierheen als de computer van het team vol of weg is. Eerst voor mijn agents: hun vragen, routines en lange taken beginnen hier zodra hij vrij is, en antwoorden aan mensen alleen als die van het team vol of weg is. Beide gebruiken de AI-accounts die op deze computer zijn aangemeld.",
     "helpUseTeamHint": "Alleen als reserve: de agents van iedereen komen hierheen als hun computer vol of weg is, met het AI-account dat hun eigenaar op deze computer heeft aangemeld. Eerst voor mijn agents: de vragen, routines en lange taken van je agents beginnen hier zodra hij vrij is.",
-    "helpWorkspace": "Computers helpen als die van het team vol of weg is",
+    "helpWorkspace": "Computers helpen als de computer van het team vol of weg is",
     "helpWorkspaceHint": "Elke computer helpt alleen als zijn eigenaar het toestaat. Uit: geen enkele helpt, wat de eigenaar ook koos.",
     "shareInternet": "Agents gebruiken het internet van deze computer",
     "shareInternetHint": "De verbindingen van de agents gaan via het internet van deze computer, dus websites en servers zien jouw locatie: websites, git, SSH, databases en andere TCP-verbindingen. Nooit iets op je eigen netwerk en geen e-mail via poort 25. De AI van de agents, naamopzoekingen, gesprekken en ander UDP-verkeer gebruiken de gewone verbinding, net als alles zolang deze computer offline is.",
@@ -20035,6 +20060,12 @@
       "failedWhy": "Geblokkeerd · niet afgemaakt: {{why}}"
     },
     "working": "Op de achtergrond"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} vroeg {{to}} iets",
+    "asked_other": "{{from}} vroegen {{to}} iets",
+    "askedGroup_one": "{{from}} vroeg {{to}} iets",
+    "askedGroup_other": "{{from}} vroegen {{to}} iets"
   },
   "chat": {
     "request": {

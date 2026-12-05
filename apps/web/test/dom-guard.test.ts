@@ -81,7 +81,7 @@ describe("the kit's frames, not copies", () => {
       APP_SOURCE,
       read,
       (s) =>
-        s.match(/<(PrefRow|PrefCard|CardTitle|SelectionBar)\b|\.(settings-rows|dk-crow|drive-selbar)\b/g)?.length ?? 0,
+        s.match(/<(PrefRow|PrefCard|CardTitle|SelectionBar)\b|\bsettings-row|\.(dk-crow|drive-selbar)\b/g)?.length ?? 0,
     );
     expect(ratchet("legacy-rows", copies)).toEqual([]);
   });

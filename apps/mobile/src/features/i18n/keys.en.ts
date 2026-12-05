@@ -3658,6 +3658,8 @@ export const featureKeysEn = {
     /** Only admins turn it on or off. */
     keyFallbackLocked: "Only an admin changes this.",
     limits: "Limits",
+    /** The account's row to its agents' parts of its windows (the usage account screen). */
+    usage: "Usage by agent",
     permissions: "Permissions",
     manage: "Manage",
     manageSub: "Rename, sign in again, remove",

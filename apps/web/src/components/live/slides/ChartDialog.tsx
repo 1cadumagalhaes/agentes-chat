@@ -125,9 +125,12 @@ export function ChartDialog({
   onSave: (chart: SlideChart) => void;
 }) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(() =>
+  const [first] = useState(() =>
     draftOf(chart, locale, { item: t("live.slides.chart.item"), series: t("live.slides.chart.series") }),
   );
+  const [draft, setDraft] = useState(first);
+  // Only edits are worth asking about: an untouched chart closes on a press outside like any dialog.
+  const edited = JSON.stringify(draft) !== JSON.stringify(first);
   const result = chartOfDraft(draft, locale);
   const pie = draft.type === "pie";
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -171,7 +174,7 @@ export function ChartDialog({
       onOpenChange={(o) => !o && onClose()}
       title={chart ? t("live.slides.chart.editTitle") : t("live.slides.chart.newTitle")}
       closeLabel={t("common.close")}
-      unsaved
+      unsaved={edited}
     >
       <DialogBody className="sl-chartdlg">
         <Segmented<ChartType>

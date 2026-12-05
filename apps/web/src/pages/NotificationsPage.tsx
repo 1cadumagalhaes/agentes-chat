@@ -92,7 +92,7 @@ import { ApprovalGroupAsk } from "@/components/ApprovalAsk";
 import { ApprovalRead } from "@/components/ApprovalRead";
 import { useConnectAi } from "@/components/connect-ai-context";
 import { DeviceNoticeActions, deviceNoticeLine } from "@/components/devices/DeviceNotice";
-import { ErrorState, LoadingCards } from "@/components/Loading";
+import { ErrorState, LoadingCards, LoadingList } from "@/components/Loading";
 import { useNotificationHref, useNotificationOpener } from "@/components/NotificationOpen";
 import { type Dir, Face, Headline, joinerOf, nameOf, SystemFace, sayWords } from "@/components/NotificationParts";
 import { useOrg } from "@/components/org-context";
@@ -1767,7 +1767,7 @@ export function NotificationsPage({
 
         {requestsView ? (
           <>
-            {approvals.isPending && <LoadingCards count={3} />}
+            {approvals.isPending && <LoadingList count={3} />}
             {approvals.isSuccess && decided.length === 0 && (
               <EmptyState size="panel">{t("notifications.noneRequests")}</EmptyState>
             )}
@@ -1786,7 +1786,7 @@ export function NotificationsPage({
           </>
         ) : (
           <Refreshing busy={list.isPlaceholderData} label={t("common.loading")}>
-            {list.isPending && <LoadingCards count={3} />}
+            {list.isPending && <LoadingList count={3} />}
             {list.isError && !list.data && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
             {list.isSuccess && items.length === 0 && (
               <EmptyState

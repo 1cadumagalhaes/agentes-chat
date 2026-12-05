@@ -2587,6 +2587,15 @@
     "unreadNotifications_one": "{{count}} okunmamış bildirim",
     "unreadNotifications_other": "{{count}} okunmamış bildirim"
   },
+  "aiChoice": {
+    "autoEffort": "Seçtiğin modelde her görev için ne kadar düşüneceğini seçer."
+  },
+  "agentsBulk": {
+    "change": "Değiştir",
+    "aiFor_one": "{{count}} ajanın yapay zekâsını değiştir",
+    "aiFor_other": "{{count}} ajanın yapay zekâsını değiştir",
+    "stays": "Olduğu gibi kalan ajanlar"
+  },
   "agentGroups": {
     "group": "Departman",
     "none": "Departman yok",
@@ -3156,6 +3165,11 @@
     "nameLabel": "Ad",
     "nameHelp": "Herkes için değişir. Eski bağlantılar çalışmaya devam eder.",
     "replyInThreads": "Ajanlar ileti dizilerinde yanıtlar",
+    "agentsReply": "Ajanlar nerede yanıtlar",
+    "replyWhere": {
+      "channel": "Kanalda",
+      "thread": "İleti dizisinde"
+    },
     "replyInChannel": "Ajanlar kanalda yanıtlar",
     "replyInThreadsHelp": "Kanalda çağrılan bir ajan, o mesajın altındaki ileti dizisinde yanıt verir ve kanal bunun için tek satır gösterir. Süren işler olduğu yerde kalır.",
     "nameTaken": "#{{name}} zaten var.",
@@ -3336,7 +3350,6 @@
       "connect": "Bilgisayar bağla"
     },
     "actsAsYou": "senin izinlerinle çalışır",
-    "composerHint": "sen olmadan hiçbir şey değişmez",
     "intro": {
       "greeting": "Merhaba, ben {{name}}. Ekibi seninle birlikte kuruyorum.",
       "greetingPersonal": "Merhaba, ben {{name}}. Ajanlarını seninle birlikte kuruyorum.",
@@ -5490,16 +5503,16 @@
     "seeScreen": "Ekranı gör",
     "otherAnswer": "Başka bir yanıt",
     "bar": {
-      "approval": "<b>{{name}}</b> onayınızı bekliyor · {{what}}",
-      "secret": "<b>{{name}}</b> gizli bilgi bekliyor · {{what}}",
-      "question": "<b>{{name}}</b> yanıt bekliyor · {{what}}",
-      "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor · {{what}}",
-      "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor · {{what}}",
-      "proposal": "<b>{{name}}</b> bir değişiklik öneriyor · {{what}}",
-      "agent": "<b>{{name}}</b> yeni bir ajan öneriyor · {{what}}",
-      "team": "<b>{{name}}</b> bir ekip öneriyor · {{what}}",
-      "firstTask": "<b>{{name}}</b> ilk görevi öneriyor · {{what}}",
-      "code": "<b>{{name}}</b> bir kod oturumu öneriyor · {{what}}",
+      "approval": "<b>{{name}}</b> onayınızı bekliyor",
+      "secret": "<b>{{name}}</b> gizli bilgi bekliyor",
+      "question": "<b>{{name}}</b> yanıt bekliyor",
+      "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor",
+      "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor",
+      "proposal": "<b>{{name}}</b> bir değişiklik öneriyor",
+      "agent": "<b>{{name}}</b> yeni bir ajan öneriyor",
+      "team": "<b>{{name}}</b> bir ekip öneriyor",
+      "firstTask": "<b>{{name}}</b> ilk görevi öneriyor",
+      "code": "<b>{{name}}</b> bir kod oturumu öneriyor",
       "more": "+{{count}}",
       "here_one": "Burada sizi bekleyen {{count}} şey var",
       "here_other": "Burada sizi bekleyen {{count}} şey var",
@@ -7187,9 +7200,6 @@
       "rule": "kural"
     },
     "verified": "Doğrulandı",
-    "unverified": "Doğrulanmadı",
-    "verifiedTitle": "Bir kişi veya gerçek bir sonuçla doğrulandı.",
-    "unverifiedTitle": "Bunu yalnızca ajanlar söyledi. Bağlama işaretli bir ipucu olarak girer.",
     "pinned": "Her zaman bağlamda",
     "lowTrust": "Dış kaynak, güvenilir değil",
     "used_one": "{{count}} kez kullanıldı",
@@ -7202,6 +7212,13 @@
     "unpin": "Sabitlemeyi kaldır",
     "archive": "Arşivle",
     "restore": "Geri yükle",
+    "actions": {
+      "decision": "Bu karar için işlemler",
+      "fact": "Bu bilgi için işlemler",
+      "preference": "Bu tercih için işlemler",
+      "lesson": "Bu ders için işlemler",
+      "rule": "Bu kural için işlemler"
+    },
     "emptySearch": "“{{q}}” için hiçbir şey bulunamadı.",
     "emptyTab": "Şimdilik burada bir şey yok.",
     "emptyTitle": "{{name}} belleği burada başlar",
@@ -9498,6 +9515,7 @@
       "nexts": "Sonrakiler",
       "who": "Kim yapıyor",
       "onAirLine": "Zamanı gelince kendiliğinden çalışır",
+      "waitingWhy": "Neden bekliyor",
       "offAirLine": "Siz açana kadar çalışmaz",
       "reportHint": {
         "always": "Yeni bir şey olmasa da",
@@ -10640,6 +10658,8 @@
     "selected_other": "{{count}} seçili",
     "selectAll_one": "{{count}} tanesini seç",
     "selectAll_other": "{{count}} tanesinin hepsini seç",
+    "selectGroup_one": "{{place}} içindeki ileti dizisini seç",
+    "selectGroup_other": "{{place}} içindeki {{count}} ileti dizisinin hepsini seç",
     "clearSelection": "Seçimi temizle",
     "someone": "Biri",
     "undo": "Geri al",
@@ -11641,6 +11661,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Yapay zekâ hesabı ekle",
+      "done": "{{label}} bağlandı",
+      "another": "Başka bir {{brand}} hesabı ekle"
+    },
     "held": {
       "state": "Askıda",
       "note": "{{maker}} bu hesabı askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",
@@ -14430,7 +14455,7 @@
       "bandTitle_one": "Bağlanacak {{count}} hizmet",
       "bandTitle_other": "Bağlanacak {{count}} hizmet",
       "bandText": "{{names}} ve daha fazlası.",
-      "appMissing": "Bu sunucunun uygulaması henüz oluşturulmadı",
+      "appMissing": "Henüz oluşturulmadı",
       "appEvents": "Uygulamada eksik olaylar var",
       "appLine": "Bu sunucunun uygulaması",
       "eventsLine": "Olaylar"
@@ -19890,6 +19915,12 @@
       "failedWhy": "Engellendi · bitmedi: {{why}}"
     },
     "working": "Arka planda"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} → {{to}} isteği",
+    "asked_other": "{{from}} → {{to}} isteği",
+    "askedGroup_one": "{{from}} → {{to}} isteği",
+    "askedGroup_other": "{{from}} → {{to}} isteği"
   },
   "chat": {
     "request": {

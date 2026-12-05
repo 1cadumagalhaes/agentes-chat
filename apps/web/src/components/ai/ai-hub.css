@@ -89,6 +89,26 @@
 .aa-detail .ac-setrow__text {
   flex-basis: 140px;
 }
+/* What the detail says before its sections: a signed-out account's way back in first, then who it is. */
+.aa-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* The permissions' selects share one width, whatever each one's value says. */
+.aa-detail .ac-setrow__end .ac-select {
+  width: 13rem;
+  max-width: 100%;
+}
+/* On a phone the select goes under its words, as wide as the row. */
+@media (max-width: 560px) {
+  .aa-detail .ac-setrow__end {
+    flex-basis: 100%;
+  }
+  .aa-detail .ac-setrow__end .ac-select {
+    width: 100%;
+  }
+}
 .aa-detail .ac-setrow + .ac-setrow {
   margin-top: var(--space-4);
 }

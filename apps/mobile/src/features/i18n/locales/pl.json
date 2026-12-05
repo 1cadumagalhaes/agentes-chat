@@ -3619,6 +3619,7 @@
     "keyFallbackHint": "Po ostatnim koncie agenci korzystają z klucza API workspace'u, rozliczanego za użycie. Misje nigdy nie przechodzą na klucz.",
     "keyFallbackLocked": "Tylko admin może to zmienić.",
     "limits": "Limity",
+    "usage": "Użycie według agenta",
     "permissions": "Uprawnienia",
     "manage": "Zarządzanie",
     "manageSub": "Zmiana nazwy, ponowne logowanie, usunięcie",

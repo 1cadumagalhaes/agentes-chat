@@ -60,3 +60,13 @@
 .voice-setup .ac-setnote {
   overflow-wrap: anywhere;
 }
+/* The card's lone primary action fills it on a phone. */
+@media (max-width: 640px) {
+  .voice-setup__go {
+    display: flex;
+    width: 100%;
+  }
+  .voice-setup__go > .ac-btn {
+    flex: 1;
+  }
+}

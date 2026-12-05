@@ -378,222 +378,6 @@ p {
   color: var(--ink-muted);
 }
 
-/* The pair row right before a reply whose agent asked others first: "Theo ⇄ Atlas · 2 min", one 18px line 26 tall, a
-   line across the whole conversation as the day and "Novas" are, the two agents on its middle. Always one line: the
-   question's subject gives way first ("…", whole in the row's tip and its dialog), the names only once it is gone,
-   the count and the time never. Its faces and the ⇄ sit on the capitals of the words beside them. */
-.consult-pair {
-  display: grid;
-  grid-template-columns: minmax(16px, 1fr) minmax(0, auto) minmax(16px, 1fr);
-  align-items: center;
-  padding-inline: 16px;
-  min-width: 0;
-  container-type: inline-size;
-}
-.consult-pair::before,
-.consult-pair::after {
-  content: "";
-  grid-row: 1;
-  height: 1px;
-  background: var(--line);
-}
-.consult-pair::after {
-  grid-column: 3;
-}
-.consult-pair__row {
-  position: relative;
-  grid-area: 1 / 2;
-  display: flex;
-  align-items: baseline;
-  max-width: 100%;
-  min-height: 26px;
-  /* The same at both ends, the chevron in the room: the agents stay on the middle whether it shows or not. */
-  padding: var(--space-1) 20px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    background-color 0.12s,
-    color 0.12s;
-}
-.consult-pair__row > * {
-  flex: none;
-}
-/* The names give way only once the subject has none left: the subject's share of any shrink is so much larger that
-   theirs rounds to nothing before then (any share at all would cut them, an ellipsis taking a whole word). Its
-   block's 2px above and below keeps the faces' rings out of the clip. */
-.consult-pair__lead {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin-block: -2px;
-  padding-block: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.consult-pair__row > .consult-pair__subject {
-  flex: 0 100000 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* A phone's line has room for the names, the count and the time only: the subject would be a letter and its "…". */
-@container (max-width: 420px) {
-  /* Except another agent's request in this agent's DM: nothing else there says what was asked. */
-  .consult-pair__row:not(.consult-pair__row--handed) .consult-pair__subject {
-    display: none;
-  }
-  /* There "por você" and the time give way instead. */
-  .consult-pair__row--handed .consult-pair__for,
-  .consult-pair__row--handed .consult-pair__time {
-    display: none;
-  }
-}
-/* The faces on the capitals' middle, as an inline face (`.ac-who`): the row's type, not the face's own. */
-.consult-pair__who > .ac-avatar,
-.consult-pair__faces {
-  font-size: inherit;
-  vertical-align: calc(var(--cap-top) - var(--cap-mid) - 9px);
-  margin-inline-end: 6px;
-}
-.consult-pair__faces {
-  display: inline-flex;
-}
-/* The subject, where, how it went and its time, each kept whole and set apart by space, no "·" between. */
-.consult-pair__row > :is(.consult-pair__subject, .consult-pair__where, .consult-pair__word, .consult-pair__time) {
-  margin-inline-start: var(--space-3);
-}
-.consult-pair__row > .consult-pair__word + .consult-pair__time {
-  margin-inline-start: 6px;
-}
-.consult-pair__row:hover {
-  background: var(--plate);
-  color: var(--ink2);
-}
-html:not([data-pointer]) .consult-pair__row:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-.consult-pair__row[aria-pressed="true"] {
-  --stack-ring: var(--agent-soft);
-  background: var(--agent-soft);
-}
-.consult-pair__name {
-  font-weight: 600;
-  color: var(--ink2);
-}
-/* What the question is about, after the names: quieter than them, on hover too (the row's ink turns --ink2). */
-.consult-pair__subject {
-  color: var(--muted);
-}
-.consult-pair__swap,
-.consult-pair__chev {
-  flex: none;
-  color: var(--faint);
-}
-/* On the capitals' middle of the words beside it, as an inline glyph (`.ac-icon--inline`). */
-.consult-pair__swap {
-  width: 15px;
-  height: 15px;
-  margin-inline: 6px;
-  vertical-align: calc(var(--cap-top) - var(--cap-mid) - 7.5px);
-}
-/* Another agent's request in this agent's DM: the words in the arrows' place ("Atlas pediu à Ada"), as quiet. */
-.consult-pair__asked {
-  margin-inline: 6px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.consult-pair__for {
-  margin-inline-start: 0.25em;
-  color: var(--muted);
-}
-/* Where it was asked stays whole beside the subject, which gives way first; only a very long channel name is cut. */
-.consult-pair__row > .consult-pair__where {
-  max-width: 16em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* Cut out of what is under them: the open row's blue too (the page's ring drew gray circles on it in dark). */
-.consult-pair__faces > .ac-avatar {
-  box-shadow: 0 0 0 1.5px var(--stack-ring, var(--surface));
-}
-.consult-pair__faces > .ac-avatar + .ac-avatar {
-  margin-left: -5px;
-}
-.consult-pair__off {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-.consult-pair__time {
-  color: var(--faint);
-}
-.consult-pair__time {
-  font-variant-numeric: tabular-nums;
-}
-.consult-pair__row--live .consult-pair__word,
-.consult-pair__row--live .consult-pair__swap {
-  color: var(--agent);
-  font-weight: 550;
-}
-.consult-pair__row--bad .consult-pair__word {
-  color: var(--warn);
-  font-weight: 550;
-}
-/* It waits on the person reading (ADR 0095 addendum): amber words, the pulsing wait mark in the arrows' 15px slot, with
-   their margins, so the names don't move. Waiting on someone else: quiet words, the arrows still. */
-.consult-pair__row--you .consult-pair__word {
-  color: var(--warn);
-  font-weight: 550;
-}
-/* The mark itself, on the capitals' middle by its own `vertical-align` (`.rq-wait`): a box around it took its baseline
-   from the mark's line and sat 1.5px low. The 12px mark and these margins fill the arrows' 15px and theirs. */
-.consult-pair__lead > .rq-wait {
-  margin-inline: 7.5px;
-}
-.consult-pair__row--wait .consult-pair__word {
-  color: var(--muted);
-  font-weight: 550;
-}
-/* The chevron says it opens: on hover, keyboard focus, and while it is open. */
-.consult-pair__chev {
-  position: absolute;
-  /* On the first line: its 14px glyph in the 18px line under the row's 4px. */
-  top: 6px;
-  right: 4px;
-  opacity: 0;
-  transition:
-    opacity 0.12s,
-    transform 0.2s var(--out);
-}
-.consult-pair__row:is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) .consult-pair__chev {
-  opacity: 1;
-}
-.consult-pair__row[aria-pressed="true"] :is(.consult-pair__swap, .consult-pair__chev) {
-  color: var(--agent);
-}
-.consult-pair__row[aria-expanded="true"] .consult-pair__chev {
-  transform: rotate(180deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .consult-pair__row--live .consult-pair__swap {
-    animation: consult-pair-pulse 1.4s ease-in-out infinite;
-  }
-}
-@keyframes consult-pair-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 /* Opened in place (a thread view, the panel): under the line, on its middle, one card width. */
 .consult-pair__detail {
   grid-area: 2 / 1 / auto / -1;
@@ -743,16 +527,20 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
 ):not(:hover, :has(:focus-visible)) {
   --scroll-thumb: transparent;
 }
-/* The kit's 8px scrollbar sits at the sidebar's edge, in room kept whether the list scrolls or not, and the 4px of the
-   list's 12px side padding left beside it hold a row's focus ring: the rows end where the header's and the foot's do,
-   and keep their width when opening a category makes the list scroll. Only where the room is really kept: a WebKit
-   without `scrollbar-gutter` (the Mac app's) keeps none while the list doesn't scroll, and the rows (an agent's
-   hover buttons with them) ran to 4px from the edge against 12px on the left. */
+/* The list's rows stand as far from the sidebar's right edge as from its left, scrolling or not. The kit's 8px
+   scrollbar gets the same room kept on both sides (`both-edges`), 4px of padding beside each for a row's focus ring.
+   An engine that can't keep that room (the Mac app's WebKit) draws no scrollbar here: one only while the list
+   scrolls pushed the rows 8px in on the right alone. */
 @media (hover: hover) and (pointer: fine) {
-  @supports selector(::-webkit-scrollbar) and (scrollbar-gutter: stable) {
+  @supports (scrollbar-gutter: stable) {
     .sidebar:not([data-rail="true"]) .sidebar__scroll {
-      scrollbar-gutter: stable;
-      padding-right: 4px;
+      scrollbar-gutter: stable both-edges;
+      padding-inline: 4px;
+    }
+  }
+  @supports not (scrollbar-gutter: stable) {
+    .sidebar:not([data-rail="true"]) .sidebar__scroll::-webkit-scrollbar {
+      display: none;
     }
   }
 }
@@ -803,11 +591,8 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   font-size: 12px;
   line-height: 16px;
   color: var(--ink-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-/* The workspace's place, then its counts, on one line: the place keeps its words, the counts give way. */
+/* The workspace's one fact under its name: its place, or its counts. */
 .sidebar__org-line {
   display: flex;
   align-items: center;
@@ -822,9 +607,6 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   font-size: 12px;
   line-height: 16px;
   color: var(--ink-muted);
-}
-.sidebar__org-where + .sidebar__org-meta::before {
-  content: "· ";
 }
 .sidebar__group {
   display: flex;
@@ -1567,14 +1349,6 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   flex: 1 1 240px;
   min-width: 0;
   color: var(--ink-muted);
-}
-/* "Mudar quando perguntar" under an approval's decision: a quiet link, in the card's small words. */
-.ac-link.when-asks {
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-.ac-link.when-asks:hover {
-  color: var(--ink);
 }
 .scope-row {
   display: flex;
@@ -5028,33 +4802,10 @@ html:not([data-pointer]) .settings__link:focus-visible {
 .settings__saved > .ac-icon {
   color: var(--ok);
 }
-/*
- * Rows: the label (and its ⓘ) at the start, the control at the end, centred on each other, hairlines between. One
- * compact control's height and the row's room above and below it (48), whatever the row holds: its controls are the
- * compact step, as every action inside a row. A status line under the label makes it two lines, the control centred
- * on both.
- */
-.settings-rows {
-  display: flex;
-  flex-direction: column;
-  margin: calc(-1 * var(--card-pad));
-}
-.settings-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: calc(var(--control-h-sm) + 2 * var(--row-py));
-  box-sizing: border-box;
-  padding: var(--row-py) var(--card-pad);
-  border-top: 1px solid var(--line);
-}
+
 /* The workspace's accent (ADR 0193): the color it shows now, in the agent's shape, then its popover: the suggestions
    (eight across the picker's width), the kit's picker, and a mention and a link in the color on the page's own
    background, the one its contrast is worked out against. */
-.settings-accent__control {
-  flex-wrap: wrap;
-  row-gap: var(--space-2);
-}
 .settings-accent__swatch {
   flex: none;
   width: 24px;
@@ -5095,29 +4846,7 @@ html:not([data-pointer]) .settings__link:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* A text field of several lines (the right hand's guidance) keeps its rows: the kit's `textarea.ac-input` sizes it. */
-.settings-row
-:is(.ac-select__trigger, .ac-input:not(textarea), .ac-input-affix, .ac-btn:not(.ac-btn--glyph, .ac-btn--icon)) {
-  height: var(--control-h-sm);
-}
-.settings-row:first-child {
-  border-top: 0;
-}
-/* A setting under the one it depends on (`PrefRow` `nested`): its words start under that row's name (past its 28px
-   icon tile), with no hairline between the two. */
-.settings-row--nested {
-  border-top: 0;
-  padding-inline-start: calc(var(--card-pad) + 28px + var(--space-3));
-}
-/* A group's heading among a card's rows (Limites' Por cargo): on the rows' words, the hairline above it. */
-.settings-rows > .ac-grouphead {
-  margin: 0;
-  padding: var(--space-4) var(--card-pad) var(--space-2);
-  border-top: 1px solid var(--line);
-}
-.settings-rows > .ac-grouphead + .settings-row {
-  border-top: 0;
-}
+
 /* Settings › About's update: each way to update (Docker, without it), its name 4 above its command, 16 between. */
 .about-update {
   display: flex;
@@ -5138,62 +4867,7 @@ html:not([data-pointer]) .settings__link:focus-visible {
   margin: 0;
   color: var(--ink-muted);
 }
-/* Under a card's title the rows start below it, a hairline above the first as between the others: a row's hover
-   plate never reaches the title. */
-.ac-card__head + .settings-rows {
-  margin-top: 0;
-}
-/* Over a card's foot the last row ends on the foot's hairline, as deep below as above (the card's gap is
-   `--space-3`). */
-.settings-rows:has(+ .ac-card__foot) {
-  margin-bottom: calc(-1 * var(--space-3));
-}
-.settings-row__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.settings-row__label {
-  font-size: 14px;
-  font-weight: 600;
-}
-/* What must stay in sight under the label: why the control is off, what it waits on, what the line opens to. An
-   address or a path in it breaks where it must instead of running out of the row. */
-.settings-row__status {
-  color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-}
-/* A value before its control (the plan a line uses: its logo and name). */
-.settings-row__value {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 20px;
-}
-.settings-row__value b {
-  color: var(--ink);
-  font-weight: 600;
-}
-.settings-row__control {
-  flex: 0 0 300px;
-  min-width: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-}
-.settings-row__control > .ac-input,
-.settings-row__control > .ac-select {
-  flex: 1;
-}
+
 .settings-ideas {
   display: flex;
   flex-wrap: wrap;
@@ -5242,20 +4916,6 @@ html:not([data-pointer]) .settings__link:focus-visible {
   .settings__link {
     flex: none;
     white-space: nowrap;
-  }
-}
-/* On a phone the control goes under the words, as wide as the row. The row wraps to put it there, never turns into a
-   column: there the words' 24-character basis (`.ac-actrow`) would be their height. */
-@media (max-width: 760px) {
-  .settings-row {
-    gap: 10px;
-  }
-  .settings-row:not(.settings-row--lead) > .ac-actrow__text + * {
-    flex-basis: 100%;
-  }
-  .settings-row__control {
-    flex: none;
-    justify-content: flex-start;
   }
 }
 
@@ -8374,7 +8034,8 @@ html:not([data-pointer]) .run-continue:focus-visible {
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: var(--radius-full);
+  /* A pressable control is never a pill: the house corner, near 30% of its 24px. */
+  border-radius: var(--radius-sm);
 }
 .ac-typing__browser.ac-btn {
   color: var(--ink2);
@@ -9715,32 +9376,21 @@ html:not([data-pointer]) .machine-connect__toggle:focus-visible {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.computers-agent {
-  flex-wrap: wrap;
-}
-.computers-agent__main {
-  flex: 1 1 200px;
-  min-width: 0;
-  gap: 4px;
-}
+/* Which computer each agent uses: a select, or the computer it uses as plain words where the viewer can't pick. */
 .computers-agent__pick {
-  flex: none;
   min-width: 180px;
 }
 .computers-agent__value {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-width: 0;
   font-weight: 600;
 }
 .computers-agent__value--ro {
-  height: 30px;
-  padding: 0 10px 0 8px;
-  border-radius: var(--radius-full);
-  background: var(--surface-sunken);
-  color: var(--ink2);
-  font-size: 12.5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 /* The computer page. */
@@ -12346,14 +11996,12 @@ html:not([data-pointer]) .agp-chipbtn:focus-visible {
   align-items: center;
 }
 .agp-repogroup .scope-row[data-off],
-.agp-copydialog .scope-row[data-off],
-.agp-copydialog__all[data-off] {
+.agp-copydialog .scope-row[data-off] {
   cursor: default;
   opacity: 0.55;
 }
-/* "Todos os repositórios" on top of the list, and "Levar a autonomia" and "Todos" over the agents a setup is used on. */
-.agp-repodialog__all,
-.agp-copydialog__all {
+/* "Todos os repositórios" on top of the list. */
+.agp-repodialog__all {
   flex: 1;
   display: flex;
   align-items: center;
@@ -13575,22 +13223,15 @@ html[data-menu-overlay] .shell {
   height: 16px;
   color: var(--faint);
 }
+/* A section's head has no plate: hovering it only brightens its name. Its buttons and count end 8 in, on the rows'
+   counts' edge. */
 .sidebar__section-head {
   display: flex;
   align-items: center;
   gap: 2px;
   min-height: 28px;
   margin-bottom: 4px;
-  padding-right: 2px;
-  border-radius: var(--control-r-sm);
-  transition: background-color 0.15s;
-}
-.sidebar__section-head:hover {
-  background: var(--plate-soft);
-}
-/* A closed part's or sector's unread count ends on the rows' counts' edge (8 in from the row, the head's 2 plus 6). */
-.sidebar__section-head > .sidebar__unread {
-  margin-inline-end: calc(var(--space-2) - 2px);
+  padding-right: var(--space-2);
 }
 /* A category's header is laid out as a row: its chevron centred in the icons' place, its name in the names' column. */
 .sidebar__section-toggle {
@@ -13837,24 +13478,6 @@ html:not([data-pointer]) .sidebar__section-toggle:focus-visible {
   font-size: 14px;
   cursor: pointer;
 }
-/* Leave, archive and delete: rows of the nav like its sections (each as wide as it, its hover plate across), in red. */
-.channel-settings__danger {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.channel-settings__nav .channel-settings__act,
-.channel-settings__nav .channel-settings__act > .ac-icon {
-  color: var(--danger);
-}
-.channel-settings__act:disabled {
-  background: none;
-  cursor: progress;
-}
-/* The spinner is 16 where the icon is 18: the words stay where they were. */
-.channel-settings__act > .ac-pixspin {
-  margin-inline: 1px;
-}
 .channel-settings__pane {
   flex: 1 1 auto;
   min-width: 0;
@@ -13884,8 +13507,7 @@ html:not([data-pointer]) .sidebar__section-toggle:focus-visible {
   .channel-settings__nav::-webkit-scrollbar {
     display: none;
   }
-  .channel-settings__nav ul,
-  .channel-settings__danger {
+  .channel-settings__nav ul {
     flex-direction: row;
   }
   .channel-settings__nav .settings__link {
@@ -14374,7 +13996,7 @@ html:not([data-pointer]) .sidebar__grip:focus-visible {
 .sidebar-setup.sidebar-setup--order {
   grid-template-columns: auto 1fr auto;
 }
-.sidebar-setup--order .settings-row__icon {
+.sidebar-setup--order .sidebar-setup__icon {
   font-size: 12px;
   font-weight: 650;
 }
@@ -15454,7 +15076,7 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
 /* The person's own settings, Sua conta and Notificações (PrefRow in NoticePrefs.tsx): settings rows with an icon
    before the name and a control at the end (a switch, a chip, a choice of several). The icon sits in the agent page
    cells' tile (`.agp-cell__key`), in the name's type so its `ex` is the name's. */
-.settings-row__icon {
+.sidebar-setup__icon {
   display: grid;
   place-items: center;
   flex: none;
@@ -15468,127 +15090,18 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
     var(--top);
   font-size: 14px;
 }
-/* A face, or a plan maker's mark, brings its own tile. */
-.settings-row__icon:has(> .ac-avatar, > .ac-brand, > .ac-rolemark) {
-  background: none;
-  box-shadow: none;
-}
-.settings-row__end {
-  flex: none;
-  display: flex;
-  align-items: center;
-}
-/* A row whose end is a group (PrefRow's `actions`), an `.ac-actline`: the icon and the words, then the group beside
-   them while they fit on one line there, else under them at the row's width. */
-.settings-row--acts {
-  row-gap: var(--space-2);
-}
-/* Several controls in that group (a button beside its switch) keep a gap between them, and wrap rather than squeeze
-   a select's value when they don't fit on one line. */
-.settings-row--acts > .settings-row__end {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.settings-row__lead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--space-3);
-}
-/* Its status goes under the name, as a line's does; on a phone, under the icon too, from the row's edge. */
-.settings-row__lead > .settings-row__status {
-  flex-basis: 100%;
-  padding-left: calc(28px + var(--space-3));
-}
-/* Configurações › Aprovações (ADR 0139): a row whose box is the choice, centred on its label, on the label's first line
-   when a line says under it why it is off. */
-.settings-row.rh-check {
-  gap: 12px;
-}
-.rh-check .ac-check {
-  flex: none;
-}
-.settings-row.rh-check:has(.settings-row__status) {
-  align-items: flex-start;
-}
-.settings-row.rh-check:has(.settings-row__status) .ac-check {
-  margin-top: 2px;
-}
-.rh-check .ac-check:disabled + .settings-row__text .settings-row__label {
+
+/* Configurações › Aprovações (ADR 0139): a row whose box is the choice, on its label's line (the kit row's lead); greyed
+   when the person can't decide it. */
+.rh-check:has(.ac-check:disabled) .ac-setrow__title {
   color: var(--muted);
-}
-.rh-money {
-  gap: 10px;
 }
 .rh-money .ac-input-affix {
   width: 120px;
 }
-/* The guidance under its label, as wide as the row: a wrap, not a column (`.ac-actrow`). */
-.settings-row.rh-guidance {
-  gap: 10px;
-}
-.rh-guidance > .ac-actrow__text + *,
-.rh-guidance > .ac-limit {
-  flex-basis: 100%;
-}
-/* Configurações › Sua conta: a line that opens something is a button, its chevron at the end. Its hover stays inside
-   the card's corners. */
-.ac-card:has(> .settings-rows > :is(.settings-row--open, .settings-row--toggle)) {
-  overflow: hidden;
-}
-.settings-row--open {
-  width: 100%;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-.settings-row--open:hover {
-  background: color-mix(in srgb, var(--ink) 3%, transparent);
-}
-/* A line with a switch is its label: a press anywhere on it toggles, as a line that opens something opens. The label
-   reaches over the line (`.settings-row__hit`), under its ⓘ and its control, which stay pressable on their own. */
-.settings-row--toggle {
-  position: relative;
-}
-.settings-row--toggle .settings-row__hit::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.settings-row--toggle :is(.ac-hint, .settings-row__status, .settings-row__value, .settings-row__end) {
-  position: relative;
-  z-index: 1;
-}
-.settings-row--toggle:not(:has(.ac-switch:disabled)) {
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-.settings-row--toggle:not(:has(.ac-switch:disabled)):hover {
-  background: color-mix(in srgb, var(--ink) 3%, transparent);
-}
-/* A line that opens something sums it up in one line: what it opens says the rest, and a narrow pane never leaves its
-   icon a column beside three lines. */
-.settings-row--open :is(.settings-row__status, .settings-row__status .ac-iconline > :last-child) {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-html:not([data-pointer]) .settings-row--open:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring-inset);
-}
-.settings-row__chevron {
-  flex: none;
-  color: var(--faint);
-}
+
 /* The person's face where the other lines have their icon, as wide as it. */
-.settings-row__face.ac-avatar {
+.account-face.ac-avatar {
   width: 28px;
   height: 28px;
   font-size: 12px;
@@ -15603,7 +15116,7 @@ html:not([data-pointer]) .settings-row--open:focus-visible {
   border-radius: 22.5%;
   box-shadow: 0 0 0 1px var(--line);
 }
-.app-icon-pic.settings-row__app-icon {
+.app-icon-pic.app-icon-pic--row {
   width: 28px;
   height: 28px;
 }
@@ -15686,135 +15199,6 @@ html:not([data-pointer]) .app-icons__agent:focus-visible {
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-/* On a phone the icon, the words and a switch stay on one line while the words keep their 24 characters there (the
-   kit's `.ac-actrow` basis), else the switch goes under them, at the row's end: beside both, at 320, a long name would
-   wrap a word a line. A chevron stays on its line, its words shrinking (a line that opens something has no ⓘ). Any
-   other control (a choice of several, a select, a field) goes under the words, from their edge (the 28px icon and the
-   12px gap), so the rows of one card start their controls on one edge. One button stays on the name's line
-   (`.settings-row--button`). */
-@media (max-width: 760px) {
-  .settings-row--lead {
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
-  }
-  .settings-row--open > .settings-row__text {
-    flex: 1 1 160px;
-  }
-  .settings-row--lead > .settings-row__end {
-    margin-left: auto;
-  }
-  .settings-row--lead > .settings-row__end:not(:has(> .ac-switch)) {
-    flex-basis: 100%;
-    box-sizing: border-box;
-    min-width: 0;
-    padding-left: calc(28px + var(--space-3));
-  }
-  /* A line with a switch and a value before it (a card's day and hour, who a switch is for): the icon, the name and
-     the switch keep the first line, the value goes under the name, from its edge. */
-  .settings-row--toggle > .settings-row__value {
-    order: 1;
-    flex-basis: 100%;
-    box-sizing: border-box;
-    padding-left: calc(28px + var(--space-3));
-  }
-  /* The name over it keeps, above and below, the room one line has inside the icon's 28: the value stands as far
-     under a name of two lines as under a name of one, which centres on the icon. */
-  .settings-row--toggle:has(> .settings-row__value) > .settings-row__text {
-    /* Browsers without the lh unit: the page's 22px line. */
-    padding-block: 3px;
-  }
-  @supports (top: 1lh) {
-    .settings-row--toggle:has(> .settings-row__value) > .settings-row__text {
-      padding-block: calc((28px - 1lh) / 2);
-    }
-  }
-  /* A line with a status under its name and a switch or nothing at its end: the icon, the name and the switch on one
-     line as above (the name keeps the 24 characters), the status under them at the row's full width, so the icon never
-     owns a column beside three lines. A step (`--space-2`, a MediaRow's) parts it from the icon: closer, it reads as
-     the icon's caption. */
-  .settings-row--lead:has(> .settings-row__end > .ac-switch) > .settings-row__text:has(> .settings-row__status),
-  .settings-row--lead:not(.settings-row--open, :has(> .settings-row__end))
-    > .settings-row__text:has(> .settings-row__status) {
-    display: contents;
-  }
-  .settings-row__lead:has(> .settings-row__status) {
-    row-gap: var(--space-2);
-  }
-  .settings-row__lead > .settings-row__status {
-    padding-left: 0;
-  }
-  .settings-row--lead:has(> .settings-row__end > .ac-switch)
-    > .settings-row__text:has(> .settings-row__status)
-    > :first-child,
-  .settings-row--lead:not(.settings-row--open, :has(> .settings-row__end))
-    > .settings-row__text:has(> .settings-row__status)
-    > :first-child {
-    flex: 1 1 24ch;
-    max-width: max-content;
-    min-width: 0;
-  }
-  .settings-row--lead:has(> .settings-row__end > .ac-switch) > .settings-row__text > .settings-row__status,
-  .settings-row--lead:not(.settings-row--open, :has(> .settings-row__end))
-    > .settings-row__text
-    > .settings-row__status {
-    flex-basis: 100%;
-    order: 1;
-  }
-  /* A line with a status under its name and a control that is neither a switch nor a button at its end (a select, a
-     choice of several): the status under the name at the row's full width, the control under the status, from the
-     words' edge. A button keeps the name's line (`.settings-row--button`). */
-  .settings-row--lead:not(.settings-row--open, .settings-row--button, :has(> .settings-row__end > .ac-switch)):has(
-    > .settings-row__end
-  ) > .settings-row__text:has(> .settings-row__status) {
-    display: contents;
-  }
-  .settings-row--lead:not(.settings-row--open, .settings-row--button, :has(> .settings-row__end > .ac-switch)):has(
-      > .settings-row__end
-    )
-    > .settings-row__text:has(> .settings-row__status)
-    > :first-child {
-    flex: 1 1 24ch;
-    max-width: max-content;
-    min-width: 0;
-  }
-  .settings-row--lead:not(.settings-row--open, .settings-row--button, :has(> .settings-row__end > .ac-switch)):has(
-      > .settings-row__end
-    )
-    > .settings-row__text
-    > .settings-row__status {
-    flex-basis: 100%;
-    order: 1;
-  }
-  .settings-row--lead:not(.settings-row--open, .settings-row--button):has(> .settings-row__text > .settings-row__status)
-    > .settings-row__end:not(:has(> .ac-switch)) {
-    order: 2;
-  }
-  /* A line that opens something, with a status: the icon, the name and the chevron (a value before it) on one line,
-     the status under them at the row's width, so the icon never owns a column beside three lines. */
-  .settings-row--lead.settings-row--open:has(> .settings-row__text > .settings-row__status) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-  }
-  .settings-row--lead.settings-row--open:has(> .settings-row__value):has(
-    > .settings-row__text > .settings-row__status
-  ) {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-  }
-  .settings-row--lead.settings-row--open > .settings-row__text:has(> .settings-row__status) {
-    display: contents;
-  }
-  .settings-row--lead.settings-row--open > .settings-row__text > .settings-row__status {
-    grid-column: 1 / -1;
-  }
-  .settings-row--lead.settings-row--open:has(> .settings-row__text > .settings-row__status) > .settings-row__value {
-    grid-area: 1 / 3;
-  }
-  .settings-row--lead.settings-row--open:has(> .settings-row__text > .settings-row__status) > .settings-row__chevron {
-    grid-area: 1 / -2;
-  }
-}
 
 /* The right hand's page (ADR 0137): the face that opens its look and the name on one line. */
 .rh-set__name {
@@ -15880,71 +15264,7 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* In the panel beside a narrow conversation the row's buttons go under its text, as on a phone: a row with an icon
-   keeps the icon and the words on one line, and what ends it goes under them from their edge, where it falls. */
-@container agp-side (max-width: 479px) {
-  .agp-card .settings-row:not(.settings-row--lead) {
-    gap: 10px;
-  }
-  .agp-card .settings-row:not(.settings-row--lead) > .ac-actrow__text + * {
-    flex-basis: 100%;
-  }
-  .agp-card .settings-row__control {
-    flex: none;
-    justify-content: flex-start;
-  }
-  .agp-card .settings-row--lead {
-    flex-wrap: wrap;
-    gap: 10px 14px;
-  }
-  .agp-card .settings-row--open > .settings-row__text {
-    flex: 1 1 160px;
-  }
-  .agp-card .settings-row--lead > .settings-row__end:not(:has(> .ac-switch)) {
-    flex-basis: 100%;
-    box-sizing: border-box;
-    min-width: 0;
-    padding-left: 44px;
-    translate: none;
-  }
-  /* A button row's state line starts at the name's words: past the icon and this panel's 14px column gap. */
-  .agp-card .settings-row--lead.settings-row--button > .settings-row__text > .settings-row__status {
-    padding-left: calc(28px + 14px);
-  }
-}
-/* A row that ends in one button (PrefRow's `settings-row--button`: Link, Open, Decline), at every width:
-   the button on the name's line at the row's end, centred on that line, never under a sentence. What is true now
-   (`__status`: the linked sender, an error) stays under the name, from the words' edge. The name keeps the room left
-   and wraps whole words: its basis is its longest word, so the button goes under it, still at the end, only when that
-   word and the button can't share the line. */
-.settings-row.settings-row--button {
-  flex-wrap: wrap;
-  row-gap: var(--space-1);
-}
-.settings-row--button > .settings-row__text {
-  display: contents;
-}
-/* The name takes the room before the end's: up to its own length it grows, and the end gets what is left. */
-.settings-row--button > .settings-row__text > :first-child {
-  flex: 1000 1 0;
-  min-width: min-content;
-  max-width: max-content;
-}
-.settings-row--button > .settings-row__text > .settings-row__status {
-  flex-basis: 100%;
-  order: 1;
-}
-.settings-row--lead.settings-row--button > .settings-row__text > .settings-row__status {
-  box-sizing: border-box;
-  padding-left: calc(28px + var(--space-3));
-}
-/* The end takes the line's room left and holds the button at its end: under the name it is the row's width, so the
-   icon never owns a column beside the name's lines and the button's. */
-.settings-row.settings-row--button > .settings-row__end:not(:has(> .ac-switch)) {
-  flex: 1 0 auto;
-  justify-content: flex-end;
-  padding-left: 0;
-}
+
 /* Wide enough for its placeholder ("Padrão do workspace", longer in es, de, ru) after "US$". */
 .rh-set__budget .ac-input-affix {
   width: 260px;
@@ -15968,88 +15288,6 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   }
 }
 
-/* A handed work's line under the reply that handed it (ADR 0121 addendum): a quiet line on the reply's text, no
-   plate (so no edge to miss the bubble's): "Passado para", the delegate's face and name (`.ac-who`), its state as a
-   badge in the line's tone, and its actions on the line's end. One line that never wraps: the name gives way first,
-   with an ellipsis; the whole sentence is in its tip. */
-.handed-line {
-  --tone: var(--work-tone, var(--agent));
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: var(--msg-card-w);
-  min-width: 0;
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 20px;
-  white-space: nowrap;
-  color: var(--muted);
-}
-.ac-msg[data-look="bubbles"] .handed-line {
-  padding-inline: 14px;
-}
-.handed-line__text {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-/* A narrow line keeps the name whole before "Passado para" and the reason: the badge and the tip still say them. */
-@media (max-width: 480px) {
-  .handed-line__words,
-  .handed-line__why {
-    display: none;
-  }
-}
-.handed-line__lead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.handed-line__words {
-  flex: none;
-}
-.handed-line__who {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-}
-.handed-line__who > .ac-avatar {
-  flex: none;
-  margin-inline-start: 0;
-}
-/* `.ac-who > b` wraps a long name in a sentence: here it stays on the line and gives way with an ellipsis. */
-.handed-line .handed-line__who > b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
-  font-weight: 600;
-}
-.handed-line__faces {
-  flex: none;
-  display: inline-flex;
-}
-/* Why it failed gives way before the name does: its tip has it whole. */
-.handed-line__why {
-  flex: 0 100000 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.handed-line__group {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--ink2);
-}
-.handed-line__acts {
-  flex: none;
-  display: inline-flex;
-  gap: var(--space-4);
-  margin-inline-start: auto;
-}
-.handed-line__state,
 .work-card__badge {
   flex: none;
   padding: 2px 6px;
@@ -16060,35 +15298,26 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   line-height: 16px;
   font-weight: 600;
 }
-:is(.handed-line, .work-card)[data-tone="waiting"] {
+.work-card[data-tone="waiting"] {
   --tone: var(--warn);
 }
-:is(.handed-line, .work-card)[data-tone="done"] {
+.work-card[data-tone="done"] {
   --tone: var(--ok);
 }
-:is(.handed-line, .work-card)[data-tone="failed"] {
+.work-card[data-tone="failed"] {
   --tone: var(--danger);
 }
-:is(.handed-line, .work-card):is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
-  :is(.handed-line__state, .work-card__badge) {
+.work-card:is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
+  .work-card__badge {
   background: color-mix(in srgb, var(--tone) 13%, transparent);
   color: color-mix(in srgb, var(--tone) 86%, var(--ink));
 }
 [data-theme="dark"]
-  :is(.handed-line, .work-card):is(
-    [data-tone="working"],
-    [data-tone="waiting"],
-    [data-tone="done"],
-    [data-tone="failed"]
-  )
-  :is(.handed-line__state, .work-card__badge) {
+  .work-card:is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
+  .work-card__badge {
   background: color-mix(in srgb, var(--tone) 26%, transparent);
   color: color-mix(in srgb, var(--tone), white 55%);
 }
-.handed-line .ac-workline__action:not(.ac-workline__action--danger) {
-  color: var(--ink2);
-}
-
 /* The agent's own long work under its "Vou cuidar disso" (ADR 0121), as the phone draws it: the conversation's card
    (the hairline and the cut corner, as the reply's tools), the agent's face with "Em segundo plano" rising to its top
    (a face line, `.ac-captop`) and the stop square ending that line (`.ac-captail`), its state as a badge with its
@@ -16531,13 +15760,11 @@ html:not([data-pointer]) .store-item__open:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The state under a name wraps rather than losing its end (an account, a count) to an ellipsis. */
 .store-item__text small {
   font-size: 13.5px;
   line-height: 19px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .store-item[data-soon] .connector-icon,
 .store-item[data-soon] .store-item__text b {
@@ -16589,37 +15816,6 @@ html:not([data-pointer]) .store-item__open:focus-visible {
   flex: none;
   min-width: 104px;
   justify-content: center;
-}
-/* A step still to take reads whole, as a MediaRow: the name's capitals at the mark's top, its line under both at full
-   width and wrapping (a mark never owns a column beside squeezed words); on a phone its button goes under, full width. */
-.store-item--step .store-item__open {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: 14px;
-  row-gap: var(--space-2);
-}
-.store-item--step .store-item__text {
-  display: contents;
-}
-.store-item--step .store-item__text small {
-  white-space: normal;
-  text-wrap: pretty;
-  grid-column: 1 / -1;
-}
-@media (max-width: 560px) {
-  .store-item--step {
-    flex-wrap: wrap;
-    row-gap: 0;
-    padding-bottom: 14px;
-  }
-  .store-item--step > .store-item__open {
-    flex-basis: calc(100% - 32px);
-  }
-  .store-item--step > .ac-btn {
-    order: 1;
-    flex-basis: 100%;
-  }
 }
 .store-item--link:hover .store-item__text b {
   text-decoration: underline;

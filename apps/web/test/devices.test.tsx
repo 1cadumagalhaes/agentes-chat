@@ -1276,7 +1276,7 @@ describe("A device's page", () => {
 
   test("an iPhone follows its Mac", async () => {
     await open(`/org/${ORG_ID}/settings/devices/phones/${IPHONE}`);
-    expect(document.querySelector(".settings-rows")?.textContent).toContain("Same as Sam's MacBook Pro");
+    expect(document.querySelector(".ac-setrows")?.textContent).toContain("Same as Sam's MacBook Pro");
   });
 
   test("a brought computer offline for a known cause: plain words, the command only under Technical details", async () => {
@@ -1473,7 +1473,7 @@ describe("A device's page", () => {
     });
     const only = screen().getByRole("switch", { name: "Use only this computer's internet" });
     expect(only.getAttribute("aria-checked")).toBe("false");
-    expect(only.closest(".settings-row")?.classList.contains("settings-row--nested")).toBe(true);
+    expect(only.closest(".ac-setrow")?.classList.contains("ac-setrow--nested")).toBe(true);
     await click(only);
     await settle(4);
     expect(
@@ -1562,7 +1562,7 @@ describe("A device's page", () => {
 
   test("an admin turns every computer's help off for the workspace from the devices list", async () => {
     const { state } = await open(`/org/${ORG_ID}/settings/devices`);
-    const all = screen().getByRole("switch", { name: "Computers help when the team's is full or away" });
+    const all = screen().getByRole("switch", { name: "Computers help when the team's computer is full or away" });
     expect(all.getAttribute("aria-checked")).toBe("true");
     await click(all);
     await settle(4);

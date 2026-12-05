@@ -264,11 +264,7 @@ export function ServerAppStep({ def }: { def: ConnectorDef | null }) {
           />
         ) : null}
       </GroupedList>
-      {setup.canCreate ? (
-        <GroupedFooter>
-          {t("common.joinSentences", { a: t("githubApp.server.lead"), b: t("githubApp.server.permissions") })}
-        </GroupedFooter>
-      ) : null}
+      {setup.canCreate ? <GroupedFooter>{t("githubApp.server.permissions")}</GroupedFooter> : null}
     </>
   );
 }

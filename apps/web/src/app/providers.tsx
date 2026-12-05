@@ -31,6 +31,7 @@ function KitText({ children }: { children: ReactNode }) {
       discardChanges: t("common.discardChanges"),
       discard: t("common.discard"),
       keepEditing: t("common.keepEditing"),
+      about: (label: string) => t("common.about", { label }),
     }),
     [t],
   );

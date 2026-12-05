@@ -3469,6 +3469,7 @@
     "keyFallbackHint": "Tras la última cuenta, los agentes siguen con la clave de API del workspace, que cobra por uso. Las misiones nunca pasan a la clave.",
     "keyFallbackLocked": "Solo un admin cambia esto.",
     "limits": "Límites",
+    "usage": "Uso por agente",
     "permissions": "Permisos",
     "manage": "Gestionar",
     "manageSub": "Renombrar, volver a iniciar sesión, quitar",

@@ -2717,6 +2717,15 @@ export const ptBR = {
     unreadNotifications_one: "{{count}} notificação não lida",
     unreadNotifications_other: "{{count}} notificações não lidas",
   },
+  aiChoice: {
+    autoEffort: "Escolhe quanto pensar em cada tarefa, no modelo que você escolheu.",
+  },
+  agentsBulk: {
+    change: "Mudar",
+    aiFor_one: "Mudar IA de {{count}} agente",
+    aiFor_other: "Mudar IA de {{count}} agentes",
+    stays: "Agentes que ficam como estão",
+  },
   agentGroups: {
     group: "Setor",
     none: "Sem setor",
@@ -3319,6 +3328,8 @@ export const ptBR = {
     nameLabel: "Nome",
     nameHelp: "Muda para todo mundo. Os links antigos continuam funcionando.",
     replyInThreads: "Agentes respondem em threads",
+    agentsReply: "Agentes respondem",
+    replyWhere: { channel: "No canal", thread: "Numa thread" },
     replyInChannel: "Agentes respondem no canal",
     replyInThreadsHelp:
       "O agente chamado no canal responde na thread abaixo da mensagem, e o canal mostra uma linha para ela. O que já está em andamento fica onde está.",
@@ -3523,7 +3534,6 @@ export const ptBR = {
       connect: "Conectar um computador",
     },
     actsAsYou: "age com as suas permissões",
-    composerHint: "nada muda sem você",
     /** The top of its DM, drawn by the app (no model): its greeting and the first card the workspace needs. */
     intro: {
       greeting: "Oi, eu sou o {{name}}. Monto o time com você.",
@@ -5946,16 +5956,16 @@ export const ptBR = {
     otherAnswer: "Outra resposta",
     /** The activity bar above the composer while a request is out of view. */
     bar: {
-      approval: "<b>{{name}}</b> espera sua aprovação · {{what}}",
-      secret: "<b>{{name}}</b> espera um segredo · {{what}}",
-      question: "<b>{{name}}</b> espera uma resposta · {{what}}",
-      browser: "<b>{{name}}</b> precisa de você no navegador · {{what}}",
-      desktop: "<b>{{name}}</b> precisa de você no computador · {{what}}",
-      proposal: "<b>{{name}}</b> propõe uma mudança · {{what}}",
-      agent: "<b>{{name}}</b> propõe um novo agente · {{what}}",
-      team: "<b>{{name}}</b> propõe um time · {{what}}",
-      firstTask: "<b>{{name}}</b> sugere uma primeira tarefa · {{what}}",
-      code: "<b>{{name}}</b> sugere uma sessão de código · {{what}}",
+      approval: "<b>{{name}}</b> espera sua aprovação",
+      secret: "<b>{{name}}</b> espera um segredo",
+      question: "<b>{{name}}</b> espera uma resposta",
+      browser: "<b>{{name}}</b> precisa de você no navegador",
+      desktop: "<b>{{name}}</b> precisa de você no computador",
+      proposal: "<b>{{name}}</b> propõe uma mudança",
+      agent: "<b>{{name}}</b> propõe um novo agente",
+      team: "<b>{{name}}</b> propõe um time",
+      firstTask: "<b>{{name}}</b> sugere uma primeira tarefa",
+      code: "<b>{{name}}</b> sugere uma sessão de código",
       more: "+{{count}}",
       /** What waits on me here with its card not loaded (older, or in a thread): "Ver" goes to the oldest. */
       here_one: "{{count}} esperando você aqui",
@@ -7828,9 +7838,6 @@ export const ptBR = {
     kinds: { decision: "Decisão", fact: "Fato", preference: "Preferência", lesson: "Lição", rule: "Regra" },
     kindsLower: { decision: "decisão", fact: "fato", preference: "preferência", lesson: "lição", rule: "regra" },
     verified: "Verificado",
-    unverified: "Não verificado",
-    verifiedTitle: "Confirmado por uma pessoa ou por um resultado real.",
-    unverifiedTitle: "Só agentes afirmaram isso. Entra no contexto como dica marcada.",
     pinned: "Sempre no contexto",
     lowTrust: "Fonte externa, não confiável",
     used_zero: "nunca usado",
@@ -7844,6 +7851,13 @@ export const ptBR = {
     unpin: "Desafixar",
     archive: "Arquivar",
     restore: "Restaurar",
+    actions: {
+      decision: "Ações desta decisão",
+      fact: "Ações deste fato",
+      preference: "Ações desta preferência",
+      lesson: "Ações desta lição",
+      rule: "Ações desta regra",
+    },
     emptySearch: "Nada encontrado com “{{q}}”.",
     emptyTab: "Nada aqui por enquanto.",
     emptyTitle: "A memória de {{name}} começa aqui",
@@ -10217,6 +10231,7 @@ export const ptBR = {
       who: "Quem faz",
       /** Under "No ar" / "Pausada" on the aside's switch. */
       onAirLine: "Roda sozinha quando chega a hora",
+      waitingWhy: "Por que está esperando",
       offAirLine: "Não roda até você ligar",
       /** Under each "Quando posta" answer. */
       reportHint: { always: "Mesmo sem novidade", when_new: "Silêncio quando não há nada novo" },
@@ -11374,6 +11389,8 @@ export const ptBR = {
     selected_other: "{{count}} selecionadas",
     selectAll_one: "Selecionar {{count}}",
     selectAll_other: "Selecionar todas as {{count}}",
+    selectGroup_one: "Selecionar a thread de {{place}}",
+    selectGroup_other: "Selecionar as {{count}} threads de {{place}}",
     clearSelection: "Limpar seleção",
     someone: "Alguém",
     undo: "Desfazer",
@@ -12347,6 +12364,11 @@ export const ptBR = {
     },
   },
   aiAccounts: {
+    addFlow: {
+      title: "Adicionar uma conta de IA",
+      done: "{{label}} está conectada",
+      another: "Adicionar outra conta {{brand}}",
+    },
     /** Claude put the account on hold or restricted it (`MachineAccount.hold`): no turn goes to it until it's back. */
     held: {
       /** At a row's end, where its usage would be. */
@@ -15350,7 +15372,7 @@ export const ptBR = {
       bandTitle_one: "{{count}} serviço para conectar",
       bandTitle_other: "{{count}} serviços para conectar",
       bandText: "{{names}} e outros.",
-      appMissing: "Falta criar o app do servidor",
+      appMissing: "Ainda não criado",
       appEvents: "Faltam eventos no app",
       appLine: "App deste servidor",
       eventsLine: "Eventos",
@@ -20712,6 +20734,14 @@ export const ptBR = {
       failedWhy: "Bloqueado · não terminou: {{why}}",
     },
     working: "Em segundo plano",
+  },
+  agentTalk: {
+    asked_one: "{{from}} pediu ao {{to}}",
+    asked_other: "{{from}} pediram ao {{to}}",
+    asked_female_one: "{{from}} pediu à {{to}}",
+    asked_female_other: "{{from}} pediram à {{to}}",
+    askedGroup_one: "{{from}} pediu a {{to}}",
+    askedGroup_other: "{{from}} pediram a {{to}}",
   },
   chat: {
     request: { asksYou: "{{name}} pergunta a você" },

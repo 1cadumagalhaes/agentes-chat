@@ -338,8 +338,6 @@ export const SELF_TESTED = [
   "stampout",
   "stampover",
   "msgaside",
-  "tileglyph",
-  "endline",
   "strayend",
   "formfill",
   "imgsize",
