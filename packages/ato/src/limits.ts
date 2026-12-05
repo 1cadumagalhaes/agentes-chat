@@ -69,4 +69,20 @@ export const LIMITS = {
   settingsPerConnection: 6,
   credentialParts: 3,
   placements: 3,
+  /**
+   * An agent working in place on a screen (`agent.run`, ADR 0275): the named values an answer may hold, a free
+   * text answer, the agent's one line on why, and its words when it can't. The request itself is a text (`textChars`).
+   */
+  answerKeys: 8,
+  answerTextChars: 8_000,
+  answerWhyChars: 500,
+  answerFailedChars: 300,
+  /** What the person writes when they ask again ("What should change?"). */
+  agentRunNoteChars: 500,
+  /** Screen runs open at once per person and extension; started per person per hour, in a workspace. */
+  agentRunsOpen: 2,
+  agentRunsPerHour: 30,
+  /** How long one may take from the press, and how many model calls it may make. */
+  agentRunSeconds: 180,
+  agentRunTurns: 16,
 } as const;

@@ -2,7 +2,9 @@ import { type Bundle, staticText, translationsOf } from "./bundle";
 import { type CallSpec, capabilityHost, type ParamSpec } from "./connections";
 import { localeChain } from "./i18n";
 import { LIMITS } from "./limits";
+import type { AnswerField, AnswerShape } from "./returns";
 import { agentAccess, type FieldSpec, type TableSpec } from "./schema";
+import type { AtoText } from "./text";
 
 /**
  * The tools an extension gives the agents that are granted it (ADR 0275 §7), derived from its tables, never written
@@ -54,7 +56,16 @@ const TYPE_WORDS: Record<FieldSpec["type"], string> = {
   phone: "phone number",
 };
 
-function fieldSchema(field: FieldSpec, label: string, nullable: boolean, currency?: string): Record<string, unknown> {
+/**
+ * One field as a tool's input schema: its JSON type and bounds, and its label (already cleaned) with what it holds in
+ * words; `nullable` lets a call empty it or leave it unproposed.
+ */
+export function fieldSchema(
+  field: FieldSpec,
+  label: string,
+  nullable: boolean,
+  currency?: string,
+): Record<string, unknown> {
   const base: Record<string, unknown> = {};
   let type: string;
   switch (field.type) {
@@ -216,6 +227,60 @@ function describeFields(
       return `${k}${name && name !== k ? ` "${name}"` : ""} (${what}${f.required ? ", required" : ""})`;
     })
     .join("; ");
+}
+
+/**
+ * The input schema of the tool an agent working in place on a screen answers with (ADR 0275), from the answer's
+ * shape: one object whose `answer`, `failed` and `why` are all optional. No `oneOf` and no `required`: some providers
+ * refuse them at a tool schema's root, so `checkAnswer` wants exactly one of the first two. Every proposed value may be
+ * null, which proposes nothing. The descriptions are ours, with the package's labels (`labels`, its default language)
+ * cleaned and its options quoted, as in `toolSpecs`, so a label can't pass for an instruction.
+ */
+export function answerSchema(
+  shape: AnswerShape,
+  labels: (t: AtoText) => string,
+  currency?: string,
+): Record<string, unknown> {
+  const valueSchema = (f: AnswerField, fallback: string) => {
+    const name = (f.field.label === "" ? "" : cleanLabel(labels(f.field.label))) || fallback;
+    const schema = fieldSchema(f.field, name, true, currency);
+    if (f.field.type === "choice") {
+      const options = (f.field.options ?? []).map((o) => `${o.id} = "${cleanLabel(labels(o.label)) || o.id}"`);
+      schema.description = `${name} (one of: ${options.join(", ")})`.slice(0, 1024);
+      schema.enum = [...(Array.isArray(schema.enum) ? schema.enum : []), null];
+    }
+    return schema;
+  };
+  const one = shape.fields[0];
+  const answer =
+    shape.kind === "keys"
+      ? {
+          type: "object",
+          description: "The values you propose, by name. Leave out, or null, what you don't propose.",
+          properties: Object.fromEntries(shape.fields.map((f) => [f.key, valueSchema(f, f.key)])),
+          additionalProperties: false,
+        }
+      : one
+        ? valueSchema(one, "Your answer")
+        : { type: "string" };
+  return {
+    type: "object",
+    description: "Give answer, or failed with why you can't: one of the two. why is optional.",
+    properties: {
+      answer,
+      failed: {
+        type: "string",
+        maxLength: LIMITS.answerFailedChars,
+        description: "Only when you can't answer: why, in a few words the person reads.",
+      },
+      why: {
+        type: "string",
+        maxLength: LIMITS.answerWhyChars,
+        description: "One line on what your answer is based on, for the person deciding whether to use it.",
+      },
+    },
+    additionalProperties: false,
+  };
 }
 
 /** One tool per call a package offers agents (ADR 0276 §5): never written by the package, only its labels quoted. */
