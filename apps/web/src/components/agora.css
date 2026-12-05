@@ -16,9 +16,10 @@
 .ac-btn.agora-btn[data-mark="you"]:hover {
   color: var(--warn);
 }
+/* The number's own 12px line spaces it from the icon. */
 .ac-btn.agora-btn:has(> .agora-btn__count) {
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
 }
 .agora-btn__count {
   font-size: 11px;
