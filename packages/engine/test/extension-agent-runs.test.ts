@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { userTopic } from "@agenteschat/adapters";
-import { LIMITS } from "@agenteschat/ato";
+import { answerShape, LIMITS, type TableSpec } from "@agenteschat/ato";
 import { and, eq, schema } from "@agenteschat/db";
 import {
   AGENT_RUN_DEADLINE_JOB,
@@ -620,5 +620,36 @@ describe("the realtime exception", () => {
     await f.db.update(schema.channels).set({ archivedAt: null }).where(eq(schema.channels.id, view.roomId));
     await f.db.update(schema.users).set({ blockedAt: new Date() }).where(eq(schema.users.id, f.owner.id));
     expect(await ownScreenRoom(f.db, f.owner.id, f.org.id, view.roomId)).toBe(false);
+  });
+});
+
+describe("the examples, as installed", () => {
+  test("named values read in the order their screen means once the package is stored", async () => {
+    f = await setup();
+    // An installed package is kept as jsonb, which keeps an object's keys by length, then bytes: the web's dialog, the
+    // phone's sheet and the agent's list of what to answer show named values in that order, so the examples name them
+    // to read right in it (the summary before the screening note, the next step before when it could close).
+    const keys = async (example: string, view: string) => {
+      const ext = await installFiles(f, exampleFiles(example));
+      const [row] = await f.db.select().from(schema.extensions).where(eq(schema.extensions.id, ext.id));
+      const bundle = row?.bundle as { views: Record<string, unknown>; schema: { tables: Record<string, TableSpec> } };
+      const found: string[][] = [];
+      const walk = (node: unknown) => {
+        if (Array.isArray(node)) for (const n of node) walk(n);
+        else if (node && typeof node === "object") {
+          const action = node as Record<string, unknown>;
+          if ("agent.run" in action && typeof action.returns === "object")
+            found.push(answerShape(action.returns, bundle.schema.tables)?.fields.map((v) => v.key) ?? []);
+          for (const v of Object.values(action)) walk(v);
+        }
+      };
+      walk(bundle.views[view]);
+      return found;
+    };
+    expect(await keys("hiring", "candidate")).toEqual([
+      ["summary", "screeningNote"],
+      ["summary", "screeningNote"],
+    ]);
+    expect(await keys("crm", "deal")).toEqual([["nextStep", "closeDate"]]);
   });
 });

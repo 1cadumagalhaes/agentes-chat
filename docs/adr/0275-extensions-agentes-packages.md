@@ -364,8 +364,11 @@ runtime for others' code nor the publisher's server.
     row 7 days after it ends. Installing a package with `agent.run` shows that it asks agents to work in place
     (`agentRuns`), and an update that adds it asks again.
 
-    Not built: an agent field's working sign, a line of what agents did on a record, and starting work by dragging a
-    card to an agent. A screen run never acts on its own, and an extension never builds an agent loop of its own.
+    Not built: an agent field's working sign, a line of what agents did on a record, starting work by dragging a card
+    to an agent, and keeping the order `returns` writes its named values in. An installed package is stored as jsonb,
+    which keeps an object's keys by length and then bytes, and the dialog, the sheet and the agent's list of what to
+    answer follow that order; the examples choose names that read right in it. A screen run never acts on its own, and
+    an extension never builds an agent loop of its own.
 
 ## Consequences
 

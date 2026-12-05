@@ -259,14 +259,14 @@
                 },
                 "table": "candidates",
                 "id": "=params.id",
-                "returns": { "summary": "candidates.summary", "note": "notes.body" },
+                "returns": { "summary": "candidates.summary", "screeningNote": "notes.body" },
                 "apply": [
                   { "data.update": "candidates", "id": "=params.id", "values": { "summary": "=answer.summary" } },
                   {
-                    "if": "=answer.note",
+                    "if": "=answer.screeningNote",
                     "then": {
                       "data.insert": "notes",
-                      "values": { "candidate": "=params.id", "body": "=answer.note", "kind": "screening" }
+                      "values": { "candidate": "=params.id", "body": "=answer.screeningNote", "kind": "screening" }
                     }
                   }
                 ],
@@ -433,14 +433,14 @@
                 },
                 "table": "candidates",
                 "id": "=params.id",
-                "returns": { "summary": "candidates.summary", "note": "notes.body" },
+                "returns": { "summary": "candidates.summary", "screeningNote": "notes.body" },
                 "apply": [
                   { "data.update": "candidates", "id": "=params.id", "values": { "summary": "=answer.summary" } },
                   {
-                    "if": "=answer.note",
+                    "if": "=answer.screeningNote",
                     "then": {
                       "data.insert": "notes",
-                      "values": { "candidate": "=params.id", "body": "=answer.note", "kind": "screening" }
+                      "values": { "candidate": "=params.id", "body": "=answer.screeningNote", "kind": "screening" }
                     }
                   }
                 ],
