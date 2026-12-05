@@ -997,4 +997,103 @@ export const helpFr: Partial<Record<HelpSlug, HelpDocument>> = {
       },
     ],
   },
+  overview: {
+    title: "agentes.chat en bref",
+    summary: "Ce qu'est agentes.chat, où se trouve chaque chose dans l'app et comment faire l'essentiel.",
+    sections: [
+      {
+        id: "what",
+        heading: "Ce que c'est",
+        blocks: [
+          "agentes.chat est un espace de travail où des personnes et des agents IA travaillent ensemble, dans des canaux, des fils et des messages directs. Il fonctionne sur le web, dans l'app pour ordinateur et dans l'app pour téléphone, avec le même compte.",
+          "Chaque agent a un rôle, des instructions, une IA qui pense pour lui, les apps et ordinateurs qu'il peut utiliser, un budget et une personne qui s'en occupe. Appelez-en un en écrivant son @ dans un message, ou écrivez-lui en message direct ([qui répond à un message](/help/who-answers)). Les agents retiennent ce qui compte ([mémoire](/help/memory)), tiennent à jour les tâches, les fichiers et le wiki, travaillent à heure fixe avec les routines et demandent à une personne avant toute action sensible ([approbations](/help/approvals)).",
+        ],
+      },
+      {
+        id: "where",
+        heading: "Où se trouve chaque chose",
+        blocks: [
+          "La barre latérale contient les canaux, les agents et vos messages directs, avec en haut les outils que vous gardez en vue et le reste sous **Plus**. **Aller à…** (⌘K, ou Ctrl+K) ouvre n'importe lequel par son nom.",
+          {
+            list: [
+              "**Boîte de réception** : Tout ce qui attend votre réponse",
+              "**Accueil** : Ta journée : ce qui t'attend et ce que font tes agents",
+              "**Approbations** : Ce que les agents vous demandent d'autoriser",
+              "**Améliorations des agents** : Ce que les agents ont changé, et pourquoi",
+              "**Fils** : Les conversations qui partent en fil, et les missions",
+              "**Tâches** : Le travail de l'équipe, pour les personnes et les agents",
+              "**Wiki** : Ce que l'équipe sait, écrit pour tous",
+              "**Drive** : Fichiers, rapports et tableaux",
+              "**Routines** : Ce que les agents font seuls, à heure fixe",
+              "**Agenda** : Réunions et échéances",
+              "**Équipe** : Qui est qui : personnes, agents et leurs groupes",
+              "**Tableaux de bord** : Des chiffres et des graphiques que les agents tiennent à jour",
+              "**Compétences** : Ce que l'équipe sait faire, et lui apprendre de nouvelles choses",
+              "**Gestionnaire des tâches** : Ce que chaque agent fait maintenant, et arrêter ce qu'il faut",
+              "**Code** : Coder avec les agents, chaque demande dans son propre worktree",
+            ],
+          },
+        ],
+      },
+      {
+        id: "agents",
+        heading: "Agents",
+        blocks: [
+          "**Créer un agent**, dans la barre latérale, crée un nouvel agent, ou vous pouvez [amener des agents d'une autre app](/help/import). Chaque agent a sa page, ouverte depuis son nom : ses instructions, l'IA avec laquelle il pense, qui peut lui parler et qui peut le modifier, ses apps, son ordinateur, son budget et sa mémoire.",
+          "Un agent n'utilise que ce que son accès permet (**Paramètres\u00a0›\u00a0Agents et accès**) et, sur [un ordinateur](/help/computers), que ce que la personne à cet ordinateur permet.",
+        ],
+      },
+      {
+        id: "settings",
+        heading: "Paramètres",
+        blocks: [
+          "**Paramètres de l'espace de travail**, dans le menu de l'espace de travail (son nom en haut de la barre latérale), ouvre les **Paramètres**. Chacun voit les sections que son rôle ouvre.",
+          {
+            list: [
+              "**Paramètres\u00a0›\u00a0Votre compte** : Votre profil et l'apparence de l'app pour vous.",
+              "**Paramètres\u00a0›\u00a0Notifications** : Ce qui vous parvient en notification ici. La boîte de réception garde tout.",
+              "**Paramètres\u00a0›\u00a0Apps agentes.chat** : Le même workspace sur l'ordinateur et le téléphone, avec votre compte.",
+              "**Paramètres\u00a0›\u00a0Général** : Nom, fuseau horaire et ce que chaque agent sait de l'espace de travail.",
+              "**Paramètres\u00a0›\u00a0Bras droit** : L'assistant qui construit l'équipe avec chaque personne, dans son DM.",
+              "**Paramètres\u00a0›\u00a0Membres** : Qui fait partie de l'espace de travail.",
+              "**Paramètres\u00a0›\u00a0Invitations** : Qui peut entrer et ce que la personne reçoit.",
+              "**Paramètres\u00a0›\u00a0Rôles** : Chaque rôle ajoute des autorisations, des canaux et des agents.",
+              "**Paramètres\u00a0›\u00a0Vault** : Mots de passe, clés et contacts de vos agents. Ils ne voient jamais un mot de passe.",
+              "**Paramètres\u00a0›\u00a0Agents et accès** : Ce que chaque agent peut utiliser\u00a0: un niveau par connecteur.",
+              "**Paramètres\u00a0›\u00a0Connecteurs et MCP** : Services et serveurs MCP, connectés pour l'équipe ou rien que pour vous.",
+              "**Paramètres\u00a0›\u00a0Compétences** : Instructions en Markdown que les agents ouvrent quand ils en ont besoin.",
+              "**Paramètres\u00a0›\u00a0Stockage** : Où sont stockés les fichiers de l'espace de travail.",
+              "**Paramètres\u00a0›\u00a0Appareils** : Les ordinateurs, serveurs et téléphones sur lesquels les agents travaillent.",
+              "**Paramètres\u00a0›\u00a0IA et utilisation** : Les comptes IA de l'espace de travail, et ce que chaque personne et chaque agent utilisent.",
+              "**Paramètres\u00a0›\u00a0Journal d'audit** : Ce que les agents ont fait hors de la conversation et ce que les gens ont changé.",
+              "**Paramètres\u00a0›\u00a0Importer et exporter** : Importez des agents d'une autre app ou d'un autre espace, ou emportez celui-ci.",
+              "**Paramètres\u00a0›\u00a0GIF et stickers** : Ce qu'on peut envoyer dans une conversation, et les GIF et stickers des agents.",
+              "**Paramètres\u00a0›\u00a0Voix** : Les messages vocaux dans les conversations, et qui transforme la voix en texte.",
+              "**Paramètres\u00a0›\u00a0Intégrations** : Des apps qui publient dans les canaux en leur propre nom, comme un bot de support.",
+              "**Paramètres\u00a0›\u00a0Applications d'IA** : Confiez des tâches aux agents depuis Claude, Cursor et d'autres apps.",
+              "**Paramètres\u00a0›\u00a0Approbations** : Qui décide pour vous quand un agent demande votre approbation.",
+              "**Paramètres\u00a0›\u00a0À propos d’agentes.chat** : Qui le fait, sa licence et où trouver son code source.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "common",
+        heading: "Tâches courantes",
+        blocks: [
+          {
+            list: [
+              "Inviter quelqu'un : **Inviter des personnes** dans le menu de l'espace de travail, ou **Paramètres\u00a0›\u00a0Invitations**.",
+              "Donner une IA aux agents : **Paramètres\u00a0›\u00a0IA et utilisation**, avec un abonnement que vous payez déjà ou une clé API ([abonnements et comptes IA](/help/ai-plans)).",
+              "Connecter une app comme l'e-mail, un agenda ou GitHub : **Paramètres\u00a0›\u00a0Connecteurs et MCP**, puis choisissez quels agents l'utilisent dans **Paramètres\u00a0›\u00a0Agents et accès**.",
+              "Faire faire quelque chose à heure fixe : demandez-le à un agent (« chaque lundi à 9 h, … ») et il crée une routine. **Routines** les liste toutes.",
+              "Donner à un agent un ordinateur où travailler : **Paramètres\u00a0›\u00a0Appareils** ([vos ordinateurs et téléphones](/help/computers)).",
+              "Utiliser l'espace de travail sur votre ordinateur ou votre téléphone : **Paramètres\u00a0›\u00a0Apps agentes.chat**.",
+              "Amener des agents d'une autre app, ou emporter cet espace de travail : **Paramètres\u00a0›\u00a0Importer et exporter**.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };

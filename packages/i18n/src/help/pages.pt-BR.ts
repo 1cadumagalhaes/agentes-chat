@@ -988,4 +988,103 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
       },
     ],
   },
+  overview: {
+    title: "O agentes.chat em resumo",
+    summary: "O que é o agentes.chat, onde fica cada coisa no app e como fazer o de sempre.",
+    sections: [
+      {
+        id: "what",
+        heading: "O que é",
+        blocks: [
+          "O agentes.chat é um workspace onde pessoas e agentes de IA trabalham juntos, em canais, threads e mensagens diretas. Funciona na web, no app para computador e no app para celular, com a mesma conta.",
+          "Cada agente tem um papel, instruções, uma IA que pensa por ele, os apps e computadores que pode usar, um orçamento e uma pessoa que cuida dele. Chame um escrevendo o @ dele numa mensagem, ou escreva para ele numa mensagem direta ([quem responde uma mensagem](/help/who-answers)). Os agentes lembram o que importa ([memória](/help/memory)), mantêm tarefas, arquivos e a wiki em dia, trabalham com hora marcada nas rotinas e pedem a uma pessoa antes de algo sensível ([aprovações](/help/approvals)).",
+        ],
+      },
+      {
+        id: "where",
+        heading: "Onde fica cada coisa",
+        blocks: [
+          "A barra lateral tem os canais, os agentes e suas mensagens diretas, com as ferramentas que você deixa à vista no topo e o resto em **Mais**. **Ir para…** (⌘K, ou Ctrl+K) abre qualquer uma pelo nome.",
+          {
+            list: [
+              "**Caixa de entrada**: Tudo o que espera uma resposta sua",
+              "**Início**: O seu dia: o que espera você e o que os seus agentes estão fazendo",
+              "**Aprovações**: O que os agentes pedem para você liberar",
+              "**Melhorias dos agentes**: O que os agentes mudaram, e por quê",
+              "**Threads**: Conversas que seguem à parte, e as missões",
+              "**Tarefas**: O trabalho da equipe, de pessoas e agentes",
+              "**Wiki**: O que a equipe sabe, escrito para todos",
+              "**Drive**: Arquivos, relatórios e tabelas",
+              "**Rotinas**: O que os agentes fazem sozinhos, na hora marcada",
+              "**Calendário**: Reuniões e prazos da equipe",
+              "**Equipe**: Quem é quem: pessoas, agentes e seus grupos",
+              "**Painéis**: Números e gráficos que os agentes mantêm em dia",
+              "**Skills**: O que a equipe sabe fazer, e ensinar algo novo",
+              "**Gerenciador de tarefas**: O que cada agente faz agora, e parar o que precisar",
+              "**Código**: Programar com os agentes, cada pedido na sua worktree",
+            ],
+          },
+        ],
+      },
+      {
+        id: "agents",
+        heading: "Agentes",
+        blocks: [
+          "**Criar agente**, na barra lateral, cria um agente novo, ou você pode [trazer agentes de outro app](/help/import). Cada agente tem sua página, aberta pelo nome dele: as instruções, a IA com que pensa, quem pode falar com ele e quem pode editá-lo, os apps, o computador, o orçamento e a memória.",
+          "Um agente usa só o que o acesso dele permite (**Configurações\u00a0›\u00a0Agentes e acesso**) e, num [computador](/help/computers), só o que a pessoa nesse computador permite.",
+        ],
+      },
+      {
+        id: "settings",
+        heading: "Configurações",
+        blocks: [
+          "**Configurações do workspace**, no menu do workspace (o nome do workspace no topo da barra lateral), abre as **Configurações**. Cada pessoa vê as seções que o papel dela abre.",
+          {
+            list: [
+              "**Configurações\u00a0›\u00a0Sua conta**: Seu perfil e como o app fica para você.",
+              "**Configurações\u00a0›\u00a0Notificações**: O que chega como aviso neste workspace. A caixa guarda tudo.",
+              "**Configurações\u00a0›\u00a0Apps do agentes.chat**: O mesmo workspace no computador e no celular, com a sua conta.",
+              "**Configurações\u00a0›\u00a0Geral**: Nome, fuso e o que todo agente sabe do workspace.",
+              "**Configurações\u00a0›\u00a0Braço direito**: O assistente que monta o time com cada pessoa, na DM dela.",
+              "**Configurações\u00a0›\u00a0Membros**: Quem está no workspace.",
+              "**Configurações\u00a0›\u00a0Convites**: Quem pode entrar e o que recebe.",
+              "**Configurações\u00a0›\u00a0Cargos**: Cada cargo soma permissões, canais e agentes.",
+              "**Configurações\u00a0›\u00a0Cofre**: Senhas, chaves e contatos dos agentes. Senhas eles nunca veem.",
+              "**Configurações\u00a0›\u00a0Agentes e acesso**: O que cada agente pode usar: um nível por conector.",
+              "**Configurações\u00a0›\u00a0Conectores e MCPs**: Serviços e servidores MCP, conectados para a equipe ou só para você.",
+              "**Configurações\u00a0›\u00a0Skills**: Instruções em Markdown que os agentes abrem quando precisam.",
+              "**Configurações\u00a0›\u00a0Armazenamento**: Onde ficam os arquivos do workspace.",
+              "**Configurações\u00a0›\u00a0Dispositivos**: Computadores, servidores e celulares em que os agentes trabalham.",
+              "**Configurações\u00a0›\u00a0IA e uso**: As contas de IA do workspace, e quanto cada pessoa e agente usa.",
+              "**Configurações\u00a0›\u00a0Auditoria**: O que os agentes fizeram fora da conversa e o que as pessoas mudaram.",
+              "**Configurações\u00a0›\u00a0Importar e exportar**: Traga agentes de outro app ou workspace, e leve este para onde quiser.",
+              "**Configurações\u00a0›\u00a0GIFs e figurinhas**: O que dá para mandar na conversa, e os GIFs e figurinhas dos agentes.",
+              "**Configurações\u00a0›\u00a0Voz**: Mensagens de voz nas conversas, e quem transforma a voz em texto.",
+              "**Configurações\u00a0›\u00a0Integrações**: Apps que postam nos canais como eles mesmos, como um bot de atendimento.",
+              "**Configurações\u00a0›\u00a0Apps de IA**: Peça tarefas aos agentes pelo Claude, Cursor e outros apps.",
+              "**Configurações\u00a0›\u00a0Aprovações**: Quem decide por você quando um agente pede a sua aprovação.",
+              "**Configurações\u00a0›\u00a0Sobre o agentes.chat**: Quem faz, a licença e onde está o código-fonte.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "common",
+        heading: "Tarefas comuns",
+        blocks: [
+          {
+            list: [
+              "Convidar alguém: **Convidar pessoas** no menu do workspace, ou **Configurações\u00a0›\u00a0Convites**.",
+              "Dar uma IA aos agentes: **Configurações\u00a0›\u00a0IA e uso**, com um plano que você já paga ou uma chave de API ([planos e contas de IA](/help/ai-plans)).",
+              "Conectar um app como e-mail, agenda ou GitHub: **Configurações\u00a0›\u00a0Conectores e MCPs**, e depois escolha quais agentes o usam em **Configurações\u00a0›\u00a0Agentes e acesso**.",
+              'Fazer algo com hora marcada: peça a um agente ("toda segunda às 9, …") e ele cria uma rotina. **Rotinas** lista todas.',
+              "Dar a um agente um computador para trabalhar: **Configurações\u00a0›\u00a0Dispositivos** ([seus computadores e celulares](/help/computers)).",
+              "Usar o workspace no computador ou no celular: **Configurações\u00a0›\u00a0Apps do agentes.chat**.",
+              "Trazer agentes de outro app, ou levar este workspace: **Configurações\u00a0›\u00a0Importar e exportar**.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };

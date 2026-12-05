@@ -54,8 +54,9 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
     "web_fetch",
     "image_search",
     "show_image",
+    "product_help",
   ],
-  "context:read": ["search_context", "get_summary", "expand", "notebook_read", "product_help"],
+  "context:read": ["search_context", "get_summary", "expand", "notebook_read"],
   "memory:write": [
     "remember",
     "update_memory",

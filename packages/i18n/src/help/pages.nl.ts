@@ -992,4 +992,103 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
       },
     ],
   },
+  overview: {
+    title: "agentes.chat in het kort",
+    summary: "Wat agentes.chat is, waar alles in de app staat en hoe je de gewone dingen doet.",
+    sections: [
+      {
+        id: "what",
+        heading: "Wat het is",
+        blocks: [
+          "agentes.chat is een werkruimte waar mensen en AI-agents samenwerken, in kanalen, threads en directe berichten. Het werkt op het web, in de desktop-app en in de telefoon-app, met hetzelfde account.",
+          "Elke agent heeft een rol, instructies, een AI die voor hem denkt, de apps en computers die hij mag gebruiken, een budget en een persoon die voor hem zorgt. Roep er een aan door zijn @ in een bericht te zetten, of stuur hem een direct bericht ([wie een bericht beantwoordt](/help/who-answers)). Agents onthouden wat ertoe doet ([geheugen](/help/memory)), houden taken, bestanden en de wiki bij, werken op vaste tijden met routines en vragen een persoon voor alles wat gevoelig is ([goedkeuringen](/help/approvals)).",
+        ],
+      },
+      {
+        id: "where",
+        heading: "Waar alles staat",
+        blocks: [
+          "De zijbalk bevat de kanalen, de agents en je directe berichten, bovenaan de tools die je in zicht houdt en de rest onder **Meer**. **Ga naar…** (⌘K, of Ctrl+K) opent elk ervan op naam.",
+          {
+            list: [
+              "**Postvak IN**: Alles wat op jouw antwoord wacht",
+              "**Start**: Je dag: wat op je wacht en wat je agents nu doen",
+              "**Goedkeuringen**: Wat agents je vragen toe te staan",
+              "**Verbeteringen van agents**: Wat agents hebben veranderd, en waarom",
+              "**Threads**: Gesprekken die aftakken, en missies",
+              "**Taken**: Het werk van het team, voor mensen en agents",
+              "**Wiki**: Wat het team weet, voor iedereen opgeschreven",
+              "**Drive**: Bestanden, rapporten en tabellen",
+              "**Routines**: Wat agents zelf doen, op tijd",
+              "**Agenda**: Vergaderingen en deadlines",
+              "**Team**: Wie is wie: mensen, agents en hun groepen",
+              "**Dashboards**: Getallen en grafieken die de agents actueel houden",
+              "**Skills**: Wat het team kan, en iets nieuws aanleren",
+              "**Taakbeheer**: Wat elke agent nu doet, en stoppen wat nodig is",
+              "**Code**: Programmeren met de agents, elk verzoek in een eigen worktree",
+            ],
+          },
+        ],
+      },
+      {
+        id: "agents",
+        heading: "Agents",
+        blocks: [
+          "**Agent maken** in de zijbalk maakt een nieuwe agent, of je [haalt agents uit een andere app](/help/import). Elke agent heeft een eigen pagina, die je via zijn naam opent: zijn instructies, de AI waarmee hij denkt, wie met hem mag praten en wie hem mag bewerken, zijn apps, zijn computer, zijn budget en zijn geheugen.",
+          "Een agent gebruikt alleen wat zijn toegang toestaat (**Instellingen\u00a0›\u00a0Agents en toegang**), en op [een computer](/help/computers) alleen wat de persoon aan die computer toestaat.",
+        ],
+      },
+      {
+        id: "settings",
+        heading: "Instellingen",
+        blocks: [
+          "**Instellingen van de werkruimte**, in het werkruimtemenu (de naam van de werkruimte bovenaan de zijbalk), opent de **Instellingen**. Iedereen ziet de onderdelen die zijn rol opent.",
+          {
+            list: [
+              "**Instellingen\u00a0›\u00a0Je account**: Je profiel en hoe de app er voor jou uitziet.",
+              "**Instellingen\u00a0›\u00a0Meldingen**: Wat je hier als melding bereikt. De inbox bewaart alles.",
+              "**Instellingen\u00a0›\u00a0Apps van agentes.chat**: Dezelfde workspace op je computer en je telefoon, met je account.",
+              "**Instellingen\u00a0›\u00a0Algemeen**: Naam, tijdzone en wat elke agent over de werkruimte weet.",
+              "**Instellingen\u00a0›\u00a0Rechterhand**: De assistent die met ieder het team opbouwt, in hun DM.",
+              "**Instellingen\u00a0›\u00a0Leden**: Wie er in de werkruimte zit.",
+              "**Instellingen\u00a0›\u00a0Uitnodigingen**: Wie erin kan en wat diegene krijgt.",
+              "**Instellingen\u00a0›\u00a0Rollen**: Elke rol voegt rechten, kanalen en agents toe.",
+              "**Instellingen\u00a0›\u00a0Vault**: Wachtwoorden, sleutels en contacten van je agents. Wachtwoorden zien ze nooit.",
+              "**Instellingen\u00a0›\u00a0Agents en toegang**: Wat elke agent kan gebruiken: één niveau per connector.",
+              "**Instellingen\u00a0›\u00a0Connectors en MCP's**: Diensten en MCP-servers, gekoppeld voor het team of alleen voor jou.",
+              "**Instellingen\u00a0›\u00a0Skills**: Markdown-instructies die agents openen als ze ze nodig hebben.",
+              "**Instellingen\u00a0›\u00a0Opslag**: Waar de bestanden van de werkruimte staan.",
+              "**Instellingen\u00a0›\u00a0Apparaten**: Computers, servers en telefoons waarop de agents werken.",
+              "**Instellingen\u00a0›\u00a0AI en gebruik**: De AI-accounts van de werkruimte, en hoeveel elke persoon en elke agent gebruikt.",
+              "**Instellingen\u00a0›\u00a0Auditlog**: Wat agents buiten het gesprek deden en wat mensen veranderden.",
+              "**Instellingen\u00a0›\u00a0Importeren en exporteren**: Haal agents uit een andere app of werkruimte, of neem deze mee.",
+              "**Instellingen\u00a0›\u00a0GIF's en stickers**: Wat je in een gesprek kunt sturen, en de gifs en stickers van de agents.",
+              "**Instellingen\u00a0›\u00a0Spraak**: Spraakberichten in gesprekken, en wie spraak omzet in tekst.",
+              "**Instellingen\u00a0›\u00a0Integraties**: Apps die als zichzelf in kanalen posten, zoals een supportbot.",
+              "**Instellingen\u00a0›\u00a0AI-apps**: Geef de agents taken vanuit Claude, Cursor en andere apps.",
+              "**Instellingen\u00a0›\u00a0Goedkeuringen**: Wie voor je beslist als een agent om je goedkeuring vraagt.",
+              "**Instellingen\u00a0›\u00a0Over agentes.chat**: Wie het maakt, de licentie en waar de broncode staat.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "common",
+        heading: "Veelvoorkomende taken",
+        blocks: [
+          {
+            list: [
+              "Iemand uitnodigen: **Mensen uitnodigen** in het werkruimtemenu, of **Instellingen\u00a0›\u00a0Uitnodigingen**.",
+              "De agents een AI geven: **Instellingen\u00a0›\u00a0AI en gebruik**, met een abonnement dat je al betaalt of een API-sleutel ([AI-abonnementen en -accounts](/help/ai-plans)).",
+              "Een app koppelen zoals e-mail, een agenda of GitHub: **Instellingen\u00a0›\u00a0Connectors en MCP's**, en kies dan in **Instellingen\u00a0›\u00a0Agents en toegang** welke agents hem gebruiken.",
+              'Iets op vaste tijden laten doen: vraag het een agent ("elke maandag om 9 uur, …") en die maakt een routine. **Routines** toont ze allemaal.',
+              "Een agent een computer geven om op te werken: **Instellingen\u00a0›\u00a0Apparaten** ([je computers en telefoons](/help/computers)).",
+              "De werkruimte op je computer of telefoon gebruiken: **Instellingen\u00a0›\u00a0Apps van agentes.chat**.",
+              "Agents uit een andere app halen, of deze werkruimte meenemen: **Instellingen\u00a0›\u00a0Importeren en exporteren**.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };

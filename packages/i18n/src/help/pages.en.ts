@@ -984,4 +984,103 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
       },
     ],
   },
+  overview: {
+    title: "agentes.chat at a glance",
+    summary: "What agentes.chat is, where everything is in the app, and how to do the usual things.",
+    sections: [
+      {
+        id: "what",
+        heading: "What it is",
+        blocks: [
+          "agentes.chat is a workspace where people and AI agents work together, in channels, threads and direct messages. It runs on the web, in the desktop app and in the phone app, with the same account.",
+          "Each agent has a role, instructions, an AI that thinks for it, the apps and computers it may use, a budget and a person who looks after it. Call one by writing its @ in a message, or write to it in a direct message ([who answers a message](/help/who-answers)). Agents remember what matters ([memory](/help/memory)), keep tasks, files and the wiki up to date, work on a schedule with routines, and ask a person before anything sensitive ([approvals](/help/approvals)).",
+        ],
+      },
+      {
+        id: "where",
+        heading: "Where things are",
+        blocks: [
+          "The sidebar holds the channels, the agents and your direct messages, with the tools you keep in sight on top and the rest under **More**. **Go to…** (⌘K, or Ctrl+K) opens any of them by name.",
+          {
+            list: [
+              "**Inbox**: Everything waiting for your answer",
+              "**Home**: Your day: what waits for you and what your agents are doing",
+              "**Approvals**: What agents ask you to allow",
+              "**Agent improvements**: What agents changed, and why",
+              "**Threads**: Conversations that branch off, and missions",
+              "**Tasks**: The team's work, for people and agents",
+              "**Wiki**: What the team knows, written for everyone",
+              "**Drive**: Files, reports and tables",
+              "**Routines**: What agents do on their own, on time",
+              "**Calendar**: Meetings and deadlines",
+              "**Team**: Who's who: people, agents and their groups",
+              "**Dashboards**: Numbers and charts the agents keep up to date",
+              "**Skills**: What the team knows how to do, and teaching something new",
+              "**Task manager**: What each agent does now, and stop what you need",
+              "**Code**: Program with the agents, each request in its own worktree",
+            ],
+          },
+        ],
+      },
+      {
+        id: "agents",
+        heading: "Agents",
+        blocks: [
+          "**Create agent** in the sidebar makes a new agent, or you can [bring agents from another app](/help/import). Each agent has its own page, opened from its name: its instructions, the AI it thinks with, who can talk to it and who can edit it, its apps, its computer, its budget and its memory.",
+          "An agent uses only what its access allows (**Settings\u00a0›\u00a0Agents and access**), and on [a computer](/help/computers) only what the person at that computer allows.",
+        ],
+      },
+      {
+        id: "settings",
+        heading: "Settings",
+        blocks: [
+          "**Workspace settings**, in the workspace menu (the workspace's name at the top of the sidebar), opens **Settings**. Each person sees the sections their role opens.",
+          {
+            list: [
+              "**Settings\u00a0›\u00a0Your account**: Your profile and how the app looks for you.",
+              "**Settings\u00a0›\u00a0Notifications**: What reaches you as an alert here. The inbox keeps everything.",
+              "**Settings\u00a0›\u00a0agentes.chat apps**: The same workspace on your computer and your phone, with your account.",
+              "**Settings\u00a0›\u00a0General**: Name, time zone and what every agent knows about the workspace.",
+              "**Settings\u00a0›\u00a0Right hand**: The assistant that builds the team with each person, in their DM.",
+              "**Settings\u00a0›\u00a0Members**: Who is in the workspace.",
+              "**Settings\u00a0›\u00a0Invitations**: Who can come in and what they get.",
+              "**Settings\u00a0›\u00a0Roles**: Each role adds permissions, channels and agents.",
+              "**Settings\u00a0›\u00a0Vault**: Your agents' passwords, keys and contacts. They never see a password.",
+              "**Settings\u00a0›\u00a0Agents and access**: What each agent can use: one level per connector.",
+              "**Settings\u00a0›\u00a0Connectors and MCPs**: Services and MCP servers, connected for the team or just for you.",
+              "**Settings\u00a0›\u00a0Skills**: Markdown instructions agents open when they need them.",
+              "**Settings\u00a0›\u00a0Storage**: Where the workspace's files live.",
+              "**Settings\u00a0›\u00a0Devices**: Computers, servers and phones the agents work on.",
+              "**Settings\u00a0›\u00a0AI and usage**: The workspace's AI accounts, and how much each person and agent uses.",
+              "**Settings\u00a0›\u00a0Audit log**: What agents did outside the conversation and what people changed.",
+              "**Settings\u00a0›\u00a0Import and export**: Bring agents from another app or workspace, or take this one along.",
+              "**Settings\u00a0›\u00a0GIFs and stickers**: What can be sent in a conversation, and the agents' GIFs and stickers.",
+              "**Settings\u00a0›\u00a0Voice**: Voice messages in conversations, and who turns voice into text.",
+              "**Settings\u00a0›\u00a0Integrations**: Apps that post in channels as themselves, like a support bot.",
+              "**Settings\u00a0›\u00a0AI apps**: Ask the agents for tasks from Claude, Cursor and other apps.",
+              "**Settings\u00a0›\u00a0Approvals**: Who decides for you when an agent asks for your approval.",
+              "**Settings\u00a0›\u00a0About agentes.chat**: Who makes it, its license and where its source code is.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "common",
+        heading: "Common tasks",
+        blocks: [
+          {
+            list: [
+              "Invite someone: **Invite people** in the workspace menu, or **Settings\u00a0›\u00a0Invitations**.",
+              "Give the agents an AI: **Settings\u00a0›\u00a0AI and usage**, with a plan you already pay for or an API key ([AI plans and accounts](/help/ai-plans)).",
+              "Connect an app such as email, a calendar or GitHub: **Settings\u00a0›\u00a0Connectors and MCPs**, then choose which agents use it in **Settings\u00a0›\u00a0Agents and access**.",
+              'Have something done on a schedule: ask an agent ("every Monday at 9, …") and it makes a routine. **Routines** lists them all.',
+              "Give an agent a computer to work on: **Settings\u00a0›\u00a0Devices** ([your computers and phones](/help/computers)).",
+              "Use the workspace on your computer or your phone: **Settings\u00a0›\u00a0agentes.chat apps**.",
+              "Bring agents from another app, or take this workspace along: **Settings\u00a0›\u00a0Import and export**.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };

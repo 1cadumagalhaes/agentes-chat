@@ -20,7 +20,7 @@ import type { ToolDefinition } from "./types";
  *   or a teammate's answer to its question woke while that is all it read, the routine's own actions (`onOwnJob`,
  *   ADR 0053 addendum 2026-11-13).
  * - `unattended` an integration app's message started (`fromApp`, ADR 0252): as one a routine's reading feeds, and
- *   besides the web (`PUBLIC_READS`) every read, internal change and word elsewhere asks a person.
+ *   besides the web (`PUBLIC_READS`) and the help pages every read, internal change and word elsewhere asks a person.
  * - `routine`: nothing that speaks for someone (reactions, GIFs and stickers, questions, reminders,
  *   routines, events, channels, secrets, permissions). It may come back to its own work (`follow_up`, `ROUTINE_RESUME`):
  *   blocked now, it resumes by itself where it reports, in a run that keeps its bounds. It reports through `hand_off`, whose message may carry a GIF
@@ -162,6 +162,9 @@ const ROUTINE_REACH = new Set(["post_message", "send_dm", "ask_agent", "tell_age
  */
 const PUBLIC_READS = new Set(["web_search", "web_fetch", "image_search"]);
 
+/** What an app's run reads unasked: the web, and the help pages, which are public and fetch nothing. */
+const APP_READS = new Set([...PUBLIC_READS, "product_help"]);
+
 /** Speaks in the run's own conversation, by name. */
 const HERE = new Set([
   "react",
@@ -217,6 +220,8 @@ const READS = new Set([
   "web_search",
   "web_fetch",
   "image_search",
+  // No scope (the help pages are public), so its name says it reads.
+  "product_help",
   "list_dashboards",
   "team_status",
   "phone_screenshot",
@@ -461,7 +466,7 @@ export function toolPolicy(
   // workspace's data, an internal change and a word to another conversation or agent ask a person first, so an
   // injected request can't carry the workspace out through the reply.
   if (fromApp(authority)) {
-    if (what.kind === "read" && !PUBLIC_READS.has(tool.name)) return APPROVE;
+    if (what.kind === "read" && !APP_READS.has(tool.name)) return APPROVE;
     if (what.kind === "internal" || (what.kind === "elsewhere" && ROUTINE_REACH.has(tool.name))) return APPROVE;
   }
   // What a routine read feeds a run its report or work woke (`fedByRoutine`): that run keeps the routine's
