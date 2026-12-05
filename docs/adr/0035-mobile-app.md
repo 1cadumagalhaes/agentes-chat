@@ -273,16 +273,22 @@ swipe to the right, anywhere on the screen, and the mark's tap plays the same mo
 gesture, so it carries nothing else around it (`features/you-sky`).
 
 - **The move.** The pull brings the workspace's sky in from the left edge, one to one with the finger, and resists past
-  124 points. Chats gives way a little less than the finger moves. The bar's mark forms inside the sky, cell by cell
+  124 points. It is already 60% as thick as the full sky at its first point, so it reads as sky, not a haze over the
+  list. Chats gives way a little less than the finger moves. The bar's mark forms inside the sky, cell by cell
   and in the agent engine's own order (`drawAgent`'s `progress`): the workspace's logo, with your photo in its ring on
   the corner, or your photo alone in a personal workspace. At 108 points it is whole and opens its eyes (a light tap;
   Android's segment tick). Under 84 it comes apart again. Letting go armed, or with a flick that would have crossed the
-  line, sweeps the sky over the screen and pushes You. Let go short, the sky springs back with the finger's speed.
+  line, sweeps the sky over the screen in 220 ms and pushes You 40% of the way, so You's screen mounts while the sky
+  finishes covering Chats. Let go short, the sky springs back with the finger's speed.
 - **One sky across the push.** One shader (`features/you-sky/shader.ts`) draws on the workspace sky's own field and
   palette, in the window's 4-point cells. You is pushed with a crossfade (`?sky=1`, dropped once it is up, so going
-  back slides). It starts under the same sky that covered Chats (`YouSkyCover`); once its push has ended, that sky
-  lifts into You's band, cell for cell, on the band's own clock, then fades over it. The faces under the forming mark
+  back slides). It starts under the same sky that covered Chats (`YouSkyCover`); once the 160 ms crossfade is over
+  (timed from You's mount, since the stack reports the push's end late), that sky lifts into You's band in 320 ms,
+  cell for cell, on the band's own clock, then fades over it. The faces under the forming mark
   are real views: the shader leaves a cell clear once it has arrived. A cell still to come is opaque sky.
+- **Ready before the first touch.** The sky's views mount half a second after Chats comes to the front, or on a
+  first touch before that, so the first pull draws from its first frame. At rest the layer has opacity 0 and costs
+  the list nothing while it scrolls.
 - **Gestures it yields to.** The pan needs 20 points to the right. Eight points up, down or to the left first fails
   it, so the list scrolls and the rows keep their left swipe (24). The horizontal strips are native scroll
   views and take their own drags. On Android it never starts in the 32 points at the left edge, where the system's

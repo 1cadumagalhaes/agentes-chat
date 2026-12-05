@@ -15,6 +15,7 @@ import { AppState, Platform, StyleSheet, View } from "react-native";
 import { GestureDetector, type PanGestureConfig, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   type SharedValue,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -51,7 +52,9 @@ import {
   PAST_EDGE,
   POP,
   PUSH_GRACE_MS,
+  pushDue,
   REST_AFTER_MS,
+  SKY_READY_MS,
   START,
   SWEEP,
   SWIPE_TO_YOU,
@@ -101,7 +104,8 @@ interface Box {
  * horizontal strips (pins, widgets) are native scroll views that take their own drags first, and on Android it never
  * starts at the left edge, the system's back. Everything that moves is a shared value read on the UI thread (the
  * shader's uniforms, the faces' and the screen's transforms); the JS thread hears only the line being crossed (a tap),
- * the release that opens (the push) and the first touch (the sky's views mount then, not with the screen).
+ * the sweep reaching `PUSH_AT` (the push, so You mounts while the sky still covers) and a first touch that comes before
+ * the sky's views have mounted (they mount `SKY_READY_MS` after Chats is in front, so the first pull has them at once).
  *
  * Nothing stays over the screen: a push that doesn't happen takes the sky back (`PUSH_GRACE_MS`), and leaving the
  * screen (You pushed, another tab, a sheet) or the app going to the background puts it back to rest.
@@ -111,7 +115,7 @@ function SwipeHost({ children }: { children: ReactNode }) {
   const focused = useIsFocused();
   const host = useRef<ComponentRef<typeof View>>(null);
   const [box, setBox] = useState<Box>({ x: 0, y: 0, width: 0, height: 0 });
-  // The sky's views, mounted on the first touch (or the bar's tap) and kept while the screen is mounted.
+  // The sky's views: mounted a moment after Chats is in front (sooner on a first touch or the bar's tap), then kept.
   const [drawn, setDrawn] = useState(false);
   const reach = useSharedValue(0);
   const armed = useSharedValue(false);
@@ -152,7 +156,7 @@ function SwipeHost({ children }: { children: ReactNode }) {
     eyes.value = 0;
   }, [opening, armed, sweep, reach, pop, eyes]);
 
-  // The sky covers the screen: push You. If Chats is still in front a while later, the push didn't happen.
+  // The sweep is on its way (`PUSH_AT`): push You. If Chats is still in front a while later, the push didn't happen.
   const go = useCallback(() => {
     router.push(youSkyHref as never);
     clearTimeout(grace.current);
@@ -169,12 +173,9 @@ function SwipeHost({ children }: { children: ReactNode }) {
     fromReach.value = 0;
     fromArmed.value = false;
     reach.value = 0;
-    sweep.value = withSpring(1, SWEEP, (finished) => {
-      "worklet";
-      if (finished) scheduleOnRN(go);
-    });
+    sweep.value = withSpring(1, SWEEP);
     return true;
-  }, [opening, fromReach, fromArmed, reach, sweep, go]);
+  }, [opening, fromReach, fromArmed, reach, sweep]);
 
   // One config for the screen's life (as `SwipeReply`): a new one would send the settings and callbacks over again.
   const config = useMemo((): PanGestureConfig => {
@@ -189,10 +190,7 @@ function SwipeHost({ children }: { children: ReactNode }) {
       pop.value = 0;
       sweep.value = 0;
       const velocity = Math.max(0, vx) / Math.max(1, full - from);
-      sweep.value = withSpring(1, { ...SWEEP, velocity }, (finished) => {
-        "worklet";
-        if (finished) scheduleOnRN(go);
-      });
+      sweep.value = withSpring(1, { ...SWEEP, velocity });
     };
     const back = (vx: number) => {
       "worklet";
@@ -288,6 +286,14 @@ function SwipeHost({ children }: { children: ReactNode }) {
     closingRows,
   ]);
   const pan = usePanGesture(config);
+  // Far enough into the sweep (the release's or the bar's), You is pushed once: its screen mounts under the rest of it.
+  useAnimatedReaction(
+    () => pushDue(opening.value, sweep.value),
+    (due, was) => {
+      if (due && !was) scheduleOnRN(go);
+    },
+    [go],
+  );
 
   // Back in front: at rest at once. Gone (You pushed, another tab, a sheet): back to rest once out of sight.
   useEffect(() => {
@@ -305,6 +311,11 @@ function SwipeHost({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [rest]);
   useEffect(() => () => clearTimeout(grace.current), []);
+  useEffect(() => {
+    if (drawn || !focused) return;
+    const timer = setTimeout(() => setDrawn(true), SKY_READY_MS);
+    return () => clearTimeout(timer);
+  }, [drawn, focused]);
   // The bar's mark plays the open while Chats is in front (`playYouSky`); reduced motion keeps the plain push.
   useEffect(() => {
     if (!focused || reducedMotion) return;

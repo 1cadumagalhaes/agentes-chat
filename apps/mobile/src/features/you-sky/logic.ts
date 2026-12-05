@@ -5,8 +5,9 @@
  * its corner, or your photo alone in a personal workspace) forms inside it cell by cell, in the order the agent engine
  * forms a body (`drawAgent`'s `progress`). Past `COMMIT` the mark is whole and opens its eyes, with one tap; back under
  * `UNARM` it comes apart again. Letting go armed, or with a flick, sweeps the sky over the whole screen and pushes
- * You, whose own sky starts as that same cover and lifts into its band (`YouSkyCover`): two equal skies cross, so the
- * push has no seam. Let go short, the sky springs back.
+ * You on the way (`PUSH_AT`), whose own sky starts as that same cover and lifts into its band as soon as the push's
+ * crossfade is over (`YouSkyCover`): two equal skies cross, so the push has no seam. Let go short, the sky springs
+ * back.
  */
 import { BODY_CUT, BODY_RADIUS } from "@agenteschat/ui/agent/engine";
 import { rubberband } from "../chat/pull";
@@ -64,7 +65,14 @@ export const EYES_AT = 0.92;
 export const SPARK = "#eef7ff";
 
 /** The open's sweep over the screen: a spring seeded with the release's speed that stops at the far edge. */
-export const SWEEP = { duration: 300, dampingRatio: 1, overshootClamping: true } as const;
+export const SWEEP = { duration: 220, dampingRatio: 1, overshootClamping: true } as const;
+/**
+ * How far into the sweep You is pushed: its screen mounts on the JS thread while the sky finishes covering Chats on the
+ * UI thread, so the crossfade starts about when the cover is whole instead of after it.
+ */
+export const PUSH_AT = 0.4;
+/** How thick the sky is as it first comes in (a share of the full sky): already sky, not a haze over the list. */
+export const FIRST_DENS = 0.6;
 /** The share of the sweep the mark takes to go back into the sky (it closes its eyes first). */
 export const MELT = 0.6;
 /** The mark's swell as its eyes open: 5% up and back with a touch of give. */
@@ -73,12 +81,17 @@ export const POP = 0.05;
 export const EYES_OPEN_MS = 140;
 export const EYES_SHUT = 0.12;
 /** The push's crossfade (iOS; Android plays its own fade). */
-export const PUSH_FADE_MS = 220;
-/** The cover on You lifting into its band once the push has ended, then its fade over what it drew. */
-export const LIFT_MS = 420;
-export const COVER_FADE_MS = 180;
+export const PUSH_FADE_MS = 160;
+/** The cover on You lifting into its band once the push's crossfade is over, then its fade over what it drew. */
+export const LIFT_MS = 320;
+export const COVER_FADE_MS = 120;
 /** The longest the cover on You stays for any reason: past it, it goes, whatever happened. */
 export const COVER_MAX_MS = 2000;
+/**
+ * How long after Chats comes to the front its sky's views mount (sooner on a first touch): the first pull draws from
+ * its first frame instead of waiting for the canvas, and the screen's own first frames aren't shared with it.
+ */
+export const SKY_READY_MS = 500;
 /** After Chats leaves, how long its sky waits before going back to rest (out of sight under You by then). */
 export const REST_AFTER_MS = 600;
 /** A push asked for that never happened (Chats still in front this long after): the sky goes back. */
@@ -120,6 +133,18 @@ export function armedAt(tx: number, was: boolean): boolean {
 export function opensOn(tx: number, vx: number, armed: boolean): boolean {
   "worklet";
   return armed || Math.max(0, tx) + Math.max(0, vx) * FLICK_S >= COMMIT;
+}
+
+/** Whether the open has swept far enough to push You (once: the caller acts on the change to true). */
+export function pushDue(opening: boolean, sweep: number): boolean {
+  "worklet";
+  return opening && sweep >= PUSH_AT;
+}
+
+/** How thick the sky is at a pull's progress `p`: `FIRST_DENS` as it comes in, full at the line. */
+export function pullDens(p: number): number {
+  "worklet";
+  return FIRST_DENS + (1 - FIRST_DENS) * clamp01(p);
 }
 
 /** How far along the pull is, 0 at rest to 1 at the line. */
@@ -210,7 +235,7 @@ export function bandState(
     const p = pullProgress(reach);
     return {
       reach,
-      dens: 0.3 + 0.7 * p,
+      dens: pullDens(p),
       clearing: p,
       logoP: logoForming(p, armed),
       photoP: photoForming(p, armed),
@@ -223,7 +248,7 @@ export function bandState(
   const k = clamp01(sweep);
   const had = fromReach > HAD_MARK;
   const melt = had ? 1 - clamp01(k / MELT) : 0;
-  const dens0 = 0.3 + 0.7 * p0;
+  const dens0 = pullDens(p0);
   const logo0 = logoForming(p0, fromArmed);
   return {
     reach: fromReach + (full - fromReach) * k,

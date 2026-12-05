@@ -7,7 +7,7 @@ import { drawingFps, useDrawingClock } from "@/sky/clock";
 import { useWorkspaceTones } from "@/sky/Sky";
 import { motion, useTheme } from "@/ui/theme";
 import { useTransitionDone } from "@/ui/transition";
-import { COVER_FADE_MS, COVER_MAX_MS, isFromSky, LIFT_MS, PAST_EDGE, SWIPE_TO_YOU } from "./logic";
+import { COVER_FADE_MS, COVER_MAX_MS, isFromSky, LIFT_MS, PAST_EDGE, PUSH_FADE_MS, SWIPE_TO_YOU } from "./logic";
 import { SkyCanvas, type SkyUniforms, skyBase, youSkyEffect } from "./SkyCanvas";
 
 const LIFT = { duration: LIFT_MS, easing: motion.easeInOut };
@@ -15,9 +15,10 @@ const FADE = { duration: COVER_FADE_MS, easing: motion.easeOut };
 
 /**
  * The You screen opened by the swipe's sky (ADR 0035, addendum of 2026-12-05) starts under the very sky that covered
- * Chats (the push between them a crossfade of two equal skies), and once the push has ended that sky lifts into You's
- * own band, cell for cell, then fades over what it drew: nothing changes as it goes. `band`: where You's band ends
- * (from the page's top); `room`: how far its box reaches above the page (`PULL_ROOM`).
+ * Chats (the push between them a crossfade of two equal skies), and once that crossfade is over (`PUSH_FADE_MS` after
+ * the page mounts, or the stack's end of the push if it comes first) that sky lifts into You's own band, cell for cell,
+ * then fades over what it drew: nothing changes as it goes. `band`: where You's band ends (from the page's top);
+ * `room`: how far its box reaches above the page (`PULL_ROOM`).
  *
  * Only when the route says so (`isFromSky`, read once: the stack drops it once the page is up), never with reduced
  * motion (You just fades in) or the switch off. It never stays: it goes when the lift ends, when the page leaves the
@@ -33,7 +34,8 @@ export function YouSkyCover({ band, room }: { band: number; room: number }) {
 function Cover({ band, room }: { band: number; room: number }) {
   const { colors } = useTheme();
   const focused = useIsFocused();
-  const done = useTransitionDone();
+  const ended = useTransitionDone();
+  const [crossed, setCrossed] = useState(false);
   const sky = useWorkspaceTones();
   const screen = useWindowDimensions();
   const ref = useRef<ComponentRef<typeof View>>(null);
@@ -58,9 +60,15 @@ function Cover({ band, room }: { band: number; room: number }) {
   useEffect(() => {
     if (!focused) setGone(true);
   }, [focused]);
-  // The push has ended: the sky lifts into the band, then the cover fades over the band it became.
+  // The stack tells the push's end a beat after it is seen: the lift goes by the crossfade's own length instead.
   useEffect(() => {
-    if (!done) return;
+    const timer = setTimeout(() => setCrossed(true), PUSH_FADE_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const lift = ended || crossed;
+  // The crossfade is over: the sky lifts into the band, then the cover fades over the band it became.
+  useEffect(() => {
+    if (!lift) return;
     morph.value = withTiming(1, LIFT, (lifted) => {
       "worklet";
       if (!lifted) return;
@@ -69,7 +77,7 @@ function Cover({ band, room }: { band: number; room: number }) {
         if (faded) scheduleOnRN(setGone, true);
       });
     });
-  }, [done, morph, fade]);
+  }, [lift, morph, fade]);
 
   const onLayout = useCallback(() => {
     ref.current?.measureInWindow((x, y, width, height) => {

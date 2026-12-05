@@ -13,9 +13,11 @@ import {
   cellArrival,
   contentShift,
   EYES_AT,
+  FIRST_DENS,
   formNoise,
   HAD_MARK,
   isFromSky,
+  LIFT_MS,
   LOGO_CELLS,
   logoForming,
   MARK_BEHIND,
@@ -29,11 +31,14 @@ import {
   PAST_EDGE,
   PHOTO_CELLS,
   PHOTO_SEED,
+  PUSH_AT,
   PUSH_FADE_MS,
   photoForming,
   pullProgress,
+  pushDue,
   REACH,
   START,
+  SWEEP,
   UNARM,
   YOU_SKY_PARAM,
   YOU_SKY_PUSH,
@@ -185,7 +190,9 @@ describe("what the sky draws, frame by frame", () => {
     expect(bandState(0, false, false, 0, 0, false, FULL, false)).toMatchObject({ opacity: 0, markOn: 0 });
     const half = bandState(COMMIT / 2, false, false, 0, 0, false, FULL, false);
     expect(half.reach).toBe(COMMIT / 2);
-    expect(half.dens).toBeCloseTo(0.65);
+    expect(half.dens).toBeCloseTo(FIRST_DENS + (1 - FIRST_DENS) / 2);
+    // Already sky from its first point, not a haze over the list.
+    expect(bandState(1, false, false, 0, 0, false, FULL, false).dens).toBeGreaterThanOrEqual(FIRST_DENS);
     expect(half.clearing).toBe(0.5);
     expect(half.logoP).toBeCloseTo(0.5 * EYES_AT);
     expect(half.photoP).toBeCloseTo(0.375 * 0.97);
@@ -269,6 +276,24 @@ describe("what the sky draws, frame by frame", () => {
 });
 
 describe("one sky across the push to You", () => {
+  test("the open is short: You is pushed on the way, and its sky lifts as soon as the crossfade is over", () => {
+    expect(pushDue(false, 1)).toBe(false);
+    expect(pushDue(true, PUSH_AT - 0.01)).toBe(false);
+    expect(pushDue(true, PUSH_AT)).toBe(true);
+    expect(PUSH_AT).toBeLessThan(0.5);
+    // Release to You's band in place, at most: the push comes before the sweep ends; the cover's fade is over its band.
+    expect(SWEEP.duration + PUSH_FADE_MS + LIFT_MS).toBeLessThanOrEqual(700);
+    const host = read("src/features/you-sky/SwipeToYou.tsx");
+    expect(host).toContain("() => pushDue(opening.value, sweep.value),");
+    expect(host).toContain("if (due && !was) scheduleOnRN(go);");
+    expect(host).not.toContain("if (finished) scheduleOnRN(go);");
+    // The sky's views are there before the first pull, not mounted by it.
+    expect(host).toContain("const timer = setTimeout(() => setDrawn(true), SKY_READY_MS);");
+    const cover = read("src/features/you-sky/YouSkyCover.tsx");
+    expect(cover).toContain("const timer = setTimeout(() => setCrossed(true), PUSH_FADE_MS);");
+    expect(cover).toContain("const lift = ended || crossed;");
+  });
+
   test("the You screen is pushed with a crossfade it drops once it is up, so going back slides", () => {
     expect(youSkyHref).toBe(`/me?${YOU_SKY_PARAM}=1`);
     expect(isFromSky({ [YOU_SKY_PARAM]: "1" })).toBe(true);
