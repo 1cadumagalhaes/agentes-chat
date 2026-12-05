@@ -7,6 +7,7 @@ import {
   blockedText,
   handedLine,
   handedRows,
+  nextUpdateLine,
   workIsOver,
   workLine,
   workPlanProgress,
@@ -15,7 +16,6 @@ import {
 import { can } from "@agenteschat/client/lib/permissions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import type { TFunction } from "i18next";
 import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Alert, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
@@ -76,14 +76,6 @@ function useLine(work: WorkView, inUpdatesThread = false) {
 /** The work's thread, where its updates are, on the question it waits on. */
 const threadHref = (work: WorkView) =>
   chatHref(work.channelId, work.threadId ?? work.anchorMessageId, work.question?.messageId);
-
-/** When the agent's own work says more ("Próximo update em ~5 min"), from its promised time; null when none. */
-function nextUpdate(t: TFunction, work: WorkView): string | null {
-  if (!work.nextUpdateAt) return null;
-  const left = Date.parse(work.nextUpdateAt) - Date.now();
-  const words = left > 60_000 ? t("work.line.next", { minutes: Math.round(left / 60_000) }) : t("work.line.nextSoon");
-  return words.charAt(0).toLocaleUpperCase() + words.slice(1);
-}
 
 /** At most this many actions under the line: one row at the default text size, never a ragged second one. */
 const MAX_ACTIONS = 3;
@@ -232,7 +224,7 @@ function Line({
     const title = h ? t("mobile.chat.handedTo", { name: g.name, context: g.context }) : t("mobile.chat.inBackground");
     // The agent's own work: what it last said (or asks), and when it says more.
     const detail = h ? null : (view.question?.text ?? view.update);
-    const next = h || !working ? null : nextUpdate(t, work);
+    const next = h || !working ? null : nextUpdateLine(t, work);
     const frame = [styles.handed, card.style];
     return (
       <View style={cardTop}>

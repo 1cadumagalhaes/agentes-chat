@@ -6,6 +6,7 @@ import { heldBack } from "@agenteschat/client/lib/issues";
 import {
   handedLine,
   handedRows,
+  nextUpdateLine,
   workLine,
   workPlanProgress,
   workWaitsOnPerson,
@@ -22,6 +23,7 @@ import { useChannelActions } from "@/components/channel-actions";
 import { useNow } from "@/components/missions/MissionBits";
 import { useOrg } from "@/components/org-context";
 import { colorOf } from "@/components/Sky";
+import { StopTaskButton } from "@/components/tasks/TaskBits";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
 
@@ -59,7 +61,7 @@ function useWorkLine(work: WorkView, inUpdatesThread = false) {
     inUpdatesThread,
   };
   const view = workLine(t, work, context);
-  return { view, handed: () => handedLine(t, work, context), agent, stop, t };
+  return { view, handed: () => handedLine(t, work, context), agent, stop, t, now };
 }
 
 /** The delegate in the hand-off's words: its face, then its name in ink (an `.ac-who`, as "helping Ada" draws it). */
@@ -215,51 +217,97 @@ export function MessageWorkLine({
   return <AnchorLine work={work} threaded={Boolean(threaded)} inThread={Boolean(inThread)} />;
 }
 
+/**
+ * The agent's own long work under its "Vou cuidar disso", as the phone draws it: the conversation's card (the hairline
+ * and the cut corner, as the reply's tools) with the agent's face (in its aura while it works), "Em segundo plano" on
+ * its top with the stop square at that line's end, its state as a badge with its facts and its ways in ("Trabalhando
+ * 2 min  Tarefa #5") under it; under a hairline, what it asks or its last update, and when it says more. Its slot is
+ * the body's width, which a narrow card reads.
+ */
 function AnchorLine({ work, threaded, inThread }: { work: WorkView; threaded: boolean; inThread: boolean }) {
   const { org } = useOrg();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const actions = useChannelActions();
-  const { view, stop, t } = useWorkLine(work, inThread);
+  const { view, handed, agent, stop, t, now } = useWorkLine(work, inThread);
+  const state = handed();
+  const working = state.tone === "working";
+  const color = agent ? colorOf(agent) : undefined;
+  const next = working ? nextUpdateLine(t, work, now, i18n.language) : null;
+  const question = view.question?.text ?? null;
+  const ways = [
+    view.threadId && (!threaded || workWaitsOnPerson(work)) && actions?.openThread && (
+      <WorkLineAction
+        key="thread"
+        onClick={() => actions.openThread?.(view.threadId as string, view.question?.messageId ?? undefined)}
+      >
+        {t("work.openThread")}
+      </WorkLineAction>
+    ),
+    view.task && (
+      <WorkLineAction
+        key="task"
+        onClick={() =>
+          void navigate({
+            to: "/org/$orgId/issues/$number",
+            params: { orgId: org.id, number: String(view.task?.number) },
+          })
+        }
+      >
+        {view.task.label}
+      </WorkLineAction>
+    ),
+    view.result && (
+      <WorkLineAction key="result" onClick={() => actions?.jumpTo?.(view.result?.messageId as string)}>
+        {view.result.label}
+      </WorkLineAction>
+    ),
+  ].filter(Boolean);
+  const facts = [state.why, ...state.facts].filter(Boolean).join(" · ");
   return (
-    <WorkLine
-      tone={view.tone}
-      text={view.text}
-      update={view.update}
-      question={view.question?.text}
-      actions={
-        <>
-          {view.threadId && (!threaded || workWaitsOnPerson(work)) && actions?.openThread && (
-            <WorkLineAction
-              onClick={() => actions.openThread?.(view.threadId as string, view.question?.messageId ?? undefined)}
-            >
-              {t("work.openThread")}
-            </WorkLineAction>
-          )}
-          {view.task && (
-            <WorkLineAction
-              onClick={() =>
-                void navigate({
-                  to: "/org/$orgId/issues/$number",
-                  params: { orgId: org.id, number: String(view.task?.number) },
-                })
-              }
-            >
-              {view.task.label}
-            </WorkLineAction>
-          )}
-          {view.result && (
-            <WorkLineAction onClick={() => actions?.jumpTo?.(view.result?.messageId as string)}>
-              {view.result.label}
-            </WorkLineAction>
-          )}
+    <div className="work-slot">
+      <div
+        className="work-card"
+        data-tone={state.tone}
+        role="status"
+        style={color ? ({ "--work-tone": agentGradient(color)[1] } as CSSProperties) : undefined}
+      >
+        <div className="work-card__row">
+          <span className="work-card__face">
+            <AgentAvatar agentId={work.agentId} name={agent?.name ?? ""} running={working} />
+          </span>
+          <p className="work-card__title ac-captop">{t("work.working")}</p>
+          <p className="work-card__state">
+            <span className="work-card__badge">{upperFirst(state.state, i18n.language)}</span>
+            {facts && <span className="work-card__facts">{facts}</span>}
+            {ways.length > 0 && <span className="work-card__ways">{ways}</span>}
+          </p>
           {view.stop && (
-            <WorkLineAction danger disabled={stop.isPending} onClick={() => stop.mutate(view.stop?.runId as string)}>
-              {t("work.stop")}
-            </WorkLineAction>
+            <span className="work-card__end ac-captail ac-captop">
+              <StopTaskButton
+                compact
+                label={t("work.stop")}
+                title={work.title}
+                stopping={stop.isPending}
+                onClick={() => stop.mutate(view.stop?.runId as string)}
+              />
+            </span>
           )}
-        </>
-      }
-    />
+        </div>
+        {(question || view.update || next) && (
+          <div className="work-card__detail">
+            {question ? (
+              <p className="work-card__question" title={question}>
+                {question}
+              </p>
+            ) : view.update ? (
+              <p className="work-card__update">{view.update}</p>
+            ) : null}
+            {next && <p className="work-card__next">{next}</p>}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
