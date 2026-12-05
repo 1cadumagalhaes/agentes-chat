@@ -399,11 +399,16 @@ describe("an agent's pictures in a conversation", () => {
   });
 
   test("a model's own limits: one picture a call, and no more pictures to start from than it takes", async () => {
-    await createCredential(f.db, f.keyWrapper, f.owner.id, f.org.id, {
-      provider: "openrouter",
-      label: "router",
-      apiKey: "or-test-key-12345678",
-    });
+    // OpenRouter's key check answers without the network: it accepts the key.
+    const keyCheck = (async () => new Response("{}")) as unknown as typeof fetch;
+    await createCredential(
+      f.db,
+      f.keyWrapper,
+      f.owner.id,
+      f.org.id,
+      { provider: "openrouter", label: "router", apiKey: "or-test-key-12345678" },
+      { fetch: keyCheck },
+    );
     const model = "openrouter:google/gemini-2.5-flash-image";
     const made = await generateInChat(deps, ctx(), { prompt: "four foxes", count: 4, model });
     expect(made.files).toHaveLength(4);
