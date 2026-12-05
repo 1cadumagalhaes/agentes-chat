@@ -1550,7 +1550,7 @@ html:not([data-pointer]) .ac-msg--grouped:focus-within .ac-msg__gutter--aside > 
   margin-top: var(--msg-part-gap);
 }
 /* A card stands apart from the words above it. */
-.ac-msg.ac-msg .ac-msg__body > :is(.ac-msg__text, .ac-msg-media) ~ :is(.rq, .mi-card, .iw-card, .brw-ac) {
+.ac-msg.ac-msg .ac-msg__body > :is(.ac-msg__text, .ac-msg-media) ~ :is(.rq, .mi-card, .iw-card, .brw-ac, .work-slot) {
   margin-top: var(--msg-card-gap);
 }
 /* The name stays on its words, and a line's caption on its bubble. */
