@@ -235,6 +235,17 @@ const UNAVAILABLE: CallOutcome = { ok: false, problem: { code: "unavailable", st
 /** Problems that say the service refused who we are: the notice is in the danger tone. */
 const REFUSALS: readonly ProblemCode[] = ["key_refused", "account_refused", "forbidden"];
 
+/** The app's notices go by keys of their own: a view's nodes are keyed by their path from `root`. */
+const NOTICE_KEY = "notice:";
+
+/**
+ * The app's notice of a failed call (ADR 0276 §4.3), which `withNotices` puts before a page's own parts. It stands
+ * above the view, not in it: whatever counts a page's parts (its whole-page `Empty`) leaves it out.
+ */
+export function isAppNotice(node: RNode): node is RNotice {
+  return node.type === "Notice" && node.key.startsWith(NOTICE_KEY);
+}
+
 const splitCall = (from: string) => {
   const [connection = "", call = ""] = from.split(".", 2);
   return { connection, call };
@@ -831,7 +842,7 @@ export class AtoController {
       .slice(0, 2)
       .map(([pair, f]) => ({
         type: "Notice",
-        key: `notice:${pair}`,
+        key: `${NOTICE_KEY}${pair}`,
         tone: REFUSALS.includes(f.code) ? "danger" : "warning",
         title: null,
         text: this.problemWords(f.connection, failing.get(pair) ?? f.call, f.problem),

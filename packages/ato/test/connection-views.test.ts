@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { type Bundle, readPackage } from "../src/bundle";
 import type { CallInput, CallOutcome } from "../src/connections";
 import type { RButton, RFrame, RNode, RPage } from "../src/nodes";
-import { AtoController, type AtoHost, type ConfirmRequest } from "../src/runtime";
+import { AtoController, type AtoHost, type ConfirmRequest, isAppNotice } from "../src/runtime";
 import { files, MANIFEST, SCHEMA, settle, view } from "./helpers";
 
 /**
@@ -487,6 +487,28 @@ describe("call queries in the runtime", () => {
     expect(notices(c).map((n) => [n.key, n.tone])).toEqual([
       ["notice:svc:forbidden", "danger"],
       ["notice:svc:rate_limited", "warning"],
+    ]);
+  });
+
+  test("the app's notices are told apart from the view's own, so a page's parts can leave them out", async () => {
+    const h = callHost();
+    const bundle = ok(
+      pkg(
+        page([
+          { type: "Notice", text: "Runs start again at midnight." },
+          { type: "Empty", title: "Connect the service", visible: "=problem('a', 'key_missing')" },
+        ]),
+        { data: { a: { from: "svc.repos" }, b: { from: "other.me" } } },
+      ),
+    );
+    const c = new AtoController(bundle, h.host, { view: "home" });
+    await settle();
+    await h.answer((i) => (i.call === "repos" ? failed("key_missing") : failed("unavailable", 503)));
+    // The view handles the first service not being connected; the other one not answering is the app's to say.
+    expect(children(c).map((n) => [n.type, isAppNotice(n)])).toEqual([
+      ["Notice", true],
+      ["Notice", false],
+      ["Empty", false],
     ]);
   });
 

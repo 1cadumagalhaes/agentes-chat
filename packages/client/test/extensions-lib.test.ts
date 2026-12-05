@@ -418,4 +418,20 @@ describe("an Empty's room", () => {
     expect(pageEmptyKey(on(page([empty("e")]), "sheet"))).toBeNull();
     expect(pageEmptyKey(on(empty("e") as unknown as RNode, "dialog"))).toBeNull();
   });
+  test("the app's notices of a failed call stand above the page: its only part is still the whole page's", () => {
+    // Keyed as the runtime keys the notices it puts first in a page (ADR 0276 §4.3); a view's own go by their path.
+    const notice = (key: string) => ({
+      type: "Notice",
+      key,
+      tone: "warning",
+      title: null,
+      text: "It isn't answering.",
+    });
+    const failing = [notice("notice:svc:unavailable"), notice("notice:other:forbidden")];
+    expect(pageEmptyKey(on(page([...failing, empty("e")])))).toBe("e");
+    // A notice the view draws itself is one of its parts.
+    expect(pageEmptyKey(on(page([notice("root.children[0]"), empty("e")])))).toBeNull();
+    expect(pageEmptyKey(on(page([...failing, empty("e"), { type: "Text", key: "t" }])))).toBeNull();
+    expect(pageEmptyKey(on(page(failing)))).toBeNull();
+  });
 });

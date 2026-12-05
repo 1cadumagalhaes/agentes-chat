@@ -6,7 +6,14 @@ import {
   type ViewParams,
   videoAddressKind,
 } from "@agenteschat/ato";
-import type { ConfirmRequest, RChart, REmbed, RFrame, RVideo } from "@agenteschat/ato/runtime";
+import {
+  type ConfirmRequest,
+  isAppNotice,
+  type RChart,
+  type REmbed,
+  type RFrame,
+  type RVideo,
+} from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import type { WidgetSpec } from "../dashboards/types";
 import type { ExtensionLevel, ExtensionSummary, ExtensionTableInfo } from "../extensions/types";
@@ -51,13 +58,16 @@ export const chartIsEmpty = (node: Pick<RChart, "points">): boolean => node.poin
 /**
  * The `Empty` that is a whole page (ADR 0275 §8): a page's root, or its only part. It alone draws the large, centered
  * state; any other (in a section, a column, a tab, a list's `empty`, or a sheet's or a dialog's body) is one quiet line
- * on its container's text edge. Decided by where it sits, so no author has to say it.
+ * on its container's text edge. Decided by where it sits, so no author has to say it. The app's notices of a failed
+ * call stand above the view, not in it (ADR 0276 §4.3): a page whose only part is the state it shows while a service
+ * isn't connected keeps it whole however many of its other services fail.
  */
 export function pageEmptyKey(frame: Pick<RFrame, "presentation" | "root">): string | null {
   const root = frame.root;
   if (frame.presentation !== "page" || !root) return null;
   if (root.type === "Empty") return root.key;
-  const only = root.type === "Page" && root.children.length === 1 ? root.children[0] : undefined;
+  const parts = root.type === "Page" ? root.children.filter((child) => !isAppNotice(child)) : [];
+  const only = parts.length === 1 ? parts[0] : undefined;
   return only?.type === "Empty" ? only.key : null;
 }
 

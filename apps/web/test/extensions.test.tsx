@@ -573,6 +573,12 @@ describe("a screen that reads an outside service (ADR 0276)", () => {
       "Service ainda não está conectado. Quem gerencia credenciais adiciona a chave nas configurações da extensão.",
     );
     expect(main.textContent).toContain("Connect Other first");
+    // The state it shows is still the whole page's, under the app's notice: the notice isn't one of the page's parts.
+    const drawn = [...document.querySelectorAll<HTMLElement>(".ext-notice, .ac-empty--page, .ext-empty")];
+    expect(drawn.map((el) => [el.className.includes("ext-notice") ? "notice" : el.className, el.textContent])).toEqual([
+      ["notice", expect.stringContaining("Service ainda não está conectado")],
+      [expect.stringContaining("ac-empty--page"), expect.stringContaining("Connect Other first")],
+    ]);
     // Nothing of the other service's problem is said twice: the view handles it.
     expect(main.textContent).not.toContain("Other ainda não está conectado");
     // Both reads went in one request.
