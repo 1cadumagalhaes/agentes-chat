@@ -98,7 +98,7 @@ const lineOf = (
       : t("channelMembers.aloneLine", agentGrammar(w.name));
   if (!lead) return line;
   const responsible = t("channelMembers.lead");
-  return w.autoReply && picksForMe(routing) ? responsible : [responsible, line].join(" · ");
+  return w.autoReply ? responsible : [responsible, line].join(" · ");
 };
 
 /**

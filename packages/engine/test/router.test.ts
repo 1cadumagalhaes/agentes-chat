@@ -18,6 +18,7 @@ import {
   postPersonMessage,
   ROUTER_QUIET_MS,
   ROUTER_SLICE,
+  RouterChainEnd,
   RouterOutputError,
   type RouterStrategy,
   type RoutingCandidate,
@@ -1547,6 +1548,27 @@ describe("named agents, a lone agent's follow-ups and system lines", () => {
     expect(new Set((await route(toEveryone([f.agent.id, ada.id]).strategy, busy.id)).selected)).toEqual(
       new Set([ada.id, f.agent.id]),
     );
+  });
+
+  test("with no step to read the room (a plan-only server), what is said to it still goes to the responsible agent", async () => {
+    f = await setup();
+    const ada = await withAda();
+    const bia = await addMember(f.db, f.org.id, "member", "bia");
+    await f.db.insert(schema.channelMembers).values({ orgId: f.org.id, channelId: f.general.id, userId: bia.id });
+    const none: RouterStrategy = { name: "none", decide: async () => Promise.reject(new RouterChainEnd([])) };
+    // No lead: only mentions, replies and follow-ups get an answer.
+    const before = await say("alguém já fechou as notas de março?", 600);
+    expect(await route(none, before.id)).toMatchObject({ selected: [], reason: "mention_needed" });
+    await leadIs(ada.id);
+    const room = await say("alguém já fechou as notas de abril?", 300);
+    expect((await route(none, room.id)).selected).toEqual([ada.id]);
+    expect(await reasonOf(room.id)).toStartWith("lead");
+    // A greeting to the room is hers too, in a run she may pass on.
+    const hi = await say("bom dia", 200);
+    expect((await route(none, hi.id)).selected).toEqual([ada.id]);
+    // What names another agent stays for a mention.
+    const toDev = await say("dev, o deploy de hoje saiu?", 100);
+    expect((await route(none, toDev.id)).selected).toEqual([]);
   });
 
   test("what speaks to another agent, replies to it or clearly fits it keeps its pick", async () => {

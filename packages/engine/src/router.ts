@@ -1499,6 +1499,17 @@ export async function routeMessage(
           : goesOn
             ? { rule: "follow_up", agentId: goesOn }
             : null;
+    // With no step that could even try (no key, no sign-in), the channel's responsible agent still takes what a person
+    // says to the room: the person set it for that. Not what names a person or another agent, nor a reply in another
+    // person's thread. No hourly cap: each run answers a person's own message to the room, and the lead may pass.
+    const toLead =
+      failures.length === 0 &&
+      leadAgentId !== null &&
+      candidateIds.has(leadAgentId) &&
+      !namesPerson &&
+      !forPeople &&
+      !address.some((n) => n.agent && n.id !== leadAgentId) &&
+      !otherPerson(root?.authorUserId);
     if (rule) {
       result = {
         agents: [{ agentId: rule.agentId, score: 1 }],
@@ -1507,17 +1518,20 @@ export async function routeMessage(
         decidedBy: { step: "rule", rule: rule.rule },
       };
     } else if (
-      failures.length > 0 &&
+      (failures.length > 0 || toLead) &&
       !options.forSomeoneElse &&
       !peopleTalking &&
-      !isAck(0) &&
-      !(await defaultCapReached())
+      // The lead's few words ("bom dia") get a run it may pass on, unless they close a talk with an agent ("valeu").
+      !(isAck(0) && (!toLead || thankedAgent())) &&
+      (toLead || !(await defaultCapReached()))
     ) {
-      // A router failure is never silence (R5): the agent they talk with, else the best placed. Not when no step
-      // could even try (no key, no sign-in): that stays `mention_needed`, or every message would wake one.
-      const agentId = talkingWith ?? bestPlaced(() => 0);
+      // A router failure is never silence (R5): the agent they talk with, else the best placed (the lead, below).
+      // Not when no step could even try and no lead is set: that stays `mention_needed`, or every message would
+      // wake one. With no step, only the lead: R3 already gave a follow-up to the agent they talk with.
+      const talk = toLead ? null : talkingWith;
+      const agentId = talk ?? (toLead ? leadAgentId : bestPlaced(() => 0));
       if (agentId) {
-        fallback = talkingWith ? "talk" : "best";
+        fallback = talk ? "talk" : "best";
         mayPass = true;
         result = {
           agents: [{ agentId, score: 1 }],

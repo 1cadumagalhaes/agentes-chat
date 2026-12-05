@@ -398,6 +398,7 @@ export const RARE_TOOLS: ReadonlySet<string> = new Set([
   "read_skill_file",
   "find_agent",
   "read_agent",
+  "why_no_answer",
   "get_my_usage",
   "set_status",
   "set_reply_style",

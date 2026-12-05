@@ -59,6 +59,7 @@ import { SET_TEAM_WEEK_TOOL } from "./team-week";
 import { OFFER_CONNECT_APP_TOOL } from "./tools/connector-first";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
+import { whyNoAnswerTool } from "./why-no-answer";
 import {
   actNow,
   changesThisRun,
@@ -490,8 +491,10 @@ const aiWords = (ai: SuggestedAi) =>
  */
 export function createSetupToolSource(deps: {
   pubsub?: PubSub;
-  /** The model gateway's key check, for the AI a proposed agent starts with. */
-  ai?: { gateway: AiStatusDeps["gateway"] };
+  /** The model gateway's key check, for the AI a proposed agent starts with; computers' status, for `why_no_answer`. */
+  ai?: Omit<AiStatusDeps, "db">;
+  /** The server's hop limit, for `why_no_answer`. */
+  maxHops?: number;
   /** Reads the schedule of the routine a proposed agent comes with (cron needs none). */
   context?: ContextDeps;
   /** What this server connects, so a card never offers a service it can't (none: the whole catalog). */
@@ -1144,6 +1147,7 @@ export function createSetupToolSource(deps: {
     ...rightHandCards(deps),
     ...teamTools({ ...deps, cardsLeft, hopOf }),
     workspaceActionTool({ ...deps, cardsLeft, hopOf }),
+    whyNoAnswerTool(deps),
   ];
   return {
     name: "setup",

@@ -208,6 +208,7 @@ const READS = new Set([
   "list_reminders",
   "find_agent",
   "read_agent",
+  "why_no_answer",
   "get_my_usage",
   "computer_status",
   "read_file",
