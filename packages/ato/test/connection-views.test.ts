@@ -283,6 +283,7 @@ describe("what the checker refuses in a view", () => {
       "Wachtwoord",
       "ŞİFRE",
       "Kata sandi",
+      "Nowe hasło",
       "Пароль",
       "パスワード",
       "비밀번호",

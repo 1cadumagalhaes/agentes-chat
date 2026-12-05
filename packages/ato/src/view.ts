@@ -651,6 +651,7 @@ const SIGN_IN_WORDS = [
   "wachtwoord(?:en)?",
   "sifre(?:si)?",
   "kata sandi",
+  "has[lł][oa]",
   "парол[ьяи]",
   // A secret, a token, a credential.
   "secrets?",
