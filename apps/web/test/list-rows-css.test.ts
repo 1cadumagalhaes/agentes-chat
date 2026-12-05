@@ -61,9 +61,10 @@ test("Calendar's and Routines' lists show their words whole: they wrap, never en
     expect([selector, last(top, selector, "text-overflow")]).toEqual([selector, undefined]);
     expect([selector, last(top, selector, "white-space")]).toEqual([selector, undefined]);
   }
-  // A routine's name is the exception: one line, ending in "…", with the whole name in its tooltip.
-  expect(last(top, ".routine-row__title", "white-space")).toBe("nowrap");
-  expect(last(top, ".routine-row__title", "text-overflow")).toBe("ellipsis");
+  // A routine's name too: it wraps whole, a long word broken where it must.
+  expect(last(top, ".routine-row__title", "white-space")).toBeUndefined();
+  expect(last(top, ".routine-row__title", "text-overflow")).toBeUndefined();
+  expect(last(top, ".routine-row__title", "overflow-wrap")).toBe("anywhere");
   // Who and where it delivers keeps the row's width: its chips and its fix go under the words when there's no room.
   expect(last(top, ".routine-row__sub", "flex-wrap")).toBe("wrap");
   // A lane grows with its name, the routine's line on its middle.

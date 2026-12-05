@@ -7273,9 +7273,6 @@
       "rule": "regel"
     },
     "verified": "Geverifieerd",
-    "unverified": "Niet geverifieerd",
-    "verifiedTitle": "Bevestigd door een persoon of een echte uitkomst.",
-    "unverifiedTitle": "Alleen agents zeiden dit. Het gaat als gemarkeerde hint mee in de context.",
     "pinned": "Altijd in de context",
     "lowTrust": "Externe bron, niet vertrouwd",
     "used_zero": "nooit gebruikt",
@@ -7289,6 +7286,13 @@
     "unpin": "Losmaken",
     "archive": "Archiveren",
     "restore": "Terugzetten",
+    "actions": {
+      "decision": "Acties voor dit besluit",
+      "fact": "Acties voor dit feit",
+      "preference": "Acties voor deze voorkeur",
+      "lesson": "Acties voor deze les",
+      "rule": "Acties voor deze regel"
+    },
     "emptySearch": "Niets gevonden voor „{{q}}”.",
     "emptyTab": "Hier is voorlopig niets.",
     "emptyTitle": "Het geheugen van {{name}} begint hier",
@@ -9605,6 +9609,7 @@
       "nexts": "Volgende",
       "who": "Wie het doet",
       "onAirLine": "Draait vanzelf als het tijd is",
+      "waitingWhy": "Waarom hij wacht",
       "offAirLine": "Draait niet tot je hem aanzet",
       "reportHint": {
         "always": "Ook als er niets nieuws is",
@@ -10759,6 +10764,8 @@
     "selected_other": "{{count}} geselecteerd",
     "selectAll_one": "{{count}} selecteren",
     "selectAll_other": "Alle {{count}} selecteren",
+    "selectGroup_one": "De thread in {{place}} selecteren",
+    "selectGroup_other": "Alle {{count}} threads in {{place}} selecteren",
     "clearSelection": "Selectie wissen",
     "someone": "Iemand",
     "undo": "Ongedaan maken",

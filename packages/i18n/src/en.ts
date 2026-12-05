@@ -7976,9 +7976,6 @@ export const en = {
     kinds: { decision: "Decision", fact: "Fact", preference: "Preference", lesson: "Lesson", rule: "Rule" },
     kindsLower: { decision: "decision", fact: "fact", preference: "preference", lesson: "lesson", rule: "rule" },
     verified: "Verified",
-    unverified: "Not verified",
-    verifiedTitle: "Confirmed by a person or a real outcome.",
-    unverifiedTitle: "Only agents said this. It goes into context as a marked hint.",
     pinned: "Always in context",
     lowTrust: "External source, not trusted",
     used_zero: "never used",
@@ -7992,6 +7989,14 @@ export const en = {
     unpin: "Unpin",
     archive: "Archive",
     restore: "Restore",
+    /** The ⋯ of one memory (Edit, Pin, Archive), by its kind. */
+    actions: {
+      decision: "Actions for this decision",
+      fact: "Actions for this fact",
+      preference: "Actions for this preference",
+      lesson: "Actions for this lesson",
+      rule: "Actions for this rule",
+    },
     emptySearch: "Nothing found for “{{q}}”.",
     emptyTab: "Nothing here for now.",
     emptyTitle: "{{name}}'s memory starts here",
@@ -10328,6 +10333,8 @@ export const en = {
       who: "Who does it",
       /** Under "No ar" / "Pausada" on the aside's switch. */
       onAirLine: "Runs by itself when it's time",
+      /** The ⓘ beside a routine's state while it waits for its plan or budget. */
+      waitingWhy: "Why it's waiting",
       offAirLine: "Doesn't run until you turn it on",
       /** Under each "Quando posta" answer. */
       reportHint: { always: "Even with nothing new", when_new: "Quiet when there's nothing new" },
@@ -11470,6 +11477,9 @@ export const en = {
     selected_other: "{{count}} selected",
     selectAll_one: "Select {{count}}",
     selectAll_other: "Select all {{count}}",
+    /** A place's box in the list while picking: its threads, picked or left at once. */
+    selectGroup_one: "Select the thread in {{place}}",
+    selectGroup_other: "Select all {{count}} threads in {{place}}",
     clearSelection: "Clear selection",
     someone: "Someone",
     undo: "Undo",

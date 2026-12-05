@@ -7800,9 +7800,6 @@
       "rule": "zasada"
     },
     "verified": "Zweryfikowane",
-    "unverified": "Niezweryfikowane",
-    "verifiedTitle": "Potwierdzone przez osobę lub rzeczywisty wynik.",
-    "unverifiedTitle": "Mówili to tylko agenci. Trafia do kontekstu jako oznaczona wskazówka.",
     "pinned": "Zawsze w kontekście",
     "lowTrust": "Źródło zewnętrzne, niezaufane",
     "used_one": "użyte {{count}} raz",
@@ -7817,6 +7814,13 @@
     "unpin": "Odepnij",
     "archive": "Archiwizuj",
     "restore": "Przywróć",
+    "actions": {
+      "decision": "Działania dla tej decyzji",
+      "fact": "Działania dla tego faktu",
+      "preference": "Działania dla tej preferencji",
+      "lesson": "Działania dla tej lekcji",
+      "rule": "Działania dla tej reguły"
+    },
     "emptySearch": "Nic nie znaleziono dla „{{q}}”.",
     "emptyTab": "Na razie nic tu nie ma.",
     "emptyTitle": "Tu zaczyna się pamięć: {{name}}",
@@ -10227,6 +10231,7 @@
       "nexts": "Następne",
       "who": "Kto ją wykonuje",
       "onAirLine": "Uruchamia się sama, gdy przyjdzie pora",
+      "waitingWhy": "Dlaczego czeka",
       "offAirLine": "Nie uruchomi się, dopóki jej nie włączysz",
       "reportHint": {
         "always": "Nawet gdy nie ma nic nowego",
@@ -11485,6 +11490,10 @@
     "selectAll_few": "Zaznacz wszystkie: {{count}}",
     "selectAll_many": "Zaznacz wszystkie: {{count}}",
     "selectAll_other": "Zaznacz wszystkie: {{count}}",
+    "selectGroup_one": "Zaznacz wątek w {{place}}",
+    "selectGroup_few": "Zaznacz wszystkie wątki w {{place}}: {{count}}",
+    "selectGroup_many": "Zaznacz wszystkie wątki w {{place}}: {{count}}",
+    "selectGroup_other": "Zaznacz wszystkie wątki w {{place}}: {{count}}",
     "clearSelection": "Wyczyść zaznaczenie",
     "someone": "Ktoś",
     "undo": "Cofnij",

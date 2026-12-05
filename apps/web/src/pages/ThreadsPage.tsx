@@ -170,7 +170,7 @@ export function ThreadsPage({ initialTab, initialChannel }: { initialTab?: Threa
 
   return (
     <div className="page page--list threads">
-      <div className="threads__main">
+      <div className="threads__main ac-bulkbar-room">
         <PageHeader
           title={missions ? t("missions.title") : t("threads.title")}
           meta={missions ? t("missions.subtitle") : t("threads.subtitle")}
@@ -315,6 +315,8 @@ export function ThreadsPage({ initialTab, initialChannel }: { initialTab?: Threa
                 {byPlace(threads).map((group) => {
                   const shut = collapsed.has(group.key);
                   const label = group.dm ? t("threads.dms") : `#${group.name}`;
+                  const ids = group.threads.map((x) => x.id);
+                  const inGroup = ids.filter((id) => picked.has(id)).length;
                   return (
                     <section key={group.key} className="threads-group" aria-label={label}>
                       <GroupHeading
@@ -327,6 +329,26 @@ export function ThreadsPage({ initialTab, initialChannel }: { initialTab?: Threa
                           </button>
                         }
                         count={group.threads.length}
+                        aside={
+                          // While picking, each place picks its own threads at once.
+                          picked.size > 0 && (
+                            <Checkbox
+                              className="threads-group__all"
+                              checked={inGroup === ids.length ? true : inGroup > 0 ? "indeterminate" : false}
+                              onCheckedChange={() =>
+                                setPicked((prev) => {
+                                  const next = new Set(prev);
+                                  for (const id of ids) {
+                                    if (inGroup === ids.length) next.delete(id);
+                                    else next.add(id);
+                                  }
+                                  return next;
+                                })
+                              }
+                              aria-label={t("threads.selectGroup", { place: label, count: ids.length })}
+                            />
+                          )
+                        }
                       />
                       {!shut && (
                         <div className="list-card">

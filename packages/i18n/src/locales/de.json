@@ -7231,9 +7231,6 @@
       "rule": "Regel"
     },
     "verified": "Bestätigt",
-    "unverified": "Nicht bestätigt",
-    "verifiedTitle": "Von einer Person oder einem echten Ergebnis bestätigt.",
-    "unverifiedTitle": "Das haben nur Agenten gesagt. Es kommt als markierter Hinweis in den Kontext.",
     "pinned": "Immer im Kontext",
     "lowTrust": "Externe Quelle, nicht vertrauenswürdig",
     "used_zero": "nie genutzt",
@@ -7247,6 +7244,13 @@
     "unpin": "Lösen",
     "archive": "Archivieren",
     "restore": "Wiederherstellen",
+    "actions": {
+      "decision": "Aktionen für diese Entscheidung",
+      "fact": "Aktionen für diesen Fakt",
+      "preference": "Aktionen für diese Vorliebe",
+      "lesson": "Aktionen für diese Lektion",
+      "rule": "Aktionen für diese Regel"
+    },
     "emptySearch": "Nichts gefunden für „{{q}}“.",
     "emptyTab": "Vorerst nichts hier.",
     "emptyTitle": "Das Gedächtnis von {{name}} beginnt hier",
@@ -9564,6 +9568,7 @@
       "nexts": "Nächste Ausführungen",
       "who": "Wer sie ausführt",
       "onAirLine": "Läuft von selbst, wenn es so weit ist",
+      "waitingWhy": "Warum sie wartet",
       "offAirLine": "Läuft nicht, bis du sie einschaltest",
       "reportHint": {
         "always": "Auch wenn es nichts Neues gibt",
@@ -10718,6 +10723,8 @@
     "selected_other": "{{count}} ausgewählt",
     "selectAll_one": "{{count}} auswählen",
     "selectAll_other": "Alle {{count}} auswählen",
+    "selectGroup_one": "Den Thread in {{place}} auswählen",
+    "selectGroup_other": "Alle {{count}} Threads in {{place}} auswählen",
     "clearSelection": "Auswahl aufheben",
     "someone": "Jemand",
     "undo": "Rückgängig",

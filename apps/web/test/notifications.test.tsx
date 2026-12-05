@@ -1257,11 +1257,12 @@ describe("its computer is ready: what comes next", () => {
       new RegExp(`\\n *${selector.replace(/[.()>:]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
     // The face, the words, the time: three columns, the words taking what is left.
     expect(body(".ib-row")).toContain("grid-template-columns: auto minmax(0, 1fr) auto");
-    // One line each, cut with an ellipsis: the open item says them whole.
-    for (const line of [".ib-row__line", ".ib-row__sub"]) {
-      expect(body(line)).toContain("white-space: nowrap");
-      expect(body(line)).toContain("text-overflow: ellipsis");
-    }
+    // What happened wraps whole; the excerpt under it is a one-line preview (the open item says it whole).
+    expect(body(".ib-row__line")).not.toContain("white-space: nowrap");
+    expect(body(".ib-row__line")).not.toContain("text-overflow");
+    expect(body(".ib-row__line")).toContain("overflow-wrap: anywhere");
+    expect(body(".ib-row__sub")).toContain("white-space: nowrap");
+    expect(body(".ib-row__sub")).toContain("text-overflow: ellipsis");
     expect(css).not.toContain(".nt-who");
     // One face size in the list: a person, the workspace's own tile, two faces or two emoji.
     for (const face of [".nt-av24", ".nt-sys", ".nt-stk", ".nt-emo"]) expect(body(face)).toContain("height: 24px");

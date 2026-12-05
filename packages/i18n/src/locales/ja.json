@@ -6926,9 +6926,6 @@
       "rule": "ルール"
     },
     "verified": "確認済み",
-    "unverified": "未確認",
-    "verifiedTitle": "人または実際の結果によって確認されました。",
-    "unverifiedTitle": "エージェントが言っただけの情報です。印付きのヒントとしてコンテキストに入ります。",
     "pinned": "常にコンテキストに含める",
     "lowTrust": "外部の情報源で、信頼されていません",
     "used_other": "{{count}}回使用",
@@ -6940,6 +6937,13 @@
     "unpin": "固定を解除",
     "archive": "アーカイブ",
     "restore": "復元",
+    "actions": {
+      "decision": "この決定の操作",
+      "fact": "この事実の操作",
+      "preference": "この好みの操作",
+      "lesson": "この教訓の操作",
+      "rule": "このルールの操作"
+    },
     "emptySearch": "「{{q}}」に一致するものはありません。",
     "emptyTab": "今は何もありません。",
     "emptyTitle": "{{name}}のメモリはここから始まります",
@@ -9192,6 +9196,7 @@
       "nexts": "次の実行",
       "who": "担当",
       "onAirLine": "時間になると自動で実行されます",
+      "waitingWhy": "待っている理由",
       "offAirLine": "オンにするまで実行されません",
       "reportHint": {
         "always": "新しい情報がなくても",
@@ -10276,6 +10281,7 @@
     "selection": "選択したスレッド",
     "selected_other": "{{count}}件を選択中",
     "selectAll_other": "{{count}}件をすべて選択",
+    "selectGroup_other": "{{place}} のスレッド {{count}} 件をすべて選択",
     "clearSelection": "選択を解除",
     "someone": "誰か",
     "undo": "元に戻す",

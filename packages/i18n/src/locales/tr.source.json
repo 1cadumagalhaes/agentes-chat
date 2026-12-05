@@ -17836,15 +17836,6 @@
   "memory.verified": {
     "value": "Verified"
   },
-  "memory.unverified": {
-    "value": "Not verified"
-  },
-  "memory.verifiedTitle": {
-    "value": "Confirmed by a person or a real outcome."
-  },
-  "memory.unverifiedTitle": {
-    "value": "Only agents said this. It goes into context as a marked hint."
-  },
   "memory.pinned": {
     "value": "Always in context"
   },
@@ -17881,6 +17872,21 @@
   },
   "memory.restore": {
     "value": "Restore"
+  },
+  "memory.actions.decision": {
+    "value": "Actions for this decision"
+  },
+  "memory.actions.fact": {
+    "value": "Actions for this fact"
+  },
+  "memory.actions.preference": {
+    "value": "Actions for this preference"
+  },
+  "memory.actions.lesson": {
+    "value": "Actions for this lesson"
+  },
+  "memory.actions.rule": {
+    "value": "Actions for this rule"
   },
   "memory.emptySearch": {
     "value": "Nothing found for “{{q}}”."
@@ -23257,6 +23263,9 @@
   "routines.panel.onAirLine": {
     "value": "Runs by itself when it's time"
   },
+  "routines.panel.waitingWhy": {
+    "value": "Why it's waiting"
+  },
   "routines.panel.offAirLine": {
     "value": "Doesn't run until you turn it on"
   },
@@ -26016,6 +26025,12 @@
     "value": {
       "one": "Select {{count}}",
       "other": "Select all {{count}}"
+    }
+  },
+  "threads.selectGroup": {
+    "value": {
+      "one": "Select the thread in {{place}}",
+      "other": "Select all {{count}} threads in {{place}}"
     }
   },
   "threads.clearSelection": {

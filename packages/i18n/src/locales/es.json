@@ -7465,9 +7465,6 @@
       "rule": "regla"
     },
     "verified": "Verificado",
-    "unverified": "Sin verificar",
-    "verifiedTitle": "Confirmado por una persona o por un resultado real.",
-    "unverifiedTitle": "Solo lo dijeron agentes. Entra en el contexto como una pista marcada.",
     "pinned": "Siempre en el contexto",
     "lowTrust": "Fuente externa, no confiable",
     "used_one": "usado {{count}} vez",
@@ -7481,6 +7478,13 @@
     "unpin": "Dejar de fijar",
     "archive": "Archivar",
     "restore": "Restaurar",
+    "actions": {
+      "decision": "Acciones de esta decisión",
+      "fact": "Acciones de este hecho",
+      "preference": "Acciones de esta preferencia",
+      "lesson": "Acciones de esta lección",
+      "rule": "Acciones de esta regla"
+    },
     "emptySearch": "No se encontró nada para “{{q}}”.",
     "emptyTab": "Nada por aquí por ahora.",
     "emptyTitle": "La memoria de {{name}} empieza aquí",
@@ -9852,6 +9856,7 @@
       "nexts": "Próximas",
       "who": "Quién la hace",
       "onAirLine": "Se ejecuta sola cuando llega la hora",
+      "waitingWhy": "Por qué espera",
       "offAirLine": "No se ejecuta hasta que la actives",
       "reportHint": {
         "always": "Aunque no haya nada nuevo",
@@ -11052,6 +11057,9 @@
     "selectAll_one": "Seleccionar {{count}}",
     "selectAll_many": "Seleccionar los {{count}}",
     "selectAll_other": "Seleccionar los {{count}}",
+    "selectGroup_one": "Seleccionar el hilo de {{place}}",
+    "selectGroup_many": "Seleccionar los {{count}} hilos de {{place}}",
+    "selectGroup_other": "Seleccionar los {{count}} hilos de {{place}}",
     "clearSelection": "Borrar selección",
     "someone": "Alguien",
     "undo": "Deshacer",

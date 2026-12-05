@@ -6924,9 +6924,6 @@
       "rule": "규칙"
     },
     "verified": "확인됨",
-    "unverified": "확인되지 않음",
-    "verifiedTitle": "사람이나 실제 결과로 확인됐어요.",
-    "unverifiedTitle": "에이전트만 한 말이에요. 표시된 힌트로 컨텍스트에 들어가요.",
     "pinned": "항상 컨텍스트에 포함",
     "lowTrust": "외부 출처, 신뢰할 수 없음",
     "used_other": "{{count}}번 사용됨",
@@ -6938,6 +6935,13 @@
     "unpin": "고정 해제",
     "archive": "보관",
     "restore": "복원",
+    "actions": {
+      "decision": "이 결정에 대한 작업",
+      "fact": "이 사실에 대한 작업",
+      "preference": "이 선호에 대한 작업",
+      "lesson": "이 교훈에 대한 작업",
+      "rule": "이 규칙에 대한 작업"
+    },
     "emptySearch": "“{{q}}”에 대한 결과가 없어요.",
     "emptyTab": "지금은 아무것도 없어요.",
     "emptyTitle": "{{name}}의 메모리는 여기서 시작돼요",
@@ -9189,6 +9193,7 @@
       "nexts": "다음 실행",
       "who": "담당",
       "onAirLine": "때가 되면 알아서 실행돼요",
+      "waitingWhy": "기다리는 이유",
       "offAirLine": "켤 때까지 실행되지 않아요",
       "reportHint": {
         "always": "새로운 내용이 없어도",
@@ -10270,6 +10275,7 @@
     "selection": "선택한 스레드",
     "selected_other": "{{count}}개 선택됨",
     "selectAll_other": "{{count}}개 모두 선택",
+    "selectGroup_other": "{{place}}의 스레드 {{count}}개 모두 선택",
     "clearSelection": "선택 지우기",
     "someone": "누군가",
     "undo": "실행 취소",

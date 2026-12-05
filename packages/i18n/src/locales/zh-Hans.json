@@ -6970,9 +6970,6 @@
       "rule": "规则"
     },
     "verified": "已验证",
-    "unverified": "未验证",
-    "verifiedTitle": "已由人或实际结果确认。",
-    "unverifiedTitle": "只是智能体这么说的。会作为带标记的提示进入上下文。",
     "pinned": "始终在上下文中",
     "lowTrust": "外部来源，不可信",
     "used_other": "已使用 {{count}} 次",
@@ -6984,6 +6981,13 @@
     "unpin": "取消置顶",
     "archive": "归档",
     "restore": "恢复",
+    "actions": {
+      "decision": "此决定的操作",
+      "fact": "此事实的操作",
+      "preference": "此偏好的操作",
+      "lesson": "此经验的操作",
+      "rule": "此规则的操作"
+    },
     "emptySearch": "没有找到与“{{q}}”相关的内容。",
     "emptyTab": "这里暂时没有内容。",
     "emptyTitle": "{{name}} 的记忆从这里开始",
@@ -9235,6 +9239,7 @@
       "nexts": "接下来",
       "who": "由谁来做",
       "onAirLine": "到时间会自动运行",
+      "waitingWhy": "为什么在等待",
       "offAirLine": "在你开启之前不会运行",
       "reportHint": {
         "always": "即使没有新内容",
@@ -10319,6 +10324,7 @@
     "selection": "已选话题",
     "selected_other": "已选 {{count}} 个",
     "selectAll_other": "全选 {{count}} 个",
+    "selectGroup_other": "选择 {{place}} 中的全部 {{count}} 个话题",
     "clearSelection": "清除选择",
     "someone": "某人",
     "undo": "撤销",

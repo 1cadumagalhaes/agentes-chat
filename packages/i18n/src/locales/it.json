@@ -7530,9 +7530,6 @@
       "rule": "regola"
     },
     "verified": "Verificato",
-    "unverified": "Non verificato",
-    "verifiedTitle": "Confermato da una persona o da un risultato reale.",
-    "unverifiedTitle": "Lo hanno detto solo gli agenti. Entra nel contesto come indizio segnalato.",
     "pinned": "Sempre nel contesto",
     "lowTrust": "Fonte esterna, non attendibile",
     "used_one": "usato {{count}} volta",
@@ -7546,6 +7543,13 @@
     "unpin": "Rimuovi dai fissati",
     "archive": "Archivia",
     "restore": "Ripristina",
+    "actions": {
+      "decision": "Azioni per questa decisione",
+      "fact": "Azioni per questo fatto",
+      "preference": "Azioni per questa preferenza",
+      "lesson": "Azioni per questa lezione",
+      "rule": "Azioni per questa regola"
+    },
     "emptySearch": "Niente trovato per “{{q}}”.",
     "emptyTab": "Per ora niente qui.",
     "emptyTitle": "La memoria di {{name}} inizia qui",
@@ -9918,6 +9922,7 @@
       "nexts": "Prossime",
       "who": "Chi la svolge",
       "onAirLine": "Viene eseguita da sola quando è il momento",
+      "waitingWhy": "Perché aspetta",
       "offAirLine": "Non viene eseguita finché non la attivi",
       "reportHint": {
         "always": "Anche senza novità",
@@ -11130,6 +11135,9 @@
     "selectAll_one": "Seleziona {{count}}",
     "selectAll_many": "Seleziona tutti i {{count}}",
     "selectAll_other": "Seleziona tutti i {{count}}",
+    "selectGroup_one": "Seleziona il thread in {{place}}",
+    "selectGroup_many": "Seleziona tutti i {{count}} thread in {{place}}",
+    "selectGroup_other": "Seleziona tutti i {{count}} thread in {{place}}",
     "clearSelection": "Annulla selezione",
     "someone": "Qualcuno",
     "undo": "Annulla",

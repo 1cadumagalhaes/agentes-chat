@@ -32,7 +32,6 @@ import {
   Field,
   GroupHeading,
   Icon,
-  type IconName,
   InfoHint,
   Locked,
   overLimit,
@@ -61,6 +60,8 @@ import {
   memorySource,
   memoryTabOf,
   NoMemories,
+  MemoryState as State,
+  MemoryTrust as Trust,
   usageLabel,
 } from "@/pages/MemoryPage";
 import { CardHead, useAgentEdit } from "./context";
@@ -92,28 +93,6 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
       />
     </Card>
   );
-}
-
-/** A state in a memory's quiet line: its mark and its word, no pill. */
-function State({ icon, waiting, children }: { icon: IconName; waiting?: boolean; children: ReactNode }) {
-  return (
-    <span className="agp-mem__state" data-tone={waiting ? "waiting" : undefined}>
-      <Icon name={icon} size={14} />
-      {children}
-    </span>
-  );
-}
-
-/** A memory's trust, only where it is a state: from outside, or verified (a person or an outcome). */
-function Trust({ m }: { m: Memory }) {
-  const { t } = useTranslation();
-  if (m.lowTrust)
-    return (
-      <State icon="alert" waiting>
-        {t("memory.lowTrust")}
-      </State>
-    );
-  return m.verified ? <State icon="check">{t("memory.verified")}</State> : null;
 }
 
 /**
