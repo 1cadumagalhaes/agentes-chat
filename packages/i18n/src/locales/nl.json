@@ -2586,6 +2586,15 @@
     "unreadNotifications_one": "{{count}} ongelezen melding",
     "unreadNotifications_other": "{{count}} ongelezen meldingen"
   },
+  "aiChoice": {
+    "autoEffort": "Kiest per taak hoeveel er wordt nagedacht, met het model dat je koos."
+  },
+  "agentsBulk": {
+    "change": "Wijzigen",
+    "aiFor_one": "AI wijzigen voor {{count}} agent",
+    "aiFor_other": "AI wijzigen voor {{count}} agenten",
+    "stays": "Agenten die blijven zoals ze zijn"
+  },
   "agentGroups": {
     "group": "Afdeling",
     "none": "Geen afdeling",
@@ -3155,6 +3164,11 @@
     "nameLabel": "Naam",
     "nameHelp": "Verandert voor iedereen. Oude links blijven werken.",
     "replyInThreads": "Agents antwoorden in threads",
+    "agentsReply": "Agents antwoorden",
+    "replyWhere": {
+      "channel": "In het kanaal",
+      "thread": "In een thread"
+    },
     "replyInChannel": "Agents antwoorden in het kanaal",
     "replyInThreadsHelp": "Een agent die in het kanaal wordt aangeroepen, antwoordt in de thread onder dat bericht, en het kanaal toont er één regel voor. Werk dat al loopt, blijft waar het is.",
     "nameTaken": "Er is al een #{{name}}.",
@@ -3338,7 +3352,6 @@
       "connect": "Een computer koppelen"
     },
     "actsAsYou": "handelt met jouw rechten",
-    "composerHint": "niets verandert zonder jou",
     "intro": {
       "greeting": "Hoi, ik ben {{name}}. Ik bouw het team samen met jou.",
       "greetingPersonal": "Hoi, ik ben {{name}}. Ik richt je agents samen met jou in.",
@@ -5512,16 +5525,16 @@
     "seeScreen": "Scherm bekijken",
     "otherAnswer": "Ander antwoord",
     "bar": {
-      "approval": "<b>{{name}}</b> wacht op je goedkeuring · {{what}}",
-      "secret": "<b>{{name}}</b> wacht op een geheim · {{what}}",
-      "question": "<b>{{name}}</b> wacht op een antwoord · {{what}}",
-      "browser": "<b>{{name}}</b> heeft je nodig in de browser · {{what}}",
-      "desktop": "<b>{{name}}</b> heeft je nodig op de computer · {{what}}",
-      "proposal": "<b>{{name}}</b> stelt een wijziging voor · {{what}}",
-      "agent": "<b>{{name}}</b> stelt een nieuwe agent voor · {{what}}",
-      "team": "<b>{{name}}</b> stelt een team voor · {{what}}",
-      "firstTask": "<b>{{name}}</b> stelt een eerste taak voor · {{what}}",
-      "code": "<b>{{name}}</b> stelt een codesessie voor · {{what}}",
+      "approval": "<b>{{name}}</b> wacht op je goedkeuring",
+      "secret": "<b>{{name}}</b> wacht op een geheim",
+      "question": "<b>{{name}}</b> wacht op een antwoord",
+      "browser": "<b>{{name}}</b> heeft je nodig in de browser",
+      "desktop": "<b>{{name}}</b> heeft je nodig op de computer",
+      "proposal": "<b>{{name}}</b> stelt een wijziging voor",
+      "agent": "<b>{{name}}</b> stelt een nieuwe agent voor",
+      "team": "<b>{{name}}</b> stelt een team voor",
+      "firstTask": "<b>{{name}}</b> stelt een eerste taak voor",
+      "code": "<b>{{name}}</b> stelt een codesessie voor",
       "more": "+{{count}}",
       "here_one": "{{count}} wacht hier op jou",
       "here_other": "{{count}} wachten hier op jou",
@@ -11747,6 +11760,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "AI-account toevoegen",
+      "done": "{{label}} is verbonden",
+      "another": "Nog een {{brand}}-account toevoegen"
+    },
     "held": {
       "state": "Geblokkeerd",
       "note": "{{maker}} heeft dit account geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",
@@ -12255,6 +12273,55 @@
       "record": "Bericht opnemen",
       "ownerPhone": "Kies het in Instellingen › Spraak op het web of in de desktop-app. Tot dan gaan spraakberichten als audio die iedereen kan afspelen, en horen agents ze niet."
     }
+  },
+  "voiceSetup": {
+    "title": "Wat spraak omzet in tekst",
+    "switch": {
+      "title": "Spraakberichten",
+      "on": "Hier kan iedereen audio sturen, en agents lezen het als tekst.",
+      "onNoEngine": "Hier kan iedereen audio sturen. Agents horen het pas als je hieronder kiest wat spraak omzet in tekst.",
+      "onNoEngineAsk": "Hier kan iedereen audio sturen. Agents horen het pas als wie deze server beheert kiest wat spraak omzet in tekst.",
+      "off": "Niemand kan hier audio sturen.",
+      "unavailable": "Op deze server zet nog niets spraak om in tekst. Kies het hieronder.",
+      "unavailableAsk": "Op deze server zet nog niets spraak om in tekst. Wie hem beheert kiest wat dat doet, op deze zelfde pagina."
+    },
+    "here": {
+      "title": "Je eigen server",
+      "textServer": "Parakeet, een download van {{size}}. Spraak blijft op deze server. 25 Europese talen.",
+      "textHere": "Parakeet, een download van {{size}}. Spraak blijft op deze computer. 25 Europese talen.",
+      "tooSmall": "Heeft 8 GB geheugen nodig, en deze computer heeft {{memory}}.",
+      "noDisk": "Heeft {{need}} vrij op de schijf nodig, en er is {{free}}.",
+      "noBuild": "Er is nog geen spraakmodel voor deze computer.",
+      "download": "Downloaden en aanzetten",
+      "downloading": "Het spraakmodel wordt gedownload",
+      "progress": "{{done}} van {{total}}",
+      "starting": "Wordt aangezet…",
+      "on": "Aan",
+      "licenses": "Licenties van de modellen",
+      "stopped": "De download is gestopt: {{detail}}",
+      "diskFull": "De schijf liep vol tijdens de download. Maak ruimte vrij en probeer het opnieuw.",
+      "didntStart": "Het spraakmodel is niet gestart: {{detail}}",
+      "resume": "Hervatten",
+      "copy": "Details kopiëren",
+      "copied": "Details gekopieerd"
+    },
+    "server": {
+      "title": "Een andere server van jou",
+      "text": "Whisper of Parakeet op een adres dat je opgeeft. De audio blijft daar.",
+      "address": "Serveradres",
+      "saved": "In gebruik: {{address}}"
+    },
+    "provider": {
+      "title": "Een aanbieder",
+      "text": "De audio gaat met jouw sleutel naar de aanbieder die je kiest.",
+      "label": "Aanbieder",
+      "key": "{{name}}-sleutel",
+      "placeholder": "Hier plakken",
+      "saved": "In gebruik. De sleutel eindigt op {{hint}}.",
+      "invalid": "De opgeslagen sleutel opent niet op deze server. Plak hem opnieuw."
+    },
+    "test": "Testen",
+    "tested": "Het werkt. Spraakberichten komen nu als tekst bij de agents."
   },
   "media": {
     "word": {
@@ -19978,6 +20045,12 @@
       "failedWhy": "Geblokkeerd · niet afgemaakt: {{why}}"
     },
     "working": "Op de achtergrond"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} vroeg {{to}} iets",
+    "asked_other": "{{from}} vroegen {{to}} iets",
+    "askedGroup_one": "{{from}} vroeg {{to}} iets",
+    "askedGroup_other": "{{from}} vroegen {{to}} iets"
   },
   "chat": {
     "request": {

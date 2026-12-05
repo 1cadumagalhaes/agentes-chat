@@ -68,6 +68,7 @@
     "soon": "Bald",
     "less": "Weniger",
     "more": "Mehr",
+    "moreFor": "Mehr zu {{name}}",
     "copy": "Kopieren",
     "copied": "Kopiert",
     "error": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
@@ -785,6 +786,7 @@
     "commandsAsk": "Befehle für {{org}} einschalten?",
     "commandsTurnOn": "Einschalten",
     "checkAgain": "Erneut prüfen",
+    "copyInstall": "Installationsbefehl kopieren",
     "lookPath": "agentes.chat sucht im PATH deiner Login-Shell.",
     "lookPathWindows": "agentes.chat sucht im PATH.",
     "stillMissing": "{{tool}} wurde immer noch nicht gefunden. Führe den Befehl oben aus und prüfe dann erneut.",
@@ -988,7 +990,8 @@
       "installerNote": "Öffne die heruntergeladene Datei: Sie installiert die neue Version über die alte.",
       "keepNote": "Deine Server und Einstellungen bleiben.",
       "whatsNew": "Neu in {{version}}",
-      "systemDetails": "Systemdetails"
+      "systemDetails": "Systemdetails",
+      "copyDetails": "Systemdetails kopieren"
     },
     "activity": {
       "title": "Aktivität",

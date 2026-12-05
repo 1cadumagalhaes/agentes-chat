@@ -68,6 +68,7 @@
     "soon": "Bientôt",
     "less": "Moins",
     "more": "Plus",
+    "moreFor": "Plus pour {{name}}",
     "copy": "Copier",
     "copied": "Copié",
     "error": "Un problème est survenu. Réessayez.",
@@ -789,6 +790,7 @@
     "commandsAsk": "Activer les commandes pour {{org}} ?",
     "commandsTurnOn": "Activer",
     "checkAgain": "Vérifier à nouveau",
+    "copyInstall": "Copier la commande d'installation",
     "lookPath": "agentes.chat cherche dans le PATH de votre shell de connexion.",
     "lookPathWindows": "agentes.chat cherche dans le PATH.",
     "stillMissing": "{{tool}} est toujours introuvable. Lancez la commande ci-dessus, puis vérifiez à nouveau.",
@@ -993,7 +995,8 @@
       "installerNote": "Ouvrez le fichier téléchargé : il installe la nouvelle version par-dessus l'ancienne.",
       "keepNote": "Vos serveurs et réglages sont conservés.",
       "whatsNew": "Nouveautés de la {{version}}",
-      "systemDetails": "Détails du système"
+      "systemDetails": "Détails du système",
+      "copyDetails": "Copier les détails du système"
     },
     "activity": {
       "title": "Activité",

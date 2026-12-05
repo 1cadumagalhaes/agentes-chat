@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { dispatchPushOpen, pushOpenPath } from "../src/lib/push-open";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, type FakeState, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { notification } from "./fakes/notifications";
-import { renderApp, screen, settle } from "./render";
+import { moreItems as entriesOf, renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
 
@@ -482,8 +482,10 @@ describe("Notificações", () => {
     // Remind me later and Done are the open item's menu, for an approval as for anything else.
     expect(card.querySelector(".nt-tail")).toBeNull();
     expect(await moreItems()).toEqual(MORE);
-    // Who decides it and manages agents can change when Atlas asks, right on the item.
-    expect(within(card).getByRole("button", { name: "Mudar quando perguntar" })).toBeTruthy();
+    // Who decides it and manages agents can change when Atlas asks, right on the item: its decision's ⋯.
+    expect((await entriesOf(card.querySelector(".rqp__acts") as HTMLElement)).map((e) => e.name)).toContain(
+      "Mudar quando perguntar",
+    );
     await click(within(card).getByRole("button", { name: "Recusar" }));
     expect(card.querySelector("textarea")).toBeTruthy();
   });

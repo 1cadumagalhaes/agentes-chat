@@ -32,7 +32,7 @@ import {
   SettingNote,
 } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlanHold, usePlanHold } from "@/components/ai/plan-hold";
 import { useOrg } from "@/components/org-context";
@@ -152,7 +152,6 @@ export function AccountMenu({
       {open === "again" && (
         <AgainDialog
           account={account}
-          local={ai.data?.computers.find((c) => c.machineId === a.machineId)?.mine}
           onClose={() => setOpen(null)}
           onDone={() => {
             setOpen(null);
@@ -211,7 +210,17 @@ export function AccountMenu({
  * What an account's detail says before its limits: what its sign-in needs (signed out, or not checked), how many of its
  * logins are copies nobody thinks with, and what stands for it when there is no email (a key's end).
  */
-export function AccountNotes({ logins }: { logins: readonly AiHubAccount[] }) {
+export function AccountNotes({
+  logins,
+  title,
+  signIn,
+}: {
+  logins: readonly AiHubAccount[];
+  /** The detail's title: an identity line that says the same stays out. */
+  title: string;
+  /** Signed out: the way back in, as the note's own action, so the fix leads the detail. */
+  signIn?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const machines = useMachines(org.id);
@@ -224,7 +233,7 @@ export function AccountNotes({ logins }: { logins: readonly AiHubAccount[] }) {
   const computer = machines.data?.find((m) => m.id === a.machineId);
   const fetching = computer?.cliFetch?.[CLI_OF_BRAIN[a.kind] ?? ""];
   const fetchShown = Boolean(computer && fetching && fetching.state !== "ready");
-  const identity = a.email
+  const named = a.email
     ? a.email
     : a.keyHint
       ? t("aiAccounts.page.keyEnds", { hint: a.keyHint })
@@ -235,14 +244,22 @@ export function AccountNotes({ logins }: { logins: readonly AiHubAccount[] }) {
           )
         ? t("aiAccounts.page.identityUnknown")
         : null;
+  const identity = named === title ? null : named;
   const held = account.logins.find((l) => l.hold)?.hold ?? null;
   if (!note && copies.length === 0 && !identity && !fetchShown && !held) return null;
   return (
     <div className="aa-notes">
+      {note && (
+        <SettingNote
+          icon={note.state === "out" ? "alert" : "info"}
+          {...(note.state === "out" && signIn ? { action: signIn } : {})}
+        >
+          {note.text}
+        </SettingNote>
+      )}
       {identity && <span className="small muted">{identity}</span>}
       {held && <HeldNote account={a} appealUrl={held.appealUrl} />}
       {computer && fetchShown && <CliFetchLine machine={computer} cli={CLI_OF_BRAIN[a.kind]} />}
-      {note && <SettingNote icon={note.state === "out" ? "alert" : "info"}>{note.text}</SettingNote>}
       {copies.length > 0 && (
         <SettingNote icon="repeat">{t("aiAccounts.page.copies", { count: copies.length })}</SettingNote>
       )}
@@ -306,14 +323,12 @@ function HeldNote({ account, appealUrl }: { account: AiHubAccount; appealUrl: st
  * Signing in again: a coding plan's new key goes to every login of the account, a sign-in to its first login out
  * (else one unchecked, else its first). Closes once each login took it.
  */
-function AgainDialog({
+export function AgainDialog({
   account,
-  local,
   onClose,
   onDone,
 }: {
   account: PlanAccount<Row>;
-  local: boolean | undefined;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -336,7 +351,6 @@ function AgainDialog({
             computer={a.computer}
             again={a.id}
             email={a.email}
-            local={local}
             {...(signInProviderOf(a.provider) ? { provider: signInProviderOf(a.provider) } : {})}
             {...(fanOut ? { fanOut } : {})}
             onBack={onClose}

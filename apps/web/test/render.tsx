@@ -63,6 +63,43 @@ export const afterSealing = (check: () => void) => waitFor(check, { timeout: 10_
 
 export const screen = () => within(document.body);
 
+/** Opens the ⋯ ("Mais opções") inside `scope` from the keyboard, as Radix menus open in a test, and returns the menu. */
+export async function openMore(scope: HTMLElement) {
+  const trigger = within(scope).getByRole("button", { name: "Mais opções" });
+  trigger.focus();
+  await act(async () => fireEvent.keyDown(trigger, { key: "Enter" }));
+  await settle(4);
+  return within(screen().getByRole("menu"));
+}
+
+/** A menu entry's own name, without its description or the value at its end. */
+const entryName = (item: HTMLElement) => {
+  const label = item.querySelector(".ac-menu__label");
+  return label?.querySelector(":scope > span:not(.ac-menu__desc)")?.textContent ?? label?.textContent ?? "";
+};
+
+/** The entries of the ⋯ inside `scope`, by name, with what each says under it and at its end; then it closes. */
+export async function moreItems(scope: HTMLElement) {
+  const menu = await openMore(scope);
+  const items = menu.getAllByRole("menuitem").map((i) => ({
+    name: entryName(i),
+    description: i.querySelector(".ac-menu__desc")?.textContent ?? null,
+    hint: i.querySelector(".ac-menu__hint")?.textContent ?? null,
+  }));
+  await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
+  await settle(2);
+  return items;
+}
+
+/** Picks the entry named `name` in the ⋯ inside `scope`. */
+export async function pickMore(scope: HTMLElement, name: string) {
+  const menu = await openMore(scope);
+  const item = menu.getAllByRole("menuitem").find((i) => entryName(i) === name);
+  if (!item) throw new Error(`no "${name}" in the menu`);
+  await act(async () => fireEvent.click(item));
+  await settle(4);
+}
+
 /** A conversation header's search field, opened from its icon when it is still closed. */
 export function headerSearchBox(header = document.querySelector(".channel__header") as HTMLElement) {
   const field = () => within(header).queryByRole("combobox", { name: "Buscar" }) as HTMLInputElement | null;

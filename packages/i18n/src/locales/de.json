@@ -2589,6 +2589,15 @@
     "unreadNotifications_one": "{{count}} ungelesene Benachrichtigung",
     "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen"
   },
+  "aiChoice": {
+    "autoEffort": "Wählt für jede Aufgabe, wie viel nachgedacht wird, mit dem gewählten Modell."
+  },
+  "agentsBulk": {
+    "change": "Ändern",
+    "aiFor_one": "KI für {{count}} Agenten ändern",
+    "aiFor_other": "KI für {{count}} Agenten ändern",
+    "stays": "Agenten, die bleiben, wie sie sind"
+  },
   "agentGroups": {
     "group": "Abteilung",
     "none": "Keine Abteilung",
@@ -3158,6 +3167,11 @@
     "nameLabel": "Name",
     "nameHelp": "Ändert sich für alle. Alte Links funktionieren weiter.",
     "replyInThreads": "Agenten antworten in Threads",
+    "agentsReply": "Agenten antworten",
+    "replyWhere": {
+      "channel": "Im Kanal",
+      "thread": "In einem Thread"
+    },
     "replyInChannel": "Agenten antworten im Kanal",
     "replyInThreadsHelp": "Ein Agent, der im Kanal gerufen wird, antwortet im Thread unter dieser Nachricht, und der Kanal zeigt dafür eine Zeile. Laufende Arbeit bleibt, wo sie ist.",
     "nameTaken": "#{{name}} gibt es schon.",
@@ -3342,7 +3356,6 @@
       "connect": "Computer verbinden"
     },
     "actsAsYou": "handelt mit deinen Berechtigungen",
-    "composerHint": "nichts ändert sich ohne dich",
     "intro": {
       "greeting": "Hallo, ich bin {{name}}. Ich stelle das Team mit dir zusammen.",
       "greetingPersonal": "Hallo, ich bin {{name}}. Ich richte deine Agenten mit dir ein.",
@@ -5516,16 +5529,16 @@
     "seeScreen": "Bildschirm ansehen",
     "otherAnswer": "Andere Antwort",
     "bar": {
-      "approval": "<b>{{name}}</b> wartet auf deine Freigabe · {{what}}",
-      "secret": "<b>{{name}}</b> wartet auf ein Secret · {{what}}",
-      "question": "<b>{{name}}</b> wartet auf eine Antwort · {{what}}",
-      "browser": "<b>{{name}}</b> braucht dich im Browser · {{what}}",
-      "desktop": "<b>{{name}}</b> braucht dich am Computer · {{what}}",
-      "proposal": "<b>{{name}}</b> schlägt eine Änderung vor · {{what}}",
-      "agent": "<b>{{name}}</b> schlägt einen neuen Agenten vor · {{what}}",
-      "team": "<b>{{name}}</b> schlägt ein Team vor · {{what}}",
-      "firstTask": "<b>{{name}}</b> schlägt eine erste Aufgabe vor · {{what}}",
-      "code": "<b>{{name}}</b> schlägt eine Code-Sitzung vor · {{what}}",
+      "approval": "<b>{{name}}</b> wartet auf deine Freigabe",
+      "secret": "<b>{{name}}</b> wartet auf ein Secret",
+      "question": "<b>{{name}}</b> wartet auf eine Antwort",
+      "browser": "<b>{{name}}</b> braucht dich im Browser",
+      "desktop": "<b>{{name}}</b> braucht dich am Computer",
+      "proposal": "<b>{{name}}</b> schlägt eine Änderung vor",
+      "agent": "<b>{{name}}</b> schlägt einen neuen Agenten vor",
+      "team": "<b>{{name}}</b> schlägt ein Team vor",
+      "firstTask": "<b>{{name}}</b> schlägt eine erste Aufgabe vor",
+      "code": "<b>{{name}}</b> schlägt eine Code-Sitzung vor",
       "more": "+{{count}}",
       "here_one": "{{count}} wartet hier auf dich",
       "here_other": "{{count}} warten hier auf dich",
@@ -11706,6 +11719,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "KI-Konto hinzufügen",
+      "done": "{{label}} ist verbunden",
+      "another": "Weiteres {{brand}}-Konto hinzufügen"
+    },
     "held": {
       "state": "Gesperrt",
       "note": "{{maker}} hat dieses Konto vorübergehend gesperrt. Leg Einspruch ein oder wähl ein anderes Konto für seine Agenten.",
@@ -12187,6 +12205,55 @@
       "record": "Nachricht aufnehmen",
       "ownerPhone": "Wähle es unter Einstellungen › Sprachnachrichten im Web oder in der Desktop-App. Bis dahin gehen Sprachnachrichten als Audio, das alle abspielen können, und Agenten hören sie nicht."
     }
+  },
+  "voiceSetup": {
+    "title": "Was Sprache in Text umwandelt",
+    "switch": {
+      "title": "Sprachnachrichten",
+      "on": "Hier kann man Audio senden, und Agenten lesen es als Text.",
+      "onNoEngine": "Hier kann man Audio senden. Agenten hören es erst, wenn du unten auswählst, was Sprache in Text umwandelt.",
+      "onNoEngineAsk": "Hier kann man Audio senden. Agenten hören es erst, wenn die Person, die diesen Server betreibt, auswählt, was Sprache in Text umwandelt.",
+      "off": "Hier kann niemand Audio senden.",
+      "unavailable": "Auf diesem Server wandelt noch nichts Sprache in Text um. Wähle es unten aus.",
+      "unavailableAsk": "Auf diesem Server wandelt noch nichts Sprache in Text um. Wer ihn betreibt, wählt das auf dieser Seite aus."
+    },
+    "here": {
+      "title": "Dein eigener Server",
+      "textServer": "Parakeet, ein Download von {{size}}. Die Sprache bleibt auf diesem Server. 25 europäische Sprachen.",
+      "textHere": "Parakeet, ein Download von {{size}}. Die Sprache bleibt auf diesem Computer. 25 europäische Sprachen.",
+      "tooSmall": "Braucht 8 GB Arbeitsspeicher, und dieser Computer hat {{memory}}.",
+      "noDisk": "Braucht {{need}} freien Speicherplatz, und es sind {{free}} frei.",
+      "noBuild": "Für diesen Computer gibt es noch kein Sprachmodell.",
+      "download": "Herunterladen und einschalten",
+      "downloading": "Das Sprachmodell wird heruntergeladen",
+      "progress": "{{done}} von {{total}}",
+      "starting": "Wird eingeschaltet…",
+      "on": "An",
+      "licenses": "Lizenzen der Modelle",
+      "stopped": "Der Download wurde unterbrochen: {{detail}}",
+      "diskFull": "Das Laufwerk wurde beim Download voll. Schaffe Platz und versuche es noch mal.",
+      "didntStart": "Das Sprachmodell ist nicht gestartet: {{detail}}",
+      "resume": "Fortsetzen",
+      "copy": "Details kopieren",
+      "copied": "Details kopiert"
+    },
+    "server": {
+      "title": "Ein anderer Server von dir",
+      "text": "Whisper oder Parakeet unter einer Adresse, die du angibst. Das Audio bleibt dort.",
+      "address": "Serveradresse",
+      "saved": "Aktiv: {{address}}"
+    },
+    "provider": {
+      "title": "Ein Anbieter",
+      "text": "Das Audio geht mit deinem Schlüssel an den Anbieter, den du auswählst.",
+      "label": "Anbieter",
+      "key": "{{name}}-Schlüssel",
+      "placeholder": "Hier einfügen",
+      "saved": "Aktiv. Der Schlüssel endet auf {{hint}}.",
+      "invalid": "Der gespeicherte Schlüssel lässt sich auf diesem Server nicht öffnen. Füge ihn noch mal ein."
+    },
+    "test": "Testen",
+    "tested": "Es funktioniert. Sprachnachrichten erreichen die Agenten jetzt als Text."
   },
   "media": {
     "word": {
@@ -19919,6 +19986,12 @@
       "failedWhy": "Blockiert · nicht fertig geworden: {{why}}"
     },
     "working": "Im Hintergrund"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} hat {{to}} um etwas gebeten",
+    "asked_other": "{{from}} haben {{to}} um etwas gebeten",
+    "askedGroup_one": "{{from}} hat {{to}} um etwas gebeten",
+    "askedGroup_other": "{{from}} haben {{to}} um etwas gebeten"
   },
   "chat": {
     "request": {

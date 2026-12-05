@@ -73,6 +73,7 @@ export const desktopPtBR = {
     soon: "Em breve",
     less: "Menos",
     more: "Mais",
+    moreFor: "Mais de {{name}}",
     copy: "Copiar",
     copied: "Copiado",
     error: "Algo deu errado. Tente de novo.",
@@ -828,6 +829,7 @@ export const desktopPtBR = {
     commandsAsk: "Ligar Comandos para {{org}}?",
     commandsTurnOn: "Ligar",
     checkAgain: "Verificar de novo",
+    copyInstall: "Copiar comando de instalação",
     lookPath: "O agentes.chat procura no PATH do shell de login.",
     lookPathWindows: "O agentes.chat procura no PATH.",
     stillMissing: "{{tool}} ainda não foi encontrado. Rode o comando acima e verifique de novo.",
@@ -1042,6 +1044,7 @@ export const desktopPtBR = {
       keepNote: "Seus servidores e configurações continuam guardados.",
       whatsNew: "O que mudou na {{version}}",
       systemDetails: "Detalhes do sistema",
+      copyDetails: "Copiar detalhes do sistema",
     },
     activity: {
       title: "Atividade",

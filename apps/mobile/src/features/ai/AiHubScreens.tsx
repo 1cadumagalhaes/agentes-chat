@@ -6,14 +6,15 @@ import {
   useApi,
   useMembers,
   useMoveAccountInOrder,
+  usePlanUsage,
   useRoles,
   useSetAccountPermissions,
   useSetKeyFallback,
 } from "@agenteschat/client";
-import { orderDrop, orderStep } from "@agenteschat/client/lib/ai-accounts";
+import { orderDrop, orderStep, signInNote } from "@agenteschat/client/lib/ai-accounts";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { firstName } from "@agenteschat/client/lib/format";
-import { notSharedText } from "@agenteschat/client/lib/plan-usage";
+import { groupUsageAccounts, notSharedText } from "@agenteschat/client/lib/plan-usage";
 import { planOf } from "@agenteschat/client/lib/plans";
 import { isEveryone, roleName } from "@agenteschat/client/lib/roles";
 import { PLAN_TONE } from "@agenteschat/ui/plan-state";
@@ -37,12 +38,14 @@ import {
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { ReorderList } from "@/ui/ReorderList";
+import { SCREEN_X, SPACE } from "@/ui/rhythm";
 import { chooseAction, SettingsPage } from "../settings/parts";
 import { LoadFailed } from "../shared/FirstUse";
 import { useColors, useDirectory, useMeId } from "../shared/hooks";
 import { pickOne } from "../shared/PickerSheet";
 import { errorHaptic, successHaptic } from "../shared/parts";
 import { PlanMeter } from "../usage/parts";
+import { openUsageAccount } from "../usage/UsageAccountScreen";
 import { openKeyForAll } from "./AgentSetupScreen";
 import { useAccountActions } from "./AiAccountsScreen";
 import {
@@ -135,7 +138,7 @@ export function HubList({ hub, connect, before }: { hub: AiHub; connect: boolean
               />
             ))}
         {connect ? (
-          <GroupedRow icon="plus" label={t("aiAccounts.page.connect")} onPress={() => openConnectAi()} />
+          <GroupedRow icon="plus" label={t("aiAccounts.page.connect")} onPress={() => openConnectAi({ more: "1" })} />
         ) : null}
       </GroupedList>
     </>
@@ -154,13 +157,14 @@ function useHub() {
  * ⓘ, and the ⋯ with Renomear, Entrar de novo, Usar em todos os agentes and Desconectar for whoever may.
  */
 export function AiAccountScreen({ accountId }: { accountId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { orgId } = useOrg();
   const toast = useToast();
   const { ai, hub } = useHub();
   const dir = useDirectory();
   const roles = useRoles(orgId);
   const set = useSetAccountPermissions(orgId);
+  const planUsage = usePlanUsage(orgId);
   const a = hub?.accounts.find((x) => x.id === accountId || x.sameAs === accountId);
   const logins = hub && a ? loginsOf(hub, a) : [];
   const { remove, rename, signInAgain } = useAccountActions((x) => ({
@@ -175,6 +179,12 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
       </SettingsPage>
     );
   const plan = planOf(a.provider);
+  const signedOut = a.status !== "active";
+  // Its agents' parts of its windows: the usage views' row of this account, on a screen of its own.
+  const used = groupUsageAccounts(
+    (planUsage.data?.accounts ?? []).filter((u) => u.accountId !== null && logins.some((l) => l.id === u.accountId)),
+    ai.data,
+  )[0];
   const owner = a.mine ? null : firstName(a.ownerName ?? "");
   const names = {
     role: (id: string) => {
@@ -266,21 +276,47 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
       locked={set.isPending}
     >
       {a.hold ? <HeldRows account={a} /> : null}
-      <GroupedHeader>{t("mobile.aiHub.limits")}</GroupedHeader>
-      <GroupedList>
-        <View style={styles.meter}>
-          {a.usage ? (
-            <PlanMeter usage={a.usage} />
-          ) : (
-            <Text variant="footnote" tone="muted">
-              {a.status !== "active"
-                ? t("usageViews.signedOut")
-                : (notSharedText(t, a) ??
-                  t("aiAccounts.usage.notShared", { maker: plan?.maker ?? t(`aiAccounts.connect.${a.kind}`) }))}
-            </Text>
-          )}
+      {signedOut && !a.hold ? (
+        // Signed out, it thinks for nobody: the way back in leads, and its last limits stay out.
+        <View style={styles.out}>
+          <Text variant="subhead">
+            {signInNote(
+              t,
+              { logins, signedOut: logins.filter((l) => l.status !== "active"), unknown: [] },
+              Boolean(plan),
+              i18n.language,
+            )?.text ?? t("aiAccounts.page.signedOut")}
+          </Text>
+          {a.mine ? (
+            <Button
+              variant="primary"
+              wide
+              label={plan ? t("aiAccounts.page.newKey") : t("aiAccounts.page.signInAgain")}
+              onPress={() => signInAgain(a)}
+            />
+          ) : null}
         </View>
-      </GroupedList>
+      ) : null}
+      {signedOut ? null : (
+        <>
+          <GroupedHeader>{t("mobile.aiHub.limits")}</GroupedHeader>
+          <GroupedList>
+            <View style={styles.meter}>
+              {a.usage ? (
+                <PlanMeter usage={a.usage} />
+              ) : (
+                <Text variant="footnote" tone="muted">
+                  {notSharedText(t, a) ??
+                    t("aiAccounts.usage.notShared", { maker: plan?.maker ?? t(`aiAccounts.connect.${a.kind}`) })}
+                </Text>
+              )}
+            </View>
+            {used ? (
+              <GroupedRow label={t("mobile.aiHub.usage")} chevron onPress={() => openUsageAccount(used.key)} />
+            ) : null}
+          </GroupedList>
+        </>
+      )}
       <GroupedHeader>{t("mobile.aiHub.permissions")}</GroupedHeader>
       <GroupedList>
         {PERMISSIONS.map((p) => (
@@ -607,5 +643,6 @@ const pickSteps = async (title: string, steps: { label: string; onPress: () => v
 
 const styles = StyleSheet.create({
   meter: { paddingHorizontal: 16, paddingVertical: 12 },
+  out: { paddingHorizontal: SCREEN_X, paddingVertical: SPACE[3], gap: SPACE[3] },
   place: { minWidth: 24, textAlign: "center", fontVariant: ["tabular-nums"], fontWeight: "600" },
 });

@@ -3722,9 +3722,12 @@ export type MachineRequest = (
       mergeRepos?: string[];
       /** Protocol 45: Vault keys for this command only (ADR 0144). */
       vault?: ExecVault;
+      /** What the person's Activity says it ran, in place of the command line (run_code: its language and first line). */
+      label?: string;
     }
   | { op: "read"; path: string; maxBytes: number }
-  | { op: "write"; path: string; base64: string }
+  /** `internal`: the platform's own file (the script run_code writes before running it), kept out of the Activity. */
+  | { op: "write"; path: string; base64: string; internal?: boolean }
   | { op: "list"; path: string; depth: number }
   | ({ op: "secret" } & SecretRequest)
   /** Protocol 13: sign-ins and accounts of the computer brains (ADR 0041). Not per agent. */

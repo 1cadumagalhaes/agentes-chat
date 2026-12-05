@@ -68,6 +68,7 @@
     "soon": "Presto",
     "less": "Meno",
     "more": "Altro",
+    "moreFor": "Altro per {{name}}",
     "copy": "Copia",
     "copied": "Copiato",
     "error": "Qualcosa è andato storto. Riprova.",
@@ -789,6 +790,7 @@
     "commandsAsk": "Attivare i comandi per {{org}}?",
     "commandsTurnOn": "Attiva",
     "checkAgain": "Controlla di nuovo",
+    "copyInstall": "Copia il comando di installazione",
     "lookPath": "agentes.chat cerca nel PATH della tua shell di login.",
     "lookPathWindows": "agentes.chat cerca nel PATH.",
     "stillMissing": "{{tool}} non è ancora stato trovato. Esegui il comando qui sopra, poi controlla di nuovo.",
@@ -993,7 +995,8 @@
       "installerNote": "Apri il file scaricato: installa la nuova versione sopra la vecchia.",
       "keepNote": "I tuoi server e le impostazioni restano.",
       "whatsNew": "Novità della {{version}}",
-      "systemDetails": "Dettagli di sistema"
+      "systemDetails": "Dettagli di sistema",
+      "copyDetails": "Copia i dettagli di sistema"
     },
     "activity": {
       "title": "Attività recenti",

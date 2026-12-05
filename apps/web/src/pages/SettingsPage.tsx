@@ -99,7 +99,7 @@ import { MediaSettingsSection } from "@/components/MediaSettings";
 import { NoticePrefsSection } from "@/components/NoticePrefs";
 import { useOrg } from "@/components/org-context";
 import { UsageTabs } from "@/components/PeopleUsage";
-import { ApiCard, PlanUsageCards } from "@/components/PlanUsage";
+import { ApiCard } from "@/components/PlanUsage";
 import { MyFace, OrgLogoDialog, OrgMark } from "@/components/ProfilePhoto";
 import { KeyMismatch, KeyRefused, KeySite, ProviderKeySelect } from "@/components/ProviderKey";
 import { ReportProblem, useProblemReports } from "@/components/ReportProblem";
@@ -288,16 +288,7 @@ function Settings({
       {current === "devices" && (device ? <DevicePage path={device} /> : <DevicesSection start={connect} />)}
       {page === "usage" && (
         <>
-          <UsageTabs
-            person={person}
-            accounts={
-              <>
-                <AiAccountsTab keys={<KeysGroup />} />
-                <WhoPicksSection />
-              </>
-            }
-            summary={<UsageSection />}
-          />
+          <UsageTabsSection person={person} />
           {opens("billing") && (
             <SettingsPart id="billing" here={current === "billing"}>
               <BillingSection />
@@ -1238,7 +1229,30 @@ export function KeyDialog({
 }
 
 /**
- * IA e uso › Uso: how much each plan account is used, by whom and for what. What bills per use (the API per agent, its
+ * IA e uso: the AI accounts (each one's limits and who used it are in its detail), then Uso only where it has
+ * something of its own to show: what bills per use, or Composio's calls.
+ */
+function UsageTabsSection({ person }: { person?: string }) {
+  const { org } = useOrg();
+  const usesApi = useWorkspaceUsesApi(org.id);
+  const composio = useComposioUsage(org.id);
+  const summary = usesApi || (composio.data !== undefined && showsComposioUsage(composio.data));
+  return (
+    <UsageTabs
+      {...(person ? { person } : {})}
+      accounts={
+        <>
+          <AiAccountsTab keys={<KeysGroup />} />
+          <WhoPicksSection />
+        </>
+      }
+      {...(summary ? { summary: <UsageSection /> } : {})}
+    />
+  );
+}
+
+/**
+ * IA e uso › Uso: what bills per use and Composio's calls. What bills per use (the API per agent, its
  * spend by kind, the default budget) shows only once the workspace uses the API (`workspaceUsesApi`): on plans alone
  * there is no budget to show. The accounts themselves, their permissions and order are "Contas de IA".
  */
@@ -1252,7 +1266,6 @@ function UsageSection() {
   const composio = useComposioUsage(org.id);
   return (
     <>
-      <PlanUsageCards />
       {composio.data && showsComposioUsage(composio.data) && (
         <Card>
           <span className="small">{composioUsageText(t, i18n.language, composio.data)}</span>

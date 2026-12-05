@@ -378,222 +378,6 @@ p {
   color: var(--ink-muted);
 }
 
-/* The pair row right before a reply whose agent asked others first: "Theo ⇄ Atlas · 2 min", one 18px line 26 tall, a
-   line across the whole conversation as the day and "Novas" are, the two agents on its middle. Always one line: the
-   question's subject gives way first ("…", whole in the row's tip and its dialog), the names only once it is gone,
-   the count and the time never. Its faces and the ⇄ sit on the capitals of the words beside them. */
-.consult-pair {
-  display: grid;
-  grid-template-columns: minmax(16px, 1fr) minmax(0, auto) minmax(16px, 1fr);
-  align-items: center;
-  padding-inline: 16px;
-  min-width: 0;
-  container-type: inline-size;
-}
-.consult-pair::before,
-.consult-pair::after {
-  content: "";
-  grid-row: 1;
-  height: 1px;
-  background: var(--line);
-}
-.consult-pair::after {
-  grid-column: 3;
-}
-.consult-pair__row {
-  position: relative;
-  grid-area: 1 / 2;
-  display: flex;
-  align-items: baseline;
-  max-width: 100%;
-  min-height: 26px;
-  /* The same at both ends, the chevron in the room: the agents stay on the middle whether it shows or not. */
-  padding: var(--space-1) 20px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    background-color 0.12s,
-    color 0.12s;
-}
-.consult-pair__row > * {
-  flex: none;
-}
-/* The names give way only once the subject has none left: the subject's share of any shrink is so much larger that
-   theirs rounds to nothing before then (any share at all would cut them, an ellipsis taking a whole word). Its
-   block's 2px above and below keeps the faces' rings out of the clip. */
-.consult-pair__lead {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin-block: -2px;
-  padding-block: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.consult-pair__row > .consult-pair__subject {
-  flex: 0 100000 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* A phone's line has room for the names, the count and the time only: the subject would be a letter and its "…". */
-@container (max-width: 420px) {
-  /* Except another agent's request in this agent's DM: nothing else there says what was asked. */
-  .consult-pair__row:not(.consult-pair__row--handed) .consult-pair__subject {
-    display: none;
-  }
-  /* There "por você" and the time give way instead. */
-  .consult-pair__row--handed .consult-pair__for,
-  .consult-pair__row--handed .consult-pair__time {
-    display: none;
-  }
-}
-/* The faces on the capitals' middle, as an inline face (`.ac-who`): the row's type, not the face's own. */
-.consult-pair__who > .ac-avatar,
-.consult-pair__faces {
-  font-size: inherit;
-  vertical-align: calc(var(--cap-top) - var(--cap-mid) - 9px);
-  margin-inline-end: 6px;
-}
-.consult-pair__faces {
-  display: inline-flex;
-}
-/* The subject, where, how it went and its time, each kept whole and set apart by space, no "·" between. */
-.consult-pair__row > :is(.consult-pair__subject, .consult-pair__where, .consult-pair__word, .consult-pair__time) {
-  margin-inline-start: var(--space-3);
-}
-.consult-pair__row > .consult-pair__word + .consult-pair__time {
-  margin-inline-start: 6px;
-}
-.consult-pair__row:hover {
-  background: var(--plate);
-  color: var(--ink2);
-}
-html:not([data-pointer]) .consult-pair__row:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-.consult-pair__row[aria-pressed="true"] {
-  --stack-ring: var(--agent-soft);
-  background: var(--agent-soft);
-}
-.consult-pair__name {
-  font-weight: 600;
-  color: var(--ink2);
-}
-/* What the question is about, after the names: quieter than them, on hover too (the row's ink turns --ink2). */
-.consult-pair__subject {
-  color: var(--muted);
-}
-.consult-pair__swap,
-.consult-pair__chev {
-  flex: none;
-  color: var(--faint);
-}
-/* On the capitals' middle of the words beside it, as an inline glyph (`.ac-icon--inline`). */
-.consult-pair__swap {
-  width: 15px;
-  height: 15px;
-  margin-inline: 6px;
-  vertical-align: calc(var(--cap-top) - var(--cap-mid) - 7.5px);
-}
-/* Another agent's request in this agent's DM: the words in the arrows' place ("Atlas pediu à Ada"), as quiet. */
-.consult-pair__asked {
-  margin-inline: 6px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.consult-pair__for {
-  margin-inline-start: 0.25em;
-  color: var(--muted);
-}
-/* Where it was asked stays whole beside the subject, which gives way first; only a very long channel name is cut. */
-.consult-pair__row > .consult-pair__where {
-  max-width: 16em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* Cut out of what is under them: the open row's blue too (the page's ring drew gray circles on it in dark). */
-.consult-pair__faces > .ac-avatar {
-  box-shadow: 0 0 0 1.5px var(--stack-ring, var(--surface));
-}
-.consult-pair__faces > .ac-avatar + .ac-avatar {
-  margin-left: -5px;
-}
-.consult-pair__off {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-.consult-pair__time {
-  color: var(--faint);
-}
-.consult-pair__time {
-  font-variant-numeric: tabular-nums;
-}
-.consult-pair__row--live .consult-pair__word,
-.consult-pair__row--live .consult-pair__swap {
-  color: var(--agent);
-  font-weight: 550;
-}
-.consult-pair__row--bad .consult-pair__word {
-  color: var(--warn);
-  font-weight: 550;
-}
-/* It waits on the person reading (ADR 0095 addendum): amber words, the pulsing wait mark in the arrows' 15px slot, with
-   their margins, so the names don't move. Waiting on someone else: quiet words, the arrows still. */
-.consult-pair__row--you .consult-pair__word {
-  color: var(--warn);
-  font-weight: 550;
-}
-/* The mark itself, on the capitals' middle by its own `vertical-align` (`.rq-wait`): a box around it took its baseline
-   from the mark's line and sat 1.5px low. The 12px mark and these margins fill the arrows' 15px and theirs. */
-.consult-pair__lead > .rq-wait {
-  margin-inline: 7.5px;
-}
-.consult-pair__row--wait .consult-pair__word {
-  color: var(--muted);
-  font-weight: 550;
-}
-/* The chevron says it opens: on hover, keyboard focus, and while it is open. */
-.consult-pair__chev {
-  position: absolute;
-  /* On the first line: its 14px glyph in the 18px line under the row's 4px. */
-  top: 6px;
-  right: 4px;
-  opacity: 0;
-  transition:
-    opacity 0.12s,
-    transform 0.2s var(--out);
-}
-.consult-pair__row:is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) .consult-pair__chev {
-  opacity: 1;
-}
-.consult-pair__row[aria-pressed="true"] :is(.consult-pair__swap, .consult-pair__chev) {
-  color: var(--agent);
-}
-.consult-pair__row[aria-expanded="true"] .consult-pair__chev {
-  transform: rotate(180deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .consult-pair__row--live .consult-pair__swap {
-    animation: consult-pair-pulse 1.4s ease-in-out infinite;
-  }
-}
-@keyframes consult-pair-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 /* Opened in place (a thread view, the panel): under the line, on its middle, one card width. */
 .consult-pair__detail {
   grid-area: 2 / 1 / auto / -1;
@@ -1567,14 +1351,6 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   flex: 1 1 240px;
   min-width: 0;
   color: var(--ink-muted);
-}
-/* "Mudar quando perguntar" under an approval's decision: a quiet link, in the card's small words. */
-.ac-link.when-asks {
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-.ac-link.when-asks:hover {
-  color: var(--ink);
 }
 .scope-row {
   display: flex;
@@ -8374,7 +8150,8 @@ html:not([data-pointer]) .run-continue:focus-visible {
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: var(--radius-full);
+  /* A pressable control is never a pill: the house corner, near 30% of its 24px. */
+  border-radius: var(--radius-sm);
 }
 .ac-typing__browser.ac-btn {
   color: var(--ink2);
@@ -12346,14 +12123,12 @@ html:not([data-pointer]) .agp-chipbtn:focus-visible {
   align-items: center;
 }
 .agp-repogroup .scope-row[data-off],
-.agp-copydialog .scope-row[data-off],
-.agp-copydialog__all[data-off] {
+.agp-copydialog .scope-row[data-off] {
   cursor: default;
   opacity: 0.55;
 }
-/* "Todos os repositórios" on top of the list, and "Levar a autonomia" and "Todos" over the agents a setup is used on. */
-.agp-repodialog__all,
-.agp-copydialog__all {
+/* "Todos os repositórios" on top of the list. */
+.agp-repodialog__all {
   flex: 1;
   display: flex;
   align-items: center;
@@ -13837,24 +13612,6 @@ html:not([data-pointer]) .sidebar__section-toggle:focus-visible {
   font-size: 14px;
   cursor: pointer;
 }
-/* Leave, archive and delete: rows of the nav like its sections (each as wide as it, its hover plate across), in red. */
-.channel-settings__danger {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.channel-settings__nav .channel-settings__act,
-.channel-settings__nav .channel-settings__act > .ac-icon {
-  color: var(--danger);
-}
-.channel-settings__act:disabled {
-  background: none;
-  cursor: progress;
-}
-/* The spinner is 16 where the icon is 18: the words stay where they were. */
-.channel-settings__act > .ac-pixspin {
-  margin-inline: 1px;
-}
 .channel-settings__pane {
   flex: 1 1 auto;
   min-width: 0;
@@ -13884,8 +13641,7 @@ html:not([data-pointer]) .sidebar__section-toggle:focus-visible {
   .channel-settings__nav::-webkit-scrollbar {
     display: none;
   }
-  .channel-settings__nav ul,
-  .channel-settings__danger {
+  .channel-settings__nav ul {
     flex-direction: row;
   }
   .channel-settings__nav .settings__link {
@@ -15816,117 +15572,6 @@ html:not([data-pointer]) .app-icons__agent:focus-visible {
   }
 }
 
-/* Configurações › Mensagens de voz: who turns voice into text (ADR 0100). */
-.voice-engine {
-  margin: var(--card-pad) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
-}
-.voice-engine__body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: var(--row-py) var(--card-pad);
-  border-top: 1px solid var(--line);
-}
-.voice-engine__title {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
-}
-.voice-engine__tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.voice-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-  padding: 14px;
-  border-radius: 16px 16px 16px 4px;
-  background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--line);
-  cursor: pointer;
-  transition:
-    transform 0.2s var(--spring),
-    box-shadow 0.15s;
-}
-.voice-tile:hover {
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-.voice-tile:active {
-  transform: scale(0.98);
-}
-.voice-tile:has(.voice-tile__radio[data-state="checked"]) {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-html:not([data-pointer]) .voice-tile:has(.voice-tile__radio:focus-visible) {
-  box-shadow: var(--focus-ring);
-}
-/* The real radio covers its tile, unseen: arrows and clicks work as on any radio group. */
-.voice-tile__radio {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.voice-tile__name {
-  font-size: 14.5px;
-  font-weight: 600;
-}
-.voice-tile__own {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px 10px 10px 4px;
-  background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.voice-tile__check {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: none;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--pane);
-}
-.voice-tile:has(.voice-tile__radio[data-state="checked"]) .voice-tile__check {
-  display: grid;
-}
-@media (max-width: 640px) {
-  .voice-engine__tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.voice-engine__label {
-  font-size: 14px;
-  font-weight: 600;
-}
-.voice-engine__field {
-  display: flex;
-  gap: 8px;
-}
-.voice-engine__field > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-.voice-engine__saved {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 /* The right hand's page (ADR 0137): the face that opens its look and the name on one line. */
 .rh-set__name {
   display: inline-flex;
@@ -16079,88 +15724,6 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   }
 }
 
-/* A handed work's line under the reply that handed it (ADR 0121 addendum): a quiet line on the reply's text, no
-   plate (so no edge to miss the bubble's): "Passado para", the delegate's face and name (`.ac-who`), its state as a
-   badge in the line's tone, and its actions on the line's end. One line that never wraps: the name gives way first,
-   with an ellipsis; the whole sentence is in its tip. */
-.handed-line {
-  --tone: var(--work-tone, var(--agent));
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: var(--msg-card-w);
-  min-width: 0;
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 20px;
-  white-space: nowrap;
-  color: var(--muted);
-}
-.ac-msg[data-look="bubbles"] .handed-line {
-  padding-inline: 14px;
-}
-.handed-line__text {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-/* A narrow line keeps the name whole before "Passado para" and the reason: the badge and the tip still say them. */
-@media (max-width: 480px) {
-  .handed-line__words,
-  .handed-line__why {
-    display: none;
-  }
-}
-.handed-line__lead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.handed-line__words {
-  flex: none;
-}
-.handed-line__who {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-}
-.handed-line__who > .ac-avatar {
-  flex: none;
-  margin-inline-start: 0;
-}
-/* `.ac-who > b` wraps a long name in a sentence: here it stays on the line and gives way with an ellipsis. */
-.handed-line .handed-line__who > b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
-  font-weight: 600;
-}
-.handed-line__faces {
-  flex: none;
-  display: inline-flex;
-}
-/* Why it failed gives way before the name does: its tip has it whole. */
-.handed-line__why {
-  flex: 0 100000 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.handed-line__group {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--ink2);
-}
-.handed-line__acts {
-  flex: none;
-  display: inline-flex;
-  gap: var(--space-4);
-  margin-inline-start: auto;
-}
-.handed-line__state,
 .work-card__badge {
   flex: none;
   padding: 2px 6px;
@@ -16171,35 +15734,26 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   line-height: 16px;
   font-weight: 600;
 }
-:is(.handed-line, .work-card)[data-tone="waiting"] {
+.work-card[data-tone="waiting"] {
   --tone: var(--warn);
 }
-:is(.handed-line, .work-card)[data-tone="done"] {
+.work-card[data-tone="done"] {
   --tone: var(--ok);
 }
-:is(.handed-line, .work-card)[data-tone="failed"] {
+.work-card[data-tone="failed"] {
   --tone: var(--danger);
 }
-:is(.handed-line, .work-card):is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
-  :is(.handed-line__state, .work-card__badge) {
+.work-card:is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
+  .work-card__badge {
   background: color-mix(in srgb, var(--tone) 13%, transparent);
   color: color-mix(in srgb, var(--tone) 86%, var(--ink));
 }
 [data-theme="dark"]
-  :is(.handed-line, .work-card):is(
-    [data-tone="working"],
-    [data-tone="waiting"],
-    [data-tone="done"],
-    [data-tone="failed"]
-  )
-  :is(.handed-line__state, .work-card__badge) {
+  .work-card:is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
+  .work-card__badge {
   background: color-mix(in srgb, var(--tone) 26%, transparent);
   color: color-mix(in srgb, var(--tone), white 55%);
 }
-.handed-line .ac-workline__action:not(.ac-workline__action--danger) {
-  color: var(--ink2);
-}
-
 /* The agent's own long work under its "Vou cuidar disso" (ADR 0121), as the phone draws it: the conversation's card
    (the hairline and the cut corner, as the reply's tools), the agent's face with "Em segundo plano" rising to its top
    (a face line, `.ac-captop`) and the stop square ending that line (`.ac-captail`), its state as a badge with its

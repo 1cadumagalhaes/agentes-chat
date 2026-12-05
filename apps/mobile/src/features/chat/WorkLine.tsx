@@ -8,12 +8,12 @@ import {
   handedLine,
   handedRows,
   nextUpdateLine,
-  workIsOver,
   workLine,
   workPlanProgress,
   workWaitsOnPerson,
 } from "@agenteschat/client/lib/long-work";
 import { can } from "@agenteschat/client/lib/permissions";
+import { talkStateOfWork } from "@agenteschat/client/lib/talk-line";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
@@ -29,6 +29,7 @@ import { agentLook } from "../shared/logic";
 import { ownsIn } from "../shared/owner";
 import { tapHaptic, useSurface } from "../shared/parts";
 import { StatusBadge } from "../shared/StatusBadge";
+import { AgentTalkLine } from "./AgentTalkLine";
 import { RowPartContext, useCardTop, useMessageCardFrame } from "./look";
 import { useRowDirectory, useRowMeId } from "./row-data";
 
@@ -361,74 +362,48 @@ export function MessageWorkLine({ message, threaded }: { message: Message; threa
 }
 
 /**
- * Under the reply of the agent that handed work over: one card per handed work, and two or more that failed for one
- * reason as one card ("5 agentes não terminaram: sem IA disponível") whose tap lists them. Their end is said here
- * alone: the helper's report and the answer's notice give way to it (`handedReportsShown`, `consultNoticeFolds`).
+ * Under the reply of the agent that handed work over: one talk line per hand-off, as the web's ("Ada asked Atlas", a
+ * state word only until it is done), and two or more that failed for one reason as one line ("Ada asked Atlas and
+ * Rio", red, why read to a screen reader) whose tap lists each one's line. A tap on a line opens the two agents'
+ * conversation. Their end is said here alone: the helper's report and the answer's notice give way to it
+ * (`handedReportsShown`, `consultNoticeFolds`).
  */
 export function HandedWorkLines({ message }: { message: Message }) {
   const { t } = useTranslation();
+  const meId = useRowMeId();
+  const [open, setOpen] = useState<string | null>(null);
   const works = message.handedWorks ?? [];
   if (works.length === 0) return null;
+  const askerId = message.author.id ?? "";
   const one = (w: WorkView) => {
     const talk = w.handedBy?.consultationId;
-    const out = !workIsOver(w) || w.status === "failed";
-    const onSee = talk && out ? () => router.push(consultationHref(talk, message.channelId)) : undefined;
-    return <Line key={w.id} work={w} handed onSee={onSee} />;
+    return (
+      <AgentTalkLine
+        key={w.id}
+        askers={[w.handedBy?.agentId ?? askerId]}
+        asked={[w.agentId]}
+        state={talkStateOfWork(w, meId)}
+        onOpen={talk ? () => router.push(consultationHref(talk, message.channelId)) : undefined}
+      />
+    );
   };
   return (
     <>
-      {handedRows(t, works).map((row) =>
-        row.kind === "one" ? (
-          one(row.work)
-        ) : (
-          <HandedFailedGroup key={row.works[0]?.id} works={row.works} text={row.text}>
-            {row.works.map(one)}
-          </HandedFailedGroup>
-        ),
-      )}
-    </>
-  );
-}
-
-/** Hand-offs that failed for one reason, as one card: the count and why on one line, a tap lists each one's card. */
-function HandedFailedGroup({ works, text, children }: { works: WorkView[]; text: string; children: ReactNode }) {
-  const { t } = useTranslation();
-  const c = useColors();
-  const cardTop = useCardTop();
-  const card = useMessageCardFrame();
-  const dir = useRowDirectory();
-  const [open, setOpen] = useState(false);
-  const names = works.map((w) => dir.anyAgent(w.agentId)?.name ?? "").filter(Boolean);
-  return (
-    <>
-      <View style={cardTop}>
-        <Pressable
-          onPress={() => setOpen((o) => !o)}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          accessibilityLabel={text}
-          style={({ pressed }) => [styles.handed, card.style, pressed && styles.pressed]}
-        >
-          <View style={styles.handedRow}>
-            <AgentFace agentId={works[0]?.agentId ?? ""} size={HANDED_FACE} live={false} mode="idle" />
-            <View style={styles.handedWords}>
-              <Text variant="cardTitle" numberOfLines={1}>
-                {text}
-              </Text>
-              <View style={styles.handedState}>
-                <StatusBadge text={t("work.handed.failed")} tone="neutral" />
-                <Text variant="footnote" numberOfLines={1} style={[styles.shrink, { color: c.muted }]}>
-                  {names.join(", ")}
-                </Text>
-              </View>
-            </View>
-            <View style={open ? styles.flipped : undefined}>
-              <Icon name="chev" size={16} color={c.faint} />
-            </View>
-          </View>
-        </Pressable>
-      </View>
-      {open ? children : null}
+      {handedRows(t, works).map((row) => {
+        if (row.kind === "one") return one(row.work);
+        const id = row.works[0]?.id ?? "";
+        return (
+          <AgentTalkLine
+            key={id}
+            askers={[askerId]}
+            asked={row.works.map((w) => w.agentId)}
+            state={{ key: "chat.consultPair.notFinished", tone: "failed" }}
+            hint={row.text}
+            onOpen={() => setOpen((o) => (o === id ? null : id))}
+            below={open === id ? row.works.map(one) : undefined}
+          />
+        );
+      })}
     </>
   );
 }

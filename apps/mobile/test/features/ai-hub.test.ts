@@ -206,10 +206,10 @@ describe("the one choice", () => {
     expect(choiceText(t, workspace, "pt-BR", NOW).sub).toBe("Chave de API do workspace");
   });
 
-  test("Automático picks the effort; a fixed model after it starts on medium", () => {
+  test("Automático picks the effort; a fixed model keeps the effort, Automático included", () => {
     const now = { brain: "claude_code" as const, account: "a1", model: null, effort: "high" as const };
     expect(withModel(now, "auto")).toMatchObject({ model: "auto", effort: "auto" });
-    expect(withModel({ ...now, effort: "auto" }, "sonnet")).toMatchObject({ model: "sonnet", effort: "medium" });
+    expect(withModel({ ...now, effort: "auto" }, "sonnet")).toMatchObject({ model: "sonnet", effort: "auto" });
     expect(withModel(now, "opus")).toMatchObject({ model: "opus", effort: "high" });
   });
 

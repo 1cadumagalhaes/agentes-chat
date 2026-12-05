@@ -2667,6 +2667,16 @@
     "unreadNotifications_many": "{{count}} notifiche non lette",
     "unreadNotifications_other": "{{count}} notifiche non lette"
   },
+  "aiChoice": {
+    "autoEffort": "Sceglie quanto ragionare per ogni attività, con il modello che hai scelto."
+  },
+  "agentsBulk": {
+    "change": "Cambia",
+    "aiFor_one": "Cambia IA di {{count}} agente",
+    "aiFor_many": "Cambia IA di {{count}} agenti",
+    "aiFor_other": "Cambia IA di {{count}} agenti",
+    "stays": "Agenti che restano come sono"
+  },
   "agentGroups": {
     "group": "Reparto",
     "none": "Nessun reparto",
@@ -3270,6 +3280,11 @@
     "nameLabel": "Nome",
     "nameHelp": "Cambia per tutti. I vecchi link continuano a funzionare.",
     "replyInThreads": "Gli agenti rispondono nei thread",
+    "agentsReply": "Gli agenti rispondono",
+    "replyWhere": {
+      "channel": "Nel canale",
+      "thread": "In un thread"
+    },
     "replyInChannel": "Gli agenti rispondono nel canale",
     "replyInThreadsHelp": "Un agente chiamato nel canale risponde nel thread sotto quel messaggio, e il canale mostra una riga per il thread. Il lavoro già in corso resta dov'è.",
     "nameTaken": "Esiste già #{{name}}.",
@@ -3471,7 +3486,6 @@
       "connect": "Connetti un computer"
     },
     "actsAsYou": "agisce con i tuoi permessi",
-    "composerHint": "nulla cambia senza di te",
     "intro": {
       "greeting": "Ciao, sono {{name}}. Costruisco il team con te.",
       "greetingPersonal": "Ciao, sono {{name}}. Preparo i tuoi agenti con te.",
@@ -5695,16 +5709,16 @@
     "seeScreen": "Vedi lo schermo",
     "otherAnswer": "Un'altra risposta",
     "bar": {
-      "approval": "<b>{{name}}</b> aspetta la tua approvazione · {{what}}",
-      "secret": "<b>{{name}}</b> aspetta un segreto · {{what}}",
-      "question": "<b>{{name}}</b> aspetta una risposta · {{what}}",
-      "browser": "<b>{{name}}</b> ha bisogno di te nel browser · {{what}}",
-      "desktop": "<b>{{name}}</b> ha bisogno di te sul computer · {{what}}",
-      "proposal": "<b>{{name}}</b> propone una modifica · {{what}}",
-      "agent": "<b>{{name}}</b> propone un nuovo agente · {{what}}",
-      "team": "<b>{{name}}</b> propone un team · {{what}}",
-      "firstTask": "<b>{{name}}</b> suggerisce un primo compito · {{what}}",
-      "code": "<b>{{name}}</b> suggerisce una sessione di codice · {{what}}",
+      "approval": "<b>{{name}}</b> aspetta la tua approvazione",
+      "secret": "<b>{{name}}</b> aspetta un segreto",
+      "question": "<b>{{name}}</b> aspetta una risposta",
+      "browser": "<b>{{name}}</b> ha bisogno di te nel browser",
+      "desktop": "<b>{{name}}</b> ha bisogno di te sul computer",
+      "proposal": "<b>{{name}}</b> propone una modifica",
+      "agent": "<b>{{name}}</b> propone un nuovo agente",
+      "team": "<b>{{name}}</b> propone un team",
+      "firstTask": "<b>{{name}}</b> suggerisce un primo compito",
+      "code": "<b>{{name}}</b> suggerisce una sessione di codice",
       "more": "+{{count}}",
       "here_one": "{{count}} ti aspetta qui",
       "here_many": "{{count}} ti aspettano qui",
@@ -12165,6 +12179,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Aggiungi un account IA",
+      "done": "{{label}} è collegato",
+      "another": "Aggiungi un altro account {{brand}}"
+    },
     "held": {
       "state": "Sospeso",
       "note": "{{maker}} ha sospeso questo account. Fai ricorso, o scegli un altro account per i suoi agenti.",
@@ -12686,6 +12705,55 @@
       "record": "Registra un messaggio",
       "ownerPhone": "Sceglilo in Impostazioni › Voce sul web o nell'app desktop. Fino ad allora, i messaggi vocali vanno come audio che tutti possono ascoltare, e gli agenti non li sentono."
     }
+  },
+  "voiceSetup": {
+    "title": "Cosa trasforma la voce in testo",
+    "switch": {
+      "title": "Messaggi vocali",
+      "on": "Qui si possono inviare audio, e gli agenti li leggono come testo.",
+      "onNoEngine": "Qui si possono inviare audio. Gli agenti non li sentiranno finché non scegli qui sotto cosa trasforma la voce in testo.",
+      "onNoEngineAsk": "Qui si possono inviare audio. Gli agenti non li sentiranno finché chi gestisce questo server non sceglie cosa trasforma la voce in testo.",
+      "off": "Qui nessuno può inviare audio.",
+      "unavailable": "Su questo server niente trasforma ancora la voce in testo. Sceglilo qui sotto.",
+      "unavailableAsk": "Su questo server niente trasforma ancora la voce in testo. Chi lo gestisce sceglie cosa usare, in questa stessa pagina."
+    },
+    "here": {
+      "title": "Il tuo server",
+      "textServer": "Parakeet, un download di {{size}}. La voce resta su questo server. 25 lingue europee.",
+      "textHere": "Parakeet, un download di {{size}}. La voce resta su questo computer. 25 lingue europee.",
+      "tooSmall": "Servono 8 GB di memoria, e questo computer ne ha {{memory}}.",
+      "noDisk": "Servono {{need}} liberi sul disco, e ce ne sono {{free}}.",
+      "noBuild": "Non c'è ancora un modello vocale per questo computer.",
+      "download": "Scarica e attiva",
+      "downloading": "Download del modello vocale",
+      "progress": "{{done}} di {{total}}",
+      "starting": "Attivazione…",
+      "on": "Attive",
+      "licenses": "Licenze dei modelli",
+      "stopped": "Il download si è fermato: {{detail}}",
+      "diskFull": "Il disco si è riempito durante il download. Libera spazio e riprova.",
+      "didntStart": "Il modello vocale non è partito: {{detail}}",
+      "resume": "Riprendi",
+      "copy": "Copia i dettagli",
+      "copied": "Dettagli copiati"
+    },
+    "server": {
+      "title": "Un altro tuo server",
+      "text": "Whisper o Parakeet a un indirizzo che indichi tu. L'audio resta lì.",
+      "address": "Indirizzo del server",
+      "saved": "In uso: {{address}}"
+    },
+    "provider": {
+      "title": "Un fornitore",
+      "text": "L'audio va al fornitore che scegli, con la tua chiave.",
+      "label": "Fornitore",
+      "key": "Chiave {{name}}",
+      "placeholder": "Incolla qui",
+      "saved": "In uso. La chiave finisce con {{hint}}.",
+      "invalid": "La chiave salvata non si apre su questo server. Incollala di nuovo."
+    },
+    "test": "Prova",
+    "tested": "Funziona. Ora i messaggi vocali arrivano agli agenti come testo."
   },
   "media": {
     "word": {
@@ -20560,6 +20628,14 @@
       "failedWhy": "Bloccato · non terminato: {{why}}"
     },
     "working": "In background"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} ha fatto una richiesta a {{to}}",
+    "asked_many": "{{from}} hanno fatto una richiesta a {{to}}",
+    "asked_other": "{{from}} hanno fatto una richiesta a {{to}}",
+    "askedGroup_one": "{{from}} ha fatto una richiesta a {{to}}",
+    "askedGroup_many": "{{from}} hanno fatto una richiesta a {{to}}",
+    "askedGroup_other": "{{from}} hanno fatto una richiesta a {{to}}"
   },
   "chat": {
     "request": {

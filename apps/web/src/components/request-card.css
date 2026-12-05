@@ -560,11 +560,9 @@ html:not([data-pointer]) .rq__more:focus-visible {
     inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) 0;
   }
 }
-/* A quiet link under the decision, on a line of its own at the words' edge: the footer's padding is its room. */
-.rq__under {
+/* A request's ⋯ (`ApprovalMore`): its trigger alone in the row, as tall as the buttons beside it. */
+.ap-more {
   display: flex;
-  flex: 1 1 100%;
-  align-items: center;
 }
 /* Its buttons 8 apart, a ghost too: it keeps its own padding instead of reaching into the gap. */
 .rq__foot,
@@ -1324,9 +1322,6 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
   flex-direction: column;
   gap: 10px;
   font-size: 13px;
-}
-.rqp__next {
-  display: flex;
 }
 /* The decision, held at the pane's foot while the request scrolls under it. */
 .rqp__dock {

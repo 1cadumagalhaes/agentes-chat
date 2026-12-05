@@ -111,7 +111,16 @@ const agentName = (t: TFunction, dir: Dir, id: string) => dir.anyAgent(id)?.name
  * personal workspace, only Resumo, without tabs (ADR 0159): an owner has no limit and nobody else uses it. A link to a
  * person still opens Pessoas.
  */
-export function UsageTabs({ accounts, summary, person }: { accounts: ReactNode; summary: ReactNode; person?: string }) {
+export function UsageTabs({
+  accounts,
+  summary,
+  person,
+}: {
+  accounts: ReactNode;
+  /** None: nothing bills per use, so there is no Uso tab (each account's own use is in its detail). */
+  summary?: ReactNode;
+  person?: string;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const { solo } = usePersonalView();
@@ -128,14 +137,14 @@ export function UsageTabs({ accounts, summary, person }: { accounts: ReactNode; 
       label={t(settingsSectionNameKey(org, "usage"))}
       items={[
         { value: "accounts", label: t("aiHub.tab") },
-        { value: "summary", label: t("aiHub.usageTab") },
+        ...(summary ? [{ value: "summary" as const, label: t("aiHub.usageTab") }] : []),
         ...(people
           ? [{ value: "people" as const, label: money ? t("peopleUsage.tabs.people") : t("peopleUsage.tabs.mine") }]
           : []),
       ]}
     >
       <TabPanel value="accounts">{accounts}</TabPanel>
-      <TabPanel value="summary">{summary}</TabPanel>
+      {summary && <TabPanel value="summary">{summary}</TabPanel>}
       {people && <TabPanel value="people">{money ? <PeopleTab person={person} /> : <MyUsage />}</TabPanel>}
     </Tabs>
   );

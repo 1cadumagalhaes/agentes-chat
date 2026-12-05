@@ -835,6 +835,7 @@ export function ChatList({
               <EventLine
                 message={item.message}
                 fold={consultFolds.get(item.message.id)}
+                talk={item.talk}
                 gap={item.afterLine ? rhythm.part : rhythm.turn}
               />
             );

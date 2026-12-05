@@ -68,6 +68,7 @@
     "soon": "곧 지원",
     "less": "간단히",
     "more": "더 보기",
+    "moreFor": "{{name}} 더 보기",
     "copy": "복사",
     "copied": "복사됨",
     "error": "문제가 생겼어요. 다시 시도해 주세요.",
@@ -781,6 +782,7 @@
     "commandsAsk": "{{org}}의 명령을 켤까요?",
     "commandsTurnOn": "켜기",
     "checkAgain": "다시 확인",
+    "copyInstall": "설치 명령 복사",
     "lookPath": "agentes.chat은 로그인 셸의 PATH에서 찾아요.",
     "lookPathWindows": "agentes.chat은 PATH에서 찾아요.",
     "stillMissing": "{{tool}}을(를) 아직 찾지 못했어요. 위 명령을 실행한 다음 다시 확인하세요.",
@@ -983,7 +985,8 @@
       "installerNote": "다운로드한 파일을 여세요. 새 버전이 예전 버전 위에 설치돼요.",
       "keepNote": "서버와 설정은 그대로 남아요.",
       "whatsNew": "{{version}}의 새로운 기능",
-      "systemDetails": "시스템 정보"
+      "systemDetails": "시스템 정보",
+      "copyDetails": "시스템 정보 복사"
     },
     "activity": {
       "title": "활동",

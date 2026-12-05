@@ -981,7 +981,6 @@ function BrainFlow({
             fresh
             {...(provider ? { provider } : {})}
             email={acc?.email}
-            local={view.ownSignIn}
             onAdded={signedIn}
             onUse={signedIn}
             onSigningIn={setSigningIn}

@@ -75,8 +75,6 @@ export interface AddAccountProps {
    * that comes back as another account says so instead of thinking with it.
    */
   email?: string | null;
-  /** The computer is one the person connected: its own browser may open the page itself. */
-  local?: boolean;
   /** False while the computer isn't ready: nothing starts there yet, but the fields and the makers' pages work. */
   ready?: boolean;
   /** It just got ready and the page is still asking about it: what starts there shows it's loading. */
@@ -253,11 +251,14 @@ export function OpenPage({
   href,
   primary,
   onOpened,
+  onTab,
   children,
 }: {
   href: string;
   primary?: boolean;
   onOpened?: () => void;
+  /** The tab it opened, kept so the sign-in that ends closes it. */
+  onTab?: (tab: Window) => void;
   children: ReactNode;
 }) {
   return (
@@ -269,6 +270,13 @@ export function OpenPage({
         // In a dialog, the desktop app's link routing (lib/desktop.ts) takes the click before React's `onClick`. The
         // link itself opens the new tab (in the app, the browser), once.
         onClickCapture={() => onOpened?.()}
+        onClick={(e) => {
+          if (!onTab || inDesktopApp()) return;
+          const tab = openSignInTab(href);
+          if (!tab) return;
+          e.preventDefault();
+          onTab(tab);
+        }}
       >
         <Icon name="external" size={14} />
         {children}
@@ -284,7 +292,6 @@ function AddAccountFlow({
   provider,
   again,
   email: hint,
-  local,
   ready = true,
   loading = false,
   signInLabel,
@@ -354,6 +361,8 @@ function AddAccountFlow({
   useEffect(() => {
     if (headed) box.current?.focus();
   }, [headed]);
+  // The provider's page this sign-in opened: closed once the sign-in ends here, so no tab is left behind.
+  const tab = useRef<Window | null>(null);
   const status = useAccountLogin(org.id, machineId, login?.loginId ?? null);
   const result = status.data;
   const read = loginRead(status);
@@ -410,6 +419,11 @@ function AddAccountFlow({
     running.current = running.current.filter((r) => r.loginId !== login.loginId);
     if (result.state === "done" && result.account && !reported.current) {
       reported.current = true;
+      try {
+        tab.current?.close();
+      } catch {
+        // already gone
+      }
       if (otherThanHint(hint, result.account)) setOther(result.account);
       else onAdded(result.account);
     }
@@ -738,15 +752,22 @@ function AddAccountFlow({
 
   // Opened on the click itself, then sent to the provider's page once the computer has it.
   const start = () => {
-    const tab = openWaitingTab(kind);
+    const w = openWaitingTab(kind);
+    tab.current = w;
     setOpened(true);
     // The desktop app has no waiting tab: its page goes to the browser (main_window.rs).
-    void begin(tab).then((l) => {
+    void begin(w).then((l) => {
       if (l && inDesktopApp()) openSignInTab(l.url);
     });
   };
   const openAgain = (url: string) => (
-    <OpenPage href={url} onOpened={() => setOpened(true)}>
+    <OpenPage
+      href={url}
+      onOpened={() => setOpened(true)}
+      onTab={(w) => {
+        tab.current = w;
+      }}
+    >
       {t("agentPage.work.brain.add.openAgain")}
     </OpenPage>
   );
@@ -1028,7 +1049,6 @@ function AddAccountFlow({
                 {t("agentPage.work.brain.add.stalled")}
               </SettingNote>
             )}
-            {local && !busy && <span>{t("agentPage.work.brain.add.local", { computer })}</span>}
           </Step>
         )}
       </>

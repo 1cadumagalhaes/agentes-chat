@@ -2581,6 +2581,15 @@
     "unreadNotifications_one": "{{count}} okunmamış bildirim",
     "unreadNotifications_other": "{{count}} okunmamış bildirim"
   },
+  "aiChoice": {
+    "autoEffort": "Seçtiğin modelde her görev için ne kadar düşüneceğini seçer."
+  },
+  "agentsBulk": {
+    "change": "Değiştir",
+    "aiFor_one": "{{count}} ajanın yapay zekâsını değiştir",
+    "aiFor_other": "{{count}} ajanın yapay zekâsını değiştir",
+    "stays": "Olduğu gibi kalan ajanlar"
+  },
   "agentGroups": {
     "group": "Departman",
     "none": "Departman yok",
@@ -3150,6 +3159,11 @@
     "nameLabel": "Ad",
     "nameHelp": "Herkes için değişir. Eski bağlantılar çalışmaya devam eder.",
     "replyInThreads": "Ajanlar ileti dizilerinde yanıtlar",
+    "agentsReply": "Ajanlar nerede yanıtlar",
+    "replyWhere": {
+      "channel": "Kanalda",
+      "thread": "İleti dizisinde"
+    },
     "replyInChannel": "Ajanlar kanalda yanıtlar",
     "replyInThreadsHelp": "Kanalda çağrılan bir ajan, o mesajın altındaki ileti dizisinde yanıt verir ve kanal bunun için tek satır gösterir. Süren işler olduğu yerde kalır.",
     "nameTaken": "#{{name}} zaten var.",
@@ -3330,7 +3344,6 @@
       "connect": "Bilgisayar bağla"
     },
     "actsAsYou": "senin izinlerinle çalışır",
-    "composerHint": "sen olmadan hiçbir şey değişmez",
     "intro": {
       "greeting": "Merhaba, ben {{name}}. Ekibi seninle birlikte kuruyorum.",
       "greetingPersonal": "Merhaba, ben {{name}}. Ajanlarını seninle birlikte kuruyorum.",
@@ -5484,16 +5497,16 @@
     "seeScreen": "Ekranı gör",
     "otherAnswer": "Başka bir yanıt",
     "bar": {
-      "approval": "<b>{{name}}</b> onayınızı bekliyor · {{what}}",
-      "secret": "<b>{{name}}</b> gizli bilgi bekliyor · {{what}}",
-      "question": "<b>{{name}}</b> yanıt bekliyor · {{what}}",
-      "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor · {{what}}",
-      "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor · {{what}}",
-      "proposal": "<b>{{name}}</b> bir değişiklik öneriyor · {{what}}",
-      "agent": "<b>{{name}}</b> yeni bir ajan öneriyor · {{what}}",
-      "team": "<b>{{name}}</b> bir ekip öneriyor · {{what}}",
-      "firstTask": "<b>{{name}}</b> ilk görevi öneriyor · {{what}}",
-      "code": "<b>{{name}}</b> bir kod oturumu öneriyor · {{what}}",
+      "approval": "<b>{{name}}</b> onayınızı bekliyor",
+      "secret": "<b>{{name}}</b> gizli bilgi bekliyor",
+      "question": "<b>{{name}}</b> yanıt bekliyor",
+      "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor",
+      "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor",
+      "proposal": "<b>{{name}}</b> bir değişiklik öneriyor",
+      "agent": "<b>{{name}}</b> yeni bir ajan öneriyor",
+      "team": "<b>{{name}}</b> bir ekip öneriyor",
+      "firstTask": "<b>{{name}}</b> ilk görevi öneriyor",
+      "code": "<b>{{name}}</b> bir kod oturumu öneriyor",
       "more": "+{{count}}",
       "here_one": "Burada sizi bekleyen {{count}} şey var",
       "here_other": "Burada sizi bekleyen {{count}} şey var",
@@ -11635,6 +11648,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Yapay zekâ hesabı ekle",
+      "done": "{{label}} bağlandı",
+      "another": "Başka bir {{brand}} hesabı ekle"
+    },
     "held": {
       "state": "Askıda",
       "note": "{{maker}} bu hesabı askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",
@@ -12114,6 +12132,55 @@
       "record": "Mesaj kaydet",
       "ownerPhone": "Bunu web'de ya da masaüstü uygulamasında Ayarlar › Ses bölümünden seçin. O zamana kadar sesli mesajlar herkesin dinleyebileceği ses olarak gider ve ajanlar onları duyamaz."
     }
+  },
+  "voiceSetup": {
+    "title": "Sesi metne dönüştüren",
+    "switch": {
+      "title": "Sesli mesajlar",
+      "on": "Burada ses gönderilebilir ve ajanlar onu metin olarak okur.",
+      "onNoEngine": "Burada ses gönderilebilir. Aşağıda sesi metne neyin çevireceğini seçene kadar ajanlar onu duyamaz.",
+      "onNoEngineAsk": "Burada ses gönderilebilir. Bu sunucuyu yöneten kişi sesi metne neyin çevireceğini seçene kadar ajanlar onu duyamaz.",
+      "off": "Burada kimse ses gönderemez.",
+      "unavailable": "Bu sunucuda henüz sesi metne çeviren bir şey yok. Aşağıdan seçin.",
+      "unavailableAsk": "Bu sunucuda henüz sesi metne çeviren bir şey yok. Sunucuyu yöneten kişi bunu bu sayfada seçer."
+    },
+    "here": {
+      "title": "Kendi sunucunuz",
+      "textServer": "Parakeet, {{size}} indirme. Ses bu sunucuda kalır. 25 Avrupa dili.",
+      "textHere": "Parakeet, {{size}} indirme. Ses bu bilgisayarda kalır. 25 Avrupa dili.",
+      "tooSmall": "8 GB bellek gerekiyor, bu bilgisayarda {{memory}} var.",
+      "noDisk": "Diskte {{need}} boş alan gerekiyor, {{free}} var.",
+      "noBuild": "Bu bilgisayar için henüz bir ses modeli yok.",
+      "download": "İndir ve aç",
+      "downloading": "Ses modeli indiriliyor",
+      "progress": "{{done}}/{{total}}",
+      "starting": "Açılıyor…",
+      "on": "Açık",
+      "licenses": "Model lisansları",
+      "stopped": "İndirme durdu: {{detail}}",
+      "diskFull": "İndirme sırasında disk doldu. Yer açıp yeniden deneyin.",
+      "didntStart": "Ses modeli başlamadı: {{detail}}",
+      "resume": "Sürdür",
+      "copy": "Ayrıntıları kopyala",
+      "copied": "Ayrıntılar kopyalandı"
+    },
+    "server": {
+      "title": "Yönettiğiniz başka bir sunucu",
+      "text": "Verdiğiniz adreste Whisper veya Parakeet. Ses orada kalır.",
+      "address": "Sunucu adresi",
+      "saved": "Kullanımda: {{address}}"
+    },
+    "provider": {
+      "title": "Bir sağlayıcı",
+      "text": "Ses, seçtiğiniz sağlayıcıya anahtarınızla gider.",
+      "label": "Sağlayıcı",
+      "key": "{{name}} anahtarı",
+      "placeholder": "Buraya yapıştırın",
+      "saved": "Kullanımda. Anahtar {{hint}} ile bitiyor.",
+      "invalid": "Kayıtlı anahtar bu sunucuda açılmıyor. Tekrar yapıştırın."
+    },
+    "test": "Test et",
+    "tested": "Çalışıyor. Sesli mesajlar artık ajanlara metin olarak ulaşıyor."
   },
   "media": {
     "word": {
@@ -19833,6 +19900,12 @@
       "failedWhy": "Engellendi · bitmedi: {{why}}"
     },
     "working": "Arka planda"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} → {{to}} isteği",
+    "asked_other": "{{from}} → {{to}} isteği",
+    "askedGroup_one": "{{from}} → {{to}} isteği",
+    "askedGroup_other": "{{from}} → {{to}} isteği"
   },
   "chat": {
     "request": {

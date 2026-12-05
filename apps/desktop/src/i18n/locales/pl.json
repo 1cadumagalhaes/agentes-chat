@@ -68,6 +68,7 @@
     "soon": "Wkrótce",
     "less": "Mniej",
     "more": "Więcej",
+    "moreFor": "Więcej dla {{name}}",
     "copy": "Kopiuj",
     "copied": "Skopiowano",
     "error": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -793,6 +794,7 @@
     "commandsAsk": "Włączyć Polecenia dla {{org}}?",
     "commandsTurnOn": "Włącz",
     "checkAgain": "Sprawdź ponownie",
+    "copyInstall": "Kopiuj polecenie instalacji",
     "lookPath": "agentes.chat szuka w PATH twojej powłoki logowania.",
     "lookPathWindows": "agentes.chat szuka w PATH.",
     "stillMissing": "Nadal nie znaleziono {{tool}}. Uruchom polecenie powyżej, a potem sprawdź ponownie.",
@@ -998,7 +1000,8 @@
       "installerNote": "Otwórz pobrany plik: zainstaluje nową wersję w miejsce starej.",
       "keepNote": "Twoje serwery i ustawienia zostają.",
       "whatsNew": "Nowości w wersji {{version}}",
-      "systemDetails": "Szczegóły systemu"
+      "systemDetails": "Szczegóły systemu",
+      "copyDetails": "Kopiuj szczegóły systemu"
     },
     "activity": {
       "title": "Aktywność",

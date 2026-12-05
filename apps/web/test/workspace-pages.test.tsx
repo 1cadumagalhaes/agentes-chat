@@ -805,15 +805,18 @@ describe("Equipe (ADR 0148)", () => {
       expect(toast().some((t) => t.includes("Atlas voltou como estava."))).toBe(true);
     });
 
-    test("Mudar IA lists the agents picked alone; Desfazer puts each on its own AI without changing what new agents start with", async () => {
+    test("Mudar IA for the agents picked: named by how many, no list to pick again; Desfazer puts each on its own AI without changing what new agents start with", async () => {
       const { state } = await go("team", picking());
       await pick("Ada");
       await pick("Atlas");
       await click(within(bar()).getByRole("button", { name: "Mudar IA" }));
       await settle(6);
-      expect(dialog().textContent).toContain("Ada e Atlas");
+      expect(screen().getByRole("dialog", { name: "Mudar IA de 2 agentes" }).textContent).toContain("Ada e Atlas");
       expect(dialog().textContent).not.toContain("Bento");
-      await click(within(dialog()).getByRole("button", { name: "Usar em 2 agentes" }));
+      // The fields in the body's column, at its width; nobody to tick again.
+      expect(dialog().querySelector(".ac-dialog__body > .aa-picker")).not.toBeNull();
+      expect(within(dialog()).queryAllByRole("checkbox")).toHaveLength(0);
+      await click(within(dialog()).getByRole("button", { name: "Aplicar a 2 agentes" }));
       await settle(4);
       const setups = () =>
         state.calls.filter((c) => c.method === "agents.applySetup" && !(c.args[1] as { preview?: boolean }).preview);
@@ -830,6 +833,60 @@ describe("Equipe (ADR 0148)", () => {
           remember: false,
         },
       ]);
+    });
+
+    test("Mudar IA names only who stays as it is, with why; the others apply", async () => {
+      const state = picking();
+      state.setupResults = { [ATLAS_ID]: { status: "skipped", reason: "not_allowed" } };
+      const { state: after } = await go("team", state);
+      await pick("Ada");
+      await pick("Atlas");
+      await click(within(bar()).getByRole("button", { name: "Mudar IA" }));
+      await settle(6);
+      const stays = within(dialog()).getByRole("list", { name: "Agentes que ficam como estão" });
+      expect([...stays.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
+        expect.stringMatching(/^Atlas.*Só admins/),
+      ]);
+      await click(within(dialog()).getByRole("button", { name: "Aplicar a 1 agente" }));
+      await settle(4);
+      expect(
+        after.calls
+          .filter((c) => c.method === "agents.applySetup" && !(c.args[1] as { preview?: boolean }).preview)
+          .map((c) => (c.args[1] as { agentIds: string[] }).agentIds),
+      ).toEqual([[ADA_ID]]);
+    });
+
+    test("one agent picked, or a row's ⋯: Mudar IA is its own Quem pensa, Mudar responsável starts on its owner", async () => {
+      await go("team", picking());
+      await pick("Ada");
+      await click(within(bar()).getByRole("button", { name: "Mudar IA" }));
+      await settle(6);
+      const own = screen().getByRole("dialog", { name: "Mudar o modelo de Ada" });
+      expect(within(own).getByRole("combobox", { name: "Conta" })).toBeTruthy();
+      expect(within(own).queryByRole("button", { name: /^Aplicar/ })).toBeNull();
+      await act(async () => fireEvent.keyDown(own, { key: "Escape" }));
+      await settle(2);
+      const more = screen().getByRole("button", { name: "Opções de Atlas" });
+      const open = async () => {
+        await act(async () => {
+          more.focus();
+          fireEvent.keyDown(more, { key: "Enter" });
+          fireEvent.keyUp(more, { key: "Enter" });
+        });
+        await settle(2);
+        return screen().getByRole("menu");
+      };
+      await click(within(await open()).getByRole("menuitem", { name: "Mudar IA" }));
+      await settle(6);
+      expect(screen().getByRole("dialog", { name: "Mudar o modelo de Atlas" })).toBeTruthy();
+      await act(async () => fireEvent.keyDown(screen().getByRole("dialog"), { key: "Escape" }));
+      await settle(2);
+      await click(within(await open()).getByRole("menuitem", { name: "Mudar responsável" }));
+      await settle(2);
+      const owner = screen().getByRole("dialog", { name: "Mudar responsável" });
+      expect(owner.textContent).toContain("Atlas");
+      // On João, who answers for it now: nothing to apply until someone else is picked.
+      expect((within(owner).getByRole("button", { name: "Aplicar" }) as HTMLButtonElement).disabled).toBe(true);
     });
   });
 });

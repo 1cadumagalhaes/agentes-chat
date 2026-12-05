@@ -68,6 +68,7 @@
     "soon": "Yakında",
     "less": "Daha az",
     "more": "Daha fazla",
+    "moreFor": "{{name}} için daha fazla",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
     "error": "Bir şeyler ters gitti. Tekrar deneyin.",
@@ -785,6 +786,7 @@
     "commandsAsk": "{{org}} için Komutlar açılsın mı?",
     "commandsTurnOn": "Aç",
     "checkAgain": "Tekrar kontrol et",
+    "copyInstall": "Kurulum komutunu kopyala",
     "lookPath": "agentes.chat, oturum açma kabuğunuzun PATH'ine bakar.",
     "lookPathWindows": "agentes.chat, PATH'e bakar.",
     "stillMissing": "{{tool}} hâlâ bulunamadı. Yukarıdaki komutu çalıştırın, sonra tekrar kontrol edin.",
@@ -988,7 +990,8 @@
       "installerNote": "İndirilen dosyayı açın: yeni sürümü eskisinin yerine yükler.",
       "keepNote": "Sunucularınız ve ayarlarınız korunur.",
       "whatsNew": "{{version}} sürümündeki yenilikler",
-      "systemDetails": "Sistem ayrıntıları"
+      "systemDetails": "Sistem ayrıntıları",
+      "copyDetails": "Sistem ayrıntılarını kopyala"
     },
     "activity": {
       "title": "Etkinlik",

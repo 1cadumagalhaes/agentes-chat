@@ -39,6 +39,7 @@ import { useOpenDm } from "../new/useOpenDm";
 import { useOrgId } from "../shared/hooks";
 import { roleIdsOf } from "../shared/owner";
 import { tapHaptic } from "../shared/parts";
+import { AgentTalkLine } from "./AgentTalkLine";
 import { boldRuns } from "./actions";
 import { ConsultPairRow, useConsultById } from "./ConsultGroup";
 import { useCardTop, useMessageCardFrame } from "./look";
@@ -48,7 +49,7 @@ const LIST_GAP = 8;
 
 /**
  * On the phone, under an agent's message, every agent it @named that its mention didn't wake (`meta.reach`): one
- * outside the conversation got it by direct message (the quote of the two agents' talk, opening their conversation), one it couldn't call
+ * outside the conversation got it by direct message (the two agents' talk line, opening their conversation), one it couldn't call
  * says why, and the agent's owner can let that person talk to it. The receipts' card, as the team actions' rows
  * beside it (TeamChecks.tsx): a sunken fill here stood apart from the raised cards under the same reply.
  */
@@ -89,9 +90,10 @@ function Row({ entry: e, channelId, authorId }: { entry: ReachEntry; channelId: 
   ]
     .filter(Boolean)
     .join(" · ");
-  // Handed to it by direct message: the two agents' row, as a reply's, opening their conversation. Under another such
-  // row they stack with the list's own gap.
+  // Handed to it by direct message: the two agents' talk line, as a reply's, opening their conversation once the list
+  // has it. Under another such line they stack with the list's own gap.
   if (talk) return <ConsultPairRow askerId={authorId} channelId={channelId} items={[talk]} />;
+  if (handed) return <AgentTalkLine askers={[authorId]} asked={[e.agentId]} state={null} />;
   return (
     <View style={[styles.one, card.style]}>
       <View style={styles.head}>
