@@ -19384,6 +19384,19 @@
       "applyFailed": "Impossibile salvare. La tua risposta è ancora qui.",
       "cantApply": "Non puoi fare questa modifica qui.",
       "retryKept": "La risposta precedente è ancora qui.",
+      "step": {
+        "searching": "Ricerca in {{what}}…",
+        "searched": "Ha cercato in {{what}}",
+        "searchFailed": "Impossibile cercare in {{what}}",
+        "refused": "Ha provato a fare qualcosa che qui non si può fare"
+      },
+      "steps_one": "{{count}} passaggio",
+      "steps_many": "{{count}} passaggi",
+      "steps_other": "{{count}} passaggi",
+      "earlierSteps_one": "{{count}} passaggio precedente",
+      "earlierSteps_many": "{{count}} passaggi precedenti",
+      "earlierSteps_other": "{{count}} passaggi precedenti",
+      "hideSteps": "Nascondi i passaggi",
       "failed": {
         "generic": "{{agent}} non ha potuto finire.",
         "no_answer": "{{agent}} ha finito senza rispondere.",

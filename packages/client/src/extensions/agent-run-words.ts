@@ -1,11 +1,18 @@
+import { findToolTable } from "@agenteschat/ato";
+import { type AgentRunRequest, AtoWriteError } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import { ApiError } from "../api/http";
-import { errorText, restrictionLine } from "../lib/errors";
+import { errorText, noAnswer, restrictionLine } from "../lib/errors";
+import { fieldProblemText } from "../lib/extensions";
+import type { LiveWork } from "../realtime/streams";
+import type { AgentRunState } from "./agent-run";
 import type { ExtensionAgentRun } from "./types";
 
 /*
- * An agent's work in place on a screen in the person's words (ADR 0275): why it can't start, and why it ended without
- * an answer. Apart from `lib/errors` so they load with the screens that ask agents, not with the app's first screen.
+ * An agent's work in place on a screen in the person's words (ADR 0275): the dialog's title and the line under it,
+ * the agent's steps, why it can't start, why it ended without an answer, and why applying was refused. The web's dialog
+ * and the phone's sheet both say these, so the same moment reads the same on both. Apart from `lib/errors` so they load
+ * with the screens that ask agents, not with the app's first screen.
  */
 
 /**
@@ -143,4 +150,209 @@ export function agentRunEndText(
     default:
       return words("extensions.agentRun.failed.generic");
   }
+}
+
+/** The dialog's head (ADR 0275): its title by where the request stands, and what goes under it. */
+export interface AgentRunHead {
+  title: string;
+  /** The line under the title: a block's what to do. */
+  text: string | null;
+  /** The agent's own words when it said why it couldn't, after the title's "couldn't do it:". */
+  said: string | null;
+}
+
+/** The title for where the request stands, the line under it, and the agent's words when it said why it couldn't. */
+export function agentRunHead(
+  t: TFunction,
+  locale: string,
+  state: Pick<AgentRunState, "phase" | "answered" | "run" | "failure" | "blocked">,
+  names: { agent: string; extension: string },
+): AgentRunHead {
+  const words = (title: string, text: string | null = null, said: string | null = null) => ({ title, text, said });
+  switch (state.phase) {
+    case "starting":
+      // A try again over an answer: the agent is at it again, its answer still there.
+      return words(state.answered ? t("extensions.agentRun.working", names) : t("extensions.agentRun.starting"));
+    case "working":
+      return words(t("extensions.agentRun.working", names));
+    case "waiting":
+      return words(t("extensions.agentRun.waitingComputer", names));
+    case "answered":
+    case "applying":
+      return words(t("extensions.agentRun.answered", names));
+    case "stopped":
+      return words(t("extensions.agentRun.stopped"));
+    case "failed": {
+      if (!state.run) return words(errorText(t, state.failure?.error, locale));
+      const end = agentRunEndText(t, state.run, names.agent);
+      return words(end.text, null, end.said);
+    }
+    case "blocked": {
+      const shown = agentRunBlockText(t, state.blocked ?? { code: "no_agent" as const, agentId: null }, names, locale);
+      return words(shown.title, shown.text);
+    }
+  }
+}
+
+/**
+ * Why a try again over an answer gave nothing (ADR 0275), said beside the answer that stays: its end's reason, why it
+ * was refused, or that it failed, then that the answer before it is still here; with the agent's own words when it said
+ * why. Null when the latest try gave nothing to say.
+ */
+export function agentRunRetryNote(
+  t: TFunction,
+  locale: string,
+  state: Pick<AgentRunState, "retryEnded" | "blocked" | "failure">,
+  names: { agent: string; extension: string },
+): { lines: string[]; said: string | null } | null {
+  const kept = t("extensions.agentRun.retryKept");
+  if (state.retryEnded) {
+    const end = agentRunEndText(t, state.retryEnded, names.agent);
+    return { lines: [end.text, kept], said: end.said };
+  }
+  if (state.blocked) {
+    const shown = agentRunBlockText(t, state.blocked, names, locale);
+    return { lines: shown.text ? [shown.title, shown.text, kept] : [shown.title, kept], said: null };
+  }
+  if (state.failure) return { lines: [errorText(t, state.failure.error, locale), kept], said: null };
+  return null;
+}
+
+/**
+ * Why applying was refused, in the person's words: a field's problem under the value it is about, by the answer's key
+ * (a key, or the table's field the key is typed like); the rest, and a refusal that names no field, as lines.
+ */
+export function agentRunProblems(
+  t: TFunction,
+  locale: string,
+  request: Pick<AgentRunRequest, "shape">,
+  applyError: AgentRunState["applyError"],
+): { byKey: ReadonlyMap<string, string>; rest: string[] } {
+  const byKey = new Map<string, string>();
+  const rest: string[] = [];
+  const error = applyError?.error;
+  if (error instanceof AtoWriteError) {
+    for (const p of error.problems) {
+      const key = request.shape.fields.find((f) => f.key === p.field || f.source?.field === p.field)?.key;
+      const text = fieldProblemText(t, p);
+      if (key && !byKey.has(key)) byKey.set(key, text);
+      else rest.push(text);
+    }
+  } else if (error instanceof ApiError || noAnswer(error)) rest.push(errorText(t, error, locale));
+  return { byKey, rest };
+}
+
+/** One of the agent's steps on a screen as a person reads it (`agentRunSteps`). */
+export interface AgentRunStep {
+  /** Its first call's id, for lists. */
+  key: string;
+  /** What it does or did, in the reader's language: never a tool's, table's or operation's own name. */
+  text: string;
+  /** Under way: its words say so ("Searching Messages…"). */
+  running: boolean;
+  /** It didn't work: it couldn't search, or it tried something a screen's work can't do. */
+  failed: boolean;
+}
+
+/** A search on one of the extension's tables, or a call the work on a screen can't make. */
+type StepKind = { kind: "search"; table: string } | { kind: "refused" };
+
+/**
+ * The agent's work (`AgentRunState.work`) as steps a person reads (ADR 0275): each search of one of the extension's
+ * tables by that table's own name in the reader's language (`tables`, the request's; the extension's name when the
+ * table has none), and a call the gateway refused (the work on a screen can't make it) as just that. Nothing else: no
+ * tool, table or operation names, no timings, no marks. A call whose arguments were refused (the agent tries again),
+ * the answer itself (shown as the answer; one that didn't fit goes back to the agent) and any other call tell a person
+ * nothing, and are left out; so are the agent's words before a call, which can name its tools and aren't always in the
+ * reader's language. The same step again right after is one step: at work while any of them is, and done when one of
+ * them worked.
+ */
+export function agentRunSteps(
+  t: TFunction,
+  work: readonly LiveWork[],
+  names: { tables: Readonly<Record<string, string>>; extension: string },
+): AgentRunStep[] {
+  const tables = Object.keys(names.tables);
+  const steps: { kind: StepKind; key: string; running: boolean; worked: boolean; failed: boolean }[] = [];
+  for (const w of work) {
+    if (w.kind !== "call" || w.slip) continue;
+    const table = findToolTable(w.tool, tables);
+    const kind: StepKind | null = table
+      ? { kind: "search", table }
+      : w.failed && w.refusal
+        ? { kind: "refused" }
+        : null;
+    if (!kind) continue;
+    const last = steps.at(-1);
+    const same =
+      last &&
+      last.kind.kind === kind.kind &&
+      (kind.kind !== "search" || (last.kind.kind === "search" && last.kind.table === kind.table));
+    const worked = !w.running && !w.failed;
+    if (last && same) {
+      last.running ||= w.running;
+      last.worked ||= worked;
+      last.failed = !last.worked && !last.running && Boolean(w.failed);
+      continue;
+    }
+    steps.push({ kind, key: w.id, running: w.running, worked, failed: !w.running && Boolean(w.failed) });
+  }
+  return steps.map((s) => {
+    const failed = s.kind.kind === "refused" || (!s.running && !s.worked && s.failed);
+    if (s.kind.kind === "refused")
+      return { key: s.key, text: t("extensions.agentRun.step.refused"), running: false, failed: true };
+    const what = names.tables[s.kind.table] || names.extension;
+    const text = s.running
+      ? t("extensions.agentRun.step.searching", { what })
+      : failed
+        ? t("extensions.agentRun.step.searchFailed", { what })
+        : t("extensions.agentRun.step.searched", { what });
+    return { key: s.key, text, running: s.running, failed };
+  });
+}
+
+/** How many steps show while the agent works: the ones before fold into a line that opens them. */
+export const AGENT_RUN_STEPS_SHOWN = 4;
+
+/**
+ * The line that opens or closes the steps: `folded` (once it answered, every step behind "3 steps"), `earlier` (the
+ * steps before the last few), `open` (all on show: "Hide steps").
+ */
+export type AgentRunStepsToggle = { kind: "folded" | "earlier"; count: number } | { kind: "open" };
+
+/** The steps on show and the line that opens or closes the rest (`toggle`, drawn before them), on both apps. */
+export interface AgentRunStepsView {
+  shown: AgentRunStep[];
+  toggle: AgentRunStepsToggle | null;
+}
+
+/**
+ * Which steps show (ADR 0275): while the agent works, or once it ended without an answer, the last few, with a line
+ * for the ones before; once it answered they fold into one line ("3 steps"), and the answer has the room. `open`: the
+ * person opened them, and all show until they close them.
+ */
+export function agentRunStepsView(
+  steps: readonly AgentRunStep[],
+  view: { folded: boolean; open: boolean },
+): AgentRunStepsView {
+  if (steps.length === 0) return { shown: [], toggle: null };
+  if (view.open)
+    return {
+      shown: [...steps],
+      toggle: view.folded || steps.length > AGENT_RUN_STEPS_SHOWN ? { kind: "open" } : null,
+    };
+  if (view.folded) return { shown: [], toggle: { kind: "folded", count: steps.length } };
+  if (steps.length <= AGENT_RUN_STEPS_SHOWN) return { shown: [...steps], toggle: null };
+  return {
+    shown: steps.slice(-AGENT_RUN_STEPS_SHOWN),
+    toggle: { kind: "earlier", count: steps.length - AGENT_RUN_STEPS_SHOWN },
+  };
+}
+
+/** The steps' line in the person's words: "3 steps", "2 earlier steps", "Hide steps". */
+export function agentRunStepsToggleText(t: TFunction, toggle: AgentRunStepsToggle): string {
+  if (toggle.kind === "open") return t("extensions.agentRun.hideSteps");
+  return toggle.kind === "folded"
+    ? t("extensions.agentRun.steps", { count: toggle.count })
+    : t("extensions.agentRun.earlierSteps", { count: toggle.count });
 }

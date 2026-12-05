@@ -18100,6 +18100,15 @@
       "applyFailed": "저장하지 못했어요. 답변은 그대로 남아 있어요.",
       "cantApply": "여기서는 이 변경을 할 수 없어요.",
       "retryKept": "이전 답변이 그대로 남아 있어요.",
+      "step": {
+        "searching": "{{what}}에서 찾는 중…",
+        "searched": "{{what}}에서 찾아봤어요",
+        "searchFailed": "{{what}}에서 찾지 못했어요",
+        "refused": "여기서 할 수 없는 일을 시도했어요"
+      },
+      "steps_other": "{{count}}단계",
+      "earlierSteps_other": "이전 {{count}}단계",
+      "hideSteps": "단계 숨기기",
       "failed": {
         "generic": "{{agent}}이(가) 끝내지 못했어요.",
         "no_answer": "{{agent}}이(가) 답변 없이 끝냈어요.",

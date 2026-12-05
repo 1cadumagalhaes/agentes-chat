@@ -1,9 +1,10 @@
 import type { FieldProblem, ViewParams } from "@agenteschat/ato";
 import type { AgentRunRequest, ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
 import {
-  type AgentRunBlock,
   type AgentRunHandle,
+  type AgentRunPick,
   type AtoPlatform,
+  agentRunPick,
   createAgentRun,
   type ExtensionDetail,
   type OnAppAway,
@@ -44,8 +45,8 @@ import "@/components/threads/threads.css";
 import "./extensions.css";
 
 /**
- * The dialog of an agent's work in place (ADR 0275), loaded apart: it draws the steps as the chat does, whose code
- * stays out of the pages of extensions that never ask an agent.
+ * The dialog of an agent's work in place (ADR 0275), loaded apart: its code stays out of the pages of extensions that
+ * never ask an agent.
  */
 const loadAgentRunDialog = () => import("./AgentRunDialog");
 const AgentRunDialog = lazy(() => loadAgentRunDialog().then((m) => ({ default: m.AgentRunDialog })));
@@ -88,9 +89,6 @@ function reply(a: Asking, ok: boolean) {
 
 /** A question answered no: nothing waits on it. */
 const answerNo = (a: Asking) => reply(a, false);
-
-/** Who a screen's request goes to: an agent, or why nobody can take it yet (`blocked`). */
-type RunPick = { agentId: string | null; blocked?: AgentRunBlock };
 
 /**
  * The page going out of sight (another tab, the window minimized) or away (a reload, the tab closing, another site):
@@ -164,31 +162,24 @@ export function AtoScreen({
    * learns before anything starts that nobody can take it, or not the agent named, with a way to give access. Null
    * when who reads it isn't known (the list didn't load).
    */
-  const pickRun = async (agent: string | null, fresh = false): Promise<RunPick | null> => {
-    const named = agent ? (dir.agentById.get(agent) ?? dir.agentByHandle.get(agent.toLowerCase())) : undefined;
-    const cantTalk = { code: "cant_talk" as const, agentId: named?.id ?? null };
-    // Someone who doesn't talk to agents here, an agent that isn't there, or one that doesn't take their requests.
-    if (!can(org, "talk_to_agents") || (agent && !named)) return { agentId: cantTalk.agentId, blocked: cantTalk };
-    if (named && !mayAsk(org, named)) return { agentId: named.id, blocked: cantTalk };
+  const pickRun = async (agent: string | null, fresh = false): Promise<AgentRunPick | null> => {
+    const input = {
+      wanted: agent,
+      named: agent ? (dir.agentById.get(agent) ?? dir.agentByHandle.get(agent.toLowerCase())) : undefined,
+      talks: can(org, "talk_to_agents"),
+      asks: (id: string) => {
+        const a = dir.agentById.get(id);
+        return Boolean(a && mayAsk(org, a));
+      },
+      rightHand: rightHandOf(dir.agents)?.id ?? null,
+    };
+    // Who can't ask, or not the agent named, hears it before who reads the extension is even read.
+    const early = agentRunPick({ ...input, levels: null });
+    if (early) return early;
     const loaded = readers.data && !fresh ? readers : await readers.refetch();
     if (!loaded.data) return null;
-    const asks = (id: string) => {
-      const a = dir.agentById.get(id);
-      return Boolean(a && mayAsk(org, a));
-    };
-    const right = rightHandOf(dir.agents)?.id ?? null;
-    const target = askTarget({
-      named: named?.id ?? null,
-      current: null,
-      rightHand: right && asks(right) ? right : null,
-      levels: loaded.data
-        .filter((l) => asks(l.agentId))
-        .map((l) => ({ ...l, name: dir.agentById.get(l.agentId)?.name ?? "" })),
-    });
-    if (target.agentId && target.hasAccess) return { agentId: target.agentId };
-    if (named) return { agentId: named.id, blocked: { code: "no_access", agentId: named.id } };
-    // Nobody reads it: the agent it would go to once it can is the one suggested for access.
-    return { agentId: null, blocked: { code: "no_agent", agentId: target.agentId } };
+    const levels = loaded.data.map((l) => ({ ...l, name: dir.agentById.get(l.agentId)?.name ?? "" }));
+    return agentRunPick({ ...input, levels });
   };
   /**
    * Access given from an agent's dialog: the request starts with the agent suggested if it reads the extension now,

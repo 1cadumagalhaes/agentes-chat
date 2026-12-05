@@ -19681,6 +19681,24 @@ export const en = {
       cantApply: "You can't make this change here.",
       /** A try again ended without an answer, after its reason: the answer before it stays. */
       retryKept: "The earlier answer is still here.",
+      /**
+       * The agent's steps in plain words: what it looked through, by the extension's own name for it ({{what}}, the
+       * table's name in the reader's language, "Messages"). Never a tool's name.
+       */
+      step: {
+        searching: "Searching {{what}}…",
+        searched: "Searched {{what}}",
+        searchFailed: "Couldn't search {{what}}",
+        /** It called something the work on a screen can't use: refused, nothing was done. */
+        refused: "Tried something it can't do here",
+      },
+      /** Once it answered, its steps folded into this line, which opens them. */
+      steps_one: "{{count}} step",
+      steps_other: "{{count}} steps",
+      /** While it works, the steps before the last few, on a line that opens them. */
+      earlierSteps_one: "{{count}} earlier step",
+      earlierSteps_other: "{{count}} earlier steps",
+      hideSteps: "Hide steps",
       failed: {
         generic: "{{agent}} couldn't finish.",
         no_answer: "{{agent}} finished without an answer.",

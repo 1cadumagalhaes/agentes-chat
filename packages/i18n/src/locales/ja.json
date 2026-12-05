@@ -18108,6 +18108,15 @@
       "applyFailed": "保存できませんでした。回答はそのまま残っています。",
       "cantApply": "ここではこの変更はできません。",
       "retryKept": "前の回答はそのまま残っています。",
+      "step": {
+        "searching": "{{what}}を検索中…",
+        "searched": "{{what}}を検索しました",
+        "searchFailed": "{{what}}を検索できませんでした",
+        "refused": "ここではできない操作を試みました"
+      },
+      "steps_other": "{{count}}ステップ",
+      "earlierSteps_other": "前の{{count}}ステップ",
+      "hideSteps": "ステップを隠す",
       "failed": {
         "generic": "{{agent}}は作業を完了できませんでした。",
         "no_answer": "{{agent}}は回答せずに終了しました。",

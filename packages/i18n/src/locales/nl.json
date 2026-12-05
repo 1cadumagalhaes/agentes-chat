@@ -18831,6 +18831,17 @@
       "applyFailed": "Opslaan is niet gelukt. Je antwoord staat er nog.",
       "cantApply": "Je kunt deze wijziging hier niet maken.",
       "retryKept": "Het vorige antwoord staat er nog.",
+      "step": {
+        "searching": "Zoekt in {{what}}…",
+        "searched": "Heeft gezocht in {{what}}",
+        "searchFailed": "Kon niet zoeken in {{what}}",
+        "refused": "Probeerde iets wat hier niet kan"
+      },
+      "steps_one": "{{count}} stap",
+      "steps_other": "{{count}} stappen",
+      "earlierSteps_one": "{{count}} eerdere stap",
+      "earlierSteps_other": "{{count}} eerdere stappen",
+      "hideSteps": "Stappen verbergen",
       "failed": {
         "generic": "{{agent}} kon het niet afmaken.",
         "no_answer": "{{agent}} is gestopt zonder antwoord.",

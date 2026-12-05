@@ -5,7 +5,11 @@ import {
   type AnswerShape,
   LIMITS,
 } from "@agenteschat/ato";
+import type { Agent, OrgSummary } from "../api/types";
+import { managesAgent, mayAsk, writesDm } from "../lib/audience";
 import { isGone } from "../lib/errors";
+import { type AskCandidate, askTarget } from "../lib/extensions";
+import { can } from "../lib/permissions";
 import type { RealtimeConnection, Timers } from "../realtime/connection";
 import { applyChannelEvent, type LiveWork, type StreamsState } from "../realtime/streams";
 import { type AgentRunBlock, agentRunBlockOf } from "./agent-run-words";
@@ -347,6 +351,80 @@ export function agentRunActions(
       return { ...none, grant: can.grant && (code === "no_agent" || code === "no_access") };
     }
   }
+}
+
+/** The dialog's one main button: the screen's Apply, else Copy, else Give access, else Try again. */
+export type AgentRunPrimary = "apply" | "copy" | "grant" | "retry";
+
+export const agentRunPrimary = (actions: AgentRunActions): AgentRunPrimary =>
+  actions.apply ? "apply" : actions.copy ? "copy" : actions.grant ? "grant" : "retry";
+
+/** An agent as the dialog's checks read it (the directory's). */
+type RunAgent = Pick<Agent, "canTalk" | "builtin"> & { canManage?: boolean };
+
+/**
+ * What the person may do from a request's dialog (`agentRunActions`' `can`), the same on both apps: Continue needs them
+ * to write to the agent in a DM; Give access needs `manage_agents` and an extension that gives agents something, and
+ * for the agent the screen named, that they manage it (with nobody named, any agent they manage can be given access).
+ */
+export function agentRunCan(
+  org: OrgSummary | null | undefined,
+  state: Pick<AgentRunState, "agentId" | "blocked">,
+  agentOf: (agentId: string) => RunAgent | undefined,
+  extension: { agentLevels: readonly unknown[] },
+): { talk: boolean; grant: boolean } {
+  const agent = state.agentId ? agentOf(state.agentId) : undefined;
+  const named = state.blocked?.code === "no_access" ? state.blocked.agentId : null;
+  return {
+    talk: Boolean(agent && mayAsk(org, agent) && writesDm(org, agent)),
+    grant:
+      can(org, "manage_agents") && extension.agentLevels.length > 0 && (named ? managesAgent(agentOf(named)) : true),
+  };
+}
+
+/** Who a screen's request goes to: an agent, or why nobody can take it yet (`blocked`). */
+export interface AgentRunPick {
+  agentId: string | null;
+  blocked?: AgentRunBlock;
+}
+
+/**
+ * Who a screen's request goes to (ADR 0275), as both apps pick it before anything goes out, by the "ask" rules: the
+ * agent the screen names, else one that reads the extension (`askTarget`), only among agents the person may ask. Someone
+ * who doesn't talk to agents here, an agent named that isn't there or doesn't take their requests: `cant_talk`. A named
+ * agent that can't read it: `no_access`. Nobody that reads it: `no_agent`, with the agent it would go to once it can
+ * (the one suggested for access). Null when that needs who reads the extension and `levels` isn't known yet: the app
+ * loads it and asks again. The server checks it all again.
+ */
+export function agentRunPick(input: {
+  /** The agent the screen names (`agent`: an id or a handle), or null. */
+  wanted: string | null;
+  /** That agent in the directory; undefined when it isn't there. */
+  named: { id: string } | undefined;
+  /** The person may talk to agents here (`talk_to_agents`). */
+  talks: boolean;
+  /** Whether the person may ask this agent (`mayAsk`). */
+  asks: (agentId: string) => boolean;
+  /** The workspace's right hand (`rightHandOf`), first among the agents that read it. */
+  rightHand: string | null;
+  /** Who reads the extension, each with its name; null while it isn't known. */
+  levels: readonly AskCandidate[] | null;
+}): AgentRunPick | null {
+  const named = input.wanted ? input.named : undefined;
+  const cantTalk = (agentId: string | null): AgentRunPick => ({ agentId, blocked: { code: "cant_talk", agentId } });
+  if (!input.talks || (input.wanted && !named)) return cantTalk(named?.id ?? null);
+  if (named && !input.asks(named.id)) return cantTalk(named.id);
+  if (!input.levels) return null;
+  const target = askTarget({
+    named: named?.id ?? null,
+    // A screen is no agent's conversation.
+    current: null,
+    rightHand: input.rightHand && input.asks(input.rightHand) ? input.rightHand : null,
+    levels: input.levels.filter((l) => input.asks(l.agentId)),
+  });
+  if (target.agentId && target.hasAccess) return { agentId: target.agentId };
+  if (named) return { agentId: named.id, blocked: { code: "no_access", agentId: named.id } };
+  return { agentId: null, blocked: { code: "no_agent", agentId: target.agentId } };
 }
 
 export interface AgentRunDeps {

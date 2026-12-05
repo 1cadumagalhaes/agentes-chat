@@ -1128,6 +1128,32 @@ body:has(.ext-panel) .ac-menu {
   width: 100%;
   box-sizing: border-box;
 }
+/* The agent's steps in plain words: quiet lines, the one under way in the text's own color, after the line that
+   opens the rest. */
+.ext-run__steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ext-run__step-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ext-run__step {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-run__step[data-state="running"] {
+  color: var(--ink);
+}
 /* What the answer says of itself and where it stands: quiet lines, a state in its tone after its icon. */
 .ext-run__line {
   margin: 0;

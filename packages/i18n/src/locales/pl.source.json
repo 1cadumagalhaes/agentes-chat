@@ -46145,6 +46145,33 @@
   "extensions.agentRun.retryKept": {
     "value": "The earlier answer is still here."
   },
+  "extensions.agentRun.step.searching": {
+    "value": "Searching {{what}}…"
+  },
+  "extensions.agentRun.step.searched": {
+    "value": "Searched {{what}}"
+  },
+  "extensions.agentRun.step.searchFailed": {
+    "value": "Couldn't search {{what}}"
+  },
+  "extensions.agentRun.step.refused": {
+    "value": "Tried something it can't do here"
+  },
+  "extensions.agentRun.steps": {
+    "value": {
+      "one": "{{count}} step",
+      "other": "{{count}} steps"
+    }
+  },
+  "extensions.agentRun.earlierSteps": {
+    "value": {
+      "one": "{{count}} earlier step",
+      "other": "{{count}} earlier steps"
+    }
+  },
+  "extensions.agentRun.hideSteps": {
+    "value": "Hide steps"
+  },
   "extensions.agentRun.failed.generic": {
     "value": "{{agent}} couldn't finish."
   },

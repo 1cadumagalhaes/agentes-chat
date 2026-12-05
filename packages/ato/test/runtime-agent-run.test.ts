@@ -15,7 +15,7 @@ const SCHEMA = {
   ato: "2026-12",
   tables: {
     notes: {
-      label: "Notes",
+      label: { t: "note.items" },
       item: { t: "note.item" },
       title: "title",
       fields: {
@@ -36,6 +36,7 @@ const SCHEMA = {
 
 const LOCALES = {
   en: {
+    "note.items": "Notes",
     "note.item": "Note",
     "note.title": "Title",
     "note.stage": "Stage",
@@ -44,6 +45,7 @@ const LOCALES = {
     "note.use": "Use it",
   },
   "pt-BR": {
+    "note.items": "Anotações",
     "note.item": "Anotação",
     "note.title": "Título",
     "note.stage": "Etapa",
@@ -123,6 +125,8 @@ describe("agent.run at runtime", () => {
     expect(r.agent).toBe("a1");
     expect(r.record).toEqual({ table: "notes", id: "s1" });
     expect(r.item).toBe("Note");
+    // The tables by name, each in its own words: what the dialog says the agent's steps look through.
+    expect(r.tables).toEqual({ notes: "Notes" });
     expect(r.returns).toEqual({ title: "notes.title", stage: "notes.stage" });
     expect(r.shape.kind).toBe("keys");
     expect(r.applyLabel).toBe("Use it");
@@ -148,9 +152,35 @@ describe("agent.run at runtime", () => {
     const r = s.request();
     expect(r.text).toBe("Sugira um título para “Groceries”");
     expect(r.item).toBe("Anotação");
+    expect(r.tables).toEqual({ notes: "Anotações" });
     expect(r.applyLabel).toBe("Usar");
     expect(r.fields.map((f) => f.label)).toEqual(["Título", "Etapa"]);
     expect(r.fields[1]?.options?.[0]?.label).toBe("A fazer");
+    s.c.dispose();
+  });
+
+  test("a table's name reaches the dialog as one short line of what a person sees", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        // A package's words with a mark that reorders text, line breaks, a tab and far too many of them.
+        "locales/en.json": { ...LOCALES.en, "note.items": `Notes\u202E of\nthe\tteam ${"and more ".repeat(10)}` },
+        "locales/pt-BR.json": LOCALES["pt-BR"],
+        "views/home.json": view(
+          { type: "Page", title: "x", actions: [{ type: "Button", label: "Suggest", on: { press: RUN } }] },
+          { state: { agent: "a1" }, data: { note: { from: "notes", id: "s1" } } },
+        ),
+      }),
+    );
+    if (!read.ok) throw new Error(read.issues.map(issueLine).join("\n"));
+    const s = await screen(RUN, { bundle: read.bundle });
+    await s.press();
+    const name = s.request().tables.notes ?? "";
+    expect(name.startsWith("Notes of the team and more")).toBe(true);
+    expect(name.length).toBeLessThanOrEqual(60);
+    expect(name.endsWith("…")).toBe(true);
+    expect(/[\u202E\n\t]/.test(name)).toBe(false);
     s.c.dispose();
   });
 

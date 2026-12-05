@@ -18766,6 +18766,17 @@
       "applyFailed": "Speichern hat nicht geklappt. Deine Antwort ist noch da.",
       "cantApply": "Du kannst diese Änderung hier nicht vornehmen.",
       "retryKept": "Die vorherige Antwort ist noch da.",
+      "step": {
+        "searching": "{{what}} wird durchsucht…",
+        "searched": "{{what}} durchsucht",
+        "searchFailed": "{{what}} konnte nicht durchsucht werden",
+        "refused": "Hat etwas versucht, das hier nicht geht"
+      },
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte",
+      "earlierSteps_one": "{{count}} früherer Schritt",
+      "earlierSteps_other": "{{count}} frühere Schritte",
+      "hideSteps": "Schritte ausblenden",
       "failed": {
         "generic": "{{agent}} konnte nicht fertig werden.",
         "no_answer": "{{agent}} ist ohne Antwort fertig geworden.",

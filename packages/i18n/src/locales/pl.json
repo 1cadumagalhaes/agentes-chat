@@ -19979,6 +19979,21 @@
       "applyFailed": "Nie udało się zapisać. Twoja odpowiedź nadal tu jest.",
       "cantApply": "Nie możesz tu wprowadzić tej zmiany.",
       "retryKept": "Poprzednia odpowiedź nadal tu jest.",
+      "step": {
+        "searching": "Przeszukiwanie: {{what}}…",
+        "searched": "Przeszukano: {{what}}",
+        "searchFailed": "Nie udało się przeszukać: {{what}}",
+        "refused": "Próbowano zrobić coś, czego tu nie można"
+      },
+      "steps_one": "{{count}} krok",
+      "steps_few": "{{count}} kroki",
+      "steps_many": "{{count}} kroków",
+      "steps_other": "{{count}} kroku",
+      "earlierSteps_one": "{{count}} wcześniejszy krok",
+      "earlierSteps_few": "{{count}} wcześniejsze kroki",
+      "earlierSteps_many": "{{count}} wcześniejszych kroków",
+      "earlierSteps_other": "{{count}} wcześniejszego kroku",
+      "hideSteps": "Ukryj kroki",
       "failed": {
         "generic": "{{agent}}: nie udało się dokończyć.",
         "no_answer": "{{agent}}: praca zakończona bez odpowiedzi.",

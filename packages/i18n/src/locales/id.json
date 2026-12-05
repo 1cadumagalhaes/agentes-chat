@@ -18168,6 +18168,15 @@
       "applyFailed": "Gagal menyimpan. Jawaban Anda masih ada di sini.",
       "cantApply": "Anda tidak bisa membuat perubahan ini di sini.",
       "retryKept": "Jawaban sebelumnya masih ada di sini.",
+      "step": {
+        "searching": "Mencari di {{what}}…",
+        "searched": "Selesai mencari di {{what}}",
+        "searchFailed": "Tidak bisa mencari di {{what}}",
+        "refused": "Mencoba sesuatu yang tidak bisa dilakukan di sini"
+      },
+      "steps_other": "{{count}} langkah",
+      "earlierSteps_other": "{{count}} langkah sebelumnya",
+      "hideSteps": "Sembunyikan langkah",
       "failed": {
         "generic": "{{agent}} tidak bisa menyelesaikannya.",
         "no_answer": "{{agent}} selesai tanpa jawaban.",

@@ -209,6 +209,19 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
   return out;
 }
 
+/**
+ * The table of `tables` a call of one of this extension's find tools looks through (`<prefix>_<table>_find`,
+ * `toolSpecs`), from the name the call carries: what lets an app word an agent's step in the table's own name rather
+ * than the tool's. Null for any other tool. The prefix depends on the workspace's other extensions, so the reader
+ * doesn't know it, but it has no underscore: the table is what lies between it and `_find`. A computer brain names the
+ * tool behind our bridge's prefix (`mcp__agentes__`).
+ */
+export function findToolTable(tool: string, tables: readonly string[]): string | null {
+  const named = /^[a-z0-9]+_(.+)_find$/.exec(tool.replace(/^mcp__agentes__/, ""));
+  const key = named?.[1];
+  return key ? (tables.find((t) => t.replace(/-/g, "_") === key) ?? null) : null;
+}
+
 function describeFields(
   table: TableSpec,
   label: (t: Parameters<typeof staticText>[0]) => string,

@@ -19468,6 +19468,24 @@ export const ptBR = {
       cantApply: "Você não pode fazer essa alteração aqui.",
       /** A try again ended without an answer, after its reason: the answer before it stays. */
       retryKept: "A resposta anterior continua aqui.",
+      /**
+       * The agent's steps in plain words: what it looked through, by the extension's own name for it ({{what}}, the
+       * table's name in the reader's language, "Mensagens"). Never a tool's name.
+       */
+      step: {
+        searching: "Buscando em {{what}}…",
+        searched: "Buscou em {{what}}",
+        searchFailed: "Não conseguiu buscar em {{what}}",
+        /** It called something the work on a screen can't use: refused, nothing was done. */
+        refused: "Tentou algo que não pode fazer aqui",
+      },
+      /** Once it answered, its steps folded into this line, which opens them. */
+      steps_one: "{{count}} passo",
+      steps_other: "{{count}} passos",
+      /** While it works, the steps before the last few, on a line that opens them. */
+      earlierSteps_one: "{{count}} passo antes",
+      earlierSteps_other: "{{count}} passos antes",
+      hideSteps: "Ocultar passos",
       failed: {
         generic: "{{agent}} não conseguiu terminar.",
         no_answer: "{{agent}} terminou sem responder.",

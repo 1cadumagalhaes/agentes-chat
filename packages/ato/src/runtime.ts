@@ -141,6 +141,11 @@ export interface AgentRunRequest {
   record: { table: string; id: string } | null;
   /** The record's table's word for one of its records, in the person's language ("Ticket"); null without one. */
   item: string | null;
+  /**
+   * The extension's tables by name, each with its own name in the person's language ("Mensagens"; "" without one): the
+   * agent's steps look through them (`findToolTable`), and the dialog says each in those words, never the tool's.
+   */
+  tables: Readonly<Record<string, string>>;
   returns: ReturnsSpec;
   shape: AnswerShape;
   /** The answer's fields as a form draws them, in the person's language: labels, options, currency. */
@@ -1018,6 +1023,20 @@ export class AtoController {
     return t ? staticText(t.item, translationsOf(this.bundle), this.chain) : table;
   }
 
+  /** Each table's own name in the person's language, as a line of text: hidden characters out, short ("" without one). */
+  private tableNames(): Record<string, string> {
+    const tr = translationsOf(this.bundle);
+    const out: Record<string, string> = {};
+    for (const [name, t] of Object.entries(this.bundle.schema.tables))
+      out[name] = cutText(
+        visibleText(staticText(t.label, tr, this.chain))
+          .replace(/\s+/g, " ")
+          .trim(),
+        60,
+      );
+    return out;
+  }
+
   /** A record's title (its table's `title` field) when a query of an open frame has it; null otherwise. */
   private titleOf(table: string, id: string): string | null {
     const field = this.bundle.schema.tables[table]?.title;
@@ -1137,6 +1156,7 @@ export class AtoController {
       agent: agent || null,
       record: table ? { table, id } : null,
       item: table ? this.itemName(table) : null,
+      tables: this.tableNames(),
       returns,
       shape,
       fields: shape.fields.map((f) => this.answerField(f)),

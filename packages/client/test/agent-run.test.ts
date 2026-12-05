@@ -1,22 +1,39 @@
 import { describe, expect, mock, test } from "bun:test";
 import { type AgentRunRequest, type AnswerShape, answerShape, type TableSpec } from "@agenteschat/ato";
+import { AtoWriteError } from "@agenteschat/ato/runtime";
 import { resources } from "@agenteschat/i18n";
 import i18next from "i18next";
+import type { OrgSummary } from "../src/api/types";
 import {
   AGENT_RUN_POLL_MS,
   type AgentRunDeps,
   type AgentRunEvent,
   type AgentRunState,
+  type AgentRunStep,
   agentRunActions,
+  agentRunCan,
+  agentRunPick,
+  agentRunPrimary,
   agentRunReducer,
   agentRunState,
   createAgentRun,
   draftOf,
   type ExtensionAgentRun,
 } from "../src/extensions";
-import { agentRunBlockOf, agentRunBlockText, agentRunEndText } from "../src/extensions/agent-run-words";
+import {
+  agentRunBlockOf,
+  agentRunBlockText,
+  agentRunEndText,
+  agentRunHead,
+  agentRunProblems,
+  agentRunRetryNote,
+  agentRunSteps,
+  agentRunStepsToggleText,
+  agentRunStepsView,
+} from "../src/extensions/agent-run-words";
 import { ApiError, NetworkError } from "../src/index";
 import { errorText } from "../src/lib/errors";
+import { fieldProblemText } from "../src/lib/extensions";
 
 const TABLES: Record<string, TableSpec> = {
   tickets: {
@@ -83,6 +100,7 @@ function request(over: Partial<AgentRunRequest> = {}): AgentRunRequest {
     agent: null,
     record: { table: "tickets", id: "t1" },
     item: "Ticket",
+    tables: { tickets: "Tickets" },
     returns: KEYS as AgentRunRequest["returns"],
     shape: keysShape,
     fields: [],
@@ -320,6 +338,117 @@ describe("a screen run's buttons", () => {
       continue: false,
       stop: false,
       grant: false,
+    });
+  });
+
+  test("one main button: the screen's Apply, else Copy, else Give access, else Try again", () => {
+    const off = {
+      apply: false,
+      mayApply: false,
+      copy: false,
+      retry: false,
+      continue: false,
+      stop: false,
+      grant: false,
+    };
+    expect(agentRunPrimary({ ...off, apply: true, copy: true, grant: true })).toBe("apply");
+    expect(agentRunPrimary({ ...off, copy: true, grant: true, retry: true })).toBe("copy");
+    expect(agentRunPrimary({ ...off, grant: true, retry: true })).toBe("grant");
+    expect(agentRunPrimary({ ...off, retry: true })).toBe("retry");
+  });
+});
+
+describe("who may do what from a screen run's dialog", () => {
+  const org = (permissions: string[], role = "member") =>
+    ({ id: "o1", name: "Acme", role, permissions }) as unknown as OrgSummary;
+  const agents: Record<string, { canTalk?: boolean; builtin?: "right_hand" | null; canManage?: boolean }> = {
+    ag: { canTalk: true, canManage: true },
+    quiet: { canTalk: false, canManage: true },
+    other: { canTalk: true, canManage: false },
+    rh: { canTalk: true, builtin: "right_hand" },
+  };
+  const of = (id: string) => agents[id] as never;
+  const ext = { agentLevels: ["read"] };
+  const at = (agentId: string | null, blocked: AgentRunState["blocked"] = null) => ({ agentId, blocked });
+
+  test("Continue: the person writes to the agent in a DM; the right hand takes anyone who talks to agents", () => {
+    const talks = org(["talk_to_agents", "dm_agents"]);
+    expect(agentRunCan(talks, at("ag"), of, ext).talk).toBe(true);
+    // An agent that doesn't take their requests, no agent, one the directory doesn't know, or no DMs with agents.
+    expect(agentRunCan(talks, at("quiet"), of, ext).talk).toBe(false);
+    expect(agentRunCan(talks, at(null), of, ext).talk).toBe(false);
+    expect(agentRunCan(talks, at("gone"), of, ext).talk).toBe(false);
+    expect(agentRunCan(org(["talk_to_agents"]), at("ag"), of, ext).talk).toBe(false);
+    expect(agentRunCan(org(["talk_to_agents"]), at("rh"), of, ext).talk).toBe(true);
+    expect(agentRunCan(org(["dm_agents"]), at("ag"), of, ext).talk).toBe(false);
+  });
+
+  test("Give access: manage_agents, an extension that gives agents something, and the named agent managed", () => {
+    const admin = org(["manage_agents"]);
+    expect(agentRunCan(admin, at(null, { code: "no_agent", agentId: null }), of, ext).grant).toBe(true);
+    expect(agentRunCan(admin, at("ag", { code: "no_access", agentId: "ag" }), of, ext).grant).toBe(true);
+    // The agent the screen named is someone else's to manage.
+    expect(agentRunCan(admin, at("other", { code: "no_access", agentId: "other" }), of, ext).grant).toBe(false);
+    expect(agentRunCan(admin, at(null, { code: "no_agent", agentId: null }), of, { agentLevels: [] }).grant).toBe(
+      false,
+    );
+    expect(agentRunCan(org([]), at(null, { code: "no_agent", agentId: null }), of, ext).grant).toBe(false);
+  });
+});
+
+describe("who a screen's request goes to", () => {
+  const asks = (id: string) => id !== "quiet";
+  const base = { wanted: null, named: undefined, talks: true, asks, rightHand: "rh" };
+  const reads = (...ids: string[]) => ids.map((agentId) => ({ agentId, level: "read" as const, name: agentId }));
+
+  test("before who reads it is known: someone who can't ask, or not the agent named, hears it at once", () => {
+    expect(agentRunPick({ ...base, levels: null })).toBeNull();
+    expect(agentRunPick({ ...base, talks: false, levels: null })).toEqual({
+      agentId: null,
+      blocked: { code: "cant_talk", agentId: null },
+    });
+    // A named agent the directory doesn't have, and one that doesn't take their requests.
+    expect(agentRunPick({ ...base, wanted: "@nobody", levels: null })).toEqual({
+      agentId: null,
+      blocked: { code: "cant_talk", agentId: null },
+    });
+    expect(agentRunPick({ ...base, wanted: "quiet", named: { id: "quiet" }, levels: reads("quiet") })).toEqual({
+      agentId: "quiet",
+      blocked: { code: "cant_talk", agentId: "quiet" },
+    });
+    expect(agentRunPick({ ...base, wanted: "ag", named: { id: "ag" }, levels: null })).toBeNull();
+  });
+
+  test("the agent named when it reads it; else no_access for that one, never another", () => {
+    const named = { ...base, wanted: "@ana", named: { id: "ag" } };
+    expect(agentRunPick({ ...named, levels: reads("ag", "rh") })).toEqual({ agentId: "ag" });
+    expect(agentRunPick({ ...named, levels: reads("rh") })).toEqual({
+      agentId: "ag",
+      blocked: { code: "no_access", agentId: "ag" },
+    });
+  });
+
+  test("none named: the right hand when it reads it, else the first by name that the person may ask", () => {
+    expect(agentRunPick({ ...base, levels: reads("zed", "rh") })).toEqual({ agentId: "rh" });
+    expect(agentRunPick({ ...base, levels: reads("zed", "bea") })).toEqual({ agentId: "bea" });
+    // An agent that doesn't take their requests is never picked, even when it reads the extension.
+    expect(agentRunPick({ ...base, levels: reads("quiet", "zed") })).toEqual({ agentId: "zed" });
+    expect(agentRunPick({ ...base, rightHand: "quiet", levels: reads("quiet", "zed") })).toEqual({ agentId: "zed" });
+  });
+
+  test("nobody reads it: no_agent, with the right hand suggested for access when the person may ask it", () => {
+    expect(agentRunPick({ ...base, levels: reads("quiet") })).toEqual({
+      agentId: null,
+      blocked: { code: "no_agent", agentId: "rh" },
+    });
+    expect(agentRunPick({ ...base, rightHand: "quiet", levels: [] })).toEqual({
+      agentId: null,
+      blocked: { code: "no_agent", agentId: null },
+    });
+    const none = [{ agentId: "zed", level: "none" as const, name: "zed" }];
+    expect(agentRunPick({ ...base, rightHand: null, levels: none })).toEqual({
+      agentId: null,
+      blocked: { code: "no_agent", agentId: null },
     });
   });
 });
@@ -670,5 +799,203 @@ describe("a screen run's words", () => {
     expect(end({ code: "interrupted" }).text).toBe("Ada couldn't finish.");
     expect(end({ code: "error" }).text).toBe("Ada couldn't finish.");
     expect(end({ code: "agent", failedText: null }).text).toBe("Ada couldn't finish.");
+  });
+
+  test("the dialog's title by where the request stands, and what goes under it", () => {
+    const head = (state: AgentRunState) => agentRunHead(i18n.t, "en", state, names);
+    expect(head(agentRunState("ag"))).toEqual({ title: "Starting…", text: null, said: null });
+    expect(head(working()).title).toBe("Ada is working on it");
+    const waiting = reduce(working(), live({ type: "agent.run", ...at, status: "waiting_input", computer: "queued" }));
+    expect(head(waiting).title).toBe("Waiting for Ada's computer…");
+    const first = reduce(working(), ledger(answered()));
+    expect(head(first).title).toBe("Ada's answer");
+    // A try again over an answer: at it again, its answer still there.
+    expect(head(reduce(first, { kind: "retry" })).title).toBe("Ada is working on it");
+    expect(head(reduce(working(), ledger(view({ status: "stopped", code: "stopped" })))).title).toBe(
+      "Stopped. Nothing was changed.",
+    );
+    const said = reduce(working(), ledger(view({ status: "failed", code: "agent", failedText: "No messages" })));
+    expect(head(said)).toEqual({ title: "Ada couldn't do it:", text: null, said: "No messages" });
+    const lost = new NetworkError(new TypeError("Failed to fetch"));
+    expect(head(reduce(agentRunState("ag"), { kind: "refused", error: lost })).title).toBe(errorText(i18n.t, lost));
+    expect(head(agentRunState(null, { code: "no_agent", agentId: null }))).toEqual({
+      title: "No agent has access to Support yet",
+      text: "Give an agent access so it can work here.",
+      said: null,
+    });
+  });
+
+  test("a try again that gave nothing: why, beside the answer that stays", () => {
+    const note = (state: AgentRunState) => agentRunRetryNote(i18n.t, "en", state, names);
+    const kept = i18n.t("extensions.agentRun.retryKept");
+    const first = reduce(working(), ledger(answered()));
+    expect(note(first)).toBeNull();
+    const again = reduce(
+      first,
+      { kind: "retry" },
+      { kind: "started", run: view({ id: "l2", runId: "run2" }), draft: null },
+    );
+    const ended = reduce(
+      again,
+      ledger(view({ id: "l2", runId: "run2", status: "failed", code: "agent", failedText: "No" })),
+    );
+    expect(note(ended)).toEqual({ lines: ["Ada couldn't do it:", kept], said: "No" });
+    const busy = reduce(
+      first,
+      { kind: "retry" },
+      { kind: "refused", error: new ApiError(409, "extension.agent_run.budget", "x") },
+    );
+    expect(note(busy)).toEqual({
+      lines: ["Ada reached its spending limit", "Whoever manages Ada can raise it.", kept],
+      said: null,
+    });
+    const lost = new NetworkError(new TypeError("Failed to fetch"));
+    const failed = reduce(first, { kind: "retry" }, { kind: "refused", error: lost });
+    expect(note(failed)).toEqual({ lines: [errorText(i18n.t, lost), kept], said: null });
+  });
+
+  test("applying refused: a field's problem under its value, by the answer's key or the field it is typed like", () => {
+    const problems = [
+      { field: "priority", code: "ato.expected_choice", message: "Not one of the options" },
+      { field: "closeDate", code: "ato.required", message: "Required" },
+      { field: "elsewhere", code: "ato.required", message: "Required" },
+      { field: "priority", code: "ato.required", message: "Required" },
+    ];
+    const out = agentRunProblems(i18n.t, "en", request(), { error: new AtoWriteError("Refused", problems) });
+    const say = (i: number) => fieldProblemText(i18n.t, problems[i] as (typeof problems)[number]);
+    expect([...out.byKey]).toEqual([
+      ["priority", say(0)],
+      ["close", say(1)],
+    ]);
+    // A field the answer doesn't have, and a second problem for a value, go as lines.
+    expect(out.rest).toEqual([say(2), say(3)]);
+    const refused = new ApiError(403, "forbidden", "Forbidden");
+    expect(agentRunProblems(i18n.t, "en", request(), { error: refused })).toEqual({
+      byKey: new Map(),
+      rest: [errorText(i18n.t, refused)],
+    });
+    expect(agentRunProblems(i18n.t, "en", request(), null)).toEqual({ byKey: new Map(), rest: [] });
+  });
+});
+
+describe("a screen run's steps", () => {
+  const i18n = i18next.createInstance();
+  void i18n.init({ lng: "en", resources, initAsync: false, interpolation: { escapeValue: false } });
+  const pt = i18next.createInstance();
+  void pt.init({ lng: "pt-BR", resources, initAsync: false, interpolation: { escapeValue: false } });
+  const names = { tables: { tickets: "Tickets", messages: "Messages", "follow-ups": "" }, extension: "Support" };
+  const call = (tool: string, id: string, over: Record<string, unknown> = {}) =>
+    ({ kind: "call", id, tool, connector: "Support", running: false, output: [], ...over }) as never;
+  const words = (steps: AgentRunStep[]) =>
+    steps.map((s) => [s.text, s.running ? "running" : s.failed ? "failed" : "done"]);
+
+  test("the room's events as plain words: the table looked through, by its own name, nothing internal", () => {
+    const s = reduce(working(), ...PINNED.slice(0, 4).map(live));
+    expect(words(agentRunSteps(i18n.t, s.work, names))).toEqual([["Searching Tickets…", "running"]]);
+    const done = reduce(working(), ...PINNED.map(live));
+    const steps = agentRunSteps(i18n.t, done.work, names);
+    expect(words(steps)).toEqual([["Searched Tickets", "done"]]);
+    // No tool, table or operation name, not its words before the call, not the connector.
+    for (const inside of ["sup_", "tickets", "find", "Looking", "answer_screen"])
+      expect(steps.map((x) => x.text).join(" ")).not.toContain(inside);
+    // In the reader's language, with the table's name in it as the screen sent it.
+    const ptNames = { tables: { tickets: "Chamados", messages: "Mensagens" }, extension: "Suporte" };
+    expect(words(agentRunSteps(pt.t, done.work, ptNames))).toEqual([["Buscou em Chamados", "done"]]);
+    expect(words(agentRunSteps(pt.t, s.work, ptNames))).toEqual([["Buscando em Chamados…", "running"]]);
+  });
+
+  test("a search that failed says so; a call the gateway refused is said as just that, with nothing of why", () => {
+    const steps = agentRunSteps(
+      i18n.t,
+      [
+        call("sup_messages_find", "a", { failed: true }),
+        call("sup_tickets_update", "b", { failed: true, refusal: "policy", why: "This run only reads." }),
+      ],
+      names,
+    );
+    expect(words(steps)).toEqual([
+      ["Couldn't search Messages", "failed"],
+      ["Tried something it can't do here", "failed"],
+    ]);
+    expect(words(agentRunSteps(pt.t, [call("x_y", "c", { failed: true, refusal: "noAccess" })], names))).toEqual([
+      ["Tentou algo que não pode fazer aqui", "failed"],
+    ]);
+  });
+
+  test("left out: arguments refused, the answer itself, an unknown tool's error, any other call, and other work", () => {
+    const steps = agentRunSteps(
+      i18n.t,
+      [
+        call("sup_tickets_find", "a", { failed: true, slip: true }),
+        call("answer_screen", "b", { failed: true }),
+        call("answer_screen", "c"),
+        call("made_up_tool", "d", { failed: true }),
+        call("web_fetch", "e"),
+        { kind: "text", text: "Looking at sup_tickets_find" } as never,
+      ],
+      names,
+    );
+    expect(steps).toEqual([]);
+  });
+
+  test("the same search again right after is one step, done when one worked; another table is another step", () => {
+    const steps = agentRunSteps(
+      i18n.t,
+      [
+        call("sup_tickets_find", "a", { failed: true }),
+        call("sup_tickets_find", "b"),
+        call("sup_messages_find", "c"),
+        call("mcp__agentes__sup_messages_find", "d", { running: true }),
+        call("sup_tickets_find", "e", { failed: true }),
+        call("sup_tickets_find", "f", { failed: true }),
+      ],
+      names,
+    );
+    expect(steps.map((s) => s.key)).toEqual(["a", "c", "e"]);
+    expect(words(steps)).toEqual([
+      ["Searched Tickets", "done"],
+      ["Searching Messages…", "running"],
+      ["Couldn't search Tickets", "failed"],
+    ]);
+  });
+
+  test("a table with no name of its own is said by the extension's", () => {
+    expect(words(agentRunSteps(i18n.t, [call("sup_follow_ups_find", "a")], names))).toEqual([
+      ["Searched Support", "done"],
+    ]);
+  });
+
+  test("which show: the last few while it works, all behind one line once it answered, all once opened", () => {
+    const steps = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ key: `s${i}`, text: `Step ${i}`, running: false, failed: false }));
+    expect(agentRunStepsView([], { folded: false, open: false })).toEqual({ shown: [], toggle: null });
+    expect(agentRunStepsView([], { folded: true, open: true })).toEqual({ shown: [], toggle: null });
+    expect(agentRunStepsView(steps(4), { folded: false, open: false })).toEqual({ shown: steps(4), toggle: null });
+    const six = agentRunStepsView(steps(6), { folded: false, open: false });
+    expect(six.shown.map((s) => s.key)).toEqual(["s2", "s3", "s4", "s5"]);
+    expect(six.toggle).toEqual({ kind: "earlier", count: 2 });
+    expect(agentRunStepsView(steps(6), { folded: false, open: true })).toEqual({
+      shown: steps(6),
+      toggle: { kind: "open" },
+    });
+    expect(agentRunStepsView(steps(3), { folded: false, open: true })).toEqual({ shown: steps(3), toggle: null });
+    expect(agentRunStepsView(steps(3), { folded: true, open: false })).toEqual({
+      shown: [],
+      toggle: { kind: "folded", count: 3 },
+    });
+    expect(agentRunStepsView(steps(1), { folded: true, open: true })).toEqual({
+      shown: steps(1),
+      toggle: { kind: "open" },
+    });
+  });
+
+  test("the line that opens or closes them, in the reader's words", () => {
+    expect(agentRunStepsToggleText(i18n.t, { kind: "folded", count: 1 })).toBe("1 step");
+    expect(agentRunStepsToggleText(i18n.t, { kind: "folded", count: 3 })).toBe("3 steps");
+    expect(agentRunStepsToggleText(i18n.t, { kind: "earlier", count: 2 })).toBe("2 earlier steps");
+    expect(agentRunStepsToggleText(i18n.t, { kind: "open" })).toBe("Hide steps");
+    expect(agentRunStepsToggleText(pt.t, { kind: "folded", count: 3 })).toBe("3 passos");
+    expect(agentRunStepsToggleText(pt.t, { kind: "earlier", count: 1 })).toBe("1 passo antes");
+    expect(agentRunStepsToggleText(pt.t, { kind: "open" })).toBe("Ocultar passos");
   });
 });

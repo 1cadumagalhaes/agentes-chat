@@ -18686,6 +18686,17 @@
       "applyFailed": "Kaydedilemedi. Yanıtın hâlâ burada.",
       "cantApply": "Bu değişikliği burada yapamazsın.",
       "retryKept": "Önceki yanıt hâlâ burada.",
+      "step": {
+        "searching": "{{what}} içinde aranıyor…",
+        "searched": "{{what}} içinde arandı",
+        "searchFailed": "{{what}} içinde aranamadı",
+        "refused": "Burada yapamayacağı bir şeyi denedi"
+      },
+      "steps_one": "{{count}} adım",
+      "steps_other": "{{count}} adım",
+      "earlierSteps_one": "{{count}} önceki adım",
+      "earlierSteps_other": "{{count}} önceki adım",
+      "hideSteps": "Adımları gizle",
       "failed": {
         "generic": "{{agent}} bitiremedi.",
         "no_answer": "{{agent}} yanıt vermeden bitirdi.",

@@ -191,6 +191,12 @@ const runDialog = () => document.querySelector(".ext-run-dialog") as HTMLElement
 /** The agent's face before the title: how it looks now (at work, waiting, at rest). */
 const face = () => runDialog()?.querySelector(".ac-dialog__lead .ac-avatar")?.getAttribute("data-state") ?? null;
 const dialogTitle = () => runDialog()?.querySelector(".ac-dialog__title")?.textContent ?? null;
+/** The agent's steps as shown: each one's words and whether it is under way, done or didn't work. */
+const steps = () =>
+  [...(runDialog()?.querySelectorAll(".ext-run__step") ?? [])].map((s) => [
+    s.textContent,
+    s.getAttribute("data-state"),
+  ]);
 const buttons = () =>
   [...(runDialog()?.querySelectorAll(".ac-dialog__foot button") ?? [])].map((b) => b.textContent?.trim() ?? "");
 
@@ -246,24 +252,44 @@ describe("an agent working in place on a screen", () => {
     expect(face()).toBe("thinking");
     expect(buttons()).toEqual(["Parar"]);
 
-    // Its steps come live from its room, the chat's own block; the answer's own tool is no step.
+    // Its steps come live from its room, in plain words: what it looks through, by the table's own name in the
+    // person's language. No tool, table or operation names, not its words before the call, no marks.
     const [run] = ext.agentRuns;
     if (!run) throw new Error("no run");
     const ws = realtime(app.sockets);
+    const tool = (name: string | null, id: string, end: Node = {}) =>
+      roomEvent(run, {
+        type: "agent.tool",
+        tool: name,
+        ...(name ? { connector: "Suporte" } : {}),
+        toolUseId: id,
+        ...end,
+      });
     await act(async () => {
       ws.push(roomEvent(run, { type: "agent.run", status: "running", background: true }));
-      ws.push(
-        roomEvent(run, {
-          type: "agent.tool",
-          tool: "sup_tickets_find",
-          connector: "Suporte",
-          said: "Olhando os chamados anteriores",
-          toolUseId: "tu1",
-        }),
-      );
+      ws.push(tool("sup_tickets_find", "tu1", { said: "Olhando os chamados com sup_tickets_find" }));
     });
     await settle(4);
-    expect(runDialog()?.querySelector(".ext-run .ac-tools")).toBeTruthy();
+    expect(steps()).toEqual([["Buscando em Chamados…", "running"]]);
+    const shown = runDialog()?.textContent ?? "";
+    for (const inside of ["sup_", "tickets", "find", "Olhando", "Suporte"]) expect(shown).not.toContain(inside);
+    expect(runDialog()?.querySelector(".ext-run .ac-tools, .ext-run__steps svg")).toBeNull();
+    // Done, the next table, then something a screen's work can't do (the gateway refused it). Its answer is no step.
+    await act(async () => {
+      ws.push(tool(null, "tu1"));
+      ws.push(tool("sup_messages_find", "tu2"));
+      ws.push(tool(null, "tu2"));
+      ws.push(tool("sup_tickets_update", "tu3"));
+      ws.push(tool(null, "tu3", { failed: true, refusal: "policy", why: "This run only reads." }));
+      ws.push(tool("answer_screen", "tu4"));
+    });
+    await settle(4);
+    expect(steps()).toEqual([
+      ["Buscou em Chamados", "done"],
+      ["Buscou em Mensagens", "done"],
+      ["Tentou algo que não pode fazer aqui", "failed"],
+    ]);
+    expect(runDialog()?.textContent ?? "").not.toContain("This run only reads.");
 
     // Answered: the draft to edit, named by the title, with the screen's own words on Apply.
     const answer = "Oi Marta, obrigado pelo print. Já liberamos seu acesso.";
@@ -271,6 +297,20 @@ describe("an agent working in place on a screen", () => {
     await settle(10);
     expect(dialogTitle()).toBe("Resposta de Ada");
     expect(face()).toBe("idle");
+    // The answer has the room: the steps fold into one line that opens them, and closes them again.
+    expect(steps()).toEqual([]);
+    const fold = within(runDialog() as HTMLElement).getByRole("button", { name: "3 passos" });
+    expect(fold.getAttribute("aria-expanded")).toBe("false");
+    await click(fold);
+    expect(steps().map(([text]) => text)).toEqual([
+      "Buscou em Chamados",
+      "Buscou em Mensagens",
+      "Tentou algo que não pode fazer aqui",
+    ]);
+    const hide = within(runDialog() as HTMLElement).getByRole("button", { name: "Ocultar passos" });
+    expect(hide.getAttribute("aria-expanded")).toBe("true");
+    await click(hide);
+    expect(steps()).toEqual([]);
     const box = within(runDialog() as HTMLElement).getByRole("textbox", { name: "Resposta de Ada" });
     expect((box as HTMLTextAreaElement).value).toBe(answer);
     expect(buttons()).toEqual(["Continuar na conversa", "Tentar de novo", "Colocar na resposta"]);
@@ -550,6 +590,7 @@ describe("the dialog's answer", () => {
       agent: null,
       record: null,
       item: null,
+      tables: { tickets: "Chamados", messages: "Mensagens" },
       returns: "text",
       shape,
       fields: [

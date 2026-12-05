@@ -19363,6 +19363,19 @@
       "applyFailed": "Impossible d'enregistrer. Votre réponse est toujours là.",
       "cantApply": "Vous ne pouvez pas faire cette modification ici.",
       "retryKept": "La réponse précédente est toujours là.",
+      "step": {
+        "searching": "Recherche dans {{what}}…",
+        "searched": "A cherché dans {{what}}",
+        "searchFailed": "Impossible de chercher dans {{what}}",
+        "refused": "A tenté une action impossible ici"
+      },
+      "steps_one": "{{count}} étape",
+      "steps_many": "{{count}} étapes",
+      "steps_other": "{{count}} étapes",
+      "earlierSteps_one": "{{count}} étape précédente",
+      "earlierSteps_many": "{{count}} étapes précédentes",
+      "earlierSteps_other": "{{count}} étapes précédentes",
+      "hideSteps": "Masquer les étapes",
       "failed": {
         "generic": "{{agent}} n'a pas pu terminer.",
         "no_answer": "{{agent}} a terminé sans répondre.",

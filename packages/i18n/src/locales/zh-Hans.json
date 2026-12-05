@@ -18177,6 +18177,15 @@
       "applyFailed": "无法保存。你的回答仍然保留在这里。",
       "cantApply": "你无法在这里进行此更改。",
       "retryKept": "之前的回答仍然保留在这里。",
+      "step": {
+        "searching": "正在搜索{{what}}…",
+        "searched": "已搜索{{what}}",
+        "searchFailed": "无法搜索{{what}}",
+        "refused": "尝试了此处无法执行的操作"
+      },
+      "steps_other": "{{count}} 个步骤",
+      "earlierSteps_other": "之前的 {{count}} 个步骤",
+      "hideSteps": "隐藏步骤",
       "failed": {
         "generic": "{{agent}}未能完成。",
         "no_answer": "{{agent}}结束了，但没有给出回答。",

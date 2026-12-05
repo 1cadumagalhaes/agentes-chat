@@ -19284,6 +19284,19 @@
       "applyFailed": "No se pudo guardar. Tu respuesta sigue aquí.",
       "cantApply": "No puedes hacer este cambio aquí.",
       "retryKept": "La respuesta anterior sigue aquí.",
+      "step": {
+        "searching": "Buscando en {{what}}…",
+        "searched": "Buscó en {{what}}",
+        "searchFailed": "No pudo buscar en {{what}}",
+        "refused": "Intentó algo que no puede hacer aquí"
+      },
+      "steps_one": "{{count}} paso",
+      "steps_many": "{{count}} pasos",
+      "steps_other": "{{count}} pasos",
+      "earlierSteps_one": "{{count}} paso anterior",
+      "earlierSteps_many": "{{count}} pasos anteriores",
+      "earlierSteps_other": "{{count}} pasos anteriores",
+      "hideSteps": "Ocultar pasos",
       "failed": {
         "generic": "{{agent}} no pudo terminar.",
         "no_answer": "{{agent}} terminó sin responder.",

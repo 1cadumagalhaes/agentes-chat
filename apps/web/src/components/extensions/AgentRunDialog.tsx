@@ -1,20 +1,23 @@
 import type { AgentAnswer } from "@agenteschat/ato";
-import { type AgentRunRequest, AtoWriteError, type RFormField } from "@agenteschat/ato/runtime";
+import type { AgentRunRequest, RFormField } from "@agenteschat/ato/runtime";
 import {
   type AgentRunActions,
   type AgentRunHandle,
   type AgentRunState,
-  ApiError,
+  type AgentRunStep,
   agentRunActions,
-  agentRunBlockText,
-  agentRunEndText,
+  agentRunCan,
+  agentRunHead,
   agentRunOpen,
+  agentRunPrimary,
+  agentRunProblems,
+  agentRunRetryNote,
+  agentRunSteps,
+  agentRunStepsToggleText,
+  agentRunStepsView,
   type ExtensionSummary,
 } from "@agenteschat/client";
-import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
-import { errorText, noAnswer } from "@agenteschat/client/lib/errors";
-import { fieldProblemText } from "@agenteschat/client/lib/extensions";
-import { can as allowed } from "@agenteschat/client/lib/permissions";
+import { errorText } from "@agenteschat/client/lib/errors";
 import {
   Button,
   Dialog,
@@ -27,23 +30,22 @@ import {
   Locked,
   Switch,
 } from "@agenteschat/ui";
-import type { TFunction } from "i18next";
 import { type ReactNode, useId, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
-import { LiveTools } from "@/components/ToolCalls";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
 import { FieldControl, ValueView } from "./AtoView";
 
 /**
  * An agent working in place on an extension's screen (ADR 0275), in our dialog: the agent's face with its working sign,
- * the request on one line, the steps as the chat draws a reply's, then the answer to edit, with the record's value now
- * beside each value it proposes. Apply hands the answer to the screen, which writes it as the person's own; nothing
- * else is written. The state and the buttons are the shared client's (`createAgentRun`, `agentRunActions`), the same
- * as the phone's sheet; this file only draws them. Closing it while the agent works stops the work (the host disposes
- * the handle): nobody would see the answer.
+ * the request on one line, its steps in plain words (what it looked through, by the table's own name), then the answer
+ * to edit, with the record's value now beside each value it proposes. Apply hands the answer to the screen, which
+ * writes it as the person's own; nothing else is written. The state, the buttons and the words are the shared
+ * client's (`createAgentRun`, `agentRunActions`, `agentRunHead`, `agentRunSteps`), the same as the phone's sheet; this
+ * file only draws them. Closing it while the agent works stops the work (the host disposes the handle): nobody would
+ * see the answer.
  */
 export function AgentRunDialog({
   handle,
@@ -78,27 +80,23 @@ export function AgentRunDialog({
   const [noting, setNoting] = useState(false);
   const [note, setNote] = useState("");
   const [continuing, setContinuing] = useState(false);
+  // The steps opened by the person: folded once it answered, and the earlier ones while it works.
+  const [stepsOpen, setStepsOpen] = useState(false);
 
   const agent = state.agentId ? dir.anyAgent(state.agentId) : undefined;
   // An agent the directory doesn't know (yet) is still someone: the app's word for it, never "Answer from ".
   const agentName = state.agentId ? (agent?.name ?? t("channel.unknownAgent")) : "";
   const open = agentRunOpen(state);
-  // The screen named an agent: only who manages it gives it access. No agent at all: any agent they manage.
-  const named = state.blocked?.code === "no_access" ? state.blocked.agentId : null;
-  const can = {
-    talk: Boolean(agent && mayAsk(org, agent) && writesDm(org, agent)),
-    grant:
-      allowed(org, "manage_agents") &&
-      extension.agentLevels.length > 0 &&
-      (named ? managesAgent(dir.agentById.get(named)) : true),
-  };
+  const can = agentRunCan(org, state, (id) => dir.agentById.get(id), extension);
   // Applying, the other buttons stay where they were, unavailable: nothing moves under the pointer.
   const applying = state.phase === "applying";
   const actions: AgentRunActions = agentRunActions(applying ? { ...state, phase: "answered" } : state, request, can);
   // One primary: the screen's Apply, else Copy; Give access; Try again once it ended without an answer.
-  const primary = actions.apply ? "apply" : actions.copy ? "copy" : actions.grant ? "grant" : "retry";
+  const primary = agentRunPrimary(actions);
 
-  const head = headOf(t, i18n.language, state, { agent: agentName, extension: extension.name });
+  const names = { agent: agentName, extension: extension.name };
+  const head = agentRunHead(t, i18n.language, state, names);
+  const steps = agentRunSteps(t, state.work, { tables: request.tables, extension: extension.name });
   // The face, while someone is asked: at work it wears its working sign, waiting for its computer the waiting one.
   const face =
     state.agentId && !(state.phase === "blocked" && state.blocked?.code === "no_agent") ? (
@@ -114,6 +112,8 @@ export function AgentRunDialog({
     const said = noting ? note : null;
     setNoting(false);
     setNote("");
+    // The new work shows as it comes, not the steps opened before.
+    setStepsOpen(false);
     void handle.retry(said);
   };
   const stop = () => {
@@ -145,12 +145,13 @@ export function AgentRunDialog({
   const body = (
     <>
       {showRequest && <p className="ext-run__request">{request.text}</p>}
-      {state.work.length > 0 && (
-        <LiveTools
-          work={state.work}
-          agentName={agentName}
-          done={!open}
-          stopped={state.phase === "stopped" || state.retryEnded?.status === "stopped"}
+      {steps.length > 0 && (
+        <Steps
+          steps={steps}
+          // Once it answered, the answer has the room: the steps fold into one line that opens them.
+          folded={state.phase === "answered" || state.phase === "applying"}
+          open={stepsOpen}
+          onToggle={() => setStepsOpen(!stepsOpen)}
         />
       )}
       {state.phase === "failed" && head.said && <p className="ext-run__said">{head.said}</p>}
@@ -160,14 +161,14 @@ export function AgentRunDialog({
           request={request}
           editable={editable}
           label={t("extensions.agentRun.answered", { agent: agentName })}
-          problems={problemsOf(t, i18n.language, request, state.applyError)}
+          problems={agentRunProblems(t, i18n.language, request, state.applyError)}
           onEdit={(draft) => handle.edit(draft)}
         />
       )}
       {hasAnswer && state.answered?.why && (
         <p className="ext-run__line">{t("extensions.agentRun.why", { text: state.answered.why })}</p>
       )}
-      {state.phase === "answered" && <AnswerNotes state={state} request={request} names={head.names} />}
+      {state.phase === "answered" && <AnswerNotes state={state} request={request} names={names} />}
       {noting && (
         <form
           className="ext-run__note"
@@ -189,7 +190,7 @@ export function AgentRunDialog({
       )}
     </>
   );
-  const bodyShown = showRequest || state.work.length > 0 || hasAnswer || noting || Boolean(head.said);
+  const bodyShown = showRequest || steps.length > 0 || hasAnswer || noting || Boolean(head.said);
 
   return (
     <Dialog
@@ -267,48 +268,6 @@ export function AgentRunDialog({
 /** The request on the dialog's one line: its lines joined, the rest cut by the line's own ellipsis. */
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
-interface Head {
-  title: string;
-  /** The line under the title (a block's what to do). */
-  text: string | null;
-  /** The agent's own words when it said why it couldn't, under the title. */
-  said: string | null;
-  names: { agent: string; extension: string };
-}
-
-/** The title by where the request stands, and what goes under it. */
-function headOf(t: TFunction, locale: string, state: AgentRunState, names: { agent: string; extension: string }): Head {
-  const words = (title: string, text: string | null = null, said: string | null = null): Head => ({
-    title,
-    text,
-    said,
-    names,
-  });
-  switch (state.phase) {
-    case "starting":
-      return words(state.answered ? t("extensions.agentRun.working", names) : t("extensions.agentRun.starting"));
-    case "working":
-      return words(t("extensions.agentRun.working", names));
-    case "waiting":
-      return words(t("extensions.agentRun.waitingComputer", names));
-    case "answered":
-    case "applying":
-      return words(t("extensions.agentRun.answered", names));
-    case "stopped":
-      return words(t("extensions.agentRun.stopped"));
-    case "failed": {
-      if (!state.run) return words(errorText(t, state.failure?.error, locale));
-      const end = agentRunEndText(t, state.run, names.agent);
-      return words(end.text, null, end.said);
-    }
-    case "blocked": {
-      const block = state.blocked ?? { code: "no_agent" as const, agentId: null };
-      const shown = agentRunBlockText(t, block, names, locale);
-      return words(shown.title, shown.text);
-    }
-  }
-}
-
 /**
  * Where an answer stands besides its values: the reason a try again over it ended or was refused (the answer stays),
  * and that the person can't make the change the screen would.
@@ -324,14 +283,7 @@ function AnswerNotes({
 }) {
   const { t, i18n } = useTranslation();
   // Why the try again gave nothing (a reason, and what to do when there is something), then that the answer stays.
-  let ended: { lines: string[]; said: string | null } | null = null;
-  if (state.retryEnded) {
-    const end = agentRunEndText(t, state.retryEnded, names.agent);
-    ended = { lines: [end.text], said: end.said };
-  } else if (state.blocked) {
-    const shown = agentRunBlockText(t, state.blocked, names, i18n.language);
-    ended = { lines: shown.text ? [shown.title, shown.text] : [shown.title], said: null };
-  } else if (state.failure) ended = { lines: [errorText(t, state.failure.error, i18n.language)], said: null };
+  const ended = agentRunRetryNote(t, i18n.language, state, names);
   return (
     <>
       {state.applyError && (
@@ -341,7 +293,7 @@ function AnswerNotes({
       )}
       {ended && (
         <Line icon="info">
-          {[...ended.lines, t("extensions.agentRun.retryKept")].map((line) => (
+          {ended.lines.map((line) => (
             <span key={line} className="ext-run__sub">
               {line}
             </span>
@@ -351,6 +303,48 @@ function AnswerNotes({
       {ended?.said && <p className="ext-run__said">{ended.said}</p>}
       {request.apply && !request.mayApply && <Line icon="info">{t("extensions.agentRun.cantApply")}</Line>}
     </>
+  );
+}
+
+/**
+ * The agent's steps in plain words (`agentRunSteps`): what it looked through, by the table's own name, as quiet lines,
+ * the one under way in the text's own color. While it works the last few show, after a line that opens the ones
+ * before; once it answered they fold into one line ("3 steps") that opens them.
+ */
+function Steps({
+  steps,
+  folded,
+  open,
+  onToggle,
+}: {
+  steps: AgentRunStep[];
+  folded: boolean;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useTranslation();
+  const view = agentRunStepsView(steps, { folded, open });
+  return (
+    <div className="ext-run__steps">
+      {view.toggle && (
+        <Button variant="link" aria-expanded={view.toggle.kind === "open"} onClick={onToggle}>
+          {agentRunStepsToggleText(t, view.toggle)}
+        </Button>
+      )}
+      {view.shown.length > 0 && (
+        <ol className="ext-run__step-list">
+          {view.shown.map((step) => (
+            <li
+              key={step.key}
+              className="ext-run__step"
+              data-state={step.running ? "running" : step.failed ? "failed" : "done"}
+            >
+              {step.text}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }
 
@@ -372,30 +366,6 @@ function Line({
       <span className="ext-run__line-text">{children}</span>
     </p>
   );
-}
-
-/**
- * Why applying was refused, in the person's words: a field's problem under the value it is about, by the answer's key
- * (a key, or the table's field the key is typed like); the rest, and a refusal that names no field, as lines.
- */
-function problemsOf(
-  t: TFunction,
-  locale: string,
-  request: AgentRunRequest,
-  applyError: AgentRunState["applyError"],
-): { byKey: ReadonlyMap<string, string>; rest: string[] } {
-  const byKey = new Map<string, string>();
-  const rest: string[] = [];
-  const error = applyError?.error;
-  if (error instanceof AtoWriteError) {
-    for (const p of error.problems) {
-      const key = request.shape.fields.find((f) => f.key === p.field || f.source?.field === p.field)?.key;
-      const text = fieldProblemText(t, p);
-      if (key && !byKey.has(key)) byKey.set(key, text);
-      else rest.push(text);
-    }
-  } else if (error instanceof ApiError || noAnswer(error)) rest.push(errorText(t, error, locale));
-  return { byKey, rest };
 }
 
 /**
