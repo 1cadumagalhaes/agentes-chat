@@ -11101,6 +11101,9 @@
     "selected_one": "{{count}} selezionato",
     "selected_many": "{{count}} selezionati",
     "selected_other": "{{count}} selezionati",
+    "selectAll_one": "Seleziona {{count}}",
+    "selectAll_many": "Seleziona tutti i {{count}}",
+    "selectAll_other": "Seleziona tutti i {{count}}",
     "clearSelection": "Annulla selezione",
     "someone": "Qualcuno",
     "undo": "Annulla",
@@ -11230,7 +11233,7 @@
     "side": {
       "label": "Thread",
       "expand": "Apri a schermo intero",
-      "close": "Chiudi il thread"
+      "close": "Chiudi pannello"
     },
     "view": {
       "in": "thread in #{{channel}}",

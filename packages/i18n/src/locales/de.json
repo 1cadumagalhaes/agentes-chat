@@ -10692,6 +10692,8 @@
     "selection": "Ausgewählte Threads",
     "selected_one": "{{count}} ausgewählt",
     "selected_other": "{{count}} ausgewählt",
+    "selectAll_one": "{{count}} auswählen",
+    "selectAll_other": "Alle {{count}} auswählen",
     "clearSelection": "Auswahl aufheben",
     "someone": "Jemand",
     "undo": "Rückgängig",
@@ -10807,7 +10809,7 @@
     "side": {
       "label": "Thread",
       "expand": "Im Vollbild öffnen",
-      "close": "Thread schließen"
+      "close": "Bereich schließen"
     },
     "view": {
       "in": "Thread in #{{channel}}",

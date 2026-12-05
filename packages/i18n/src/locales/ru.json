@@ -11422,6 +11422,10 @@
     "selected_few": "Выбрано: {{count}}",
     "selected_many": "Выбрано: {{count}}",
     "selected_other": "Выбрано: {{count}}",
+    "selectAll_one": "Выбрать все: {{count}}",
+    "selectAll_few": "Выбрать все: {{count}}",
+    "selectAll_many": "Выбрать все: {{count}}",
+    "selectAll_other": "Выбрать все: {{count}}",
     "clearSelection": "Сбросить выбор",
     "someone": "Кто-то",
     "undo": "Отменить",
@@ -11565,7 +11569,7 @@
     "side": {
       "label": "Ветка",
       "expand": "Открыть на весь экран",
-      "close": "Закрыть ветку"
+      "close": "Закрыть панель"
     },
     "view": {
       "in": "ветка в #{{channel}}",

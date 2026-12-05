@@ -11076,6 +11076,9 @@
     "selected_one": "{{count}} sélectionné",
     "selected_many": "{{count}} sélectionnés",
     "selected_other": "{{count}} sélectionnés",
+    "selectAll_one": "Sélectionner {{count}}",
+    "selectAll_many": "Sélectionner les {{count}}",
+    "selectAll_other": "Sélectionner les {{count}}",
     "clearSelection": "Effacer la sélection",
     "someone": "Quelqu'un",
     "undo": "Annuler",
@@ -11205,7 +11208,7 @@
     "side": {
       "label": "Fil",
       "expand": "Ouvrir en plein écran",
-      "close": "Fermer le fil"
+      "close": "Fermer le panneau"
     },
     "view": {
       "in": "fil dans #{{channel}}",

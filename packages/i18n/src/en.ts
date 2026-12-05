@@ -11435,6 +11435,8 @@ export const en = {
     selection: "Selected threads",
     selected_one: "{{count}} selected",
     selected_other: "{{count}} selected",
+    selectAll_one: "Select {{count}}",
+    selectAll_other: "Select all {{count}}",
     clearSelection: "Clear selection",
     someone: "Someone",
     undo: "Undo",
@@ -11546,7 +11548,7 @@ export const en = {
     side: {
       label: "Thread",
       expand: "Open full screen",
-      close: "Close the thread",
+      close: "Close panel",
     },
     view: {
       in: "thread in #{{channel}}",

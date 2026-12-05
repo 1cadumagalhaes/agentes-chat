@@ -11348,6 +11348,8 @@ export const ptBR = {
     selection: "Threads selecionadas",
     selected_one: "{{count}} selecionada",
     selected_other: "{{count}} selecionadas",
+    selectAll_one: "Selecionar {{count}}",
+    selectAll_other: "Selecionar todas as {{count}}",
     clearSelection: "Limpar seleção",
     someone: "Alguém",
     undo: "Desfazer",
@@ -11459,7 +11461,7 @@ export const ptBR = {
     side: {
       label: "Thread",
       expand: "Abrir em tela cheia",
-      close: "Fechar a thread",
+      close: "Fechar painel",
     },
     view: {
       in: "thread em #{{channel}}",

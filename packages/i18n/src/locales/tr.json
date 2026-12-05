@@ -10621,6 +10621,8 @@
     "selection": "Seçili ileti dizileri",
     "selected_one": "{{count}} seçili",
     "selected_other": "{{count}} seçili",
+    "selectAll_one": "{{count}} tanesini seç",
+    "selectAll_other": "{{count}} tanesinin hepsini seç",
     "clearSelection": "Seçimi temizle",
     "someone": "Biri",
     "undo": "Geri al",
@@ -10736,7 +10738,7 @@
     "side": {
       "label": "İleti dizisi",
       "expand": "Tam ekran aç",
-      "close": "İleti dizisini kapat"
+      "close": "Paneli kapat"
     },
     "view": {
       "in": "#{{channel}} kanalında ileti dizisi",

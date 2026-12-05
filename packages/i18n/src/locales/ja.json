@@ -10253,6 +10253,7 @@
     "unpick": "選択から外す",
     "selection": "選択したスレッド",
     "selected_other": "{{count}}件を選択中",
+    "selectAll_other": "{{count}}件をすべて選択",
     "clearSelection": "選択を解除",
     "someone": "誰か",
     "undo": "元に戻す",
@@ -10354,7 +10355,7 @@
     "side": {
       "label": "スレッド",
       "expand": "全画面で開く",
-      "close": "スレッドを閉じる"
+      "close": "パネルを閉じる"
     },
     "view": {
       "in": "#{{channel}}のスレッド",

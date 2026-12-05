@@ -10296,6 +10296,7 @@
     "unpick": "取消选择",
     "selection": "已选话题",
     "selected_other": "已选 {{count}} 个",
+    "selectAll_other": "全选 {{count}} 个",
     "clearSelection": "清除选择",
     "someone": "某人",
     "undo": "撤销",
@@ -10397,7 +10398,7 @@
     "side": {
       "label": "话题",
       "expand": "全屏打开",
-      "close": "关闭话题"
+      "close": "关闭面板"
     },
     "view": {
       "in": "#{{channel}} 中的话题",

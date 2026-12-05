@@ -10309,6 +10309,7 @@
     "unpick": "Hapus dari pilihan",
     "selection": "Utas yang dipilih",
     "selected_other": "{{count}} dipilih",
+    "selectAll_other": "Pilih semua {{count}}",
     "clearSelection": "Hapus pilihan",
     "someone": "Seseorang",
     "undo": "Urungkan",
@@ -10410,7 +10411,7 @@
     "side": {
       "label": "Utas",
       "expand": "Buka layar penuh",
-      "close": "Tutup utas"
+      "close": "Tutup panel"
     },
     "view": {
       "in": "utas di #{{channel}}",

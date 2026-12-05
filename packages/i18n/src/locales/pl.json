@@ -11453,6 +11453,10 @@
     "selected_few": "Zaznaczono: {{count}}",
     "selected_many": "Zaznaczono: {{count}}",
     "selected_other": "Zaznaczono: {{count}}",
+    "selectAll_one": "Zaznacz wszystkie: {{count}}",
+    "selectAll_few": "Zaznacz wszystkie: {{count}}",
+    "selectAll_many": "Zaznacz wszystkie: {{count}}",
+    "selectAll_other": "Zaznacz wszystkie: {{count}}",
     "clearSelection": "Wyczyść zaznaczenie",
     "someone": "Ktoś",
     "undo": "Cofnij",
@@ -11596,7 +11600,7 @@
     "side": {
       "label": "Wątek",
       "expand": "Otwórz na pełnym ekranie",
-      "close": "Zamknij wątek"
+      "close": "Zamknij panel"
     },
     "view": {
       "in": "wątek na #{{channel}}",

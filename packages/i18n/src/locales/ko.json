@@ -10247,6 +10247,7 @@
     "unpick": "선택 해제",
     "selection": "선택한 스레드",
     "selected_other": "{{count}}개 선택됨",
+    "selectAll_other": "{{count}}개 모두 선택",
     "clearSelection": "선택 지우기",
     "someone": "누군가",
     "undo": "실행 취소",
@@ -10348,7 +10349,7 @@
     "side": {
       "label": "스레드",
       "expand": "전체 화면으로 열기",
-      "close": "스레드 닫기"
+      "close": "패널 닫기"
     },
     "view": {
       "in": "#{{channel}}의 스레드",

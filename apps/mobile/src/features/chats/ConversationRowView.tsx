@@ -14,7 +14,7 @@ import { chatHref } from "../links/logic";
 import { AgentFace, Face } from "../shared/Face";
 import { GroupFace } from "../shared/GroupFace";
 import { useColors, useOrgId } from "../shared/hooks";
-import { ChannelTile } from "../shared/parts";
+import { ChannelTile, PickMark } from "../shared/parts";
 import { StatusWord } from "../shared/StatusBadge";
 import type { ConversationRow } from "./logic";
 import type { AgentRowState } from "./now";
@@ -51,6 +51,9 @@ export interface ConversationItemProps {
   holdActions?: (row: ConversationRow) => RowAction[];
   /** A small pin before the time: one of Favoritos leading Recentes while their strip is hidden. */
   pinned?: boolean;
+  /** "Selecionar": a press picks the row instead of opening it, its end says whether it is picked. */
+  onPick?: (row: ConversationRow) => void;
+  picked?: boolean;
 }
 
 /**
@@ -79,6 +82,8 @@ export const ConversationItem = memo(function ConversationItem({
   onOpen,
   holdActions,
   pinned = false,
+  onPick,
+  picked = false,
 }: ConversationItemProps) {
   const { t } = useTranslation();
   const c = useColors();
@@ -208,6 +213,15 @@ export const ConversationItem = memo(function ConversationItem({
           unread={r.unread > 0}
           opens={!opener}
           {...(chosen ? { background: withAlpha(c.ink, CHOSEN_TINT), accessibilityState: { selected: true } } : {})}
+          {...(onPick
+            ? {
+                onPress: () => onPick(r),
+                opens: false,
+                background: undefined,
+                accessibilityRole: "checkbox" as const,
+                accessibilityState: { checked: picked },
+              }
+            : {})}
           leading={leading}
           title={name}
           {...(role ? { titleAside: <Tag label={role} /> } : {})}
@@ -224,7 +238,9 @@ export const ConversationItem = memo(function ConversationItem({
           }
           sub={line}
           trailing={
-            badge > 0 ? (
+            onPick ? (
+              <PickMark on={picked} />
+            ) : badge > 0 ? (
               <Count
                 value={badge}
                 max={99}

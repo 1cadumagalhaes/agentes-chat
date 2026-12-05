@@ -25958,6 +25958,12 @@
       "other": "{{count}} selected"
     }
   },
+  "threads.selectAll": {
+    "value": {
+      "one": "Select {{count}}",
+      "other": "Select all {{count}}"
+    }
+  },
   "threads.clearSelection": {
     "value": "Clear selection"
   },
@@ -26235,7 +26241,7 @@
     "value": "Open full screen"
   },
   "threads.side.close": {
-    "value": "Close the thread"
+    "value": "Close panel"
   },
   "threads.view.in": {
     "value": "thread in #{{channel}}"

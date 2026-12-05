@@ -535,14 +535,9 @@ test("a computer brain that keeps doing real work between promises gets both con
     typeof s.data.nudged === "string" ? [s.data.nudged] : [],
   );
   expect(nudged).toEqual(["promise", "promise"]);
-  // Its first words stay in the channel; the rest of the turn goes in their thread (ADR 0261).
-  const first = (await timeline(f)).at(-1);
-  expect(first?.body).toBe("Rodei os testes; vou corrigir o lint.");
-  const under = await f.db
-    .select({ body: schema.messages.body, threadId: schema.messages.threadId })
-    .from(schema.messages)
-    .orderBy(schema.messages.createdAt);
-  expect(under.filter((m) => m.threadId === first?.id).map((m) => m.body)).toEqual([
+  // All its words stay in the channel's main timeline, in order.
+  expect((await timeline(f)).slice(-3).map((m) => m.body)).toEqual([
+    "Rodei os testes; vou corrigir o lint.",
     "Corrigi o lint; vou rodar os testes de novo.",
     "Tudo verde.",
   ]);

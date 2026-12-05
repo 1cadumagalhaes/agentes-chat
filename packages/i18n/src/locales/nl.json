@@ -10733,6 +10733,8 @@
     "selection": "Geselecteerde threads",
     "selected_one": "{{count}} geselecteerd",
     "selected_other": "{{count}} geselecteerd",
+    "selectAll_one": "{{count}} selecteren",
+    "selectAll_other": "Alle {{count}} selecteren",
     "clearSelection": "Selectie wissen",
     "someone": "Iemand",
     "undo": "Ongedaan maken",
@@ -10848,7 +10850,7 @@
     "side": {
       "label": "Thread",
       "expand": "Volledig scherm openen",
-      "close": "De thread sluiten"
+      "close": "Paneel sluiten"
     },
     "view": {
       "in": "thread in #{{channel}}",

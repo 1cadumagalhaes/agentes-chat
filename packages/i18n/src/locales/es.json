@@ -11023,6 +11023,9 @@
     "selected_one": "{{count}} seleccionado",
     "selected_many": "{{count}} seleccionados",
     "selected_other": "{{count}} seleccionados",
+    "selectAll_one": "Seleccionar {{count}}",
+    "selectAll_many": "Seleccionar los {{count}}",
+    "selectAll_other": "Seleccionar los {{count}}",
     "clearSelection": "Borrar selección",
     "someone": "Alguien",
     "undo": "Deshacer",
@@ -11152,7 +11155,7 @@
     "side": {
       "label": "Hilo",
       "expand": "Abrir en pantalla completa",
-      "close": "Cerrar el hilo"
+      "close": "Cerrar panel"
     },
     "view": {
       "in": "hilo en #{{channel}}",
