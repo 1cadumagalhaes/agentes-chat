@@ -1,7 +1,16 @@
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
 import { eyeShapes } from "@agenteschat/ui/agent/engine";
 import { useIsFocused } from "expo-router";
-import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AppState, Platform, StyleSheet, View } from "react-native";
 import { GestureDetector, type PanGestureConfig, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -21,8 +30,8 @@ import { InSectionSheet } from "@/ui/inSectionSheet";
 import { router } from "@/ui/navigation";
 import { usePane } from "@/ui/pane";
 import { closeWaitingRows, useRowWaitingOpen } from "@/ui/SwipeRow";
-import { motion, useTheme } from "@/ui/theme";
 import { useWide } from "@/ui/TwoPane";
+import { motion, useTheme } from "@/ui/theme";
 import { OrgAvatar } from "../shared/OrgAvatar";
 import { MARK_ROOM, ME, ORG, RING, useMyFace } from "../shared/tabHeader";
 import {
@@ -35,9 +44,9 @@ import {
   EYES_SHUT,
   MARK_SCALE,
   type MarkGeometry,
+  type MarkKind,
   markGeometry,
   markHeight,
-  type MarkKind,
   opensOn,
   PAST_EDGE,
   POP,
@@ -49,7 +58,7 @@ import {
   youSkyHref,
 } from "./logic";
 import { holdYouSkyOpen } from "./opener";
-import { skyBase, SkyCanvas, type SkyUniforms, youSkyEffect } from "./SkyCanvas";
+import { SkyCanvas, type SkyUniforms, skyBase, youSkyEffect } from "./SkyCanvas";
 
 const ANDROID = Platform.OS === "android";
 /** The engine mark's eyes (`LogoMark`'s), drawn apart from its body so they can open. */
@@ -100,7 +109,7 @@ interface Box {
 function SwipeHost({ children }: { children: ReactNode }) {
   const { colors, reducedMotion } = useTheme();
   const focused = useIsFocused();
-  const host = useRef<View>(null);
+  const host = useRef<ComponentRef<typeof View>>(null);
   const [box, setBox] = useState<Box>({ x: 0, y: 0, width: 0, height: 0 });
   // The sky's views, mounted on the first touch (or the bar's tap) and kept while the screen is mounted.
   const [drawn, setDrawn] = useState(false);

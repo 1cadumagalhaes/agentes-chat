@@ -1,5 +1,5 @@
 import { useIsFocused, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -8,7 +8,7 @@ import { useWorkspaceTones } from "@/sky/Sky";
 import { motion, useTheme } from "@/ui/theme";
 import { useTransitionDone } from "@/ui/transition";
 import { COVER_FADE_MS, COVER_MAX_MS, isFromSky, LIFT_MS, PAST_EDGE, SWIPE_TO_YOU } from "./logic";
-import { skyBase, SkyCanvas, type SkyUniforms, youSkyEffect } from "./SkyCanvas";
+import { SkyCanvas, type SkyUniforms, skyBase, youSkyEffect } from "./SkyCanvas";
 
 const LIFT = { duration: LIFT_MS, easing: motion.easeInOut };
 const FADE = { duration: COVER_FADE_MS, easing: motion.easeOut };
@@ -36,7 +36,7 @@ function Cover({ band, room }: { band: number; room: number }) {
   const done = useTransitionDone();
   const sky = useWorkspaceTones();
   const screen = useWindowDimensions();
-  const ref = useRef<View>(null);
+  const ref = useRef<ComponentRef<typeof View>>(null);
   // The page fills the window until it says otherwise: the cover is whole from its first frame.
   const [box, setBox] = useState({ x: 0, y: 0, width: screen.width, height: screen.height });
   const [gone, setGone] = useState(false);
