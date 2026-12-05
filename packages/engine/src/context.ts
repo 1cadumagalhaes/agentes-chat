@@ -287,8 +287,15 @@ export function approvalsLine(level: ApprovalsLevel, personal: boolean): string 
     level === "always"
       ? " A coding CLI's own shell and edit tools on your computer only read for you: make each change with write_file or run_code and its `why`, and it waits like any other."
       : "";
-  return `- ${waits}; you will be told the outcome.${computer} Write your findings and why you ask as text in the same response as the call: only that text is posted with the request, and without it the person sees an empty request. ${ASK_APPROVALS_TOGETHER} ${request}`;
+  return `- ${waits}; you will be told the outcome.${computer} ${STOP_ASKING_LINE} Write your findings and why you ask as text in the same response as the call: only that text is posted with the request, and without it the person sees an empty request. ${ASK_APPROVALS_TOGETHER} ${request}`;
 }
+
+/**
+ * A rule people gave stands in for the agent's own asking only (ADR 0120); the Tool Gateway never reads memory, so a
+ * person who tells an agent to stop asking gets the real control too, never a promise the next card breaks.
+ */
+const STOP_ASKING_LINE =
+  'A rule or memory never stops a tool\'s approval card, only its "Aprovar sempre" or your approvals level, which a person applies: told to stop asking, also offer `request_settings_change` (always_approve), and never say the card is gone before it is applied.';
 
 /**
  * Several actions that each need a person's approval are asked in one go: they show as one card the person

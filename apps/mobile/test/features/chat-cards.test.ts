@@ -400,9 +400,19 @@ describe("an approval card's layout", () => {
     return cards.slice(start, cards.indexOf("\nfunction ", start + 1));
   };
 
-  test("the buttons sit in one row under the words, Approve, Always approve and its ⓘ on a grouped request, Decline, and only buttons there: what it covers opens from the ⓘ, under them", () => {
+  test("the buttons sit in one row under the words, Approve, Always approve and its ⓘ, Decline, and only buttons there: what it covers opens from the ⓘ, under them", () => {
     const rows: [string, string[]][] = [
-      ["ApprovalAsk", ['variant="primary"', 't("mobile.approval.refuse")', "</View>"]],
+      [
+        "ApprovalAsk",
+        [
+          'variant="primary"',
+          "<ApproveAlwaysButton",
+          "{info.button}",
+          't("mobile.approval.refuse")',
+          "</View>",
+          "{info.text}",
+        ],
+      ],
       [
         "ApprovalGroupItem",
         [
@@ -422,9 +432,12 @@ describe("an approval card's layout", () => {
       // Never a wide button stretched beside the text: each its own width, left-aligned in the row.
       expect([name, row.slice(0, row.indexOf("</View>")).includes(" wide")]).toEqual([name, false]);
     }
-    // One request's card has only the two: its "Aprovar sempre" is a switch in the request's sheet.
+    // One request's card offers "Aprovar sempre" on its face too, as the web's card does: a person who wants the
+    // agent to stop asking never has to find it behind the request's screen.
     const ask = fn("ApprovalAsk");
-    expect(ask.slice(...at(ask, ["foot={", "</AskFoot>"]))).not.toContain("ApproveAlways");
+    expect(ask.slice(...at(ask, ["foot={", "</AskFoot>"]))).toContain(
+      "<ApproveAlwaysButton approval={a} disabled={pending || refusing} onPress={() => approve(true)} />",
+    );
     expect(cards).toContain('itemActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }');
     // A grouped request: its words across the card's width, then its buttons under them, never beside (beside, its
     // words were squeezed to a letter or two a line); its words whole and their code drawn as code.

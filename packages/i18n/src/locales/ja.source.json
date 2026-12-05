@@ -9004,6 +9004,9 @@
   "rightHand.action.set_agent_approvals_level_workspace": {
     "value": "Make <b>{{agent}}</b> follow the workspace's approvals"
   },
+  "rightHand.action.approve_always": {
+    "value": "Always approve <b>{{actions}}</b> for <b>{{agent}}</b>"
+  },
   "rightHand.action.invite_people": {
     "value": "Invite <b>{{emails}}</b> to the workspace."
   },
@@ -11175,6 +11178,9 @@
   },
   "agentActions.workspace.changed_set_agent_approvals_level_workspace": {
     "value": "<b>{{agent}}</b> follows the workspace's approvals again"
+  },
+  "agentActions.workspace.changed_approve_always": {
+    "value": "<b>{{agent}}</b> does <b>{{actions}}</b> without asking"
   },
   "agentActions.workspace.changed_invite_people": {
     "value": "Invited <b>{{invited}}</b> to the workspace"

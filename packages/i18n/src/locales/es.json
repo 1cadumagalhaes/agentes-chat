@@ -3743,6 +3743,7 @@
       "set_approvals_level_every": "Cambiar las aprobaciones de todos los agentes a <b>{{level}}</b>, también sus propias elecciones",
       "set_agent_approvals_level": "Cambiar las aprobaciones de <b>{{agent}}</b> a <b>{{level}}</b>",
       "set_agent_approvals_level_workspace": "Hacer que <b>{{agent}}</b> siga las aprobaciones del workspace",
+      "approve_always": "Aprobar siempre <b>{{actions}}</b> de <b>{{agent}}</b>",
       "invite_people": "Invitar a <b>{{emails}}</b> al espacio de trabajo.",
       "invite_roles_one": "Con el rol {{roles}}.",
       "invite_roles_many": "Con los roles {{roles}}.",
@@ -4712,6 +4713,7 @@
       "changed_set_approvals_level_every": "Cambié las aprobaciones de todos los agentes a <b>{{level}}</b>",
       "changed_set_agent_approvals_level": "Cambié las aprobaciones de <b>{{agent}}</b> a <b>{{level}}</b>",
       "changed_set_agent_approvals_level_workspace": "<b>{{agent}}</b> vuelve a seguir las aprobaciones del workspace",
+      "changed_approve_always": "<b>{{agent}}</b> hace <b>{{actions}}</b> sin pedir aprobación",
       "changed_invite_people": "Invité a <b>{{invited}}</b> al espacio de trabajo",
       "changed_remove_ai_key": "Eliminé la clave de API <b>{{name}}</b>"
     },

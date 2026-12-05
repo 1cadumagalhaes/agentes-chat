@@ -614,6 +614,7 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
   // The same approving as Atividade's card: the haptic, the toast saying what follows; refusing asks once, in the
   // system's alert, with the reason optional.
   const { approve, pending, high } = useApproveNow(a, () => asks?.settle(a.id));
+  const agentName = dir.agentById.get(a.agentId)?.name ?? "";
   const { refuse, pending: refusing } = useRefuseApproval(a, () => asks?.settle(a.id));
   const answer = useApprovalAnswer(a);
   const title = approvalHeadline(t, a, i18n.language);
@@ -656,28 +657,40 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
         footShown ? (
           <AskFoot>
             {a.canDecide ? (
-              // "Approve" and "Refuse", the same two words as everywhere the request shows; "Always approve" is a
-              // switch on the request's screen, not a third button here.
-              <View style={styles.itemActs}>
-                {high ? (
-                  <HoldButton size="card" label={t("mobile.approval.hold")} onConfirm={() => approve()} />
-                ) : (
-                  <Button
-                    variant="primary"
-                    size="card"
-                    label={approvalAction(a) === "draft" ? t("approval.approve.draft") : t("mobile.approval.approve")}
-                    disabled={pending || refusing}
-                    onPress={() => approve()}
-                  />
+              // "Approve" and "Refuse", the same two words as everywhere the request shows, and "Always approve" with
+              // its ⓘ where the request offers it, as on the web's card and a shared card: a person who wants the agent
+              // to stop asking finds it here, not behind the request's screen.
+              <ApproveAlwaysInfo approval={a} name={agentName}>
+                {(info) => (
+                  <>
+                    <View style={styles.itemActs}>
+                      {high ? (
+                        <HoldButton size="card" label={t("mobile.approval.hold")} onConfirm={() => approve()} />
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="card"
+                          label={
+                            approvalAction(a) === "draft" ? t("approval.approve.draft") : t("mobile.approval.approve")
+                          }
+                          disabled={pending || refusing}
+                          onPress={() => approve()}
+                        />
+                      )}
+                      <ApproveAlwaysButton approval={a} disabled={pending || refusing} onPress={() => approve(true)} />
+                      {info.button}
+                      <Button
+                        variant="secondary"
+                        size="card"
+                        label={t("mobile.approval.refuse")}
+                        disabled={pending || refusing}
+                        onPress={refuse}
+                      />
+                    </View>
+                    {info.text}
+                  </>
                 )}
-                <Button
-                  variant="secondary"
-                  size="card"
-                  label={t("mobile.approval.refuse")}
-                  disabled={pending || refusing}
-                  onPress={refuse}
-                />
-              </View>
+              </ApproveAlwaysInfo>
             ) : (
               // No one named to wait for: who can decide it, in the buttons' place.
               <Text variant="small" tone="muted">

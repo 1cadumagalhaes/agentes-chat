@@ -815,6 +815,10 @@ describe("what the agent is told", () => {
     const always = approvalsLine("always", false);
     expect(always).toContain("every call that changes something");
     expect(always).not.toContain("Actions marked sensitive");
+    // A rule stands in for the agent's own asking only: where a card can come, it is told what stops one.
+    for (const line of [approvalsLine("risky", false), always])
+      expect(line).toContain("A rule or memory never stops a tool's approval card");
+    expect(never).not.toContain("always_approve");
   });
 
   test("an agent that never asks is not told to ask before a merge or a deploy by the rules every agent reads", () => {

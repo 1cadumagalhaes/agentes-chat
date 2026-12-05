@@ -3595,6 +3595,7 @@
       "set_approvals_level_every": "Tüm ajanların onaylarını <b>{{level}}</b> yap, kendi seçimleri de dahil",
       "set_agent_approvals_level": "<b>{{agent}}</b> onaylarını <b>{{level}}</b> yap",
       "set_agent_approvals_level_workspace": "<b>{{agent}}</b> workspace onaylarına uysun",
+      "approve_always": "<b>{{agent}}</b> için <b>{{actions}}</b> her zaman onayla",
       "invite_people": "Çalışma alanına davet et: <b>{{emails}}</b>.",
       "invite_roles_one": "{{roles}} rolüyle.",
       "invite_roles_other": "{{roles}} rolleriyle.",
@@ -4529,6 +4530,7 @@
       "changed_set_approvals_level_every": "Tüm ajanların onaylarını <b>{{level}}</b> yaptım",
       "changed_set_agent_approvals_level": "<b>{{agent}}</b> onaylarını <b>{{level}}</b> yaptım",
       "changed_set_agent_approvals_level_workspace": "<b>{{agent}}</b> yeniden workspace onaylarına uyuyor",
+      "changed_approve_always": "<b>{{agent}}</b>, <b>{{actions}}</b> işlemini sormadan yapıyor",
       "changed_invite_people": "Çalışma alanına davet ettim: <b>{{invited}}</b>",
       "changed_remove_ai_key": "<b>{{name}}</b> API anahtarını sildim"
     },

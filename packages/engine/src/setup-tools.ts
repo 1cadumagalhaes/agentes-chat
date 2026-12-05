@@ -1705,6 +1705,7 @@ interface SettingsChangeInput {
   reports_to?: unknown;
   archive?: unknown;
   approvals?: unknown;
+  always_approve?: unknown;
 }
 
 const NANO_PER_USD = 1_000_000_000;
@@ -1976,6 +1977,13 @@ const CHANGE_PROPERTIES = {
     description:
       'When it asks a person before acting ("pode aprovar tudo daqui pra frente": never): always (any change), risky (deleting, sending, paying), never, or workspace (follow the workspace\'s). Its own confirm card.',
   },
+  always_approve: {
+    type: "string",
+    minLength: 1,
+    maxLength: 200,
+    description:
+      'One tool that should stop asking ("não precisa pedir aprovação pra mandar"), by its name: the "Aprovar sempre" of its approval card, kept for good once a person applies it. Its own confirm card.',
+  },
 };
 
 const REASON = {
@@ -2017,12 +2025,19 @@ async function approvalsCards(
   changes: SettingsChangeInput[],
   why: string,
 ): Promise<string | ToolOutput> {
-  const action = workspaceAction("set_agent_approvals_level");
-  if (!action) return "";
   const said: string[] = [];
-  for (const c of changes) {
-    if (typeof c.approvals !== "string") continue;
-    const resolved = await action.resolve(ctx, person, { agent: str(c.agent), level: c.approvals });
+  const asks = changes.flatMap((c) => [
+    ...(typeof c.approvals === "string"
+      ? [{ id: "set_agent_approvals_level", input: { agent: str(c.agent), level: c.approvals } }]
+      : []),
+    ...(typeof c.always_approve === "string"
+      ? [{ id: "approve_always", input: { agent: str(c.agent), tool: c.always_approve } }]
+      : []),
+  ]);
+  for (const ask of asks) {
+    const action = workspaceAction(ask.id);
+    if (!action) continue;
+    const resolved = await action.resolve(ctx, person, ask.input);
     if (typeof resolved === "string") return { content: resolved, isError: true };
     const out = await offerWorkspaceAction({ ...deps, cardsLeft, hopOf }, ctx, person, action, resolved, why);
     if (out.isError) return out;
@@ -2046,7 +2061,7 @@ function settingsTool(deps: { pubsub?: PubSub }, own = false): ToolDefinition {
   return {
     name: own ? REQUEST_SETTINGS_TOOL : PROPOSE_SETTINGS_TOOL,
     description: own
-      ? "Ask a person to change a setting of your own, with one card in this conversation: turn on or off a skill installed here, join or leave a channel or how you answer there, your model and its effort, the AI account you think with, your monthly budget, your owner, who may talk to you, your name, your look, the department you are in, who you report to, or when you ask a person before acting (approvals, when the person tells you to stop asking or to always ask). Use it whenever a request needs a setting of yours you don't have, instead of telling the person how to change it by hand or saying you can't ask. Nothing changes until a person clicks, even when the person who asked could change it: the card waits for whoever may (they send one they can't decide from there), and the result says which. Apps and permissions: request_permission. A skill not installed yet: offer_install_skill."
+      ? "Ask a person to change a setting of your own, with one card in this conversation: turn on or off a skill installed here, join or leave a channel or how you answer there, your model and its effort, the AI account you think with, your monthly budget, your owner, who may talk to you, your name, your look, the department you are in, who you report to, or when you ask a person before acting (always_approve, when the person tells you to stop asking before one action: the \"Aprovar sempre\" of that tool's approval card; approvals, when they mean every action, or to always ask). Memory never changes approvals: this card is how a person stops one. Use it whenever a request needs a setting of yours you don't have, instead of telling the person how to change it by hand or saying you can't ask. Nothing changes until a person clicks, even when the person who asked could change it: the card waits for whoever may (they send one they can't decide from there), and the result says which. Apps and permissions: request_permission. A skill not installed yet: offer_install_skill."
       : "Change teammates' settings with one card in this conversation: the model and its effort, the AI account it thinks with, its monthly budget, its owner, who may talk to it, the channels it joins or leaves (`leave` removes an agent from a channel, and it stays in the workspace) and whether it answers there without a mention, the skills it has on, its name, its look, its department, who it reports to, archiving it, or when it asks a person before acting (approvals: its own confirm card). A change the person who asked may make, with nothing read from outside this turn, applies at once with Undo. Any other waits on the card for who may make it, and one they can't make they send from there. The result says which: never say it is done before it does. Instructions, a role or apps go through propose_instruction_change.",
     scope: own ? "" : SETUP_SCOPE,
     inputSchema: own
@@ -2100,7 +2115,9 @@ function settingsTool(deps: { pubsub?: PubSub }, own = false): ToolDefinition {
           changes.map((c) => c.agent),
         );
         if (named.missing.length > 0) return noAgents(ctx, named.missing);
-        const others = changes.filter((c) => Object.keys(c).some((k) => !["agent", "approvals", "reason"].includes(k)));
+        const others = changes.filter((c) =>
+          Object.keys(c).some((k) => !["agent", "approvals", "always_approve", "reason"].includes(k)),
+        );
         const targets: { agentId: string; lines: WantedLine[] }[] = [];
         for (const change of others) {
           const lines = await wantedLines(ctx, change);

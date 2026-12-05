@@ -4014,6 +4014,7 @@ export const WORKSPACE_ACTION_IDS = [
   "set_computer_help",
   "set_approvals_level",
   "set_agent_approvals_level",
+  "approve_always",
   "invite_people",
   "remove_ai_key",
 ] as const;

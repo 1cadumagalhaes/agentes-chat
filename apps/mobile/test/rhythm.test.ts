@@ -125,6 +125,9 @@ test("a small button and a card's footer button are a 34 capsule (Android: 40), 
   expect(button).toContain("return grow > 0 ? { top: grow, bottom: grow } : undefined;");
   expect(button).toContain("hitSlop={slopOf(s.height)}");
   expect(source("HoldButton.tsx")).toContain("hitSlop={slopOf(s.height)}");
+  // A held button keeps its size's side room as a pressed one does: its words never touch its rounded ends.
+  expect(button).toContain("paddingHorizontal: sides");
+  expect(source("HoldButton.tsx")).toContain("paddingHorizontal: s.padding");
   // The small one grows to the finger's target on each system; Android's wide one (56) is already past it.
   expect([(TOUCH_OF.ios - 34) / 2, (TOUCH_OF.android - 40) / 2]).toEqual([5, 4]);
   // Nothing sizes a button of its own past the kit's sizes.
