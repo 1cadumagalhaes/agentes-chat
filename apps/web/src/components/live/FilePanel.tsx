@@ -19,9 +19,19 @@ import "./talk-grip.css";
  * way the file's own conversation docks beside its page: a card hung from the work area, the conversation still in use
  * beside it, about 60% of the width and sized by the same handle (`SIDE_DOCK`). Narrower, it is the wide side panel
  * over the conversation. The file's own conversation opens inside it, ↗ opens the file's page, Esc or × closes it.
- * What the editor writes in the address (a sheet, a slide) stays the panel's own.
+ * What the editor writes in the address (a sheet, a slide) stays the panel's own. `over`: opened from inside the
+ * viewer (a document in a video's comments), it is the side panel floating over the viewer, inside its dialog: closing
+ * it shows the video again.
  */
-export function FilePanel({ place, onClose }: { place: FilePanelPlace; onClose: () => void }) {
+export function FilePanel({
+  place,
+  onClose,
+  over,
+}: {
+  place: FilePanelPlace;
+  onClose: () => void;
+  over?: Element | undefined;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const navigate = useNavigate();
@@ -56,7 +66,7 @@ export function FilePanel({ place, onClose }: { place: FilePanelPlace; onClose: 
   closeRef.current = onClose;
   useEffect(() => {
     const el = sheet.current;
-    if (wide || !el) return;
+    if ((wide && !over) || !el) return;
     const onSelf = (e: globalThis.KeyboardEvent) => {
       if (e.target !== el || e.key !== "Escape" || e.defaultPrevented || nearerEsc(e)) return;
       e.preventDefault();
@@ -64,12 +74,19 @@ export function FilePanel({ place, onClose }: { place: FilePanelPlace; onClose: 
     };
     el.addEventListener("keydown", onSelf);
     return () => el.removeEventListener("keydown", onSelf);
-  }, [wide]);
+  }, [wide, over]);
   const label = title ?? t("shell.drive");
   const page = <LiveFilePage fileId={place.fileId} search={search} onSearch={onSearch} panel={controls} />;
-  if (!wide) {
+  if (!wide || over) {
     return (
-      <SidePanel label={label} className="thread-panel--wide" panelRef={sheet} inAddress onClose={onClose}>
+      <SidePanel
+        label={label}
+        className="thread-panel--wide"
+        panelRef={sheet}
+        inAddress={!over}
+        container={over}
+        onClose={onClose}
+      >
         {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc only, for the panel it fills */}
         <div className="lf-side__in" onKeyDown={onKey}>
           {page}

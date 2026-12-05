@@ -4437,8 +4437,8 @@ html:not([data-pointer]) .ac-back:focus-visible {
   border-radius: var(--radius-sm);
   background: var(--surface-sunken);
 }
-/* An avatar is its own shape: no box behind it. */
-.ac-details__icon:has(.ac-avatar) {
+/* An avatar or a kind's mark is its own shape: no box behind it. */
+.ac-details__icon:has(.ac-avatar, .ac-kindmark) {
   background: transparent;
 }
 /* On a phone the kind's tile goes (the line under the title says the kind), so the title takes the row's width
@@ -7208,6 +7208,10 @@ html:not([data-pointer]) .ac-hint:focus-visible {
 }
 .ac-rolemark .ac-icon {
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.22));
+}
+/* A kind (a file's, in the viewer's head): the square tile the head's icon had, in the kind's color. */
+.ac-kindmark {
+  border-radius: var(--radius-sm);
 }
 /* An integration app (ADR 0251): a person's tile shape, its initial in white like a role's icon. */
 .ac-appmark {
