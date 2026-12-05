@@ -15,7 +15,7 @@ import {
   ownApprovalsCount,
 } from "@agenteschat/client/lib/approvals-level";
 import { can } from "@agenteschat/client/lib/permissions";
-import { Button, Checkbox, cx, Dialog, DialogBody, InfoHint, OptionList } from "@agenteschat/ui";
+import { Button, Checkbox, Dialog, DialogBody, InfoHint, OptionList } from "@agenteschat/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -73,19 +73,12 @@ export function ApprovalsLevelDialog({
 }
 
 /**
- * "Mudar quando perguntar" under a waiting approval, for who decides it and may set its agent's level: the agent's
- * three choices open in place. Choosing approves nothing. Who may set the workspace's level also gets "Para todos os
- * agentes do workspace", which sets it and clears every agent's own choice. A toast says the new choice, with Desfazer.
+ * "Mudar quando perguntar" on a waiting approval, for who decides it and may set its agent's level: an entry of the
+ * card's ⋯ (`ApprovalMore`) that opens the agent's three choices in place. Choosing approves nothing. Who may set the
+ * workspace's level also gets "Para todos os agentes do workspace", which sets it and clears every agent's own choice.
+ * A toast says the new choice, with Desfazer. `value`: the choice now, in a word or two, for the entry's end.
  */
-export function WhenAsksLink({
-  approval,
-  agent,
-  className,
-}: {
-  approval: Approval;
-  agent: Agent | undefined;
-  className?: string;
-}) {
+export function useWhenAsksChoice(approval: Approval | undefined, agent: Agent | undefined) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const toast = useToast();
@@ -94,8 +87,9 @@ export function WhenAsksLink({
   const [open, setOpen] = useState(false);
   const [everyAgent, setEveryAgent] = useState(false);
   const boxId = useId();
-  if (!agent || !changesWhenAsks(agent, approval)) return null;
+  const shown = Boolean(approval && agent && changesWhenAsks(agent, approval));
   const choose = (level: ApprovalsLevel) => {
+    if (!agent) return;
     const all = everyAgent;
     change.mutate(
       { agentId: agent.id, level, everyAgent: all },
@@ -115,19 +109,9 @@ export function WhenAsksLink({
     );
   };
   const saving = change.isPending || undo.isPending;
-  return (
-    <>
-      <Button
-        variant="link"
-        className={cx("when-asks", className)}
-        disabled={saving}
-        onClick={() => {
-          setEveryAgent(false);
-          setOpen(true);
-        }}
-      >
-        {t("approvalsLevel.change")}
-      </Button>
+  const level = (change.isPending ? change.variables?.level : undefined) ?? approvalsLevelOf(agent);
+  const dialog =
+    shown && agent ? (
       <ApprovalsLevelDialog
         open={open}
         onOpenChange={setOpen}
@@ -148,8 +132,17 @@ export function WhenAsksLink({
           </label>
         )}
       </ApprovalsLevelDialog>
-    </>
-  );
+    ) : null;
+  return {
+    shown,
+    saving,
+    value: t(`approvalsLevel.${level}.when`),
+    open: () => {
+      setEveryAgent(false);
+      setOpen(true);
+    },
+    dialog,
+  };
 }
 
 /**

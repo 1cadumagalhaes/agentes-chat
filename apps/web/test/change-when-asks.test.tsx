@@ -6,7 +6,7 @@ setupDom();
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { notification } from "./fakes/notifications";
-import { renderApp, screen, settle, showIn } from "./render";
+import { moreItems, pickMore, renderApp, screen, settle, showIn } from "./render";
 
 /** "Mudar quando perguntar" on a waiting approval, and Settings → Aprovações (ADR 0173, addendum 2026-11-15). */
 
@@ -27,7 +27,7 @@ const following = (state = seedState()) => {
 };
 const card = () => screen().getByRole("group", { name: "Pedido de aprovação" });
 const openChoices = async (where: HTMLElement) => {
-  await click(within(where).getByRole("button", { name: "Mudar quando perguntar" }));
+  await pickMore(where, "Mudar quando perguntar");
   return screen().getByRole("dialog", { name: "Aprovações" });
 };
 
@@ -36,9 +36,11 @@ describe("Mudar quando perguntar", () => {
     const state = following();
     const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
     await settle(4);
-    // A quiet link on its own line under the decision.
-    const link = within(card()).getByRole("button", { name: "Mudar quando perguntar" });
-    expect(link.closest(".rq__under")).toBeTruthy();
+    // In the ⋯ that ends the decision's row, with the agent's choice now at its end.
+    expect(card().querySelector(".rq__foot > .ap-more")).toBeTruthy();
+    expect(await moreItems(card())).toEqual([
+      { name: "Mudar quando perguntar", description: null, hint: "Só no arriscado" },
+    ]);
     const dialog = await openChoices(card());
     expect(dialog.textContent).toContain("Quando Ada pergunta a uma pessoa antes de agir.");
     expect(
@@ -107,17 +109,16 @@ describe("Mudar quando perguntar", () => {
     expect(box().getAttribute("aria-checked")).toBe("false");
   });
 
-  test("who may decide the request but not set the agent's level sees no link", async () => {
+  test("who may decide the request but not set the agent's level sees no ⋯", async () => {
     const state = following();
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     for (const a of state.approvals) a.canDecide = true;
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
     await settle(4);
-    expect(within(card()).queryByRole("button", { name: "Mudar quando perguntar" })).toBeNull();
-    expect(card().querySelector(".rq__under")).toBeNull();
+    expect(card().querySelector(".ap-more")).toBeNull();
   });
 
-  test("in the inbox: under the open request's decision, as on its card in the conversation", async () => {
+  test("in the inbox: in the open request's ⋯, as on its card in the conversation", async () => {
     const state = following(
       seedState({
         notifications: [
@@ -133,10 +134,10 @@ describe("Mudar quando perguntar", () => {
     );
     await renderApp(`/org/${ORG_ID}/notifications`, { api: createFakeApi(state) });
     await settle(4);
-    // The inbox's own read of the request (ADR 0273): "Change when it asks" under "Next time".
+    // The inbox's own read of the request (ADR 0273): the ⋯ after its decision.
     const open = document.querySelector(".ib-read .rqp") as HTMLElement;
     expect(open.querySelector("[data-approve]")?.getAttribute("data-approve")).toBe("ap-merge");
-    expect(within(open).getByRole("button", { name: "Mudar quando perguntar" }).closest(".rqp__next")).toBeTruthy();
+    expect(open.querySelector(".rqp__acts > .ap-more")).toBeTruthy();
     const dialog = await openChoices(open);
     await click(within(dialog).getByRole("radio", { name: /Sempre perguntar/ }));
     expect(calls(state, "agents.update")).toEqual([[ORG_ID, ADA_ID, { approvalsLevel: "always" }]]);
@@ -152,7 +153,12 @@ describe("Mudar quando perguntar", () => {
     const ask = card();
     document.documentElement.style.fontSize = "24px";
     await showIn(services, "de");
-    await click(ask.querySelector(".rq__under button") as HTMLElement);
+    const more = ask.querySelector(".ap-more button") as HTMLElement;
+    more.focus();
+    await act(async () => fireEvent.keyDown(more, { key: "Enter" }));
+    await settle(4);
+    const entries = within(screen().getByRole("menu")).getAllByRole("menuitem");
+    await click(entries[entries.length - 1] as HTMLElement);
     const dialog = screen().getByRole("dialog");
     expect(dialog.textContent).toContain(name);
     expect(within(dialog).getAllByRole("radio")).toHaveLength(3);

@@ -6,7 +6,7 @@ setupDom();
 import type { Approval, Message } from "@agenteschat/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, type FakeState, LODI_ID, ORG_ID, seedDm, seedState, withRightHand } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { pickMore, renderApp, screen, settle } from "./render";
 
 /** The right hand's digest of what waits on a person (ADR 0177 §4): the routine ones together, the rest one by one. */
 
@@ -161,7 +161,7 @@ test("one agent's routine group has Mudar quando perguntar, which saves that age
   ask(state, "ap-b", "Riscos", true);
   await go(withDigest(state, ["ap-a", "ap-b"]));
   const group = within(card()).getByRole("group", { name: "2 pedidos de rotina" });
-  await click(within(group).getByRole("button", { name: "Mudar quando perguntar" }));
+  await pickMore(group, "Mudar quando perguntar");
   const dialog = screen().getByRole("dialog", { name: "Aprovações" });
   await click(within(dialog).getByRole("radio", { name: /Nunca perguntar/ }));
   expect(state.calls.find((c) => c.method === "agents.update")?.args).toEqual([

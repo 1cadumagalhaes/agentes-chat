@@ -5,7 +5,7 @@ setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { moreItems, pickMore, renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
 
@@ -270,12 +270,14 @@ describe("Canal", () => {
     const head = card.querySelector(".rq__well b")?.textContent ?? "";
     expect(head).toMatch(/^3 pedidos de Ada para /);
     expect(card.querySelectorAll(".rq__item")).toHaveLength(0);
-    expect([...(card.querySelector(".rq__foot")?.querySelectorAll("button") ?? [])].map((b) => b.textContent)).toEqual([
+    const runFoot = card.querySelector(".rq__foot") as HTMLElement;
+    expect([...runFoot.querySelectorAll(":scope > button")].map((b) => b.textContent)).toEqual([
       "Aprovar todos",
       "Recusar todos",
-      // Under the decision, on its own line.
-      "Mudar quando perguntar",
     ]);
+    // Its ⋯ ends the same row.
+    expect(runFoot.lastElementChild?.matches(".ap-more")).toBe(true);
+    expect((await moreItems(runFoot)).map((e) => e.name)).toEqual(["Mudar quando perguntar"]);
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Ver cada um" })));
     const items = () => [...card.querySelectorAll(".rq__item")] as HTMLElement[];
     expect(items()).toHaveLength(3);
@@ -393,22 +395,22 @@ describe("Canal", () => {
     const foot = card.querySelector(".rq__foot") as HTMLElement;
     expect([...foot.querySelectorAll(":scope > button")].map((b) => b.textContent)).toEqual([
       "Aprovar todos",
-      "Aprovar sempre",
       "Recusar todos",
     ]);
-    // Only buttons, and the quiet link under them: what it covers is the button's tip and description.
-    expect([...foot.children].every((el) => el.matches("button, .rq__end, .rq__under"))).toBe(true);
-    expect(within(foot).getByRole("button", { name: "Aprovar sempre" }).getAttribute("aria-description")).toContain(
-      "de agora em diante",
-    );
+    // Only buttons and the ⋯ after them: what it covers is said under its name there.
+    expect([...foot.children].every((el) => el.matches("button, .rq__end, .ap-more"))).toBe(true);
+    const [always, when] = await moreItems(foot);
+    expect(always?.name).toBe("Aprovar sempre");
+    expect(always?.description).toContain("de agora em diante");
+    expect(when?.name).toBe("Mudar quando perguntar");
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Ver cada um" })));
     const items = [...card.querySelectorAll(".rq__item")] as HTMLElement[];
     expect(items).toHaveLength(3);
     // The lead's why is the card's; the one asked for another reason says its own on its line.
     expect(items[1]?.querySelector(".rq__item-why")).toBeNull();
     expect(items[2]?.querySelector(".rq__item-why")?.textContent).toBe("Branch velha, já mergeada.");
-    for (const item of items) expect(within(item).queryByRole("button", { name: /Aprovar sempre/ })).toBeNull();
-    await act(async () => fireEvent.click(within(foot).getByRole("button", { name: "Aprovar sempre" })));
+    for (const item of items) expect((await moreItems(item)).map((e) => e.name)).toEqual(["Mudar quando perguntar"]);
+    await pickMore(foot, "Aprovar sempre");
     await settle(4);
     expect(state.calls.find((c) => c.method === "approvals.approve")?.args).toEqual([ORG_ID, "ap-g1", undefined, true]);
     expect(state.calls.find((c) => c.method === "approvals.decideMany")?.args).toEqual([
