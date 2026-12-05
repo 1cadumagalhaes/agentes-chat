@@ -183,6 +183,64 @@ describe("Tool Gateway", () => {
     expect(await kept("aborted")).toEqual({ code: "tool.failed" });
   });
 
+  test("a tool that counts its refused calls answers an input its schema refuses; the input never runs", async () => {
+    f = await setup();
+    const heard: string[][] = [];
+    let ran = 0;
+    const counting: ToolDefinition = {
+      name: "counting",
+      description: "counting",
+      scope: "test:read",
+      inputSchema: {
+        type: "object",
+        properties: { level: { type: "string", enum: ["low", "high"] } },
+        required: ["level"],
+        additionalProperties: false,
+      },
+      refusedInput: async (problems) => {
+        heard.push(problems);
+        return { content: `Refused ${heard.length}: ${problems.join("; ")}`, data: { refusedCount: heard.length } };
+      },
+      execute: async () => {
+        ran++;
+        return { content: "ran" };
+      },
+    };
+    const throwing: ToolDefinition = {
+      ...counting,
+      name: "throwing",
+      refusedInput: async () => {
+        throw new Error("down");
+      },
+    };
+    const tools = createToolGateway({ sources: [{ name: "test-tools", tools: async () => [counting, throwing] }] });
+    const ctx = await ctxOf(f);
+    await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "test:read" }]);
+    const call = (name: string, input: Record<string, unknown>) =>
+      tools.invoke(ctx, { toolUseId: `tu_${name}_${Math.random()}`, name, input });
+
+    expect(await call("counting", { level: "urgent" })).toEqual({
+      type: "result",
+      output: {
+        content: 'Refused 1: input.level: must be one of "low", "high"',
+        isError: true,
+        data: { refusedCount: 1, code: "tool.invalid_input" },
+      },
+    });
+    expect(heard).toEqual([['input.level: must be one of "low", "high"']]);
+    // A tool whose count fails leaves the gateway's own refusal; nothing runs either way.
+    expect(await call("throwing", { level: 3 })).toMatchObject({
+      output: {
+        isError: true,
+        content: expect.stringMatching(/^Invalid input: input\.level/),
+        data: { code: "tool.invalid_input" },
+      },
+    });
+    expect(ran).toBe(0);
+    expect(await call("counting", { level: "low" })).toMatchObject({ output: { content: "ran" } });
+    expect(heard).toHaveLength(1);
+  });
+
   test("sensitive calls create an approval bound to the exact action; tampering is caught", async () => {
     f = await setup();
     const gh = fakeGithub();

@@ -277,6 +277,12 @@ export interface ToolDefinition {
    * Connector-wide rules (GitHub repositories) live in `tools/checks.ts`.
    */
   checkCall?(input: Record<string, unknown>, ctx: ToolContext): Promise<CallCheck>;
+  /**
+   * A tool that keeps count of its refused calls (a screen's answer, ADR 0275: the second refused answer ends the
+   * run): the gateway hands it the problems of an input its schema refused and answers with what it says instead of
+   * its own refusal. The input never reaches `execute`.
+   */
+  refusedInput?(problems: string[], ctx: ToolContext): Promise<ToolOutput>;
   execute(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput>;
 }
 
