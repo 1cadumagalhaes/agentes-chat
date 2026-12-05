@@ -95,6 +95,7 @@ describe("the knowledge base example", () => {
       videos: false,
       embeds: false,
       sensitive: ["questions.delete"],
+      connections: [],
     });
     expect(bundle.ops["feedback.update"]).toEqual(["comment", "helpful"]);
 

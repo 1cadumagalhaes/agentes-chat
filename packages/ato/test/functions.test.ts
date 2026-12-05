@@ -139,3 +139,34 @@ describe("formats", () => {
     expect(run("t('deals.count', {count: 2})")).toBe('deals.count:{"count":2}');
   });
 });
+
+describe("outside services (ADR 0276 §4.3)", () => {
+  const fx: FunctionContext = {
+    ...base,
+    problem: (name) => (name === "runs" ? "key_missing" : null),
+    loading: (name) => name === "pulls",
+  };
+
+  test("problem() gives a call query's problem, or whether it is the one named; loading() asks the runtime", () => {
+    expect(run("problem('runs')", {}, fx)).toBe("key_missing");
+    expect(run("problem('runs', 'key_missing')", {}, fx)).toBe(true);
+    expect(run("problem('runs', 'forbidden')", {}, fx)).toBe(false);
+    expect(run("problem('pulls')", {}, fx)).toBeNull();
+    expect(run("loading('pulls')", {}, fx)).toBe(true);
+    expect(run("loading('runs')", {}, fx)).toBe(false);
+  });
+
+  test("outside a screen (no runtime), there is no problem and nothing loads", () => {
+    expect(run("problem('runs')")).toBeNull();
+    expect(run("problem('runs', 'key_missing')")).toBe(false);
+    expect(run("loading('runs')")).toBe(false);
+  });
+
+  test("compiling tells a checker which functions a formula calls, with their literal arguments", () => {
+    const c = compile("problem('runs', 'key_missing') ? loading(state.q) : 1", { functions: FUNCTIONS });
+    expect(c.calls).toEqual([
+      { fn: "problem", args: [{ literal: "runs" }, { literal: "key_missing" }] },
+      { fn: "loading", args: [null] },
+    ]);
+  });
+});

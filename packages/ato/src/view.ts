@@ -1,4 +1,5 @@
 import { ATO_ICONS, COMMON_PROPS, COMPONENTS, FORM_LOCAL_TYPES, type Prop, type Shape } from "./catalog";
+import { type Connections, PROBLEM_CODES, paramValue } from "./connections";
 import { compile, FormulaError } from "./expr";
 import { FUNCTIONS } from "./functions";
 import { isKey, isName } from "./ids";
@@ -36,6 +37,11 @@ export interface ViewSpec {
   state?: Record<string, unknown>;
   data?: Record<string, QuerySpec>;
   root: NodeSpec;
+  /**
+   * Written by the checker, never by a package: the `<connection>:<code>` problems the view shows its own state for
+   * (`problem('q', 'code')`), so the app's notice leaves them out (ADR 0276 §4.3).
+   */
+  handled?: string[];
 }
 
 export interface NodeSpec {
@@ -48,11 +54,14 @@ export interface NodeSpec {
 export const WHERE_OPS = ["eq", "ne", "gt", "gte", "lt", "lte", "in", "contains", "empty"] as const;
 export type WhereOp = (typeof WHERE_OPS)[number];
 
+/** A view's query: of one of its tables, or a read of one of its outside services' calls (ADR 0276 §4.1). */
+export type QuerySpec = TableQuerySpec | CallQuerySpec;
+
 /**
  * A live query of one table. `where` is `field → value` (equal) or `field → { op: value }`; a condition whose value
  * comes out empty is left out, so `"stage": "=state.stage"` filters only once a stage is picked.
  */
-export interface QuerySpec {
+export interface TableQuerySpec {
   from: string;
   id?: unknown;
   where?: Record<string, unknown>;
@@ -64,6 +73,21 @@ export interface QuerySpec {
   sum?: string;
 }
 
+/** A read of one of the package's calls, made by our server (ADR 0276 §4.1): its mapped answer is the value. */
+export interface CallQuerySpec {
+  /** `<connection>.<call>`. */
+  from: string;
+  /** Param → a literal or a formula over `state`, `params`, `user` (and `item` with `each`). */
+  params?: Record<string, unknown>;
+  /** A formula: the call runs only while it is true; otherwise the query holds null and nothing is sent. */
+  when?: unknown;
+  /** Another query of this view whose value is a list: one call per item (the first `LIMITS.eachItems`), `item` the item. */
+  each?: string;
+}
+
+/** Table names never hold a `.`; a call query's `from` always does. */
+export const isCallQuery = (q: QuerySpec): q is CallQuerySpec => q.from.includes(".");
+
 /** What a view lets a person do to the data, found by walking its actions (see `bundle.ts`). */
 export interface ViewInfo {
   /** `deals.update` → the fields its actions set (empty for `delete`). */
@@ -74,6 +98,10 @@ export interface ViewInfo {
   quiet: Set<string>;
   /** Videos whose `source` is a text of the package's languages: each language's text is checked (ADR 0275 §11). */
   videoTexts: { path: string; key: string; type: "Video" | "Embed" }[];
+  /** `<connection>.<call>` the view reads or runs (ADR 0276 §4.1). */
+  calls: Set<string>;
+  /** `<connection>:<code>` problems the view shows its own state for (`problem('q', 'code')`): no notice for them. */
+  handled: Set<string>;
 }
 
 export const ACTION_VERBS = [
@@ -89,6 +117,7 @@ export const ACTION_VERBS = [
   "copy",
   "refresh",
   "if",
+  "call",
 ] as const;
 export type ActionVerb = (typeof ACTION_VERBS)[number];
 
@@ -105,6 +134,7 @@ const ACTION_OPTIONS: Record<ActionVerb, readonly string[]> = {
   copy: [],
   refresh: [],
   if: ["then", "else"],
+  call: ["params", "failed"],
 };
 
 export const MAX_ACTIONS = 20;
@@ -150,6 +180,14 @@ interface Ctx {
   state: ReadonlySet<string>;
   nodes: number;
   info: ViewInfo;
+  /** The package's outside services (ADR 0276). */
+  connections: Connections;
+  /** This view's query names, and its call queries → their connection (for `problem()` and `loading()`). */
+  queries: ReadonlySet<string>;
+  callQueries: ReadonlyMap<string, string>;
+  /** The view's queries as written, while they are checked (`each` reads its source's). */
+  rawData?: Record<string, unknown>;
+  currentQuery?: string;
 }
 
 interface FormInfo {
@@ -163,7 +201,10 @@ const plus = (roots: Roots, ...names: readonly string[]): Roots => new Set([...r
 
 function formula(ctx: Ctx, source: string, roots: Roots, path: string) {
   try {
-    compile(source.slice(1), { roots, functions: FUNCTIONS });
+    const compiled = compile(source.slice(1), { roots, functions: FUNCTIONS });
+    for (const call of compiled.calls) {
+      if (call.fn === "problem" || call.fn === "loading") queryArgs(ctx, call.fn, call.args, path);
+    }
   } catch (error) {
     if (error instanceof FormulaError) {
       ctx.issues.add(ctx.file, path, "ato.bad_formula", `${error.message} (at ${error.at + 1}): ${source}`);
@@ -171,6 +212,34 @@ function formula(ctx: Ctx, source: string, roots: Roots, path: string) {
       ctx.issues.add(ctx.file, path, "ato.bad_formula", `can't read the formula: ${source}`);
     }
   }
+}
+
+/**
+ * `problem('<query>', '<code>')` and `loading('<query>')` (ADR 0276 §4.3) name a query of this view, as written: the
+ * notice for a failed call leaves out what the view handles, so the checker must know which it is.
+ */
+function queryArgs(ctx: Ctx, fn: "problem" | "loading", args: readonly ({ literal: unknown } | null)[], path: string) {
+  const name = args[0]?.literal;
+  if (typeof name !== "string") {
+    ctx.issues.add(ctx.file, path, "ato.bad_value", `${fn}() takes a query's name as written: ${fn}('runs')`);
+    return;
+  }
+  const connection = ctx.callQueries.get(name);
+  if (fn === "loading") {
+    if (!ctx.queries.has(name)) ctx.issues.add(ctx.file, path, "ato.bad_value", `no query "${name}" in this view`);
+    return;
+  }
+  if (connection === undefined) {
+    ctx.issues.add(ctx.file, path, "ato.bad_value", `problem() reads a call query of this view; "${name}" isn't one`);
+    return;
+  }
+  if (args.length < 2) return;
+  const code = args[1]?.literal;
+  if (typeof code !== "string" || !(PROBLEM_CODES as readonly string[]).includes(code)) {
+    ctx.issues.add(ctx.file, path, "ato.bad_value", `a problem's code is one of ${PROBLEM_CODES.join(", ")}`);
+    return;
+  }
+  ctx.info.handled.add(`${connection}:${code}`);
 }
 
 function text(ctx: Ctx, v: unknown, roots: Roots, path: string, required = false) {
@@ -557,6 +626,27 @@ function formInfo(ctx: Ctx, n: NodeSpec): FormInfo {
   return { table, fields };
 }
 
+/**
+ * No sign-in inside an extension, ever (ADR 0276 §3A.1): a form's field named or labeled like a password or a key is
+ * refused. A tripwire, not the guard: what a screen collects can never reach a credential, which only the app's own
+ * settings save.
+ */
+const SIGN_IN_WORDS = /pass(word)?|senha|secret|token|api[ _-]?key|credential/i;
+
+function signInTripwire(ctx: Ctx, e: Record<string, unknown>, path: string, keys = ["key", "label", "placeholder"]) {
+  for (const k of keys) {
+    const v = e[k];
+    if (typeof v === "string" && !isFormula(v) && SIGN_IN_WORDS.test(literalText(v))) {
+      ctx.issues.add(
+        ctx.file,
+        pathOf(path, k),
+        "ato.bad_value",
+        "a screen never asks for a password or a key: the app does, in the extension's settings",
+      );
+    }
+  }
+}
+
 function formFields(ctx: Ctx, n: NodeSpec, v: unknown, roots: Roots, path: string) {
   if (!Array.isArray(v) || v.length === 0 || v.length > LIMITS.fieldsPerTable) {
     ctx.issues.add(ctx.file, path, "ato.bad_fields", "a form needs a list of fields");
@@ -573,6 +663,14 @@ function formFields(ctx: Ctx, n: NodeSpec, v: unknown, roots: Roots, path: strin
         return;
       }
       fieldName(ctx, table, name, typeof entry === "string" ? p : pathOf(p, "field"), undefined, false);
+      // A table's field drawn in a form is a field too: its name, and its label when the form gives none.
+      const own = typeof name === "string" && Object.hasOwn(table.fields, name) ? table.fields[name] : undefined;
+      if (typeof entry === "string") signInTripwire(ctx, { field: name, label: own?.label }, p, ["field", "label"]);
+      else
+        signInTripwire(ctx, { field: name, label: (entry as { label?: unknown }).label ?? own?.label }, p, [
+          "field",
+          "label",
+        ]);
       if (typeof entry === "object") {
         const e = entry as Record<string, unknown>;
         for (const k of Object.keys(e)) {
@@ -582,6 +680,7 @@ function formFields(ctx: Ctx, n: NodeSpec, v: unknown, roots: Roots, path: strin
         text(ctx, e.placeholder, roots, pathOf(p, "placeholder"));
         bool(ctx, e.multiline, roots, pathOf(p, "multiline"));
         bool(ctx, e.required, roots, pathOf(p, "required"));
+        signInTripwire(ctx, e, p, ["placeholder"]);
       }
       if (typeof name === "string") {
         if (seen.has(name)) ctx.issues.add(ctx.file, p, "ato.duplicate", `field "${name}" repeats`);
@@ -601,6 +700,7 @@ function formFields(ctx: Ctx, n: NodeSpec, v: unknown, roots: Roots, path: strin
       ctx.issues.add(ctx.file, pathOf(p, "key"), "ato.bad_name", "a form's own field needs a key");
       return;
     }
+    signInTripwire(ctx, e, p);
     if (table && Object.hasOwn(table.fields, e.key)) {
       ctx.issues.add(ctx.file, pathOf(p, "key"), "ato.duplicate", `"${e.key}" is a field of the table: use field`);
     }
@@ -670,7 +770,7 @@ function actionsOf(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: Fo
   list.forEach((a, i) => {
     const p = Array.isArray(raw) ? pathOf(path, i) : path;
     const verb = action(ctx, a, r, p, form);
-    if (verb === "data.insert" || verb === "data.update") r = plus(r, "result");
+    if (verb === "data.insert" || verb === "data.update" || verb === "call") r = plus(r, "result");
   });
 }
 
@@ -852,6 +952,26 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
     case "copy":
       text(ctx, v, roots, at, true);
       break;
+    case "call": {
+      const found = declaredCall(ctx, v, at);
+      if (!found) break;
+      ctx.info.calls.add(v as string);
+      if (found.call.sensitive) {
+        for (const k of CONFIRM_KEYS) {
+          if (a[k] !== undefined) {
+            ctx.issues.add(
+              ctx.file,
+              pathOf(path, k),
+              "ato.bad_value",
+              "the app confirms a sensitive call in its own words",
+            );
+          }
+        }
+      }
+      callParams(ctx, found, a.params, roots, pathOf(path, "params"));
+      if (a.failed !== undefined) actionsOf(ctx, a.failed, plus(roots, "failure"), pathOf(path, "failed"), form);
+      break;
+    }
     case "if":
       if (!isFormula(v)) ctx.issues.add(ctx.file, at, "ato.bad_value", "if takes a formula");
       else formula(ctx, v, roots, at);
@@ -867,12 +987,105 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
 
 const QUERY_KEYS = new Set(["from", "id", "where", "search", "order", "desc", "limit", "count", "sum"]);
 
+const CALL_QUERY_KEYS = new Set(["from", "params", "when", "each"]);
+
+/** `<connection>.<call>` of the package, or null with the issue. */
+function declaredCall(ctx: Ctx, from: unknown, path: string) {
+  if (typeof from !== "string" || !from.includes(".")) {
+    ctx.issues.add(ctx.file, path, "ato.unknown_call", "a call is named <service>.<call>");
+    return null;
+  }
+  const [name = "", callName = ""] = from.split(".", 2);
+  const connection = Object.hasOwn(ctx.connections, name) ? ctx.connections[name] : undefined;
+  if (!connection) {
+    ctx.issues.add(ctx.file, path, "ato.unknown_connection", `no service "${name}" in connections.json`);
+    return null;
+  }
+  const call = Object.hasOwn(connection.calls, callName) ? connection.calls[callName] : undefined;
+  if (!call) {
+    ctx.issues.add(ctx.file, path, "ato.unknown_call", `the service "${name}" has no call "${callName}"`);
+    return null;
+  }
+  return { name, connection, call };
+}
+
+/** A call's params as a view gives them: declared, each literal valid for it, and every required one given. */
+function callParams(
+  ctx: Ctx,
+  found: NonNullable<ReturnType<typeof declaredCall>>,
+  raw: unknown,
+  roots: Roots,
+  path: string,
+) {
+  if (raw !== undefined && (!raw || typeof raw !== "object" || Array.isArray(raw))) {
+    ctx.issues.add(ctx.file, path, "ato.bad_value", "params is an object of param → value");
+    return;
+  }
+  const given = (raw ?? {}) as Record<string, unknown>;
+  for (const [k, x] of Object.entries(given)) {
+    const p = pathOf(path, k);
+    const spec = Object.hasOwn(found.call.params, k) ? found.call.params[k] : undefined;
+    if (!spec) {
+      ctx.issues.add(ctx.file, p, "ato.unknown_param", `the call takes no param "${k}"`);
+      continue;
+    }
+    if (isFormula(x)) formula(ctx, x, roots, p);
+    else if (x !== null && x !== "") {
+      const checked = paramValue(k, spec, x);
+      if (!checked.ok) ctx.issues.add(ctx.file, p, "ato.bad_value", checked.why);
+    }
+  }
+  for (const [k, spec] of Object.entries(found.call.params)) {
+    if (spec.required && !Object.hasOwn(given, k)) {
+      ctx.issues.add(ctx.file, pathOf(path, k), "ato.required", `the call needs "${k}"`);
+    }
+  }
+}
+
+/** A read of one of the package's calls (ADR 0276 §4.1). */
+function callQuery(ctx: Ctx, q: Record<string, unknown>, path: string): QuerySpec | null {
+  for (const k of Object.keys(q)) {
+    if (!CALL_QUERY_KEYS.has(k)) {
+      ctx.issues.add(ctx.file, pathOf(path, k), "ato.unknown_key", "a call query takes from, params, when and each");
+    }
+  }
+  const found = declaredCall(ctx, q.from, pathOf(path, "from"));
+  if (!found) return null;
+  if (found.call.method !== "GET") {
+    ctx.issues.add(ctx.file, pathOf(path, "from"), "ato.bad_query", "a query reads; run a write with the call action");
+    return null;
+  }
+  ctx.info.calls.add(q.from as string);
+  let roots: Roots = QUERY_ROOTS;
+  if (q.each !== undefined) {
+    const source = typeof q.each === "string" ? (ctx.rawData?.[q.each] as Record<string, unknown> | undefined) : null;
+    if (!source || typeof source !== "object" || source.each !== undefined || q.each === ctx.currentQuery) {
+      ctx.issues.add(
+        ctx.file,
+        pathOf(path, "each"),
+        "ato.bad_each",
+        "each reads a table query or a call query of this view, one level deep",
+      );
+    }
+    // The item is `item`, as in a list's rows: `it` is a list function's own (`count(data.runs, it.done)`).
+    roots = plus(QUERY_ROOTS, "item");
+  }
+  callParams(ctx, found, q.params, roots, pathOf(path, "params"));
+  if (q.when !== undefined) {
+    if (!isFormula(q.when) && typeof q.when !== "boolean") {
+      ctx.issues.add(ctx.file, pathOf(path, "when"), "ato.bad_value", "when is a formula");
+    } else if (isFormula(q.when)) formula(ctx, q.when, QUERY_ROOTS, pathOf(path, "when"));
+  }
+  return q as unknown as CallQuerySpec;
+}
+
 function query(ctx: Ctx, raw: unknown, path: string): QuerySpec | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     ctx.issues.add(ctx.file, path, "ato.bad_query", "a query is an object with from");
     return null;
   }
   const q = raw as Record<string, unknown>;
+  if (typeof q.from === "string" && q.from.includes(".")) return callQuery(ctx, q, path);
   for (const k of Object.keys(q)) {
     if (!QUERY_KEYS.has(k)) ctx.issues.add(ctx.file, pathOf(path, k), "ato.unknown_key", `unknown key "${k}"`);
   }
@@ -921,7 +1134,7 @@ function query(ctx: Ctx, raw: unknown, path: string): QuerySpec | null {
   if (q.count !== undefined && q.sum !== undefined) {
     ctx.issues.add(ctx.file, path, "ato.bad_query", "a query counts or sums, not both");
   }
-  return q as unknown as QuerySpec;
+  return q as unknown as TableQuerySpec;
 }
 
 // ── The view ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -935,6 +1148,8 @@ export interface ViewCheckInput {
   views: ReadonlyMap<string, readonly string[]>;
   messages: ReadonlySet<string> | null;
   issues: IssueList;
+  /** The package's outside services (ADR 0276); none when it declares none. */
+  connections?: Connections;
 }
 
 /** The params a view declares (read before the views are checked, so `open` can check what it passes). */
@@ -953,7 +1168,10 @@ export function checkView(input: ViewCheckInput): { view: ViewSpec; info: ViewIn
     messages: input.messages,
     state: new Set(),
     nodes: 0,
-    info: { ops: new Map(), opens: new Set(), quiet: new Set(), videoTexts: [] },
+    info: { ops: new Map(), opens: new Set(), quiet: new Set(), videoTexts: [], calls: new Set(), handled: new Set() },
+    connections: input.connections ?? {},
+    queries: new Set(),
+    callQueries: new Map(),
   };
   if (!isName(input.name)) {
     input.issues.add(file, "", "ato.bad_name", "a view's file name is lowercase letters, digits and dashes");
@@ -1000,20 +1218,37 @@ export function checkView(input: ViewCheckInput): { view: ViewSpec; info: ViewIn
     } else {
       const names = Object.keys(v.data);
       if (names.length > 12) input.issues.add(file, "data", "ato.too_many", "at most 12 queries in a view");
+      // Every name first: `each` and `problem()` may name a query written after them.
+      const rawData = v.data as Record<string, unknown>;
+      ctx.rawData = rawData;
+      for (const name of names) {
+        if (!isKey(name)) continue;
+        (ctx.queries as Set<string>).add(name);
+        const from = (rawData[name] as { from?: unknown } | null)?.from;
+        if (typeof from === "string" && from.includes(".")) {
+          (ctx.callQueries as Map<string, string>).set(name, from.split(".", 1)[0] as string);
+        }
+      }
       for (const name of names) {
         if (!isKey(name)) {
           input.issues.add(file, pathOf("data", name), "ato.bad_name", `bad query name "${name}"`);
           continue;
         }
-        const q = query(ctx, (v.data as Record<string, unknown>)[name], pathOf("data", name));
+        ctx.currentQuery = name;
+        const q = query(ctx, rawData[name], pathOf("data", name));
         if (q) data[name] = q;
       }
+      ctx.currentQuery = undefined;
     }
   }
   const roots = new Set<string>(BASE_ROOTS);
   text(ctx, v.title, roots, "title");
   if (v.root === undefined) input.issues.add(file, "root", "ato.required", "a view needs a root component");
   else node(ctx, v.root, roots, "root");
+  // The app names a failed call above the view's own content (ADR 0276 §4.3): only a Page has a place for it.
+  if (ctx.callQueries.size > 0 && (v.root as { type?: unknown } | null)?.type !== "Page") {
+    input.issues.add(file, "root", "ato.bad_view", "a view that reads an outside service has a Page at its root");
+  }
   const view: ViewSpec = {
     ato: String(v.ato),
     ...(v.title !== undefined ? { title: v.title as AtoText } : {}),
@@ -1022,6 +1257,7 @@ export function checkView(input: ViewCheckInput): { view: ViewSpec; info: ViewIn
     ...(v.state && typeof v.state === "object" ? { state: v.state as Record<string, unknown> } : {}),
     ...(Object.keys(data).length ? { data } : {}),
     root: v.root as NodeSpec,
+    ...(ctx.info.handled.size ? { handled: [...ctx.info.handled].sort() } : {}),
   };
   return { view, info: ctx.info };
 }

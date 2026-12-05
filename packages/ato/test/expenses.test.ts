@@ -108,6 +108,7 @@ describe("the expenses example", () => {
       videos: false,
       embeds: false,
       sensitive: ["expenses.delete", "expenses.update"],
+      connections: [],
     });
     // A rule per category, its id the category's, each text in both languages.
     const rules = contentOf(bundle, "policy", "pt-BR").reverse();

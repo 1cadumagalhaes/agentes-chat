@@ -1,3 +1,13 @@
+import {
+  CONNECTIONS_FILE,
+  type ConnectionCapability,
+  type Connections,
+  checkConnections,
+  connectionCapabilities,
+  connectionChanges,
+  connectionMessages,
+  parseConnections,
+} from "./connections";
 import { CONTENT_FILE, type ContentRecord, contentFile, parseContent } from "./content";
 import { localeChain, type Messages, messageKeys, type Translations, translate } from "./i18n";
 import { compareVersions, LOCALE_TAG, MESSAGE_KEY } from "./ids";
@@ -17,6 +27,7 @@ import { checkView, paramsOf, type ViewSpec } from "./view";
  *   extension.json         manifest (required)
  *   data/schema.json       its tables
  *   data/content/<t>.json  the records a content table comes with (ADR 0275 §12)
+ *   connections.json       the outside services our server calls for it (ADR 0276)
  *   views/<name>.json      its screens
  *   locales/<tag>.json     its texts per language
  *   agents.md              what agents with access should know
@@ -48,6 +59,11 @@ export interface Bundle {
    * here. A package stored before content existed has none.
    */
   content?: Record<string, ContentRecord[]>;
+  /**
+   * The outside services our server calls for it (ADR 0276), `{}` when it has none. No secret is in it: credentials
+   * are the workspace's Vault items.
+   */
+  connections: Connections;
 }
 
 export interface SignatureFile {
@@ -73,6 +89,7 @@ const ALLOWED: readonly RegExp[] = [
   /^extension\.json$/,
   /^data\/schema\.json$/,
   CONTENT_FILE,
+  /^connections\.json$/,
   /^views\/[a-z][a-z0-9-]{0,39}\.json$/,
   /^locales\/[A-Za-z0-9-]{2,16}\.json$/,
   /^agents\.md$/,
@@ -329,6 +346,12 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
     }
   }
 
+  // Outside services (ADR 0276): checked after the tables, whose names agents' tools share.
+  const connectionsFile = byPath.get(CONNECTIONS_FILE);
+  const connections = connectionsFile ? parseConnections(parseJson(connectionsFile, issues), issues) : {};
+  checkConnections(connections, schema, issues);
+  checkKeys(CONNECTIONS_FILE, connectionMessages(connections));
+
   const viewFiles = [...byPath.values()].filter((f) => f.path.startsWith("views/"));
   if (viewFiles.length > LIMITS.views) issues.add("views", "", "ato.too_many", `at most ${LIMITS.views} views`);
   const rawViews = new Map<string, unknown>();
@@ -343,7 +366,7 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   const quiet = new Map<string, string>();
   const videoTexts = new Map<string, { key: string; type: "Video" | "Embed" }>();
   for (const [name, raw] of rawViews) {
-    const checked = checkView({ name, raw, schema, views: params, messages: keys, issues });
+    const checked = checkView({ name, raw, schema, views: params, messages: keys, issues, connections });
     if (!checked) continue;
     views[name] = checked.view;
     for (const [op, fields] of checked.info.ops) {
@@ -442,6 +465,7 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
       readmes,
       ops: Object.fromEntries([...ops].sort().map(([k, v]) => [k, [...v].sort()])),
       content,
+      connections,
     },
     files: files.filter((f) => f.path !== SIGNATURE_FILE),
     signature,
@@ -477,6 +501,11 @@ export interface Capabilities {
   /** Shows YouTube, Vimeo or Loom players (`Embed`), only after the person presses play. */
   embeds: boolean;
   sensitive: string[];
+  /**
+   * The outside services it reaches, what each asks for, reads, changes and sends, and what agents may use there
+   * (ADR 0276). Capabilities stored before outside services existed have none.
+   */
+  connections: ConnectionCapability[];
 }
 
 function walkActions(v: unknown, found: Set<string>) {
@@ -507,6 +536,7 @@ export function capabilitiesOf(bundle: Bundle): Capabilities {
     videos: found.has("video"),
     embeds: found.has("embed"),
     sensitive: [...bundle.manifest.sensitive].sort(),
+    connections: connectionCapabilities(bundle.connections ?? {}),
   };
 }
 
@@ -529,6 +559,7 @@ export function capabilityChanges(before: Capabilities | null, after: Capabiliti
   if (after.embeds && !before?.embeds) out.push("embeds");
   const sensitive = new Set(after.sensitive);
   for (const s of before?.sensitive ?? []) if (!sensitive.has(s)) out.push(`unsensitive:${s}`);
+  out.push(...connectionChanges(before?.connections ?? [], after.connections ?? []));
   return out;
 }
 

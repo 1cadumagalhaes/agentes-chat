@@ -76,6 +76,13 @@ export const RESET_KEEPS = [
   "vault_connections",
   "vault_items",
   "vault_uses",
+  // Extensions and their connections to outside services are the workspace's tools, like connectors and the Vault
+  // (ADR 0275, 0276): a reset keeps them, their credentials and their pseudonyms; their records go (below).
+  "extensions",
+  "vault_bindings",
+  "extension_connections",
+  "extension_identities",
+  "extension_subjects",
   "db_connections",
   "webhook_endpoints",
   "storage_configs",
@@ -128,6 +135,8 @@ export const RESET_TOMBSTONES = ["agents", "right_hand_seats"] as const;
  */
 export const RESET_ERASES = [
   "integration_app_channels",
+  // What the workspace wrote into its extensions' tables (ADR 0275): made in the workspace, so erased.
+  "extension_records",
   "agent_actions",
   "agent_budget_periods",
   "agent_checkouts",

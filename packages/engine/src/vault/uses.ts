@@ -17,7 +17,7 @@ import {
   vaultNow,
 } from "./service";
 
-const { routines, vaultItems, vaultUses } = schema;
+const { extensions, routines, vaultItems, vaultUses } = schema;
 
 /** The routine's id when it is still there (a deleted one leaves the use without it, as its row would). */
 function routineRef(orgId: string, routineId: string | null): SQL | null {
@@ -166,10 +166,13 @@ export async function listUses(db: Executor, orgId: string, itemId: string, limi
       onBehalfOfUserId: vaultUses.onBehalfOfUserId,
       routineName: routines.name,
       origin: vaultUses.origin,
+      extension: extensions.name,
+      detail: vaultUses.detail,
       at: vaultUses.createdAt,
     })
     .from(vaultUses)
     .leftJoin(routines, eq(routines.id, vaultUses.routineId))
+    .leftJoin(extensions, eq(extensions.id, vaultUses.extensionId))
     // Only the actions this version records: a row of any other kind isn't listed.
     .where(
       and(eq(vaultUses.orgId, orgId), eq(vaultUses.itemId, itemId), inArray(vaultUses.action, [...VAULT_USE_ACTIONS])),
@@ -184,6 +187,63 @@ export async function listUses(db: Executor, orgId: string, itemId: string, limi
     onBehalfOfUserId: r.onBehalfOfUserId,
     routineName: r.routineName ?? null,
     origin: r.origin,
+    extension: r.extension ?? null,
+    detail: r.detail,
     at: r.at.toISOString(),
   }));
+}
+
+/** How long one actor's calls through an item make one use row (ADR 0276 §3B.6). */
+export const CALL_USE_WINDOW_MS = 10 * 60_000;
+
+/**
+ * An extension's call used an item (ADR 0276 §3B.6): one `call` row per item, actor, person worked for and run every
+ * `CALL_USE_WINDOW_MS` (a screen's 31 calls are one line in Recent uses), and `last_used_at` at most once a minute.
+ * Never awaited by the call; never the value.
+ */
+export async function recordCallUse(
+  deps: Pick<VaultDeps, "db" | "now">,
+  use: {
+    orgId: string;
+    itemId: string;
+    extensionId: string;
+    detail: string;
+    userId: string | null;
+    agentId: string | null;
+    onBehalfOfUserId: string | null;
+    runId: string | null;
+  },
+): Promise<void> {
+  const { db } = deps;
+  const now = vaultNow(deps);
+  const since = new Date(now.getTime() - CALL_USE_WINDOW_MS);
+  const user = use.userId === null ? sql`${vaultUses.userId} is null` : sql`${vaultUses.userId} = ${use.userId}`;
+  const agent =
+    use.agentId === null ? sql`${vaultUses.agentId} is null` : sql`${vaultUses.agentId} = ${use.agentId}::uuid`;
+  const behalf =
+    use.onBehalfOfUserId === null
+      ? sql`${vaultUses.onBehalfOfUserId} is null`
+      : sql`${vaultUses.onBehalfOfUserId} = ${use.onBehalfOfUserId}`;
+  const run = use.runId === null ? sql`${vaultUses.runId} is null` : sql`${vaultUses.runId} = ${use.runId}::uuid`;
+  await db.execute(sql`
+    insert into ${vaultUses} (id, org_id, item_id, action, agent_id, user_id, on_behalf_of_user_id, run_id, extension_id, detail, created_at)
+    select ${Bun.randomUUIDv7()}::uuid, ${use.orgId}::uuid, ${use.itemId}::uuid, 'call', ${use.agentId}::uuid,
+      ${use.userId}, ${use.onBehalfOfUserId}, ${use.runId}::uuid, ${use.extensionId}::uuid, ${use.detail.slice(0, 120)},
+      ${now.toISOString()}::timestamptz
+    where not exists (
+      select 1 from ${vaultUses}
+      where ${vaultUses.orgId} = ${use.orgId}::uuid and ${vaultUses.itemId} = ${use.itemId}::uuid
+        and ${vaultUses.action} = 'call' and ${vaultUses.createdAt} > ${since.toISOString()}::timestamptz
+        and ${user} and ${agent} and ${behalf} and ${run}
+    )`);
+  await db
+    .update(vaultItems)
+    .set({ lastUsedAt: now })
+    .where(
+      and(
+        eq(vaultItems.orgId, use.orgId),
+        eq(vaultItems.id, use.itemId),
+        sql`(${vaultItems.lastUsedAt} is null or ${vaultItems.lastUsedAt} < ${new Date(now.getTime() - 60_000).toISOString()}::timestamptz)`,
+      ),
+    );
 }

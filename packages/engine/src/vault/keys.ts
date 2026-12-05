@@ -9,6 +9,7 @@ import { recordAudit } from "../audit";
 import { ConflictError, ValidationError } from "../errors";
 import { publishVaultChanged } from "../events";
 import { cleanAccess, type ItemRow } from "./access";
+import { sealForItem } from "./bindings";
 import {
   assertRoom,
   cleanKeyName,
@@ -72,7 +73,8 @@ export async function importVaultKeys(
     const item = saved.get(keyName);
     if (item && !replace) skipped++;
     else if (item) {
-      const sealed = await sealItemValue(deps, item, item.secretVersion + 1, secret);
+      // A key an extension's connection uses keeps its seal (ADR 0276 §3B.2).
+      const sealed = await sealForItem(deps.db, deps, item, item.secretVersion + 1, secret);
       replaced.push({ item, set: { ...sealed, keyHint: keyHintOf(secret), previousSecrets: [], updatedAt: now } });
     } else {
       const id = Bun.randomUUIDv7();

@@ -105,8 +105,12 @@ async function asRefusal<T>(work: () => T | Promise<T>): Promise<T> {
   }
 }
 
-/** The run may use it now: shared with it for its person, still in its source, and (a login, a key) with a value. */
+/**
+ * The run may use it now: shared with it for its person, still in its source, and (a login, a key) with a value.
+ * Never a bound-only item: that one goes only through its extension's calls (ADR 0276 §3B.3).
+ */
 const usable = (item: ItemRow, connection: ConnectionRow | undefined, person: VaultRunPerson, agentId: string) =>
+  !item.boundOnly &&
   !item.missing &&
   (item.kind === "contact" || hasValue(item)) &&
   runAccess(item.ownerUserId, effectiveColumns(item, connection), person, agentId) === "use";
@@ -247,6 +251,7 @@ async function itemForRun(deps: VaultDeps, run: VaultRun, person: VaultRunPerson
   const access = runAccess(item.ownerUserId, effectiveColumns(item, connection), person, run.agentId);
   if (access === "hidden") throw missingItem();
   if (access === "not_shared") throw refuse.notShared(item);
+  if (item.boundOnly) throw refuse.boundOnly(item);
   const source = connection ? sourceNameOf(deps.sources, connection.kind) : "the Vault";
   if (item.missing) throw refuse.missing(item, source);
   return { item, connection, source };
@@ -442,6 +447,8 @@ export async function releaseVaultKeys(
       const known = keys.filter((key) => access(key) !== "hidden");
       const notShared = known.find((key) => access(key) === "not_shared");
       if (notShared) throw refuse.notShared(notShared);
+      const bound = known.find((key) => key.boundOnly);
+      if (bound) throw refuse.boundOnly(bound);
       const gone = known.find((key) => key.missing);
       if (gone) {
         const kind = connectionOf(state, gone)?.kind;

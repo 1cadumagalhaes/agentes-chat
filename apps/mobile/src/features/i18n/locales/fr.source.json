@@ -6965,6 +6965,9 @@
   "vault.use.edit": {
     "value": "{{name}} changed it"
   },
+  "vault.use.call": {
+    "value": "{{name}}, through {{extension}}"
+  },
   "vault.use.for": {
     "value": "for {{name}}"
   },

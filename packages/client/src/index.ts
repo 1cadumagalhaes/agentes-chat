@@ -389,6 +389,7 @@ export {
 export {
   type AtoPlatform,
   applyExtensionEvent,
+  createExtensionCallBatcher,
   createExtensionQueryBatcher,
   createExtensionsApi,
   createExtensionWriter,
@@ -553,6 +554,7 @@ export {
 export type {
   SecretToVaultInput,
   VaultAccess,
+  VaultBoundTo,
   VaultConnectField,
   VaultConnectInput,
   VaultConnection,

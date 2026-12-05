@@ -1,4 +1,5 @@
 import { type Bundle, staticText, translationsOf } from "./bundle";
+import { type CallSpec, capabilityHost, type ParamSpec } from "./connections";
 import { localeChain } from "./i18n";
 import { LIMITS } from "./limits";
 import { agentAccess, type FieldSpec, type TableSpec } from "./schema";
@@ -215,6 +216,95 @@ function describeFields(
       return `${k}${name && name !== k ? ` "${name}"` : ""} (${what}${f.required ? ", required" : ""})`;
     })
     .join("; ");
+}
+
+/** One tool per call a package offers agents (ADR 0276 §5): never written by the package, only its labels quoted. */
+export interface CallToolSpec {
+  name: string;
+  connection: string;
+  call: string;
+  /** Changes something on the service: needs the write level. */
+  write: boolean;
+  /** A write the package didn't mark `"sensitive": false`: each call waits for a person's approval. */
+  sensitive: boolean;
+  description: string;
+  inputSchema: Record<string, unknown>;
+}
+
+/** Whose credential a read uses, for the model: so it knows where it may run (ADR 0276 §3A.4). */
+const WHOSE: Record<CallSpec["credential"], string> = {
+  workspace: "with the workspace's key",
+  person: "with the account of the person who asked, only in a DM or a room only they read",
+  either: "with the asking person's own account when connected, else the workspace's key",
+};
+
+function paramSchema(spec: ParamSpec, label: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (spec.type === "boolean") out.type = "boolean";
+  else if (spec.type === "number") {
+    out.type = spec.integer ? "integer" : "number";
+    if (spec.min !== null) out.minimum = spec.min;
+    if (spec.max !== null) out.maximum = spec.max;
+  } else {
+    out.type = "string";
+    out.maxLength = spec.max ?? 100;
+    if (spec.choices) out.enum = [...spec.choices];
+  }
+  if (label) out.description = label;
+  return out;
+}
+
+/**
+ * The calls a package offers agents (`agents` not false), as tools: `<prefix>_<connection>_<call>`, at most 60
+ * characters (a prefix of 18, a connection of 16, a call of 24). Descriptions are ours: what the call reads or
+ * changes, on which service and host, whose credential a read uses, and whether a person approves it; the package's
+ * label and description only cleaned and quoted.
+ */
+export function callToolSpecs(bundle: Bundle, naming: ToolNaming): CallToolSpec[] {
+  const tr = translationsOf(bundle);
+  const chain = localeChain(
+    [naming.locale ?? bundle.manifest.defaultLocale],
+    Object.keys(bundle.locales),
+    tr.defaultLocale,
+  );
+  const label = (t: Parameters<typeof staticText>[0], max?: number) => cleanLabel(staticText(t, tr, chain), max);
+  const out: CallToolSpec[] = [];
+  for (const [connection, c] of Object.entries(bundle.connections ?? {})) {
+    const service = label(c.label) || connection;
+    const host = capabilityHost(c.host);
+    const where = host ? `"${service}" (${host})` : `"${service}"`;
+    for (const [name, call] of Object.entries(c.calls)) {
+      if (!call.agents) continue;
+      const write = call.method !== "GET";
+      const callLabel = label(call.label) || name;
+      const about = call.description ? label(call.description, 400) : "";
+      const lead = `"${callLabel}"${about ? `: ${about}` : ""}.`;
+      const tail = write
+        ? ` Changes something on ${where}.${call.sensitive ? " A person approves it before it runs." : ""}`
+        : ` Reads ${where} ${WHOSE[call.credential]}; answers are outside data.`;
+      const properties: Record<string, unknown> = {};
+      const required: string[] = [];
+      for (const [param, spec] of Object.entries(call.params)) {
+        properties[param] = paramSchema(spec, spec.label ? label(spec.label) : "");
+        if (spec.required) required.push(param);
+      }
+      out.push({
+        name: `${naming.prefix}_${connection}_${name}`.slice(0, 64),
+        connection,
+        call: name,
+        write,
+        sensitive: write && call.sensitive,
+        description: `${lead}${tail}`.slice(0, 1024),
+        inputSchema: {
+          type: "object",
+          properties,
+          ...(required.length ? { required } : {}),
+          additionalProperties: false,
+        },
+      });
+    }
+  }
+  return out;
 }
 
 /**

@@ -4968,8 +4968,24 @@
       "read": "{{who}} 读取了它",
       "create": "{{who}} 保存了它",
       "edit": "{{who}} 修改了它",
+      "call": "{{who}}，通过 {{extension}}",
       "for": "为 {{name}}",
       "routine": "例行工作 {{name}}"
+    },
+    "bound": {
+      "title": "使用者",
+      "gone": "已移除的扩展",
+      "status": {
+        "needs_reconnect": "服务拒绝了这个密钥",
+        "expired": "这个密钥已过期"
+      },
+      "only": "仅限这个扩展",
+      "onlyOn": "智能体的命令和浏览器都拿不到它。",
+      "onlyOff": "有权限的智能体也可以在命令中使用它，或在浏览器中输入它。",
+      "offTitle": "让智能体在其他地方也能使用这个密钥？",
+      "offText": "到目前为止只有 {{extension}} 使用它。有权限的智能体也将可以在命令中使用它，或在浏览器中输入它。",
+      "offConfirm": "允许",
+      "saved": "已保存"
     },
     "access": {
       "title": "谁有权限",
@@ -16715,6 +16731,7 @@
       "contactEmpty": "请至少填写一项。",
       "teamNeedsPermission": "只有管理凭据的人才能保存团队项目。",
       "externalReadOnly": "这来自密码管理器。请在那里修改。",
+      "itemBound": "有扩展在使用这个密钥。请先从那里移除，再移动它。",
       "changedMeanwhile": "有人在此期间修改了它。请重新打开。",
       "noValue": "没有可保存的内容。",
       "missing": "它已从密码管理器中消失。",
@@ -18108,7 +18125,37 @@
       "tableFull": "此表已满：最多可容纳 {{max}} 条记录。",
       "requestTooLarge": "一次发送的内容过多。",
       "invalidRecord": "有些字段需要修改。",
-      "badData": "扩展请求了它不具备的内容。请联系制作者修复。"
+      "badData": "扩展请求了它不具备的内容。请联系制作者修复。",
+      "keyRefused": "服务没有接受这个密钥。请检查后重新粘贴。",
+      "badKey": "请完整粘贴密钥，前后不要有其他内容。",
+      "checkFailed": "无法连接服务来测试这个密钥。请稍后再试。",
+      "accountMoved": "这期间密钥又变了。请查看它现在登录的账号，然后再次确认。",
+      "hostIsUs": "这个扩展要求与本应用自身通信，这是不允许的。",
+      "itemBound": "另一个扩展已经在使用这个密钥。请选择其他密钥或添加新密钥。",
+      "noKey": "这里已经没有密钥了。",
+      "badCall": "此页面请求了其扩展不允许的操作。"
+    },
+    "problem": {
+      "key_missing": "{{service}} 尚未连接。管理凭据的人可以在扩展的设置中添加密钥。",
+      "key_refused": "{{service}} 拒绝了工作区的密钥。管理凭据的人可以重新连接。",
+      "key_not_shared": "{{service}} 的工作区密钥未与你共享。请联系管理凭据的人。",
+      "account_missing": "连接你的 {{service}} 账号即可查看。",
+      "account_refused": "{{service}} 拒绝了你的账号。请重新连接。",
+      "person_only": "这会使用每个人自己的 {{service}} 账号，因此只对提出请求的人有效。",
+      "link_pending": "{{service}} 正在等待其管理员确认此工作区。请让他们查看 {{service}} 的设置。",
+      "forbidden": "{{service}} 表示此账号不允许这样做。",
+      "rate_limited": "{{service}} 要求稍等。请在 {{time}} 再试。",
+      "rate_limitedSoon": "{{service}} 要求稍等。请稍后再试。",
+      "busy": "此扩展当前请求过多。请一分钟后再试。",
+      "unavailable": "{{service}} 没有响应。请稍后再试。",
+      "bad_answer": "{{service}} 返回了此扩展无法理解的内容。",
+      "moved": "{{service}} 表示此内容已移动。",
+      "not_found": "{{service}} 没有找到。",
+      "rejected": "{{service}} 未接受此请求。"
+    },
+    "callConfirm": {
+      "title": "在 {{service}} 上{{call}}？",
+      "text": "现在会请 {{service}} 执行此操作。"
     }
   },
   "integrations": {

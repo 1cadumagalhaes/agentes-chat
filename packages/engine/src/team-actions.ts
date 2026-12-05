@@ -46,7 +46,9 @@ const OUTSIDE_BY_NAME = new Set(["open_pull_request", "gitlab_open_pull_request"
  * `external`) or a built-in that leaves it. A mailbox counts only when it sends: moving, labelling or
  * deleting mail touches nobody outside.
  */
-export function isOutsideTool(tool: Pick<ToolDefinition, "name" | "scope" | "connectionId" | "sensitive">): boolean {
+export function isOutsideTool(
+  tool: Pick<ToolDefinition, "name" | "scope" | "connectionId" | "sensitive" | "connector">,
+): boolean {
   if (OUTSIDE_BY_NAME.has(tool.name) || opensPullRequest(tool)) return true;
   if (tool.scope.startsWith("mail:")) return tool.scope === "mail:send";
   return toolKind(tool).kind === "external";
@@ -152,6 +154,16 @@ export function callTargets(input: Record<string, unknown>, extra?: Record<strin
   const repo = repoOf(pr?.repo);
   if (repo && typeof pr?.number === "number") out.add(`github:${repo}#${pr.number}`);
   return [...out].slice(0, MAX_TARGETS);
+}
+
+/** A tool call's targets: what the tool says it acts on (`ToolDefinition.targets`) first, then what its input names. */
+export function toolTargets(
+  tool: Pick<ToolDefinition, "targets">,
+  input: Record<string, unknown>,
+  extra?: Record<string, unknown>,
+): string[] {
+  const own = tool.targets?.(input) ?? [];
+  return [...new Set([...own, ...callTargets(input, extra)])].slice(0, MAX_TARGETS);
 }
 
 /** A target as people and models read it (`email:a@b.com` → `a@b.com`). */

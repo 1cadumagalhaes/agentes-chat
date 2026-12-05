@@ -3076,6 +3076,7 @@
       "read": "{{name}}: odczyt",
       "create": "{{name}}: zapisanie",
       "edit": "{{name}}: zmiana",
+      "call": "{{name}}, przez {{extension}}",
       "for": "dla: {{name}}",
       "routine": "rutyna {{name}}"
     },

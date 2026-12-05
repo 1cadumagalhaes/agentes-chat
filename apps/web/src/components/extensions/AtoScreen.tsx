@@ -18,6 +18,7 @@ import {
   isContactLink,
   isWebAddress,
   pageEmptyKey,
+  problemText,
 } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
@@ -222,6 +223,7 @@ export function AtoScreen({
     back: onBack,
     fieldError: (problem: FieldProblem) => fieldProblemText(t, problem),
     systemLabel: (field) => t(`extensions.screen.system.${field}`),
+    problemText: (problem) => problemText(t, i18n.language, problem),
   };
 
   const { frames } = useAtoController({ orgId: org.id, extension, view, params, platform, away: onPageAway });

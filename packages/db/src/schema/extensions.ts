@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -75,4 +75,87 @@ export const extensionRecords = pgTable(
     index("extension_records_table_idx").on(t.extensionId, t.tableName, t.id),
     index("extension_records_org_idx").on(t.orgId),
   ],
+);
+
+/**
+ * A connection's non-secret setup per install (ADR 0276 §3A.5, §3A.6): a host the workspace set, its settings and an
+ * OAuth client id. Not secrets, so kept plain; the credentials themselves are Vault items (`vault_bindings`).
+ */
+export const extensionConnections = pgTable(
+  "extension_connections",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    extensionId: uuid()
+      .notNull()
+      .references(() => extensions.id, { onDelete: "cascade" }),
+    /** The connection's name in the package's `connections.json`. */
+    connection: text().notNull(),
+    /** A host the workspace set (`from: "settings"`); null for a fixed one. */
+    host: text(),
+    settings: jsonb().$type<Record<string, string | number>>().notNull().default({}),
+    clientId: text(),
+    updatedByUserId: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("extension_connections_idx").on(t.extensionId, t.connection), index().on(t.orgId)],
+);
+
+/**
+ * A workspace as one package's services know it (ADR 0276 §6.6): a random pseudonym, and the version of its signing
+ * key. Per package id, not per install, so a reinstall keeps both and a service that bound this workspace's key
+ * still knows it.
+ */
+export const extensionIdentities = pgTable(
+  "extension_identities",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    /** The package's id: `acme.crm`. */
+    packageKey: text().notNull(),
+    /** The workspace's pseudonym for this package: 16 random bytes, base64url. */
+    subject: text().notNull(),
+    keyVersion: integer().notNull().default(1),
+    /** Until then the previous key is still published (7 days after a new key is made). */
+    previousUntil: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("extension_identities_idx").on(t.orgId, t.packageKey), uniqueIndex().on(t.subject)],
+);
+
+/**
+ * A person as one package's services know them (ADR 0276 §6.6): a random pseudonym, made the first time they are
+ * named to it, and whether its service linked them. Deleted when they leave the workspace: they come back a stranger.
+ */
+export const extensionSubjects = pgTable(
+  "extension_subjects",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    packageKey: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subject: text().notNull(),
+    linkedAt: timestamp({ withTimezone: true }),
+    /** What the service said the person is, once linked. */
+    account: text(),
+    /** `connected` or `needs_reconnect`. */
+    status: text().notNull().default("connected"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("extension_subjects_idx").on(t.orgId, t.packageKey, t.userId), uniqueIndex().on(t.subject)],
 );

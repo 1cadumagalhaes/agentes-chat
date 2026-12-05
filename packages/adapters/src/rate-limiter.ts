@@ -12,14 +12,29 @@ export interface RateLimitResult {
  * limiter per IP. A fixed window per key: in memory for one process (`createMemoryRateLimiter`), in Postgres where
  * several processes answer (`createPostgresRateLimiter`).
  */
+/**
+ * A window's limit and length. `take` counts one consume as that many (default 1): a batch of calls costs one
+ * statement per key, not one per call (ADR 0276 §6.4). It rides in the rule, so a wrapper that passes the rule along
+ * keeps it.
+ */
+export interface RateRule {
+  limit: number;
+  windowMs: number;
+  take?: number;
+}
+
 export interface RateLimiter {
-  consume(key: string, rule: { limit: number; windowMs: number }): Promise<RateLimitResult>;
+  consume(key: string, rule: RateRule): Promise<RateLimitResult>;
   /** Gives back one take of `key` in its current window, never below none. */
   release(key: string): Promise<void>;
 }
 
 /** Seconds until a rate limit's window opens again, at least 1. */
 export const retryInSeconds = (resetAt: Date) => Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 1000));
+
+/** How many a consume counts as: `rule.take`, a whole number of at least 1, or 1. */
+const takeOf = (rule: RateRule) =>
+  rule.take !== undefined && Number.isInteger(rule.take) && rule.take > 1 ? rule.take : 1;
 
 /** Past this many keys, the in-memory limiter sweeps its ended windows, at most every `SWEEP_EVERY_MS`. */
 const SWEEP_PAST = 50_000;
@@ -36,7 +51,7 @@ export function createMemoryRateLimiter(now: () => number = Date.now): RateLimit
         w = { count: 0, resetAt: t + rule.windowMs };
         windows.set(key, w);
       }
-      w.count++;
+      w.count += takeOf(rule);
       // Not at every take: while that many windows are still open, each sweep would scan them all for nothing.
       if (windows.size > SWEEP_PAST && t - sweptAt >= SWEEP_EVERY_MS) {
         sweptAt = t;
@@ -83,18 +98,19 @@ export function createPostgresRateLimiter(
     async consume(key, rule) {
       if (SOCKET_KEY.test(key)) return local.consume(key, rule);
       const fresh = sql`${rows.resetAt} <= now()`;
+      const take = takeOf(rule);
       const [row] = await db
         .insert(rows)
-        .values({ key, count: 1, resetAt: sql`now() + ${rule.windowMs} * interval '1 millisecond'` })
+        .values({ key, count: take, resetAt: sql`now() + ${rule.windowMs} * interval '1 millisecond'` })
         .onConflictDoUpdate({
           target: rows.key,
           set: {
-            count: sql`case when ${fresh} then 1 else ${rows.count} + 1 end`,
+            count: sql`case when ${fresh} then excluded.count else ${rows.count} + excluded.count end`,
             resetAt: sql`case when ${fresh} then excluded.reset_at else ${rows.resetAt} end`,
           },
         })
         .returning({ count: rows.count, resetAt: rows.resetAt });
-      const count = row?.count ?? 1;
+      const count = row?.count ?? take;
       const resetAt = row?.resetAt ?? new Date(Date.now() + rule.windowMs);
       return { allowed: count <= rule.limit, remaining: Math.max(0, rule.limit - count), resetAt };
     },

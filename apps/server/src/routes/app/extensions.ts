@@ -1,6 +1,9 @@
-import { LIMITS, LOCALE_TAG, WHERE_OPS } from "@agenteschat/ato";
+import { LIMITS, LOCALE_TAG, PROBLEM_CODES, WHERE_OPS } from "@agenteschat/ato";
 import {
+  bindCredential,
+  type ConnectionDeps,
   type CoverFetch,
+  confirmCredential,
   coverFetch,
   coverPicture,
   extensionCover,
@@ -8,10 +11,15 @@ import {
   getExtension,
   getExtensionAgents,
   installExtension,
+  listExtensionConnections,
   listExtensions,
   MAX_BATCH,
   previewExtension,
   queryExtensionRecords,
+  removeCredential,
+  replaceCredential,
+  rotateIdentityKey,
+  runExtensionCalls,
   setAgentExtension,
   setExtensionStatus,
   uninstallExtension,
@@ -32,6 +40,7 @@ import {
   requireSession,
   security,
 } from "./context";
+import { VaultAccess } from "./vault";
 
 const tags = ["Extensions"];
 
@@ -230,12 +239,124 @@ const remember = (key: string) => {
   misses.set(key, Date.now() + MISS_MS);
   if (misses.size > MAX_MISSES) misses.delete(misses.keys().next().value as string);
 };
+
+const ConnectionParams = ExtensionParams.extend({ name: z.string().regex(/^[a-z][a-z0-9]{0,15}$/) });
+
+/** A credential's request: its parts, at most a few short values (ADR 0276 §6.9). */
+const CREDENTIAL_BODY_BYTES = 32 * 1024;
+
+/** A screen's calls to the extension's outside services (ADR 0276 §6.9). */
+const CallParamValue = z.union([z.string().max(500), z.number(), z.boolean()]);
+const CallInput = z
+  .object({
+    connection: z.string().regex(/^[a-z][a-z0-9]{0,15}$/),
+    call: z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/),
+    params: z.record(z.string().max(32), CallParamValue).default({}),
+    confirmed: z
+      .literal(true)
+      .optional()
+      .openapi({ description: "The person confirmed this sensitive write in the app's own dialog." }),
+  })
+  .openapi("ExtensionCallInput");
+const CallProblem = z
+  .object({
+    code: z.enum(PROBLEM_CODES),
+    status: z.number().nullable().openapi({ description: "The service's status, when it answered." }),
+    retryAt: z.string().nullable().openapi({ description: "When to try again, for `rate_limited` and `busy`." }),
+  })
+  .openapi("ExtensionCallProblem");
+const CallOutcome = z
+  .union([
+    z.object({ ok: z.literal(true), value: z.unknown() }),
+    z.object({ ok: z.literal(false), problem: CallProblem }),
+  ])
+  .openapi("ExtensionCallOutcome");
+
+const CredentialState = z
+  .object({
+    status: z.enum(["connected", "needs_reconnect", "expired"]),
+    reason: z
+      .string()
+      .nullable()
+      .openapi({ description: "Why it needs a person, coded (`refused`, `account_changed`)." }),
+    account: z.string().nullable().openapi({ description: '"Connected as": what the service said the key is.' }),
+    pendingAccount: z.string().nullable().openapi({
+      description: "Changed at its password manager, it now signs in as this: held until someone confirms it.",
+    }),
+    hint: z.string().nullable().openapi({ description: "A key's last 4, for who manages it only." }),
+    setBy: z.object({ id: z.string(), name: z.string() }).nullable(),
+    setAt: z.string(),
+    lastUsedAt: z.string().nullable(),
+    itemId: z.uuid().nullable().openapi({ description: "Its Vault item, for who manages it only." }),
+    source: z.string().nullable().openapi({ description: "The password manager it is read from, or null." }),
+    boundOnly: z.boolean(),
+  })
+  .openapi("ExtensionCredentialState");
+
+/** The keys a service checks "who is asking" with (ADR 0276 §6.6): public keys only. */
+const IdentityKey = z
+  .object({
+    issuer: z.string(),
+    workspace: z.string().openapi({ description: "The workspace's pseudonym for this package." }),
+    extension: z.string(),
+    keys: z.array(
+      z.object({
+        kty: z.literal("OKP"),
+        crv: z.literal("Ed25519"),
+        x: z.string(),
+        kid: z.string(),
+        alg: z.literal("EdDSA"),
+        use: z.literal("sig"),
+      }),
+    ),
+    jwksUrl: z.string(),
+  })
+  .openapi("ExtensionIdentityKey");
+
+/** How a key is got (ADR 0276 §3): v1 takes `paste` for the workspace only; the others are refused for now. */
+const CredentialGetSchema = z.enum(["paste", "oauth", "link", "statement"]);
+
+const ExtensionConnection = z
+  .object({
+    name: z.string(),
+    label: z.string(),
+    host: z.string().nullable(),
+    hostSet: z.enum(["package", "workspace", "token"]),
+    needs: z.object({
+      workspace: CredentialGetSchema.nullable(),
+      person: CredentialGetSchema.nullable(),
+    }),
+    parts: z.array(z.object({ name: z.string(), label: z.string(), secret: z.boolean(), help: z.string().nullable() })),
+    checks: z.boolean().openapi({ description: "A key is tried with the service before it is kept." }),
+    workspace: CredentialState.nullable(),
+    you: CredentialState.nullable(),
+    canManage: z.boolean().openapi({ description: "The caller manages credentials: adds, replaces, removes." }),
+    identityKey: IdentityKey.nullable().openapi({
+      description: "An identity host's published keys, for who manages credentials to give the service.",
+    }),
+    help: z.string().nullable(),
+    url: z.string().nullable(),
+  })
+  .openapi("ExtensionConnection");
+
+const CredentialParts = z
+  .record(z.string().max(24), z.string().max(4096))
+  .refine((parts) => Object.keys(parts).length <= 3, "At most 3 parts");
+
+const BindInput = z
+  .union([
+    z.object({ create: z.object({ parts: CredentialParts, access: VaultAccess.optional() }) }),
+    z.object({ itemId: z.uuid(), boundOnly: z.boolean() }),
+  ])
+  .openapi("ExtensionBindCredential");
 const AgentParams = OrgParams.extend({ agentId: z.uuid() });
 
 /**
  * Extensions (ADR 0275): `.agentes` packages of screens in the Ato language, their records and the tools agents get
  * from them. Installing, updating, turning off and removing is for who manages the workspace's connectors; every
- * member uses the screens of the installed ones; which agents get the tools is for who manages each agent.
+ * member uses the screens of the installed ones; which agents get the tools is for who manages each agent. Outside
+ * services are called by members from the screens (writes with post, sensitive ones confirmed); their credentials are
+ * Vault items, the team's managed by who manages credentials, each person's by that person (ADR 0276).
  */
 export function extensionRoutes(deps: AppDeps) {
   const { db, adapters } = deps;
@@ -253,7 +374,27 @@ export function extensionRoutes(deps: AppDeps) {
   });
   app.use("/organizations/:orgId/extensions/:extensionId/query", dataLimit);
   app.use("/organizations/:orgId/extensions/:extensionId/records", dataLimit);
-  const ext = { pubsub: adapters.pubsub };
+  app.use("/organizations/:orgId/extensions/:extensionId/calls", dataLimit);
+  app.use(
+    "/organizations/:orgId/extensions/:extensionId/connections/*",
+    bodyLimit({
+      maxSize: CREDENTIAL_BODY_BYTES,
+      onError: (c) => apiError(c, 413, "extension.request_too_large", "The request is too large"),
+    }),
+  );
+  const keys = { keyWrapper: adapters.keyWrapper, keyWrappers: [adapters.keyWrapper, ...adapters.legacyKeyWrappers] };
+  const ext = { pubsub: adapters.pubsub, vault: keys, issuer: deps.config.PUBLIC_URL };
+  // Outside services (ADR 0276): the Vault's keys and sources, our own address, and the limits.
+  const calls: ConnectionDeps = {
+    ...keys,
+    sources: adapters.vaultSources ?? {},
+    pubsub: adapters.pubsub,
+    secret: deps.config.AGENTES_SECRET,
+    issuer: deps.config.PUBLIC_URL,
+    rateLimiter: adapters.rateLimiter,
+    log: deps.log,
+    ...deps.extras?.extensionCalls,
+  };
   const records = { pubsub: adapters.pubsub, rateLimiter: adapters.rateLimiter };
   const getCover: CoverFetch = deps.extras?.coverFetch ?? coverFetch();
 
@@ -574,6 +715,168 @@ export function extensionRoutes(deps: AppDeps) {
         c.req.valid("json").level,
       );
       return c.json(r, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/calls",
+      tags,
+      security,
+      summary: "A screen's calls to the extension's outside services, one outcome per call, in order",
+      description:
+        "1 to 32 calls the package declares. What the service did is an outcome inside the 200 (`problem`); a write " +
+        "goes alone, needs posting, and a sensitive one needs `confirmed`.",
+      request: {
+        params: ExtensionParams,
+        body: body(z.object({ calls: z.array(CallInput).min(1).max(LIMITS.callBatch) })),
+      },
+      responses: {
+        200: json(z.object({ results: z.array(CallOutcome) })),
+        413: errorResponse("Too large"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const results = await runExtensionCalls(
+        db,
+        calls,
+        c.get("user").id,
+        orgId,
+        extensionId,
+        c.req.valid("json").calls,
+      );
+      return c.json({ results }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/extensions/{extensionId}/connections",
+      tags,
+      security,
+      summary: "The extension's outside services and their keys' state (never a value)",
+      description: "Who manages credentials also gets each key's Vault item and last 4.",
+      request: { params: ExtensionParams, query: Locale },
+      responses: { 200: json(z.object({ connections: z.array(ExtensionConnection) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const connections = await listExtensionConnections(
+        db,
+        calls,
+        c.get("user").id,
+        orgId,
+        extensionId,
+        c.req.valid("query").locale,
+      );
+      c.header("Cache-Control", "no-store");
+      return c.json({ connections }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/extensions/{extensionId}/connections/{name}/workspace",
+      tags,
+      security,
+      summary:
+        "Add the workspace's key for an outside service: a new one, or one picked from the Vault (who manages credentials)",
+      description:
+        "The key is tried with the service first: 400 `extension.key_refused` keeps nothing; another problem keeps it with `checked: false`. 409 `extension.item_bound` when the picked key is another service's.",
+      request: { params: ConnectionParams, body: body(BindInput) },
+      responses: {
+        200: json(z.object({ connection: ExtensionConnection, checked: z.boolean() })),
+        413: errorResponse("Too large"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, extensionId, name } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const r = await bindCredential(db, calls, c.get("user").id, orgId, extensionId, name, "workspace", input);
+      return c.json(r, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/extensions/{extensionId}/connections/{name}/workspace/value",
+      tags,
+      security,
+      summary: "Replace the workspace's key with a new value (who manages credentials)",
+      description:
+        "Tried first, as when it was added. 400 `vault.external_read_only` for a key a password manager keeps.",
+      request: { params: ConnectionParams, body: body(z.object({ parts: CredentialParts })) },
+      responses: {
+        200: json(z.object({ connection: ExtensionConnection, checked: z.boolean() })),
+        413: errorResponse("Too large"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, extensionId, name } = c.req.valid("param");
+      const { parts } = c.req.valid("json");
+      const r = await replaceCredential(db, calls, c.get("user").id, orgId, extensionId, name, "workspace", parts);
+      return c.json(r, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/connections/{name}/workspace/confirm",
+      tags,
+      security,
+      summary: "Use the key as the account it now signs in as (who manages credentials)",
+      description: "Send the account that was shown. 409 `extension.account_moved` when it changed again since.",
+      request: { params: ConnectionParams, body: body(z.object({ account: z.string().min(1).max(200) })) },
+      responses: { 200: json(z.object({ connection: ExtensionConnection })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId, name } = c.req.valid("param");
+      const { account } = c.req.valid("json");
+      const r = await confirmCredential(db, calls, c.get("user").id, orgId, extensionId, name, "workspace", account);
+      return c.json(r, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/extensions/{extensionId}/connections/{name}/workspace",
+      tags,
+      security,
+      summary: "Remove the workspace's key (a key made for it is deleted; a picked one stays in the Vault)",
+      request: { params: ConnectionParams },
+      responses: { ...noContent, ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId, name } = c.req.valid("param");
+      await removeCredential(db, calls, c.get("user").id, orgId, extensionId, name, "workspace");
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/identity/rotate",
+      tags,
+      security,
+      summary: 'Make a new key for "who is asking" (the previous one stays published for 7 days)',
+      request: { params: ExtensionParams },
+      responses: { 200: json(z.object({ identityKey: IdentityKey })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const identityKey = await rotateIdentityKey(db, calls, c.get("user").id, orgId, extensionId);
+      return c.json({ identityKey }, 200);
     },
   );
 

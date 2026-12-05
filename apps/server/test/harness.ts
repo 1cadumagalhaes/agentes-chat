@@ -52,6 +52,7 @@ import { createMachineSockets } from "../src/realtime/machines";
 import { createStreamSockets } from "../src/realtime/streams";
 import { createRealtime, type SocketData } from "../src/realtime/ws";
 import type { AppDeps } from "../src/routes/app/context";
+import type { AppExtras } from "../src/routes/app/extras";
 
 export const ORIGIN = "http://localhost:3000";
 
@@ -77,6 +78,8 @@ export async function createTestServer(
     mcpConnect?: McpConnect;
     /** Fake outbound HTTP (OAuth token endpoints). */
     http?: typeof fetch;
+    /** Extensions' outside services (ADR 0276): a fake resolver and socket; absent = none is ever called. */
+    extensionCalls?: AppExtras["extensionCalls"];
     /** Use fake embeddings (hybrid search). Off by default: full-text only, and no embedding usage rows. */
     embeddings?: boolean;
     /** Fake S3 server and DNS for org buckets. */
@@ -231,6 +234,11 @@ export async function createTestServer(
     adapters,
     extras: {
       http: options.http,
+      extensionCalls: options.extensionCalls ?? {
+        resolve: async () => {
+          throw new Error("tests never call outside services without a fake");
+        },
+      },
       mcpConnect: options.mcpConnect,
       resolveHost: options.resolveHost,
       coverFetch:

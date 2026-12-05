@@ -13,6 +13,7 @@ import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import { publishVaultChanged } from "../events";
 import { secretLabelOf } from "../secrets";
 import { cleanAccess } from "./access";
+import { sealForItem } from "./bindings";
 import {
   assertRoom,
   cleanScope,
@@ -103,7 +104,8 @@ export async function saveSecretRequestToVault(
 
   if (existing) {
     const item = existing;
-    const sealed = await sealItemValue(deps, item, item.secretVersion + 1, value);
+    // A key an extension's connection uses keeps its seal (ADR 0276 §3B.2).
+    const sealed = await sealForItem(db, deps, item, item.secretVersion + 1, value);
     // The agents picked on the card join the ones it already had: the agent that asked can use it now.
     const agentIds = [...new Set([...item.agentIds, ...access.agentIds])];
     const row = await db.transaction(async (tx) => {

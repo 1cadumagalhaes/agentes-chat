@@ -102,6 +102,7 @@ describe("the projects example", () => {
       videos: false,
       embeds: false,
       sensitive: ["projects.delete", "tasks.delete"],
+      connections: [],
     });
     const keys = (tag: string) => Object.keys(bundle.locales[tag] ?? {}).sort();
     expect(keys("pt-BR")).toEqual(keys("en"));

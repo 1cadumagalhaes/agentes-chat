@@ -683,3 +683,34 @@ html:not([data-pointer]) .vlt-drop__area:focus-visible {
 .vlt-save__failed > .rq__note {
   margin: 0;
 }
+
+/* "Used by" (ADR 0276 §3B): the extension and its service's address, how it goes in its tone, the bound-only switch. */
+.vlt-bound {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vlt-bound__name,
+.vlt-bound__onlyText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  font-size: 13px;
+}
+.vlt-bound__name small,
+.vlt-bound__onlyText small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.vlt-bound__status {
+  font-size: 13px;
+  color: var(--danger);
+}
+.vlt-bound__only {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}

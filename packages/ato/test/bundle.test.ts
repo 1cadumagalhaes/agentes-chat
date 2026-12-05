@@ -113,6 +113,7 @@ describe("example packages", () => {
       videos: false,
       embeds: false,
       sensitive: ["contacts.delete", "deals.delete"],
+      connections: [],
     });
   });
 
@@ -156,6 +157,7 @@ describe("example packages", () => {
       videos: false,
       embeds: false,
       sensitive: ["candidates.delete", "interviews.delete", "jobs.delete", "notes.delete"],
+      connections: [],
     });
     // People add notes and may delete one, but never edit them: a note reads as it was written.
     expect(bundle.ops["notes.insert"]).toEqual(["body", "candidate", "kind"]);
@@ -598,5 +600,125 @@ describe("updates and signatures", () => {
         { path: "extension.json", sha256: "ee" },
       ]),
     ).toBe("agentes-extension-signature-v1\nee  extension.json\nbb  views/b.json\n");
+  });
+});
+
+describe("outside services (ADR 0276)", () => {
+  const TOKEN = {
+    get: "paste",
+    parts: { token: { label: { t: "api.token" } } },
+    send: [{ header: "Authorization", scheme: "Bearer", value: "{token}" }],
+  };
+  const READS = {
+    items: { label: { t: "calls.items" }, path: "/items", result: { list: "", key: "ref", fields: { ref: "id" } } },
+  };
+  const connection = (extra: Record<string, unknown> = {}, calls: Record<string, unknown> = READS) => ({
+    ato: "2026-12",
+    connections: { api: { label: "API", host: "api.example.com", credentials: { workspace: TOKEN }, calls, ...extra } },
+  });
+  const LOCALE = { "api.token": "Token", "calls.items": "Items", "calls.run": "Run" };
+  const pkg = (conn: unknown, extra: Record<string, unknown> = {}) =>
+    files({
+      "extension.json": MANIFEST,
+      "data/schema.json": SCHEMA,
+      "views/home.json": view({ type: "Page", title: "x" }),
+      "locales/en.json": LOCALE,
+      "connections.json": conn,
+      ...extra,
+    });
+  const caps = (conn: unknown) => capabilitiesOf(ok(readPackage(pkg(conn))).bundle);
+
+  test("connections.json is read with the package, and its texts must exist in the default language", () => {
+    const { bundle } = ok(readPackage(pkg(connection())));
+    expect(Object.keys(bundle.connections)).toEqual(["api"]);
+    expect(bundle.connections.api?.calls.items?.method).toBe("GET");
+    expect(codes(readPackage(pkg(connection(), { "locales/en.json": { "api.token": "Token" } })))).toEqual([
+      "connections.json connections.api.calls.items.label.t ato.unknown_message",
+    ]);
+    // A package with none reads as reaching nothing.
+    expect(ok(readPackage(notes({ type: "Page", title: "x" }))).bundle.connections).toEqual({});
+  });
+
+  test("its issues come back with the file, and a connection can't share a table's name", () => {
+    expect(codes(readPackage(pkg({ ...connection(), extra: 1 })))).toEqual(["connections.json extra ato.unknown_key"]);
+    const named = { ato: "2026-12", connections: { notes: connection().connections.api } };
+    expect(codes(readPackage(pkg(named)))).toEqual(["connections.json connections.notes ato.duplicate"]);
+  });
+
+  test("capabilities list each service: its host, what it asks for, its reads, writes and what agents may use", () => {
+    const c = caps(
+      connection(
+        {},
+        {
+          ...READS,
+          run: { label: { t: "calls.run" }, method: "POST", path: "/run" },
+          quiet: { label: "Quiet", method: "POST", path: "/quiet", sensitive: false, agents: false },
+        },
+      ),
+    );
+    expect(c.connections).toEqual([
+      {
+        name: "api",
+        host: "api.example.com",
+        credentials: { workspace: "paste", person: null },
+        sendTags: { workspace: expect.any(String), person: null },
+        queryKey: false,
+        password: false,
+        identity: false,
+        shares: [],
+        link: null,
+        reads: ["items"],
+        writes: ["quiet", "run"],
+        sensitive: ["run"],
+        agents: ["items", "run"],
+      },
+    ]);
+  });
+
+  test("an update asks again exactly when reach widens or a key would be sent differently", () => {
+    const base = caps(connection());
+    // A new service: its host, and what agents may use there.
+    expect(capabilityChanges(null, base)).toEqual([
+      "table:notes",
+      "agents.read:notes",
+      "agents.write:notes",
+      "connection:api",
+      "connection.agents:api.items",
+    ]);
+    // A new read on a known service asks nothing; neither does dropping or narrowing anything.
+    const moreReads = caps(connection({}, { ...READS, other: { ...READS.items, agents: false } }));
+    expect(capabilityChanges(base, moreReads)).toEqual([]);
+    expect(capabilityChanges(moreReads, base)).toEqual([]);
+    // A new host.
+    expect(capabilityChanges(base, caps(connection({ host: "api2.example.com" })))).toEqual(["connection:api"]);
+    // Telling the host who is asking, then sharing more about the person.
+    const identity = caps(connection({ identity: true }));
+    expect(capabilityChanges(base, identity)).toEqual(["connection.identity:api"]);
+    expect(capabilityChanges(identity, caps(connection({ identity: { share: ["email"] } })))).toEqual([
+      "connection.identity:api",
+    ]);
+    // The key sent another way: the saved one will be removed.
+    const sentElsewhere = connection({
+      credentials: { workspace: { ...TOKEN, send: [{ header: "X-Api-Key", value: "{token}" }] } },
+    });
+    expect(capabilityChanges(base, caps(sentElsewhere))).toEqual(["connection.credentials:api"]);
+    // Only the help text changed: nothing to ask.
+    const helped = connection({ credentials: { workspace: { ...TOKEN, help: "Read only" } } });
+    expect(capabilityChanges(base, caps(helped))).toEqual([]);
+    // A write, a write that stops asking first, and a call agents may now use.
+    const write = caps(connection({}, { ...READS, run: { label: { t: "calls.run" }, method: "POST", path: "/run" } }));
+    expect(capabilityChanges(base, write)).toEqual(["connection.write:api.run", "connection.agents:api.run"]);
+    const unasked = caps(
+      connection({}, { ...READS, run: { label: { t: "calls.run" }, method: "POST", path: "/run", sensitive: false } }),
+    );
+    expect(capabilityChanges(write, unasked)).toEqual(["connection.sensitive:api.run"]);
+    const hidden = caps(connection({}, { items: { ...READS.items, agents: false } }));
+    expect(capabilityChanges(hidden, base)).toEqual(["connection.agents:api.items"]);
+  });
+
+  test("capabilities stored before outside services existed read as reaching none", () => {
+    const base = caps(connection());
+    const { connections: _, ...old } = base;
+    expect(capabilityChanges(old as typeof base, base)).toEqual(["connection:api", "connection.agents:api.items"]);
   });
 });

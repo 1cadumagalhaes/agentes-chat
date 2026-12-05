@@ -97,6 +97,22 @@ describe("run policy table", () => {
     expect(toolKind(builtIn("vault_list", "vault:read")).kind).toBe("read");
     expect(toolKind(builtIn("vault_save", "vault:write"))).toEqual({ kind: "internal", area: "vault" });
     expect(toolKind(builtIn("vault_delete", "vault:write"))).toEqual({ kind: "internal", area: "vault" });
+    // An extension (ADR 0275, 0276): its records' writes are the workspace's own change; a write it calls on an
+    // outside service acts outside, under the same grant; a call that reads is a read.
+    const ext = (name: string, scope: string, tool: string, sensitive = false) => ({
+      ...app(name, scope, sensitive),
+      connector: { key: "extension", via: "native" as const, tool },
+    });
+    expect(toolKind(ext("crm_deals_create", "extension:write", "create"))).toEqual({
+      kind: "internal",
+      area: "extensions",
+    });
+    expect(toolKind(ext("crm_svc_note", "extension:write", "call_write"))).toEqual({ kind: "external" });
+    expect(toolKind(ext("crm_svc_rerun", "extension:write", "call_write", true))).toEqual({ kind: "external" });
+    expect(toolKind(ext("crm_svc_items", "extension:read", "call_read")).kind).toBe("read");
+    expect(decide(routine("act"), ext("crm_svc_note", "extension:write", "call_write"))).toBe("approve");
+    expect(decide(routine("act"), ext("crm_deals_create", "extension:write", "create"))).toBe("allow");
+    expect(decide(routine("act"), ext("crm_svc_items", "extension:read", "call_read"))).toBe("allow");
   });
 
   test("routine stored as read (ADR 0109): the same as act, the web and the browser included", () => {

@@ -55,6 +55,8 @@ function vaultItem(patch: Partial<VaultItem> & Pick<VaultItem, "id" | "kind" | "
     connectionId: null,
     sourceName: null,
     accessFromConnection: false,
+    boundOnly: false,
+    boundTo: null,
     access: access(),
     missing: false,
     createdByUserId: "u-walter",
@@ -721,6 +723,39 @@ describe("Import .env and moving an item (ADR 0144 §11)", () => {
     expect(sure.textContent).toContain(t("vault.move.toTeamText"));
     await click(within(sure).getByRole("button", { name: t("common.cancel") }));
     expect(state.calls.filter((c) => c.method === "vault.move")).toHaveLength(1);
+  });
+
+  test("a key an extension uses: Used by, its trouble in words, and letting agents have it asks first (ADR 0276)", async () => {
+    const bound = vaultItem({
+      id: "vi-bound",
+      kind: "key",
+      title: "Token · Support",
+      boundOnly: true,
+      boundTo: {
+        extensionId: "ext-1",
+        extension: "Support",
+        connection: "svc",
+        host: "api.example.com",
+        status: "needs_reconnect",
+      },
+    });
+    const { state, t } = await openVault(seedState(), overviewOf({ items: [bound] }));
+    await click(rows()[0] as HTMLElement);
+    await settle(3);
+    const dialog = screen().getByRole("dialog", { name: "Token · Support" });
+    expect(dialog.textContent).toContain(t("vault.bound.title"));
+    expect(dialog.textContent).toContain("api.example.com");
+    expect(dialog.textContent).toContain(t("vault.bound.status.needs_reconnect"));
+    expect(dialog.textContent).toContain(t("vault.bound.onlyOn"));
+    await click(within(dialog).getByRole("switch", { name: t("vault.bound.only") }));
+    const sure = screen().getByRole("dialog", { name: t("vault.bound.offTitle") });
+    expect(state.calls.some((c) => c.method === "vault.update")).toBe(false);
+    await click(within(sure).getByRole("button", { name: t("vault.bound.offConfirm") }));
+    await settle(3);
+    expect(state.calls.find((c) => c.method === "vault.update")?.args.slice(1)).toEqual([
+      "vi-bound",
+      { boundOnly: false },
+    ]);
   });
 
   test("no move for a password manager's item", async () => {

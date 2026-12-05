@@ -45,9 +45,18 @@ function keepBundle(key: string, bundle: Bundle): Bundle {
   return bundle;
 }
 
+/**
+ * A stored package as read now: one stored before outside services existed has no `connections` and reads as having
+ * none (ADR 0276), so every reader can walk them.
+ */
+function storedBundle(raw: unknown): Bundle {
+  const bundle = raw as Bundle;
+  return bundle.connections ? bundle : { ...bundle, connections: {} };
+}
+
 export function bundleOf(row: Pick<ExtensionRow, "id" | "updatedAt" | "bundle">): Bundle {
   const key = bundleKey(row);
-  return cachedBundle(key) ?? keepBundle(key, row.bundle as unknown as Bundle);
+  return cachedBundle(key) ?? keepBundle(key, storedBundle(row.bundle));
 }
 
 /** An install's package when only its id and version time were read (the tool listing's light read). */
@@ -56,7 +65,7 @@ export async function loadBundle(db: Executor, row: Pick<ExtensionRow, "id" | "u
   const hit = cachedBundle(key);
   if (hit) return hit;
   const [found] = await db.select({ bundle: extensions.bundle }).from(extensions).where(eq(extensions.id, row.id));
-  return found ? keepBundle(key, found.bundle as unknown as Bundle) : null;
+  return found ? keepBundle(key, storedBundle(found.bundle)) : null;
 }
 
 /** The workspace's installs without their packages, oldest first: what a run's tool listing reads first. */
@@ -68,8 +77,11 @@ export async function lightExtensions(db: Executor, orgId: string) {
     .orderBy(asc(extensions.createdAt), asc(extensions.id));
 }
 
-export const capabilitiesOfRow = (row: Pick<ExtensionRow, "capabilities">) =>
-  row.capabilities as unknown as Capabilities;
+/** What an install may do as agreed; capabilities stored before outside services existed read as reaching none. */
+export const capabilitiesOfRow = (row: Pick<ExtensionRow, "capabilities">): Capabilities => {
+  const caps = row.capabilities as unknown as Capabilities;
+  return caps.connections ? caps : { ...caps, connections: [] };
+};
 
 /** An install that is on, as `activeExtensionRows` reads it: never its package. */
 export type ActiveExtensionRow = Pick<ExtensionRow, "id" | "key" | "name" | "capabilities">;

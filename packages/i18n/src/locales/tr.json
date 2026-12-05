@@ -5149,8 +5149,24 @@
       "read": "{{who}} okudu",
       "create": "{{who}} kaydetti",
       "edit": "{{who}} değiştirdi",
+      "call": "{{who}}, {{extension}} üzerinden",
       "for": "{{name}} için",
       "routine": "Rutin: {{name}}"
+    },
+    "bound": {
+      "title": "Kullanan",
+      "gone": "kaldırılmış bir eklenti",
+      "status": {
+        "needs_reconnect": "Hizmet bu anahtarı reddetti",
+        "expired": "Bu anahtarın süresi doldu"
+      },
+      "only": "Yalnızca bu eklenti",
+      "onlyOn": "Ajanların komutları ve tarayıcı onu asla almaz.",
+      "onlyOff": "Erişimi olan ajanlar onu komutlarda da kullanabilir ve tarayıcıya yazabilir.",
+      "offTitle": "Ajanlar bu anahtarı başka yerlerde de kullanabilsin mi?",
+      "offText": "Şimdiye kadar yalnızca {{extension}} kullanıyordu. Erişimi olan ajanlar onu komutlarda da kullanabilecek ve tarayıcıya yazabilecek.",
+      "offConfirm": "İzin ver",
+      "saved": "Kaydedildi"
     },
     "access": {
       "title": "Kimin erişimi var",
@@ -17205,6 +17221,7 @@
       "contactEmpty": "En az bir alanı doldurun.",
       "teamNeedsPermission": "Ekip öğelerini yalnızca kimlik bilgilerini yönetenler kaydedebilir.",
       "externalReadOnly": "Bu bir şifre yöneticisinden geliyor. Orada değiştirin.",
+      "itemBound": "Bu anahtarı bir eklenti kullanıyor. Önce oradan kaldırın, sonra taşıyın.",
       "changedMeanwhile": "Bu arada biri değiştirdi. Tekrar açın.",
       "noValue": "Kaydedilecek bir şey yok.",
       "missing": "Şifre yöneticisinden kaybolmuş.",
@@ -18617,7 +18634,37 @@
       "tableFull": "Bu tablo dolu: en fazla {{max}} kayıt alır.",
       "requestTooLarge": "Tek seferde göndermek için fazla büyük.",
       "invalidRecord": "Bazı alanların düzeltilmesi gerekiyor.",
-      "badData": "Uzantı, sahip olmadığı bir şey istedi. Hazırlayandan düzeltmesini iste."
+      "badData": "Uzantı, sahip olmadığı bir şey istedi. Hazırlayandan düzeltmesini iste.",
+      "keyRefused": "Hizmet bu anahtarı kabul etmedi. Kontrol edip yeniden yapıştırın.",
+      "badKey": "Anahtarın tamamını, etrafında başka bir şey olmadan yapıştırın.",
+      "checkFailed": "Anahtarı denemek için hizmete ulaşamadık. Birazdan yeniden deneyin.",
+      "accountMoved": "Anahtar bu arada yine değişti. Şimdi hangi hesapla giriş yaptığına bakıp yeniden onaylayın.",
+      "hostIsUs": "Bu eklenti bu uygulamanın kendisiyle konuşmak istiyor. Buna izin verilmiyor.",
+      "itemBound": "Bu anahtarı zaten başka bir eklenti kullanıyor. Başka birini seçin ya da yeni bir anahtar ekleyin.",
+      "noKey": "Burada artık bir anahtar yok.",
+      "badCall": "Bu ekran, uzantısının izin vermediği bir şey istedi."
+    },
+    "problem": {
+      "key_missing": "{{service}} henüz bağlı değil. Kimlik bilgilerini yöneten biri, anahtarını uzantının ayarlarına ekler.",
+      "key_refused": "{{service}} çalışma alanının anahtarını reddetti. Kimlik bilgilerini yöneten biri yeniden bağlayabilir.",
+      "key_not_shared": "{{service}} için çalışma alanı anahtarı sizinle paylaşılmadı. Kimlik bilgilerini yöneten birine sorun.",
+      "account_missing": "Bunu görmek için {{service}} hesabınızı bağlayın.",
+      "account_refused": "{{service}} hesabınızı reddetti. Yeniden bağlayın.",
+      "person_only": "Bu, herkesin kendi {{service}} hesabını kullanır, bu yüzden yalnızca isteyen kişi için çalışır.",
+      "link_pending": "{{service}}, yöneticilerinden birinin bu çalışma alanını onaylamasını bekliyor. {{service}} ayarlarına bakmalarını isteyin.",
+      "forbidden": "{{service}}, bu hesabın buna izin vermediğini söylüyor.",
+      "rate_limited": "{{service}} beklemenizi istedi. {{time}} saatinde yeniden deneyin.",
+      "rate_limitedSoon": "{{service}} beklemenizi istedi. Birazdan yeniden deneyin.",
+      "busy": "Şu anda bu uzantıdan çok fazla istek var. Bir dakika sonra yeniden deneyin.",
+      "unavailable": "{{service}} yanıt vermiyor. Birazdan yeniden deneyin.",
+      "bad_answer": "{{service}}, bu uzantının anlamadığı bir yanıt verdi.",
+      "moved": "{{service}}, bunun taşındığını söylüyor.",
+      "not_found": "{{service}} bunu bulamadı.",
+      "rejected": "{{service}} isteği kabul etmedi."
+    },
+    "callConfirm": {
+      "title": "{{service}} üzerinde {{call}}?",
+      "text": "{{service}} bunu şimdi yapması için çağrılacak."
     }
   },
   "integrations": {

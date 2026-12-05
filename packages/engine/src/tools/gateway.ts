@@ -64,7 +64,6 @@ import { describeWhen } from "../schedule";
 import { REQUEST_SECRET_TOOL } from "../secrets";
 import { surfaceGate } from "../surfaces/turn";
 import {
-  callTargets,
   checkTeamAction,
   commandAction,
   forgetPendingCommand,
@@ -72,6 +71,7 @@ import {
   recordTeamAction,
   summarizeCall,
   type TeamCheck,
+  toolTargets,
 } from "../team-actions";
 import { carriesCredential, promptAnswer, promptRefused, toolCommand, toolDetail } from "../tool-detail";
 import { untrustedBlock } from "../untrusted";
@@ -1304,7 +1304,7 @@ export function createToolGateway(deps: {
           source: "approval",
           tool: tool.name,
           summary: summarizeCall(tool, approval.params),
-          targets: callTargets(approval.params, output.data),
+          targets: toolTargets(tool, approval.params, output.data),
         });
       }
     }
@@ -1779,7 +1779,7 @@ export function createToolGateway(deps: {
 
       // Team actions (ADR 0064): before acting outside, has the team already done this to the same target?
       const prompt = !isPrompt ? null : refusedHere ? { poll: null, action: null } : promptQuestion(call.input);
-      const targets = outside ? callTargets(call.input) : (prompt?.action?.targets ?? []);
+      const targets = outside ? toolTargets(tool, call.input) : (prompt?.action?.targets ?? []);
       let teamReason: string | null = null;
       // Neither asked nor kept for a call of a confidential thread (ADR 0190): the check and the record hold the
       // call's targets and words for good, outside the thread, and the record is searched by every agent.
@@ -1958,7 +1958,7 @@ export function createToolGateway(deps: {
           source: "tool",
           tool: tool.name,
           summary: summarizeCall(tool, call.input),
-          targets: callTargets(call.input, output.data),
+          targets: toolTargets(tool, call.input, output.data),
         });
       }
       if (prompt) {

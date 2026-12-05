@@ -73,9 +73,23 @@ export interface VaultItem {
   updatedAt: string;
   /** What the viewer may do with it. */
   can: { edit: boolean; delete: boolean };
+  /** Kept for an extension's calls only (ADR 0276): never given to a command, typed in the browser or listed to agents. */
+  boundOnly: boolean;
+  /** "Used by": the extension's outside service it is the key of, and how that goes. */
+  boundTo: VaultBoundTo | null;
 }
 
-export type VaultUseAction = "fill" | "key" | "read" | "create" | "edit";
+/** The extension an item is the key of (ADR 0276). */
+export interface VaultBoundTo {
+  extensionId: string;
+  /** The extension's name. */
+  extension: string;
+  connection: string;
+  host: string;
+  status: "connected" | "needs_reconnect" | "expired";
+}
+
+export type VaultUseAction = "fill" | "key" | "read" | "create" | "edit" | "call";
 
 export interface VaultUse {
   id: string;
@@ -89,6 +103,9 @@ export interface VaultUse {
   routineName: string | null;
   /** Where a login was typed (`https://host`). */
   origin: string | null;
+  /** `call`: the extension whose call used it, and what used it (`<service>.<call>`). */
+  extension?: string | null;
+  detail?: string | null;
   at: string;
 }
 
@@ -182,6 +199,8 @@ export interface VaultItemPatch {
   access?: VaultAccess;
   /** External items: go back to the connection's access. */
   accessFromConnection?: boolean;
+  /** An item an extension uses: false lets agents' commands have it too, true keeps it for the extension only. */
+  boundOnly?: boolean;
 }
 
 /** A passwords file to import, or with `dryRun` to count. `access`: the new logins' (absent: the scope's default). */

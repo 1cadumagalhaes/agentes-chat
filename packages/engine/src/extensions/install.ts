@@ -13,6 +13,9 @@ import { recordAudit } from "../audit";
 import { caches } from "../cache";
 import { ConflictError, isUniqueViolation, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { can, requirePermission } from "../organizations";
+import type { VaultDeps } from "../vault/service";
+import { hostIsUs } from "./connections";
+import { cleanBindingsAfterUpdate, cleanBindingsBeforeRemoval } from "./credentials";
 import { workspaceCurrency } from "./currency";
 import { publishExtensionChanged } from "./events";
 import {
@@ -49,6 +52,50 @@ export interface ExtensionDeps {
   pubsub?: PubSub;
   /** Downloads a package by address; tests pass their own. */
   fetchPackage?: PackageFetcher;
+  /**
+   * Seals and opens Vault values: an update or a removal unbinds the keys a person picked for its connections, sealed
+   * again plain (ADR 0276 §3B.7). Needed only when an install has credentials.
+   */
+  vault?: Pick<VaultDeps, "keyWrapper" | "keyWrappers">;
+  /** PUBLIC_URL's origin: a package may not name our own host as an outside service (ADR 0276 §6.8). */
+  issuer?: string;
+}
+
+/** A host of the package's outside services that is this server's own, or under it (ADR 0276 §6.8). */
+export function ownHostIn(bundle: Bundle, issuer: string | undefined): string | null {
+  if (!issuer) return null;
+  for (const spec of Object.values(bundle.connections ?? {})) {
+    const hosts = [
+      typeof spec.host === "string" ? spec.host : spec.host.under,
+      ...[spec.credentials.workspace, spec.credentials.person].flatMap((c) =>
+        c?.oauth ? [c.oauth.authorize, c.oauth.token, c.oauth.revoke] : [],
+      ),
+      spec.link?.personPage ?? null,
+    ];
+    for (const raw of hosts) {
+      if (!raw) continue;
+      let host = raw;
+      try {
+        if (raw.includes("://")) host = new URL(raw).hostname;
+      } catch {
+        continue;
+      }
+      if (hostIsUs(host, issuer)) return host;
+    }
+  }
+  return null;
+}
+
+/** Refuses a package that names our own server as an outside service. */
+function assertNotUs(bundle: Bundle, issuer: string | undefined) {
+  const host = ownHostIn(bundle, issuer);
+  if (host) throw new ValidationError("An extension can't call this server itself", "extension.host_is_us", { host });
+}
+
+/** The keys a cleanup needs; asked for only when an install has a credential to unbind. */
+function vaultKeys(deps: ExtensionDeps): Pick<VaultDeps, "keyWrapper" | "keyWrappers"> {
+  if (!deps.vault) throw new Error("extension cleanup needs the Vault's keys");
+  return deps.vault;
 }
 
 /** A package to read: a file the person picked (base64) or a public https address. */
@@ -188,9 +235,14 @@ function pagesOf(bundle: Bundle, locale: string | null | undefined): ExtensionPa
 /** Read where any table lets agents read; Read and write where any lets them write or delete. */
 export function agentLevelsOf(capabilities: Capabilities): ("read" | "write")[] {
   const tables = capabilities.tables;
+  // An outside service's calls offered to agents count too (ADR 0276 §6.7): a read at Read, a write at Read and write.
+  const calls = capabilities.connections ?? [];
+  const agentCall = (names: string[], c: (typeof calls)[number]) => names.some((n) => c.agents.includes(n));
   return [
-    ...(tables.some((t) => t.agents.read) ? (["read"] as const) : []),
-    ...(tables.some((t) => t.agents.write || t.agents.delete) ? (["write"] as const) : []),
+    ...(tables.some((t) => t.agents.read) || calls.some((c) => agentCall(c.reads, c)) ? (["read"] as const) : []),
+    ...(tables.some((t) => t.agents.write || t.agents.delete) || calls.some((c) => agentCall(c.writes, c))
+      ? (["write"] as const)
+      : []),
   ];
 }
 
@@ -235,6 +287,7 @@ export async function previewExtension(
   await requirePermission(db, actorId, orgId, "manage_connectors");
   const { checked } = await readSource(deps, input.source);
   const { bundle } = checked;
+  assertNotUs(bundle, deps.issuer);
   const m = bundle.manifest;
   const text = textsOf(bundle, input.locale);
   const [current] = await db
@@ -280,6 +333,7 @@ export async function installExtension(
     throw new ConflictError("The package changed since it was shown: look at it again", "extension.package_changed");
   }
   const { bundle } = checked;
+  assertNotUs(bundle, deps.issuer);
   const m = bundle.manifest;
   const capabilities = capabilitiesOf(bundle);
   const name = textsOf(bundle, m.defaultLocale)(m.name, 60) || m.id;
@@ -319,6 +373,8 @@ export async function installExtension(
           .set({ ...values, signingKey: checked.signingKey ?? current.signingKey })
           .where(eq(extensions.id, current.id))
           .returning();
+        // A credential is never sent another way, or to another host, than the one it was saved for (§3B.7).
+        await cleanBindingsAfterUpdate(tx, () => vaultKeys(deps), { row: updated as ExtensionRow, bundle }, actorId);
         await recordAudit(tx, {
           orgId,
           actor: person(actorId),
@@ -469,6 +525,8 @@ export async function uninstallExtension(
   await requirePermission(db, actorId, orgId, "manage_connectors");
   const row = await extensionRow(db, orgId, extensionId);
   const agentIds = await db.transaction(async (tx) => {
+    // Keys made for its services go with it; keys picked from the Vault stay there, sealed plain (ADR 0276 §6.8).
+    await cleanBindingsBeforeRemoval(tx, () => vaultKeys(deps), { row, bundle: bundleOf(row) }, actorId);
     const [{ n }] = (await tx
       .select({ n: count() })
       .from(extensionRecords)

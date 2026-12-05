@@ -5728,8 +5728,28 @@ export const en = {
       read: "{{who}} read it",
       create: "{{who}} saved it",
       edit: "{{who}} changed it",
+      /** An extension's call to its outside service used the key (ADR 0276). */
+      call: "{{who}}, through {{extension}}",
       for: "for {{name}}",
       routine: "Routine {{name}}",
+    },
+    /** "Used by" on a Vault item: the extension whose outside service the key is for (ADR 0276 §3B). */
+    bound: {
+      title: "Used by",
+      /** In a use line, for an extension removed since. */
+      gone: "a removed extension",
+      status: {
+        needs_reconnect: "The service refused this key",
+        expired: "This key expired",
+      },
+      only: "Only this extension",
+      onlyOn: "Agents' commands and the browser never get it.",
+      onlyOff: "Agents with access can also use it in commands and type it in the browser.",
+      offTitle: "Let agents use this key elsewhere?",
+      offText:
+        "Until now only {{extension}} used it. Agents with access could also use it in commands and type it in the browser.",
+      offConfirm: "Let them use it",
+      saved: "Saved",
     },
     access: {
       title: "Who has access",
@@ -18014,6 +18034,7 @@ export const en = {
       contactEmpty: "Fill in at least one field.",
       teamNeedsPermission: "Only people who manage credentials can save team items.",
       externalReadOnly: "This comes from a password manager. Change it there.",
+      itemBound: "An extension uses this key. Remove it there first, then move it.",
       changedMeanwhile: "Someone changed it in the meantime. Open it again.",
       noValue: "There's nothing to save.",
       missing: "It's gone from its password manager.",
@@ -19594,6 +19615,45 @@ export const en = {
       requestTooLarge: "This is too much to send at once.",
       invalidRecord: "Some fields need fixing.",
       badData: "The extension asked for something it doesn't have. Ask whoever made it for a fix.",
+      /** The outside service said no to the key pasted (ADR 0276). */
+      keyRefused: "The service didn't accept this key. Check it and paste it again.",
+      badKey: "Paste the key whole, with nothing else around it.",
+      checkFailed: "We couldn't reach the service to try the key. Try again in a moment.",
+      accountMoved: "The key changed again meanwhile. See who it signs in as now and confirm again.",
+      hostIsUs: "This extension asks to talk to this app itself, which isn't allowed.",
+      itemBound: "Another extension already uses this key. Pick another one or add a new key.",
+      noKey: "There's no key here anymore.",
+      /** A screen gave a call values it can't take: nothing went out (ADR 0276 §4.4). */
+      badCall: "This screen asked for something its extension doesn't allow.",
+    },
+    /**
+     * Why a call of an extension's outside service gave nothing (ADR 0276 §4.3), by its problem: the notice above a
+     * screen and the toasts. `rate_limitedSoon` is `rate_limited` when the service gave no time.
+     */
+    problem: {
+      key_missing:
+        "{{service}} isn't connected yet. Someone who manages credentials adds its key in the extension's settings.",
+      key_refused: "{{service}} refused the workspace's key. Someone who manages credentials can reconnect it.",
+      key_not_shared: "The workspace's key for {{service}} isn't shared with you. Ask someone who manages credentials.",
+      account_missing: "Connect your {{service}} account to see this.",
+      account_refused: "{{service}} refused your account. Reconnect it.",
+      person_only: "This uses each person's own {{service}} account, so it works only for the person asking.",
+      link_pending:
+        "{{service}} is waiting for one of its admins to confirm this workspace. Ask them to look in {{service}}'s settings.",
+      forbidden: "{{service}} says this account doesn't allow this.",
+      rate_limited: "{{service}} asked to wait. Try again at {{time}}.",
+      rate_limitedSoon: "{{service}} asked to wait. Try again in a moment.",
+      busy: "Too many requests from this extension right now. Try again in a minute.",
+      unavailable: "{{service}} isn't answering. Try again in a moment.",
+      bad_answer: "{{service}} answered something this extension doesn't understand.",
+      moved: "{{service}} says this moved.",
+      not_found: "{{service}} didn't find it.",
+      rejected: "{{service}} didn't accept the request.",
+    },
+    /** Before a screen changes something on an outside service (ADR 0276 §4.4); the button is the call's label. */
+    callConfirm: {
+      title: "{{call}} on {{service}}?",
+      text: "{{service}} will be asked to do this now.",
     },
   },
   integrations: {

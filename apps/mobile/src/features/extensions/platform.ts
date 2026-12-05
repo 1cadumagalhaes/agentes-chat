@@ -10,6 +10,7 @@ import {
   hostOf,
   isContactLink,
   isWebAddress,
+  problemText,
 } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
@@ -125,6 +126,7 @@ export function useExtensionPlatform(
     back: go.back,
     fieldError: (problem) => fieldProblemText(t, problem),
     systemLabel: (field) => t(`extensions.screen.system.${field}`),
+    problemText: (problem) => problemText(t, i18n.language, problem),
   };
 }
 

@@ -5359,8 +5359,24 @@
       "read": "{{who}} l'ha letto",
       "create": "{{who}} l'ha salvato",
       "edit": "{{who}} l'ha modificato",
+      "call": "{{who}}, tramite {{extension}}",
       "for": "per {{name}}",
       "routine": "Routine {{name}}"
+    },
+    "bound": {
+      "title": "Usata da",
+      "gone": "un'estensione rimossa",
+      "status": {
+        "needs_reconnect": "Il servizio ha rifiutato questa chiave",
+        "expired": "Questa chiave è scaduta"
+      },
+      "only": "Solo questa estensione",
+      "onlyOn": "I comandi degli agenti e il browser non la ricevono mai.",
+      "onlyOff": "Gli agenti con accesso possono anche usarla nei comandi e digitarla nel browser.",
+      "offTitle": "Lasciare che gli agenti usino questa chiave altrove?",
+      "offText": "Finora solo {{extension}} la usava. Gli agenti con accesso potrebbero anche usarla nei comandi e digitarla nel browser.",
+      "offConfirm": "Consenti",
+      "saved": "Salvato"
     },
     "access": {
       "title": "Chi ha accesso",
@@ -17884,6 +17900,7 @@
       "contactEmpty": "Compila almeno un campo.",
       "teamNeedsPermission": "Solo chi gestisce le credenziali può salvare elementi del team.",
       "externalReadOnly": "Questo viene da un gestore di password. Modificalo lì.",
+      "itemBound": "Un'estensione usa questa chiave. Toglila prima da lì, poi spostala.",
       "changedMeanwhile": "Qualcuno l'ha modificato nel frattempo. Riaprilo.",
       "noValue": "Non c'è niente da salvare.",
       "missing": "È sparito dal suo gestore di password.",
@@ -19315,7 +19332,37 @@
       "tableFull": "Questa tabella è piena: contiene al massimo {{max}} elementi.",
       "requestTooLarge": "Sono troppi dati da inviare in una volta.",
       "invalidRecord": "Alcuni campi vanno corretti.",
-      "badData": "L'estensione ha chiesto qualcosa che non ha. Chiedi a chi l'ha creata di correggerla."
+      "badData": "L'estensione ha chiesto qualcosa che non ha. Chiedi a chi l'ha creata di correggerla.",
+      "keyRefused": "Il servizio non ha accettato questa chiave. Controllala e incollala di nuovo.",
+      "badKey": "Incolla la chiave intera, senza nient'altro intorno.",
+      "checkFailed": "Non siamo riusciti a raggiungere il servizio per provare la chiave. Riprova tra un attimo.",
+      "accountMoved": "Nel frattempo la chiave è cambiata di nuovo. Guarda con quale account accede ora e conferma di nuovo.",
+      "hostIsUs": "Questa estensione chiede di parlare con questa stessa app, e non è consentito.",
+      "itemBound": "Un'altra estensione usa già questa chiave. Scegline un'altra o aggiungi una chiave nuova.",
+      "noKey": "Qui non c'è più nessuna chiave.",
+      "badCall": "Questa schermata ha chiesto qualcosa che la sua estensione non permette."
+    },
+    "problem": {
+      "key_missing": "{{service}} non è ancora collegato. Chi gestisce le credenziali aggiunge la chiave nelle impostazioni dell'estensione.",
+      "key_refused": "{{service}} ha rifiutato la chiave dello spazio di lavoro. Chi gestisce le credenziali può ricollegarlo.",
+      "key_not_shared": "La chiave dello spazio di lavoro per {{service}} non è condivisa con te. Chiedi a chi gestisce le credenziali.",
+      "account_missing": "Collega il tuo account {{service}} per vedere questo.",
+      "account_refused": "{{service}} ha rifiutato il tuo account. Ricollegalo.",
+      "person_only": "Questo usa l'account {{service}} di ogni persona, quindi funziona solo per chi lo chiede.",
+      "link_pending": "{{service}} aspetta che uno dei suoi amministratori confermi questo spazio di lavoro. Chiedi loro di guardare nelle impostazioni di {{service}}.",
+      "forbidden": "{{service}} dice che questo account non lo permette.",
+      "rate_limited": "{{service}} ha chiesto di aspettare. Riprova alle {{time}}.",
+      "rate_limitedSoon": "{{service}} ha chiesto di aspettare. Riprova tra un attimo.",
+      "busy": "Troppe richieste da questa estensione in questo momento. Riprova tra un minuto.",
+      "unavailable": "{{service}} non risponde. Riprova tra un attimo.",
+      "bad_answer": "{{service}} ha risposto qualcosa che questa estensione non capisce.",
+      "moved": "{{service}} dice che questo è stato spostato.",
+      "not_found": "{{service}} non l'ha trovato.",
+      "rejected": "{{service}} non ha accettato la richiesta."
+    },
+    "callConfirm": {
+      "title": "{{call}} su {{service}}?",
+      "text": "A {{service}} verrà chiesto di farlo adesso."
     }
   },
   "integrations": {

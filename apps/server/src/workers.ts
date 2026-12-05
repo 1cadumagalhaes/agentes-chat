@@ -3,6 +3,7 @@ import { type Database, ensureMessagePartitions } from "@agenteschat/db";
 import {
   type ArtifactDeps,
   type BrowserLive,
+  bundleOf,
   type ConnectorDeps,
   type ContextDeps,
   claimStuckPhoneSetups,
@@ -29,6 +30,7 @@ import {
   expireFolderRequests,
   expireQuestions,
   expireSecretRequests,
+  extensionRow,
   type FeedbackFileDeps,
   fireDueRoutines,
   type GitHubPollDeps,
@@ -74,6 +76,7 @@ import {
   releaseJobs,
   sweepEndedInboxes,
   sweepExpiredVoice,
+  sweepExtensionCredentials,
   sweepFeedbackFiles,
   sweepLiveActivityChannels,
   sweepSupportRequests,
@@ -292,6 +295,8 @@ export const WORKER_INTERVALS_MS = {
   skillUpdates: 3600_000,
   /** Vault connections last read over 10 minutes ago, queued once per 10-minute window (ADR 0144). */
   vaultSyncs: 5 * 60_000,
+  /** Extensions' credentials about to expire or expired, each told once (ADR 0276 §3B.8). */
+  extensionCredentials: 3600_000,
   /**
    * What the right hand does by itself: the day's and the week's cards of whoever's slot just passed (ADR 0137 §9; one
    * per person and day or week: its dedupe key), then each of its lanes' sweeps.
@@ -436,6 +441,19 @@ export function startWorkers(deps: WorkerDeps) {
   every("vaultSyncs", WORKER_INTERVALS_MS.vaultSyncs, async () => {
     if ((await enqueueVaultSyncs(db)) > 0) void ticks.get("outbox")?.();
   });
+  every(
+    "extensionCredentials",
+    WORKER_INTERVALS_MS.extensionCredentials,
+    async () => {
+      if (!(await sweepsHere(db, deps.role))) return;
+      const told = await sweepExtensionCredentials(db, { pubsub: deps.pubsub }, async (orgId, id) => {
+        const row = await extensionRow(db, orgId, id).catch(() => null);
+        return row ? { row, bundle: bundleOf(row) } : null;
+      });
+      if (told > 0) log.info("told about extension credentials", { told });
+    },
+    bootDelay,
+  );
   every(
     "surfaceNudges",
     WORKER_INTERVALS_MS.surfaceNudges,

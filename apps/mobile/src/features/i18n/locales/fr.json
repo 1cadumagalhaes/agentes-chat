@@ -2940,6 +2940,7 @@
       "read": "{{name}} l'a lu",
       "create": "{{name}} l'a enregistré",
       "edit": "{{name}} l'a modifié",
+      "call": "{{name}}, via {{extension}}",
       "for": "pour {{name}}",
       "routine": "routine {{name}}"
     },

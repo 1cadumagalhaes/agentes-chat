@@ -18,6 +18,32 @@ import { CONTACT_FIELDS, type VaultContactFields, type VaultDeps } from "./servi
 export const itemAad = (orgId: string, itemId: string, ownerUserId: string | null, version: number) =>
   `vault-item|${orgId}|${itemId}|${ownerUserId ?? "team"}|${version}`;
 
+/** Where a bound item may go (ADR 0276 §3B.2): the extension install, its connection, the host and how it is sent. */
+export interface ItemBinding {
+  extensionId: string;
+  connection: string;
+  host: string;
+  sendTag: string;
+}
+
+/**
+ * The seal of a bound-only item (ADR 0276 §3B.2): `itemAad` plus its binding, so a row copied to another workspace,
+ * owner, install or connection, or a binding pointed at another host by a database write alone, doesn't open.
+ */
+export const boundItemAad = (
+  item: { orgId: string; id: string; ownerUserId: string | null },
+  version: number,
+  b: ItemBinding,
+) =>
+  `${itemAad(item.orgId, item.id, item.ownerUserId, version)}|bound|${b.extensionId}|${b.connection}|${b.host}|${b.sendTag}`;
+
+/** The additional data an item's value is sealed with: its binding's when it is bound-only, else its own. */
+const sealAad = (
+  item: { orgId: string; id: string; ownerUserId: string | null },
+  version: number,
+  binding: ItemBinding | null | undefined,
+) => (binding ? boundItemAad(item, version, binding) : itemAad(item.orgId, item.id, item.ownerUserId, version));
+
 export const connectionAad = (orgId: string, connectionId: string, ownerUserId: string | null) =>
   `vault-connection|${orgId}|${connectionId}|${ownerUserId ?? "team"}`;
 
@@ -29,14 +55,18 @@ export interface SealedItemColumns {
   secretVersion: number;
 }
 
-/** Seals an item's value as `version` (a new value always takes the next one). */
+/**
+ * Seals an item's value as `version` (a new value always takes the next one). `binding`: a bound-only item's, whose
+ * seal names it (ADR 0276 §3B.2).
+ */
 export async function sealItemValue(
   deps: Pick<VaultDeps, "keyWrapper">,
   item: { orgId: string; id: string; ownerUserId: string | null },
   version: number,
   plaintext: string,
+  binding?: ItemBinding | null,
 ): Promise<SealedItemColumns> {
-  const sealed = await sealSecret(deps.keyWrapper, plaintext, itemAad(item.orgId, item.id, item.ownerUserId, version));
+  const sealed = await sealSecret(deps.keyWrapper, plaintext, sealAad(item, version, binding));
   return {
     secretCiphertext: sealed.ciphertext,
     wrappedDataKey: sealed.wrappedDataKey,
@@ -45,19 +75,23 @@ export async function sealItemValue(
   };
 }
 
-/** A built-in item's value, or null when it has none. Throws when the seal doesn't match its row. */
+/**
+ * A built-in item's value, or null when it has none. Throws when the seal doesn't match its row (or, for a bound-only
+ * item, its `binding`).
+ */
 export async function openItemValue(
   deps: Pick<VaultDeps, "keyWrappers">,
   item: Pick<
     ItemRow,
     "orgId" | "id" | "ownerUserId" | "secretVersion" | "secretCiphertext" | "wrappedDataKey" | "kekId"
   >,
+  binding?: ItemBinding | null,
 ): Promise<string | null> {
   if (!item.secretCiphertext || !item.wrappedDataKey || !item.kekId) return null;
   return openSecret(
     deps.keyWrappers,
     { ciphertext: item.secretCiphertext, wrappedDataKey: item.wrappedDataKey, kekId: item.kekId },
-    itemAad(item.orgId, item.id, item.ownerUserId, item.secretVersion),
+    sealAad(item, item.secretVersion, binding),
   );
 }
 

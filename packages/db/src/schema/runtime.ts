@@ -22,6 +22,7 @@ import {
 import { agents, providerCredentials } from "./agents";
 import { users } from "./auth";
 import { connectorConnections } from "./connectors";
+import { extensions } from "./extensions";
 import { machines } from "./machines";
 import { missions } from "./missions";
 import { organizationMembers, organizations } from "./tenancy";
@@ -1151,8 +1152,11 @@ export const secretRequests = pgTable(
      * `site`: only the agent browser types it, on `site`, never its commands (a runner that says it can, ADR 0027);
      * a site's password on an older runner is `env`, with `site` set.
      */
-    targetKind: text().notNull().$type<"env" | "file" | "site">(),
+    targetKind: text().notNull().$type<"env" | "file" | "site" | "connection">(),
     targetPath: text(),
+    /** `connection` (ADR 0276 §3B.8): the extension and its connection the value is saved for, on the server only. */
+    extensionId: uuid().references((): AnyPgColumn => extensions.id, { onDelete: "cascade" }),
+    extensionConnection: text(),
     /** The connected machine holding the key (ADR 0025). */
     machineId: uuid(),
     /**

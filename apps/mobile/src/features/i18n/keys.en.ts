@@ -3111,6 +3111,7 @@ export const featureKeysEn = {
       read: "{{name}} read it",
       create: "{{name}} saved it",
       edit: "{{name}} changed it",
+      call: "{{name}}, through {{extension}}",
       for: "for {{name}}",
       routine: "routine {{name}}",
     },

@@ -659,6 +659,15 @@ const PLAIN_LINE = new Set([
   "widget.failed_why",
   "widget.not_this_run",
   "wiki.no_free_slug",
+  // An extension's outside services (ADR 0276): a kind of key this version doesn't take, a service with no key, or
+  // no such service, the screens never offer; a call outside the package's own list is the extension's bug, and a
+  // service whose address the workspace sets comes in a later version.
+  "ato.not_supported",
+  "extension.bad_call",
+  "extension.bad_host",
+  "extension.no_connection",
+  "extension.no_key_needed",
+  "vault.not_bound",
 ]);
 
 /** Every code the server refuses with: `new XError(message, "code")`. */

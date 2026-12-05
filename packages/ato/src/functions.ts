@@ -331,6 +331,16 @@ const formats: Record<string, FunctionSpec> = {
     const v = asText(id);
     return (v && env.fx.person?.(v)) || "";
   }),
+  /**
+   * A call query's problem code, or null (ADR 0276 §4.3); with a code, whether it is that one:
+   * `problem('runs', 'key_missing')`.
+   */
+  problem: fn(1, 2, ([name, code], env) => {
+    const p = env.fx.problem?.(asText(name)) ?? null;
+    return code === undefined ? p : p === asText(code);
+  }),
+  /** A query reads for an input it has no answer for yet: a tab just opened, a list whose source changed. */
+  loading: fn(1, 1, ([name], env) => env.fx.loading?.(asText(name)) ?? false),
   /** A text of the package's languages: `t('deals.count', { count: count(data.deals) })`. */
   t: fn(1, 2, ([key, params], env) => {
     const k = asText(key);

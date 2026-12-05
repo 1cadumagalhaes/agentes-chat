@@ -16,6 +16,7 @@ import {
 import { openContact, sourceOf } from "./seal";
 import {
   VAULT_MAX_ITEMS,
+  type VaultBoundTo,
   type VaultConnection,
   type VaultConnectionStatus,
   type VaultContactFields,
@@ -145,13 +146,14 @@ const iso = (date: Date | null) => (date ? date.toISOString() : null);
 /**
  * An item for a person; `viewer` null: nobody's rights (a system call). `contact: false` leaves a contact's fields
  * out (`contact: null`) without opening its seal: the list of the whole Vault (ADR 0144 §7); an item's page has them.
+ * `boundTo`: the extension connection it is bound to, read by the caller (`boundToOf`).
  */
 export async function itemView(
   deps: Pick<VaultDeps, "keyWrappers" | "sources">,
   item: ItemRow,
   connection: ConnectionRow | undefined,
   viewer: VaultViewer | null,
-  options: { contact?: boolean } = {},
+  options: { contact?: boolean; boundTo?: VaultBoundTo | null } = {},
 ): Promise<VaultItem> {
   const manages = viewer !== null && viewerManages(item.ownerUserId, viewer);
   const value = hasValue(item);
@@ -184,6 +186,8 @@ export async function itemView(
       // An external item comes back at the next sync: it goes from its source, or here once it is gone from it.
       delete: manages && (item.connectionId === null || item.missing),
     },
+    boundOnly: item.boundOnly,
+    boundTo: options.boundTo ?? null,
   };
 }
 

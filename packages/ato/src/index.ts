@@ -5,6 +5,7 @@
  */
 export * from "./bundle";
 export * from "./catalog";
+export * from "./connections";
 export * from "./content";
 export * from "./expr";
 export * from "./format";

@@ -2704,6 +2704,7 @@
       "read": "{{name}} membacanya",
       "create": "{{name}} menyimpannya",
       "edit": "{{name}} mengubahnya",
+      "call": "{{name}}, melalui {{extension}}",
       "for": "untuk {{name}}",
       "routine": "rutinitas {{name}}"
     },

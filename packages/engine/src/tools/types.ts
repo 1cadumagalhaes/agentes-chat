@@ -256,6 +256,11 @@ export interface ToolDefinition {
   /** Human summary of a call, for approval cards. */
   describe?(input: Record<string, unknown>): { title: string; detail?: string };
   /**
+   * What a call acts on that its input doesn't spell out, for the team's record (ADR 0064), added to what
+   * `callTargets` reads from the input: an extension's outside call names its address (ADR 0276 §6.7).
+   */
+  targets?(input: Record<string, unknown>): string[];
+  /**
    * Our own tools only (`request_approval`, ADR 0126; a person's own mailbox, ADR 0038, or connection): who decides
    * this call's approval instead of the agent's owner and admins; `requestedBy` is the person behind the run. A message
    * refuses the call (a role that isn't there); null approvers: the usual rule.

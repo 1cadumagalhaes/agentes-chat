@@ -145,18 +145,34 @@ export const VaultItem = z
     can: z
       .object({ edit: z.boolean(), delete: z.boolean() })
       .openapi({ description: "What the viewer may do with it." }),
+    boundOnly: z.boolean().openapi({
+      description:
+        "Kept for an extension's calls only (ADR 0276): never given to a command, typed in the browser or listed to agents.",
+    }),
+    boundTo: z
+      .object({
+        extensionId: z.uuid(),
+        extension: z.string(),
+        connection: z.string(),
+        host: z.string(),
+        status: z.enum(["connected", "needs_reconnect", "expired"]),
+      })
+      .nullable()
+      .openapi({ description: "Used by: the extension's outside service it is the key of, and how that goes." }),
   })
   .openapi("VaultItem");
 
 const VaultUse = z
   .object({
     id: z.uuid(),
-    action: z.enum(["fill", "key", "read", "show", "copy", "create", "edit"]),
+    action: z.enum(["fill", "key", "read", "show", "copy", "create", "edit", "call"]),
     agentId: z.uuid().nullable(),
     userId: z.string().nullable().openapi({ description: "The person who showed, copied, created or edited it." }),
     onBehalfOfUserId: z.string().nullable().openapi({ description: "The person an agent worked for." }),
     routineName: z.string().nullable().openapi({ description: "A routine's name when a routine was behind it." }),
     origin: z.string().nullable().openapi({ description: "Where a login was typed (`https://host`)." }),
+    extension: z.string().nullable().openapi({ description: "`call`: the extension whose call used it." }),
+    detail: z.string().nullable().openapi({ description: "`call`: what used it, `<service>.<call>`." }),
     at: z.string(),
   })
   .openapi("VaultUse");
@@ -259,6 +275,10 @@ const ItemPatch = z
       .boolean()
       .optional()
       .openapi({ description: "External items: `true` goes back to the connection's access." }),
+    boundOnly: z.boolean().optional().openapi({
+      description:
+        "An item an extension uses: `false` lets agents' commands have it too (it can then go anywhere), `true` keeps it for the extension's calls only.",
+    }),
   })
   .openapi("VaultItemPatch");
 
