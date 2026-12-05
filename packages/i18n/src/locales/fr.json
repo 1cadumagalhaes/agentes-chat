@@ -12661,6 +12661,55 @@
       "ownerPhone": "Choisissez-le dans Paramètres › Voix sur le web ou dans l'app de bureau. D'ici là, les messages vocaux partent en audio que chacun peut écouter, et les agents ne les entendent pas."
     }
   },
+  "voiceSetup": {
+    "title": "Ce qui transforme la voix en texte",
+    "switch": {
+      "title": "Messages vocaux",
+      "on": "Ici, on peut envoyer de l'audio, et les agents le lisent en texte.",
+      "onNoEngine": "Ici, on peut envoyer de l'audio. Les agents ne l'entendront pas tant que vous n'aurez pas choisi ci-dessous ce qui transforme la voix en texte.",
+      "onNoEngineAsk": "Ici, on peut envoyer de l'audio. Les agents ne l'entendront pas tant que la personne qui gère ce serveur n'aura pas choisi ce qui transforme la voix en texte.",
+      "off": "Personne ici ne peut envoyer d'audio.",
+      "unavailable": "Rien ne transforme encore la voix en texte sur ce serveur. Choisissez-le ci-dessous.",
+      "unavailableAsk": "Rien ne transforme encore la voix en texte sur ce serveur. La personne qui le gère choisit quoi utiliser, sur cette même page."
+    },
+    "here": {
+      "title": "Votre propre serveur",
+      "textServer": "Parakeet, un téléchargement de {{size}}. La voix reste sur ce serveur. 25 langues européennes.",
+      "textHere": "Parakeet, un téléchargement de {{size}}. La voix reste sur cet ordinateur. 25 langues européennes.",
+      "tooSmall": "Il faut 8 Go de mémoire, et cet ordinateur en a {{memory}}.",
+      "noDisk": "Il faut {{need}} libres sur le disque, et il y a {{free}}.",
+      "noBuild": "Il n'y a pas encore de modèle vocal pour cet ordinateur.",
+      "download": "Télécharger et activer",
+      "downloading": "Téléchargement du modèle vocal",
+      "progress": "{{done}} sur {{total}}",
+      "starting": "Activation…",
+      "on": "Activé",
+      "licenses": "Licences des modèles",
+      "stopped": "Le téléchargement s'est arrêté : {{detail}}",
+      "diskFull": "Le disque s'est rempli pendant le téléchargement. Libérez de l'espace et réessayez.",
+      "didntStart": "Le modèle vocal n'a pas démarré : {{detail}}",
+      "resume": "Reprendre",
+      "copy": "Copier les détails",
+      "copied": "Détails copiés"
+    },
+    "server": {
+      "title": "Un autre serveur à vous",
+      "text": "Whisper ou Parakeet à une adresse que vous indiquez. L'audio reste là-bas.",
+      "address": "Adresse du serveur",
+      "saved": "En service : {{address}}"
+    },
+    "provider": {
+      "title": "Un fournisseur",
+      "text": "L'audio va au fournisseur que vous choisissez, avec votre clé.",
+      "label": "Fournisseur",
+      "key": "Clé {{name}}",
+      "placeholder": "Collez ici",
+      "saved": "En service. La clé se termine par {{hint}}.",
+      "invalid": "La clé enregistrée ne s'ouvre pas sur ce serveur. Collez-la à nouveau."
+    },
+    "test": "Tester",
+    "tested": "Ça marche. Les messages vocaux arrivent maintenant aux agents sous forme de texte."
+  },
   "media": {
     "word": {
       "gif": "GIF",

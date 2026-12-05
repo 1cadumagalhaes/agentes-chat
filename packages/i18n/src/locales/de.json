@@ -12188,6 +12188,55 @@
       "ownerPhone": "Wähle es unter Einstellungen › Sprachnachrichten im Web oder in der Desktop-App. Bis dahin gehen Sprachnachrichten als Audio, das alle abspielen können, und Agenten hören sie nicht."
     }
   },
+  "voiceSetup": {
+    "title": "Was Sprache in Text umwandelt",
+    "switch": {
+      "title": "Sprachnachrichten",
+      "on": "Hier kann man Audio senden, und Agenten lesen es als Text.",
+      "onNoEngine": "Hier kann man Audio senden. Agenten hören es erst, wenn du unten auswählst, was Sprache in Text umwandelt.",
+      "onNoEngineAsk": "Hier kann man Audio senden. Agenten hören es erst, wenn die Person, die diesen Server betreibt, auswählt, was Sprache in Text umwandelt.",
+      "off": "Hier kann niemand Audio senden.",
+      "unavailable": "Auf diesem Server wandelt noch nichts Sprache in Text um. Wähle es unten aus.",
+      "unavailableAsk": "Auf diesem Server wandelt noch nichts Sprache in Text um. Wer ihn betreibt, wählt das auf dieser Seite aus."
+    },
+    "here": {
+      "title": "Dein eigener Server",
+      "textServer": "Parakeet, ein Download von {{size}}. Die Sprache bleibt auf diesem Server. 25 europäische Sprachen.",
+      "textHere": "Parakeet, ein Download von {{size}}. Die Sprache bleibt auf diesem Computer. 25 europäische Sprachen.",
+      "tooSmall": "Braucht 8 GB Arbeitsspeicher, und dieser Computer hat {{memory}}.",
+      "noDisk": "Braucht {{need}} freien Speicherplatz, und es sind {{free}} frei.",
+      "noBuild": "Für diesen Computer gibt es noch kein Sprachmodell.",
+      "download": "Herunterladen und einschalten",
+      "downloading": "Das Sprachmodell wird heruntergeladen",
+      "progress": "{{done}} von {{total}}",
+      "starting": "Wird eingeschaltet…",
+      "on": "An",
+      "licenses": "Lizenzen der Modelle",
+      "stopped": "Der Download wurde unterbrochen: {{detail}}",
+      "diskFull": "Das Laufwerk wurde beim Download voll. Schaffe Platz und versuche es noch mal.",
+      "didntStart": "Das Sprachmodell ist nicht gestartet: {{detail}}",
+      "resume": "Fortsetzen",
+      "copy": "Details kopieren",
+      "copied": "Details kopiert"
+    },
+    "server": {
+      "title": "Ein anderer Server von dir",
+      "text": "Whisper oder Parakeet unter einer Adresse, die du angibst. Das Audio bleibt dort.",
+      "address": "Serveradresse",
+      "saved": "Aktiv: {{address}}"
+    },
+    "provider": {
+      "title": "Ein Anbieter",
+      "text": "Das Audio geht mit deinem Schlüssel an den Anbieter, den du auswählst.",
+      "label": "Anbieter",
+      "key": "{{name}}-Schlüssel",
+      "placeholder": "Hier einfügen",
+      "saved": "Aktiv. Der Schlüssel endet auf {{hint}}.",
+      "invalid": "Der gespeicherte Schlüssel lässt sich auf diesem Server nicht öffnen. Füge ihn noch mal ein."
+    },
+    "test": "Testen",
+    "tested": "Es funktioniert. Sprachnachrichten erreichen die Agenten jetzt als Text."
+  },
   "media": {
     "word": {
       "gif": "GIF",

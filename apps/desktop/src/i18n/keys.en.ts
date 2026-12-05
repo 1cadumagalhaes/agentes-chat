@@ -72,6 +72,8 @@ export const desktopEn = {
     soon: "Soon",
     less: "Less",
     more: "More",
+    /** A ⋯ menu's name for one thing (a program, an account). */
+    moreFor: "More for {{name}}",
     copy: "Copy",
     copied: "Copied",
     error: "Something went wrong. Try again.",
@@ -917,6 +919,8 @@ export const desktopEn = {
     commandsAsk: "Turn on Commands for {{org}}?",
     commandsTurnOn: "Turn on",
     checkAgain: "Check again",
+    /** In a missing program's ⋯: copies the command that installs it. */
+    copyInstall: "Copy install command",
     lookPath: "agentes.chat looks in your login shell's PATH.",
     lookPathWindows: "agentes.chat looks in PATH.",
     stillMissing: "{{tool}} still isn't found. Run the command above, then check again.",
@@ -1135,6 +1139,8 @@ export const desktopEn = {
       whatsNew: "What's new in {{version}}",
       /** The app's and the system's versions (on Linux also how it draws the app), one line to copy. */
       systemDetails: "System details",
+      /** In the version row's ⋯: copies this computer's system details for a report. */
+      copyDetails: "Copy system details",
     },
     activity: {
       title: "Activity",

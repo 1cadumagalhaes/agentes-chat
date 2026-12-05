@@ -12256,6 +12256,55 @@
       "ownerPhone": "Kies het in Instellingen › Spraak op het web of in de desktop-app. Tot dan gaan spraakberichten als audio die iedereen kan afspelen, en horen agents ze niet."
     }
   },
+  "voiceSetup": {
+    "title": "Wat spraak omzet in tekst",
+    "switch": {
+      "title": "Spraakberichten",
+      "on": "Hier kan iedereen audio sturen, en agents lezen het als tekst.",
+      "onNoEngine": "Hier kan iedereen audio sturen. Agents horen het pas als je hieronder kiest wat spraak omzet in tekst.",
+      "onNoEngineAsk": "Hier kan iedereen audio sturen. Agents horen het pas als wie deze server beheert kiest wat spraak omzet in tekst.",
+      "off": "Niemand kan hier audio sturen.",
+      "unavailable": "Op deze server zet nog niets spraak om in tekst. Kies het hieronder.",
+      "unavailableAsk": "Op deze server zet nog niets spraak om in tekst. Wie hem beheert kiest wat dat doet, op deze zelfde pagina."
+    },
+    "here": {
+      "title": "Je eigen server",
+      "textServer": "Parakeet, een download van {{size}}. Spraak blijft op deze server. 25 Europese talen.",
+      "textHere": "Parakeet, een download van {{size}}. Spraak blijft op deze computer. 25 Europese talen.",
+      "tooSmall": "Heeft 8 GB geheugen nodig, en deze computer heeft {{memory}}.",
+      "noDisk": "Heeft {{need}} vrij op de schijf nodig, en er is {{free}}.",
+      "noBuild": "Er is nog geen spraakmodel voor deze computer.",
+      "download": "Downloaden en aanzetten",
+      "downloading": "Het spraakmodel wordt gedownload",
+      "progress": "{{done}} van {{total}}",
+      "starting": "Wordt aangezet…",
+      "on": "Aan",
+      "licenses": "Licenties van de modellen",
+      "stopped": "De download is gestopt: {{detail}}",
+      "diskFull": "De schijf liep vol tijdens de download. Maak ruimte vrij en probeer het opnieuw.",
+      "didntStart": "Het spraakmodel is niet gestart: {{detail}}",
+      "resume": "Hervatten",
+      "copy": "Details kopiëren",
+      "copied": "Details gekopieerd"
+    },
+    "server": {
+      "title": "Een andere server van jou",
+      "text": "Whisper of Parakeet op een adres dat je opgeeft. De audio blijft daar.",
+      "address": "Serveradres",
+      "saved": "In gebruik: {{address}}"
+    },
+    "provider": {
+      "title": "Een aanbieder",
+      "text": "De audio gaat met jouw sleutel naar de aanbieder die je kiest.",
+      "label": "Aanbieder",
+      "key": "{{name}}-sleutel",
+      "placeholder": "Hier plakken",
+      "saved": "In gebruik. De sleutel eindigt op {{hint}}.",
+      "invalid": "De opgeslagen sleutel opent niet op deze server. Plak hem opnieuw."
+    },
+    "test": "Testen",
+    "tested": "Het werkt. Spraakberichten komen nu als tekst bij de agents."
+  },
   "media": {
     "word": {
       "gif": "GIF",

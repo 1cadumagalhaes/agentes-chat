@@ -12931,6 +12931,58 @@ export const ptBR = {
         "Escolha em Configurações › Voz na web ou no app para computador. Até lá, as mensagens de voz vão como áudio que as pessoas podem ouvir, e os agentes não conseguem ouvi-las.",
     },
   },
+  voiceSetup: {
+    title: "O que transforma a voz em texto",
+    switch: {
+      title: "Mensagens de voz",
+      on: "Quem está aqui pode mandar áudio, e os agentes leem como texto.",
+      onNoEngine:
+        "Quem está aqui pode mandar áudio. Os agentes só vão ouvir quando você escolher abaixo o que transforma a voz em texto.",
+      onNoEngineAsk:
+        "Quem está aqui pode mandar áudio. Os agentes só vão ouvir quando quem cuida deste servidor escolher o que transforma a voz em texto.",
+      off: "Ninguém aqui pode mandar áudio.",
+      unavailable: "Nada transforma a voz em texto neste servidor ainda. Escolha abaixo.",
+      unavailableAsk:
+        "Nada transforma a voz em texto neste servidor ainda. Quem cuida dele escolhe o que faz isso, nesta mesma página.",
+    },
+    here: {
+      title: "Seu próprio servidor",
+      textServer: "Parakeet, um download de {{size}}. A voz fica neste servidor. 25 idiomas europeus.",
+      textHere: "Parakeet, um download de {{size}}. A voz fica neste computador. 25 idiomas europeus.",
+      tooSmall: "Precisa de 8 GB de memória, e este computador tem {{memory}}.",
+      noDisk: "Precisa de {{need}} livres no disco, e há {{free}}.",
+      noBuild: "Ainda não há modelo de voz para este computador.",
+      download: "Baixar e ligar",
+      downloading: "Baixando o modelo de voz",
+      progress: "{{done}} de {{total}}",
+      starting: "Ligando…",
+      on: "Ligado",
+      licenses: "Licenças dos modelos",
+      stopped: "O download parou: {{detail}}",
+      diskFull: "O disco encheu durante o download. Libere espaço e tente de novo.",
+      didntStart: "O modelo de voz não ligou: {{detail}}",
+      resume: "Continuar",
+      copy: "Copiar detalhes",
+      copied: "Detalhes copiados",
+    },
+    server: {
+      title: "Outro servidor seu",
+      text: "Whisper ou Parakeet num endereço que você informa. O áudio fica lá.",
+      address: "Endereço do servidor",
+      saved: "Em uso: {{address}}",
+    },
+    provider: {
+      title: "Um provedor",
+      text: "O áudio vai para o provedor que você escolher, com a sua chave.",
+      label: "Provedor",
+      key: "Chave da {{name}}",
+      placeholder: "Cole aqui",
+      saved: "Em uso. A chave termina em {{hint}}.",
+      invalid: "A chave salva não abre neste servidor. Cole de novo.",
+    },
+    test: "Testar",
+    tested: "Funcionou. Agora as mensagens de voz chegam aos agentes como texto.",
+  },
   /** GIFs and the agents' stickers in chat (ADR 0091). */
   media: {
     /** What stands for a message's GIF or sticker where its text would show (lists, quotes, the inbox). */

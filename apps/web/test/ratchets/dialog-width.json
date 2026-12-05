@@ -1,10 +1,1 @@
-{
-  "apps/desktop/src/layer/settings/Accounts.tsx": 4,
-  "apps/desktop/src/layer/settings/AppSettings.tsx": 1,
-  "apps/desktop/src/layer/settings/fixes.tsx": 1,
-  "apps/desktop/src/layer/settings/Folders.tsx": 1,
-  "apps/desktop/src/layer/settings/Server.tsx": 4,
-  "apps/desktop/src/layer/settings/Servers.tsx": 1,
-  "apps/desktop/src/layer/settings/ThisMac.tsx": 3,
-  "apps/desktop/src/layer/settings/Tools.tsx": 1
-}
+{}

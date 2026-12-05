@@ -68,6 +68,7 @@
     "soon": "Segera",
     "less": "Lebih sedikit",
     "more": "Lainnya",
+    "moreFor": "Lainnya untuk {{name}}",
     "copy": "Salin",
     "copied": "Disalin",
     "error": "Ada yang salah. Coba lagi.",
@@ -781,6 +782,7 @@
     "commandsAsk": "Nyalakan Perintah untuk {{org}}?",
     "commandsTurnOn": "Nyalakan",
     "checkAgain": "Periksa lagi",
+    "copyInstall": "Salin perintah instalasi",
     "lookPath": "agentes.chat mencari di PATH shell login-mu.",
     "lookPathWindows": "agentes.chat mencari di PATH.",
     "stillMissing": "{{tool}} masih belum ditemukan. Jalankan perintah di atas, lalu periksa lagi.",
@@ -983,7 +985,8 @@
       "installerNote": "Buka file yang diunduh: file itu memasang versi baru di atas yang lama.",
       "keepNote": "Server dan pengaturanmu tetap ada.",
       "whatsNew": "Yang baru di {{version}}",
-      "systemDetails": "Detail sistem"
+      "systemDetails": "Detail sistem",
+      "copyDetails": "Salin detail sistem"
     },
     "activity": {
       "title": "Aktivitas",

@@ -12584,6 +12584,55 @@
       "ownerPhone": "Elígelo en Configuración › Voz en la web o en la app de escritorio. Hasta entonces, los mensajes de voz van como audio que todos pueden escuchar, y los agentes no los oyen."
     }
   },
+  "voiceSetup": {
+    "title": "Qué convierte la voz en texto",
+    "switch": {
+      "title": "Mensajes de voz",
+      "on": "Aquí se puede enviar audio, y los agentes lo leen como texto.",
+      "onNoEngine": "Aquí se puede enviar audio. Los agentes no lo oirán hasta que elijas abajo qué convierte la voz en texto.",
+      "onNoEngineAsk": "Aquí se puede enviar audio. Los agentes no lo oirán hasta que quien administra este servidor elija qué convierte la voz en texto.",
+      "off": "Nadie aquí puede enviar audio.",
+      "unavailable": "Nada convierte la voz en texto en este servidor todavía. Elígelo abajo.",
+      "unavailableAsk": "Nada convierte la voz en texto en este servidor todavía. Quien lo administra elige qué lo hace, en esta misma página."
+    },
+    "here": {
+      "title": "Tu propio servidor",
+      "textServer": "Parakeet, una descarga de {{size}}. La voz se queda en este servidor. 25 idiomas europeos.",
+      "textHere": "Parakeet, una descarga de {{size}}. La voz se queda en esta computadora. 25 idiomas europeos.",
+      "tooSmall": "Necesita 8 GB de memoria, y este ordenador tiene {{memory}}.",
+      "noDisk": "Necesita {{need}} libres en el disco, y hay {{free}}.",
+      "noBuild": "Todavía no hay un modelo de voz para este ordenador.",
+      "download": "Descargar y activar",
+      "downloading": "Descargando el modelo de voz",
+      "progress": "{{done}} de {{total}}",
+      "starting": "Activando…",
+      "on": "Activado",
+      "licenses": "Licencias de los modelos",
+      "stopped": "La descarga se detuvo: {{detail}}",
+      "diskFull": "El disco se llenó durante la descarga. Libera espacio y vuelve a intentarlo.",
+      "didntStart": "El modelo de voz no arrancó: {{detail}}",
+      "resume": "Reanudar",
+      "copy": "Copiar detalles",
+      "copied": "Detalles copiados"
+    },
+    "server": {
+      "title": "Otro servidor tuyo",
+      "text": "Whisper o Parakeet en una dirección que indiques. El audio se queda allí.",
+      "address": "Dirección del servidor",
+      "saved": "En uso: {{address}}"
+    },
+    "provider": {
+      "title": "Un proveedor",
+      "text": "El audio va al proveedor que elijas, con tu clave.",
+      "label": "Proveedor",
+      "key": "Clave de {{name}}",
+      "placeholder": "Pega aquí",
+      "saved": "En uso. La clave termina en {{hint}}.",
+      "invalid": "La clave guardada no se puede abrir en este servidor. Pégala de nuevo."
+    },
+    "test": "Probar",
+    "tested": "Funciona. Ahora los mensajes de voz llegan a los agentes como texto."
+  },
   "media": {
     "word": {
       "gif": "GIF",

@@ -1,7 +1,5 @@
 {
-  "apps/desktop/src/layer/settings/settings.css": 2,
   "apps/desktop/src/styles.css": 7,
-  "apps/desktop/src/windows/popover/popover.css": 4,
   "apps/web/src/components/agent-setup.css": 1,
   "apps/web/src/components/agents/agent-picker.css": 1,
   "apps/web/src/components/agora.css": 4,

@@ -3452,6 +3452,9 @@ export class RunnerDaemon implements RequestObserver {
       case "read":
         return { kind: "read", summary: `read ${p(req.path)}`, said: { key: "read", path: p(req.path) } };
       case "write":
+        // The platform's own file (run_code's script), not the agent's work.
+        if (req.internal) return null;
+        return { kind: "write", summary: `wrote ${p(req.path)}`, said: { key: "wrote", path: p(req.path) } };
       case "pull":
         return { kind: "write", summary: `wrote ${p(req.path)}`, said: { key: "wrote", path: p(req.path) } };
       case "list":
@@ -3459,7 +3462,9 @@ export class RunnerDaemon implements RequestObserver {
       case "push":
         return { kind: "push", summary: `sent ${p(req.path)}`, said: { key: "sent", path: p(req.path) } };
       case "exec": {
-        const command = String(req.command ?? "");
+        // A label (run_code's language and first line) says what ran better than its script's command line.
+        const command =
+          typeof req.label === "string" && req.label.trim() ? req.label.trim() : String(req.command ?? "");
         return {
           kind: "exec",
           summary: firstLine(command, 80),

@@ -68,6 +68,7 @@
     "soon": "近日公開",
     "less": "少なく",
     "more": "もっと",
+    "moreFor": "{{name}} のその他",
     "copy": "コピー",
     "copied": "コピーしました",
     "error": "問題が発生しました。もう一度お試しください。",
@@ -781,6 +782,7 @@
     "commandsAsk": "{{org}}のコマンドをオンにしますか？",
     "commandsTurnOn": "オンにする",
     "checkAgain": "もう一度確認",
+    "copyInstall": "インストールコマンドをコピー",
     "lookPath": "agentes.chatはログインシェルのPATHを探します。",
     "lookPathWindows": "agentes.chatはPATHを探します。",
     "stillMissing": "{{tool}}はまだ見つかりません。上のコマンドを実行してから、もう一度確認してください。",
@@ -983,7 +985,8 @@
       "installerNote": "ダウンロードしたファイルを開くと、古いバージョンに上書きして新しいバージョンがインストールされます。",
       "keepNote": "サーバーと設定はそのまま残ります。",
       "whatsNew": "{{version}}の新機能",
-      "systemDetails": "システムの詳細"
+      "systemDetails": "システムの詳細",
+      "copyDetails": "システムの詳細をコピー"
     },
     "activity": {
       "title": "アクティビティ",
