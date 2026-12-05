@@ -479,6 +479,33 @@ describe("progress (ADR 0275 §11)", () => {
     c.dispose();
   });
 
+  test("a video never starts an agent, even in a package the checker never saw: only a press does (ADR 0275)", async () => {
+    const m = memoryHost();
+    let started = 0;
+    m.host.agentRun = async () => {
+      started++;
+      return true;
+    };
+    const run = { "agent.run": "Sum up this lesson", apply: { toast: "=answer" } };
+    const bundle = withEvents(bundleOf({ home: lesson() }), {
+      progress: [{ "data.insert": "progress", values: { video: "=state.pick" } }, run],
+      end: [{ toast: "Finished" }, run, { toast: "Never after it" }],
+    });
+    const c = new AtoController(bundle, m.host, { view: "home" });
+    await settle();
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    watch(v, 0, 10);
+    await settle();
+    // progress ran (its save landed) and stopped at agent.run.
+    expect(m.writes.length).toBeGreaterThan(0);
+    v.report({ type: "end", duration: 600 });
+    await settle();
+    expect(m.toasts).toEqual(["Finished"]);
+    expect(started).toBe(0);
+    c.dispose();
+  });
+
   test("a failed save is told once per video, and tried again at the next one", async () => {
     const { m, c } = await open({ home: lesson() });
     const v = video(c);
