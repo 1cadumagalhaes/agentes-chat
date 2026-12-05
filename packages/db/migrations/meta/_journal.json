@@ -2763,8 +2763,15 @@
     {
       "idx": 396,
       "version": "7",
-      "when": 1796483166837,
-      "tag": "0399_product_analytics",
+      "when": 1796498284794,
+      "tag": "0399_workspace_kpis",
+      "breakpoints": true
+    },
+    {
+      "idx": 397,
+      "version": "7",
+      "when": 1796508284794,
+      "tag": "0400_product_analytics",
       "breakpoints": true
     }
   ]

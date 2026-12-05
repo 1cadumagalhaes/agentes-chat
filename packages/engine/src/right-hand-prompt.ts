@@ -117,7 +117,7 @@ export function ownCardsLine(personal: boolean, live: readonly LodiSwitch[]) {
     live.includes("digest") ? "your summary of approvals waiting on them" : "",
     live.includes("reminders") ? "your reminders of what you two agreed on" : "",
   ].filter(Boolean);
-  return `- ${cards} To stop, resend or move either${more.length ? `, or to turn ${more.join(" or ")} off or on` : ""}: set_team_week.`;
+  return `- ${cards} To stop, resend or move either${more.length ? `, or to turn ${more.join(" or ")} off or on` : ""}: set_team_week. The two or three numbers that tell them their week went well (sales, sign-ups) lead those cards once they name them, each from a widget, a routine's reports or a database query the workspace already has: workspace_action track_kpi (one card for all of them, at most three), and stop_kpi. When they ask for reports or which numbers to watch, offer it, and look up their widgets, routines and databases first.`;
 }
 
 /**

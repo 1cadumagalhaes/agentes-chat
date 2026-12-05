@@ -3749,7 +3749,13 @@
       "invite_people_sent_one": "Invitación enviada a <b>{{emails}}</b>.",
       "invite_people_sent_many": "Invitaciones enviadas a <b>{{emails}}</b>.",
       "invite_people_sent_other": "Invitaciones enviadas a <b>{{emails}}</b>.",
-      "remove_ai_key": "Eliminar la clave de API «{{name}}»."
+      "remove_ai_key": "Eliminar la clave de API «{{name}}».",
+      "track_kpi": "Empezar tu tarjeta semanal con <b>{{names}}</b>",
+      "stop_kpi": "Dejar de seguir <b>{{name}}</b>",
+      "kpiWidget": "{{name}}, del widget {{source}}",
+      "kpiRoutine": "{{name}}, de los informes de {{source}}",
+      "kpiDatabase": "{{name}}, de una consulta en {{source}}",
+      "kpiLower": "menos es mejor"
     }
   },
   "teamWeek": {
@@ -3874,6 +3880,18 @@
     "less": "Menos de esto",
     "lessDone": "No más avisos así. Pídemelo si los quieres de vuelta.",
     "keepDaily": "Mantener diario",
+    "kpi": {
+      "title": "{{name}}: {{value}}",
+      "up": "{{change}}% más que la semana pasada",
+      "down": "{{change}}% menos que la semana pasada",
+      "same": "Igual que la semana pasada",
+      "from": "La semana pasada fue {{before}}",
+      "first": "Todavía no hay nada de la semana pasada para comparar",
+      "action": "Abrir de dónde viene",
+      "stop": "Dejar de seguir",
+      "stopped": "Ya no lo sigo. Pídeme que lo vuelva a seguir.",
+      "helpPick": "Ayúdame a elegir"
+    },
     "why": {
       "idle": "Sin trabajo desde hace 4 semanas, sin rutina y sin tarea abierta.",
       "lightWork": "Su trabajo es lo bastante ligero para un modelo más pequeño."
@@ -4720,7 +4738,9 @@
       "changed_set_agent_approvals_level_workspace": "<b>{{agent}}</b> vuelve a seguir las aprobaciones del workspace",
       "changed_approve_always": "<b>{{agent}}</b> hace <b>{{actions}}</b> sin pedir aprobación",
       "changed_invite_people": "Invité a <b>{{invited}}</b> al espacio de trabajo",
-      "changed_remove_ai_key": "Eliminé la clave de API <b>{{name}}</b>"
+      "changed_remove_ai_key": "Eliminé la clave de API <b>{{name}}</b>",
+      "changed_track_kpi": "Tu tarjeta semanal ahora empieza con <b>{{names}}</b>",
+      "changed_stop_kpi": "Dejé de seguir <b>{{name}}</b>"
     },
     "other": "Hice un cambio",
     "copyWebhook": "Copiar dirección del webhook",
@@ -21028,6 +21048,7 @@
       "lodi_slowed": "Noté que los resúmenes diarios no te están ayudando, así que escribiré menos. Cuando algo te necesite, te aviso el mismo día.",
       "weekly_check_stopped": "Detuve tu rutina de revisión semanal. La tarjeta semanal que te envío los viernes ya lo cubre, con números tomados directamente de los registros. Pídemelo si quieres la rutina de vuelta.",
       "weekly_check_stoppedDaily": "Detuve tu rutina de revisión semanal. Tu resumen diario ya te avisa cuando algo te necesita. Pídemelo si quieres la rutina de vuelta.",
+      "kpi_ask": "¿Qué dos o tres números te dicen que la semana fue bien? Ventas, registros, cualquier cosa que ya siga un widget, una rutina o una base de datos tuya. Dime cuáles y empiezo tu tarjeta semanal con ellos, comparados con la semana anterior.",
       "autonomy_loop": "Dejé de trabajar en esto por mi cuenta. Volvió {{count}} veces en un día ({{title}}). Dime cómo quieres que lo maneje.",
       "mission_plan": "Plan para “{{title}}” en {{computer}}",
       "mission_planNoComputer": "Plan para “{{title}}”",

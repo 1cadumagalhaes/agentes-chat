@@ -9007,6 +9007,24 @@
   "rightHand.action.remove_ai_key": {
     "value": "Delete the API key \"{{name}}\"."
   },
+  "rightHand.action.track_kpi": {
+    "value": "Lead your weekly card with <b>{{names}}</b>"
+  },
+  "rightHand.action.stop_kpi": {
+    "value": "Stop tracking <b>{{name}}</b>"
+  },
+  "rightHand.action.kpiWidget": {
+    "value": "{{name}}, from the widget {{source}}"
+  },
+  "rightHand.action.kpiRoutine": {
+    "value": "{{name}}, from the reports of {{source}}"
+  },
+  "rightHand.action.kpiDatabase": {
+    "value": "{{name}}, from a query on {{source}}"
+  },
+  "rightHand.action.kpiLower": {
+    "value": "lower is better"
+  },
   "teamWeek.title": {
     "value": "Team week"
   },
@@ -9252,6 +9270,36 @@
   },
   "teamWeek.keepDaily": {
     "value": "Keep it daily"
+  },
+  "teamWeek.kpi.title": {
+    "value": "{{name}}: {{value}}"
+  },
+  "teamWeek.kpi.up": {
+    "value": "Up {{change}}% on last week"
+  },
+  "teamWeek.kpi.down": {
+    "value": "Down {{change}}% on last week"
+  },
+  "teamWeek.kpi.same": {
+    "value": "Same as last week"
+  },
+  "teamWeek.kpi.from": {
+    "value": "Last week it was {{before}}"
+  },
+  "teamWeek.kpi.first": {
+    "value": "Nothing from last week to compare yet"
+  },
+  "teamWeek.kpi.action": {
+    "value": "Open where it comes from"
+  },
+  "teamWeek.kpi.stop": {
+    "value": "Stop tracking"
+  },
+  "teamWeek.kpi.stopped": {
+    "value": "No longer tracked. Ask me to track it again."
+  },
+  "teamWeek.kpi.helpPick": {
+    "value": "Help me pick"
   },
   "teamWeek.why.idle": {
     "value": "No work in 4 weeks, no routine and no open task."
@@ -11190,6 +11238,12 @@
   },
   "agentActions.workspace.changed_remove_ai_key": {
     "value": "Deleted the API key <b>{{name}}</b>"
+  },
+  "agentActions.workspace.changed_track_kpi": {
+    "value": "Your weekly card now leads with <b>{{names}}</b>"
+  },
+  "agentActions.workspace.changed_stop_kpi": {
+    "value": "Stopped tracking <b>{{name}}</b>"
   },
   "agentActions.other": {
     "value": "Made a change"
@@ -50450,6 +50504,9 @@
   },
   "chat.body.weekly_check_stoppedDaily": {
     "value": "I stopped your weekly check routine. Your daily summary already tells you when something needs you. Ask me if you want the routine back."
+  },
+  "chat.body.kpi_ask": {
+    "value": "Which two or three numbers tell you the week went well? Sales, sign-ups, anything a widget, a routine or a database of yours already tracks. Name them and I'll lead your weekly card with them, compared with the week before."
   },
   "chat.body.autonomy_loop": {
     "value": "I stopped working on this on my own. It came back {{count}} times in a day ({{title}}). Tell me how you want it handled."

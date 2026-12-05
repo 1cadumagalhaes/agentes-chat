@@ -245,6 +245,7 @@ export const RESET_ERASES = [
   "wiki_page_reads",
   "wiki_page_versions",
   "wiki_pages",
+  "workspace_kpis",
 ] as const;
 
 /**

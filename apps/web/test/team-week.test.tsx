@@ -526,3 +526,34 @@ test("the day's card shows no counts and no list of what finished; every row has
   const lead = screen.getByRole("group", { name: "Semana da equipe" }).querySelector(".tw__lead");
   expect(lead?.textContent).toBe("A Ada ficou sem canal, então ninguém falou com ela.");
 });
+
+test("the numbers the reader named lead the week's card, open where they come from, and stop alone", async () => {
+  const kpi = {
+    id: "kpi:k-1",
+    kind: "kpi",
+    kpiId: "k-1",
+    name: "Vendas",
+    value: 18400,
+    prefix: "R$",
+    before: 16000,
+    change: 15,
+    higherIsBetter: true,
+    place: { to: "board", dashboardId: "d-1" },
+  };
+  const s = lodiWeek({ ...card(), moreRows: [kpi] } as TeamWeekCard);
+  const { router } = await renderApp(`/org/${ORG_ID}/dm/agent/${LODI_ID}`, { api: createFakeApi(s) });
+  await settle(8);
+  const group = screen.getByRole("group", { name: "Semana da equipe" });
+  const row = within(group).getByRole("button", { name: /Vendas: R\$ 18\.400/ });
+  expect(row.textContent).toContain("15% acima da semana passada");
+  // Above the week's counts, and never one of the suggestions to mark.
+  const stats = group.querySelector(".tw__stats") as HTMLElement;
+  expect(row.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(group).queryByRole("checkbox", { name: /Vendas/ })).toBeNull();
+  await click(within(group).getByRole("button", { name: "Parar de acompanhar" }));
+  expect(s.calls.filter((c) => c.method === "orgs.actOnTeamWeek").map((c) => c.args[2])).toEqual([
+    { rowId: "kpi:k-1", skip: true },
+  ]);
+  await click(row);
+  expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dashboards/d-1`);
+});

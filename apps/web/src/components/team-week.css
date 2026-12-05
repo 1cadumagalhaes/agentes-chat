@@ -47,6 +47,10 @@
 .tw__sec {
   margin-top: var(--space-4);
 }
+/* The reader's own numbers, right under the head or the lead, before the counts. */
+.tw__kpis {
+  margin-top: var(--space-3);
+}
 .tw__sec-t {
   margin: 0 0 var(--space-2);
   color: var(--muted);

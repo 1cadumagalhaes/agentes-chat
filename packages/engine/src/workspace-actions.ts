@@ -44,6 +44,7 @@ import { queueInvitationEmail } from "./email";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishMessageCreated } from "./events";
 import { approveJoinRequest, denyJoinRequest } from "./invite-requests";
+import { stopKpiAction, trackKpiAction } from "./kpis";
 import { isEmailAddress } from "./mail/text";
 import { getOrgSettings, updateChannel, updateOrgSettings } from "./management";
 import { AVAILABILITIES, type Availability, setMyStatus } from "./member-status";
@@ -2358,6 +2359,8 @@ export const WORKSPACE_ACTIONS: readonly WorkspaceAction[] = [
   approveAlwaysAction,
   invitePeopleAction,
   removeAiKeyAction,
+  trackKpiAction,
+  stopKpiAction,
 ];
 
 export const workspaceAction = (id: unknown) => WORKSPACE_ACTIONS.find((a) => a.id === id) ?? null;

@@ -3860,6 +3860,14 @@ export const ptBR = {
       invite_people_sent_one: "Convite enviado para <b>{{emails}}</b>.",
       invite_people_sent_other: "Convites enviados para <b>{{emails}}</b>.",
       remove_ai_key: "Apagar a chave de API «{{name}}».",
+      /** The right hand's card naming the numbers that lead a person's weekly card (`track_kpi`), and stopping one. */
+      track_kpi: "Abrir seu cartão semanal com <b>{{names}}</b>",
+      stop_kpi: "Parar de acompanhar <b>{{name}}</b>",
+      /** Each number on that card, a line each: its name and where it is read. */
+      kpiWidget: "{{name}}, do widget {{source}}",
+      kpiRoutine: "{{name}}, dos relatórios de {{source}}",
+      kpiDatabase: "{{name}}, de uma consulta em {{source}}",
+      kpiLower: "menor é melhor",
     },
   },
   teamWeek: {
@@ -3977,6 +3985,23 @@ export const ptBR = {
     less: "Menos disso",
     lessDone: "Sem mais avisos assim. Para voltar, me peça.",
     keepDaily: "Manter diário",
+    /**
+     * A number the reader named as telling them their week went well, leading the card: its value, then how it moved
+     * on last week (`change`: percent, no sign). `stop` puts it away for good. `helpPick`: the chip under Lodi's one
+     * question about which numbers, sent as the person's message.
+     */
+    kpi: {
+      title: "{{name}}: {{value}}",
+      up: "{{change}}% acima da semana passada",
+      down: "{{change}}% abaixo da semana passada",
+      same: "Igual à semana passada",
+      from: "Na semana passada foi {{before}}",
+      first: "Ainda nada da semana passada para comparar",
+      action: "Abrir de onde vem",
+      stop: "Parar de acompanhar",
+      stopped: "Não acompanho mais. Se quiser de volta, me peça.",
+      helpPick: "Me ajude a escolher",
+    },
     why: {
       idle: "Sem trabalho há 4 semanas, sem rotina e sem tarefa aberta.",
       lightWork: "O trabalho é leve o bastante para um modelo menor.",
@@ -4945,6 +4970,8 @@ export const ptBR = {
       changed_approve_always: "<b>{{agent}}</b> faz <b>{{actions}}</b> sem pedir aprovação",
       changed_invite_people: "Convidei <b>{{invited}}</b> para o workspace",
       changed_remove_ai_key: "Apaguei a chave de API <b>{{name}}</b>",
+      changed_track_kpi: "Seu cartão semanal agora abre com <b>{{names}}</b>",
+      changed_stop_kpi: "Parei de acompanhar <b>{{name}}</b>",
     },
     /** A kind this app doesn't know yet (a newer server's). */
     other: "Fiz uma mudança",
@@ -21319,6 +21346,9 @@ export const ptBR = {
         "Parei a sua rotina de check semanal. O cartão semanal que mando às sextas já cobre isso, com números tirados direto dos registros. Se quiser a rotina de volta, me peça.",
       weekly_check_stoppedDaily:
         "Parei a sua rotina de check semanal. O seu resumo diário já avisa quando algo precisa de você. Se quiser a rotina de volta, me peça.",
+      /** Lodi, once, right after the first weekly card: which numbers tell the person the week went well. */
+      kpi_ask:
+        "Quais dois ou três números dizem que a sua semana foi boa? Vendas, inscrições, qualquer coisa que um widget, uma rotina ou um banco de dados seu já acompanha. Me diga quais e eu abro o seu cartão semanal com eles, comparados com a semana anterior.",
       autonomy_loop:
         "Parei de trabalhar nisso por conta própria. Voltou {{count}} vezes em um dia ({{title}}). Me diz como você quer que eu trate.",
       mission_plan: "Plano para “{{title}}” no {{computer}}",

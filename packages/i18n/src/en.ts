@@ -4012,6 +4012,14 @@ export const en = {
       invite_people_sent_one: "Invitation sent to <b>{{emails}}</b>.",
       invite_people_sent_other: "Invitations sent to <b>{{emails}}</b>.",
       remove_ai_key: 'Delete the API key "{{name}}".',
+      /** The right hand's card naming the numbers that lead a person's weekly card (`track_kpi`), and stopping one. */
+      track_kpi: "Lead your weekly card with <b>{{names}}</b>",
+      stop_kpi: "Stop tracking <b>{{name}}</b>",
+      /** Each number on that card, a line each: its name and where it is read. */
+      kpiWidget: "{{name}}, from the widget {{source}}",
+      kpiRoutine: "{{name}}, from the reports of {{source}}",
+      kpiDatabase: "{{name}}, from a query on {{source}}",
+      kpiLower: "lower is better",
     },
   },
   /** Lodi's weekly card in an admin's DM with it (ADR 0137 §9). */
@@ -4143,6 +4151,23 @@ export const en = {
     lessDone: "No more of these. Ask me to bring them back.",
     /** A reply chip under Lodi's line saying it will write less often: sent as the person's message. */
     keepDaily: "Keep it daily",
+    /**
+     * A number the reader named as telling them their week went well, leading the card: its value, then how it moved
+     * on last week (`change`: percent, no sign). `stop` puts it away for good. `helpPick`: the chip under Lodi's one
+     * question about which numbers, sent as the person's message.
+     */
+    kpi: {
+      title: "{{name}}: {{value}}",
+      up: "Up {{change}}% on last week",
+      down: "Down {{change}}% on last week",
+      same: "Same as last week",
+      from: "Last week it was {{before}}",
+      first: "Nothing from last week to compare yet",
+      action: "Open where it comes from",
+      stop: "Stop tracking",
+      stopped: "No longer tracked. Ask me to track it again.",
+      helpPick: "Help me pick",
+    },
     /** Why the week's review proposes a change, where the proposal shows by itself. */
     why: {
       idle: "No work in 4 weeks, no routine and no open task.",
@@ -5109,6 +5134,8 @@ export const en = {
       /** `invited`: the addresses that got an invitation, in a list. */
       changed_invite_people: "Invited <b>{{invited}}</b> to the workspace",
       changed_remove_ai_key: "Deleted the API key <b>{{name}}</b>",
+      changed_track_kpi: "Your weekly card now leads with <b>{{names}}</b>",
+      changed_stop_kpi: "Stopped tracking <b>{{name}}</b>",
     },
     other: "Made a change",
     /** On the line of a webhook routine the agent created: copies its secret address (only for who manages it). */
@@ -21643,6 +21670,9 @@ export const en = {
       /** The same for someone who gets no weekly card: their daily summary tells them what needs them. */
       weekly_check_stoppedDaily:
         "I stopped your weekly check routine. Your daily summary already tells you when something needs you. Ask me if you want the routine back.",
+      /** Lodi, once, right after the first weekly card: which numbers tell the person the week went well. */
+      kpi_ask:
+        "Which two or three numbers tell you the week went well? Sales, sign-ups, anything a widget, a routine or a database of yours already tracks. Name them and I'll lead your weekly card with them, compared with the week before.",
       autonomy_loop:
         "I stopped working on this on my own. It came back {{count}} times in a day ({{title}}). Tell me how you want it handled.",
       mission_plan: "Plan for “{{title}}” on {{computer}}",

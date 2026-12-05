@@ -3607,7 +3607,13 @@
       "invite_roles_other": "Met de rollen {{roles}}.",
       "invite_people_sent_one": "Uitnodiging verstuurd naar <b>{{emails}}</b>.",
       "invite_people_sent_other": "Uitnodigingen verstuurd naar <b>{{emails}}</b>.",
-      "remove_ai_key": "API-sleutel \"{{name}}\" verwijderen."
+      "remove_ai_key": "API-sleutel \"{{name}}\" verwijderen.",
+      "track_kpi": "Je weekkaart beginnen met <b>{{names}}</b>",
+      "stop_kpi": "<b>{{name}}</b> niet meer volgen",
+      "kpiWidget": "{{name}}, uit de widget {{source}}",
+      "kpiRoutine": "{{name}}, uit de rapporten van {{source}}",
+      "kpiDatabase": "{{name}}, uit een query op {{source}}",
+      "kpiLower": "lager is beter"
     }
   },
   "teamWeek": {
@@ -3719,6 +3725,18 @@
     "less": "Minder hiervan",
     "lessDone": "Geen meldingen meer zoals deze. Vraag het me als je ze terug wilt.",
     "keepDaily": "Dagelijks houden",
+    "kpi": {
+      "title": "{{name}}: {{value}}",
+      "up": "{{change}}% hoger dan vorige week",
+      "down": "{{change}}% lager dan vorige week",
+      "same": "Gelijk aan vorige week",
+      "from": "Vorige week was het {{before}}",
+      "first": "Nog niets van vorige week om mee te vergelijken",
+      "action": "Openen waar het vandaan komt",
+      "stop": "Niet meer volgen",
+      "stopped": "Wordt niet meer gevolgd. Vraag me om het weer te volgen.",
+      "helpPick": "Help me kiezen"
+    },
     "why": {
       "idle": "Al 4 weken geen werk, geen routine en geen open taak.",
       "lightWork": "Het werk is licht genoeg voor een kleiner model."
@@ -4564,7 +4582,9 @@
       "changed_set_agent_approvals_level_workspace": "<b>{{agent}}</b> volgt weer de goedkeuringen van de workspace",
       "changed_approve_always": "<b>{{agent}}</b> doet <b>{{actions}}</b> zonder te vragen",
       "changed_invite_people": "<b>{{invited}}</b> uitgenodigd voor de werkruimte",
-      "changed_remove_ai_key": "API-sleutel <b>{{name}}</b> verwijderd"
+      "changed_remove_ai_key": "API-sleutel <b>{{name}}</b> verwijderd",
+      "changed_track_kpi": "Je weekkaart begint nu met <b>{{names}}</b>",
+      "changed_stop_kpi": "<b>{{name}}</b> wordt niet meer gevolgd"
     },
     "other": "Iets gewijzigd",
     "copyWebhook": "Webhookadres kopiëren",
@@ -20550,6 +20570,7 @@
       "lodi_slowed": "Ik merkte dat de dagelijkse samenvattingen je niet helpen, dus ik schrijf minder vaak. Als er iets is dat jou nodig heeft, zeg ik het je nog steeds dezelfde dag.",
       "weekly_check_stopped": "Ik heb je routine voor de weekcheck gestopt. De weekkaart die ik je op vrijdag stuur dekt dat al, met cijfers rechtstreeks uit de gegevens. Vraag het me als je de routine terug wilt.",
       "weekly_check_stoppedDaily": "Ik heb je routine voor de weekcheck gestopt. Je dagelijkse samenvatting laat je al weten wanneer iets jou nodig heeft. Vraag het me als je de routine terug wilt.",
+      "kpi_ask": "Welke twee of drie cijfers vertellen je dat de week goed ging? Omzet, aanmeldingen, alles wat een widget, routine of database van je al bijhoudt. Noem ze en ik begin je weekkaart ermee, vergeleken met de week ervoor.",
       "autonomy_loop": "Ik ben er uit mezelf mee gestopt. Het kwam {{count}} keer op een dag terug ({{title}}). Zeg me hoe je wilt dat ik ermee omga.",
       "mission_plan": "Plan voor “{{title}}” op {{computer}}",
       "mission_planNoComputer": "Plan voor “{{title}}”",

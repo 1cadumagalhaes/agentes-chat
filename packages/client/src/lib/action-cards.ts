@@ -966,6 +966,16 @@ export function actionCardDetail(card: WorkspaceActionCard, t: TFunction, locale
         .join("\n");
     case "remove_ai_key":
       return text(card.params.words.provider);
+    // Each number named, a line each: where it is read, and when less is the good way.
+    case "track_kpi":
+      return (Array.isArray(input.kpis) ? (input.kpis as Record<string, unknown>[]) : [])
+        .map((k) => {
+          const kind =
+            k.sourceKind === "routine" ? "kpiRoutine" : k.sourceKind === "database" ? "kpiDatabase" : "kpiWidget";
+          const from = t(`rightHand.action.${kind}`, { name: text(k.name), source: text(k.sourceName) }) as string;
+          return k.higherIsBetter === false ? `${from} · ${t("rightHand.action.kpiLower")}` : from;
+        })
+        .join("\n");
     // What it covers and where to undo it, the line under the approval card's own "Aprovar sempre".
     case "approve_always":
       return approveAlwaysHint(
