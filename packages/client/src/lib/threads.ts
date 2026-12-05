@@ -274,13 +274,20 @@ export function threadAnchor(t: Pick<ThreadInfo, "id" | "channelId" | "state" | 
   return ctx && !ctx.moved && ctx.channelId === t.channelId ? ctx.firstMessageId : t.id;
 }
 
-/** Stops the agent runs still going in these threads (the chat's "Parar"), before "Parar e fechar" closes them. */
+/**
+ * Work still on in a thread: a run at it, or one waiting on an approval, an answer, its computer or a place in line.
+ * The same runs the task manager lists, so closing or archiving asks about all of them: a thread never closes while
+ * its task stays on there unless the person chose that.
+ */
+export const hasThreadWork = (t: Pick<ThreadInfo, "working" | "wait">) => t.working || Boolean(t.wait);
+
+/** Stops the agent runs still on in these threads (the chat's "Parar"), before "Parar e fechar" closes them. */
 export async function stopThreadWork(
   api: Pick<ApiClient, "agents">,
   orgId: string,
-  threads: Pick<ThreadInfo, "id" | "channelId" | "working">[],
+  threads: Pick<ThreadInfo, "id" | "channelId" | "working" | "wait">[],
 ) {
-  for (const thread of threads.filter((x) => x.working)) {
+  for (const thread of threads.filter(hasThreadWork)) {
     const runs = (await api.agents.activeRuns(orgId, thread.channelId).catch(() => null)) ?? [];
     await Promise.all(
       runs

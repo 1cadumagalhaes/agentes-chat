@@ -1,9 +1,9 @@
 import { type ThreadInfo, useApi, useMarkAllThreadsRead, useThreadList, useThreadMutation } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { stopThreadWork, threadTitle } from "@agenteschat/client/lib/threads";
+import { stopThreadWork } from "@agenteschat/client/lib/threads";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { STORED } from "@/lib/storage";
 import { Button, type HeaderAction, RefreshControl, SkeletonList, Text, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
@@ -15,6 +15,7 @@ import { TeamSkyEmpty } from "../shared/TeamSkyEmpty";
 import { ConversationItem } from "./ConversationRowView";
 import { CollapsibleSection, useCollapsedSections } from "./HomeSection";
 import { type ConversationRow, THREAD_SECTIONS, threadRows, threadSections, unreadThreadCount } from "./logic";
+import { askThreadWork } from "./thread-work";
 import { useConversationRows, useRowFacts } from "./useRows";
 
 /** Rows whose agent moves (a long list stays light). */
@@ -191,10 +192,7 @@ export function ThreadsScreen() {
   );
 }
 
-/**
- * Closes the picked threads, all at once. Work still running in one asks first, as the web does: stop it and close, or
- * let it finish and close now (its reply lands in the closed thread without reopening it).
- */
+/** Closes the picked threads, all at once. Work still on in one asks first (`askThreadWork`). */
 function useBulkClose() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -217,20 +215,7 @@ function useBulkClose() {
       if (count > 0) toast({ title: t("threads.toast.closeMany", { count }), icon: "check" });
       if (count < threads.length) toast({ title: t("mobile.app.failed"), icon: "x" });
     };
-    const working = threads.filter((x) => x.working);
-    const [one] = working;
-    if (!one) return void close(false);
-    Alert.alert(
-      working.length === 1
-        ? t("threads.work.titleOne", { title: threadTitle(one) })
-        : t("threads.work.titleMany", { count: working.length }),
-      t("threads.work.text.close"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        { text: t("threads.work.stop.close"), style: "destructive", onPress: () => void close(true) },
-        { text: t("threads.work.later.close"), onPress: () => void close(false) },
-      ],
-    );
+    askThreadWork(t, threads, "close", (stop) => void close(stop));
   };
 }
 

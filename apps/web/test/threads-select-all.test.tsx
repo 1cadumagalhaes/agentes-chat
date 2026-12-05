@@ -63,3 +63,22 @@ test("Threads: while picking, a place's box picks its threads at once, and a row
   await act(async () => fireEvent.click(box));
   expect(within(bar).getByText("1 selecionada")).toBeTruthy();
 });
+
+test("Threads: closing one whose agent waits on an answer asks about its work first, as the task manager lists it", async () => {
+  const api = createFakeApi(seedState());
+  const base = { channelId: ENG_ID, firstMessageId: "m1", lastMessageId: "m1" };
+  await api.threads.create(ORG_ID, { ...base, title: "Deploy da sexta", wait: "input" } as Parameters<
+    typeof api.threads.create
+  >[1]);
+  await renderApp(`/org/${ORG_ID}/threads`, { api });
+  await settle(6);
+
+  await act(async () => fireEvent.click(screen().getByRole("checkbox", { name: "Selecionar Deploy da sexta" })));
+  const bar = screen().getByRole("toolbar", { name: "Threads selecionadas" });
+  await act(async () => fireEvent.click(within(bar).getByRole("button", { name: /^Fechar/ })));
+  const ask = screen().getByRole("dialog", { name: /Deploy da sexta/ });
+  await act(async () => fireEvent.click(within(ask).getByRole("button", { name: "Deixar terminar e fechar" })));
+  await settle(4);
+  const [listed] = (await api.threads.list(ORG_ID, { tab: "all" })).threads;
+  expect(listed?.state).toBe("closed");
+});

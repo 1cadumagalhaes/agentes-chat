@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
+import { afterEach, describe, expect, jest, setSystemTime, test } from "bun:test";
 import type {
   Agent,
   AgentBrain,
@@ -11,6 +11,7 @@ import type {
 } from "@agenteschat/client";
 import { ApiError, applyMachineEvent, keys } from "@agenteschat/client";
 import { LOGIN_RECONNECT_MS } from "@agenteschat/client/lib/machines";
+import { CATCH_UP_MS } from "@agenteschat/client/lib/no-ai";
 import { LOGIN_PER_AGENT } from "@agenteschat/client/lib/plans";
 import { en } from "@agenteschat/i18n";
 import { icons } from "@agenteschat/ui";
@@ -1239,7 +1240,16 @@ describe("Conectar uma IA: one picker, plans first", () => {
     api.machines.computerSetup = () => new Promise(() => {});
     await renderApp(`/org/${ORG_ID}/settings/keys`, { api });
     await settle(6);
-    await click(screen().getByRole("button", { name: "Adicionar conta" }));
+    // What it opens on waits for that answer, then shows anyway after `CATCH_UP_MS`.
+    jest.useFakeTimers();
+    try {
+      await act(async () => fireEvent.click(screen().getByRole("button", { name: "Adicionar conta" })));
+      expect(screen().queryByRole("dialog", { name: "Conectar uma IA" })).toBeNull();
+      await act(async () => jest.advanceTimersByTime(CATCH_UP_MS));
+    } finally {
+      jest.useRealTimers();
+    }
+    await settle(3);
     const dialog = screen().getByRole("dialog", { name: "Conectar uma IA" });
     expect(within(dialog).queryByRole("button", { name: "Conectar um computador" })).toBeNull();
     expect(dialog.textContent).not.toMatch(/Conecte um seu|computador conectado/);

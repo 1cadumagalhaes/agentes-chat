@@ -910,7 +910,8 @@ export const choiceOfIntent = (intent: ConnectIntent | undefined): AiChoice | nu
 /**
  * The option chosen when the picker opens: what was asked for; the API key for someone who owns no agent but may
  * add keys, or where Claude can't sign in at all (no computer); else the plan the agent it's for thinks
- * with (`plan`, `agentPlan`), else Claude.
+ * with (`plan`, `agentPlan`), else Claude. Null while Claude's gate, which decides it, still loads: the picker waits
+ * for it rather than open on a plan and flip to the key once it comes.
  */
 export function defaultChoice({
   intent,
@@ -924,10 +925,11 @@ export function defaultChoice({
   mayAddKey: boolean;
   claudeGate: PlanGate;
   plan?: PlanChoice | null;
-}): AiChoice {
+}): AiChoice | null {
   const asked = choiceOfIntent(intent);
   if (asked) return asked;
   if (!ownsAgents && mayAddKey) return "key";
+  if (claudeGate.state === "loading") return null;
   return claudeGate.state === "missing" ? "key" : (plan ?? "claude");
 }
 

@@ -542,6 +542,15 @@ describe("defaultChoice: what the picker opens on", () => {
     expect(defaultChoice({ ownsAgents: true, mayAddKey: true, claudeGate: { state: "missing" } })).toBe("key");
   });
 
+  test("undecided while Claude's gate loads, where the gate decides it: the picker waits instead of flipping", () => {
+    const loading: PlanGate = { state: "loading" };
+    expect(defaultChoice({ ownsAgents: true, mayAddKey: true, claudeGate: loading })).toBeNull();
+    expect(defaultChoice({ ownsAgents: true, mayAddKey: true, claudeGate: loading, plan: "chatgpt" })).toBeNull();
+    // Decided without the gate: an intent, or a key for someone with no agent.
+    expect(defaultChoice({ intent: "claude", ownsAgents: true, mayAddKey: true, claudeGate: loading })).toBe("claude");
+    expect(defaultChoice({ ownsAgents: false, mayAddKey: true, claudeGate: loading })).toBe("key");
+  });
+
   test("Claude otherwise, even while its computer is prepared or the person may not add keys", () => {
     expect(defaultChoice({ ownsAgents: false, mayAddKey: false, claudeGate: ready })).toBe("claude");
     expect(
