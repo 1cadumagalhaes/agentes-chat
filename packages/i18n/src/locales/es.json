@@ -15100,6 +15100,10 @@
         "1": "Ver bases de datos y consultarlas",
         "2": "Crear bases de datos y cambiar datos"
       },
+      "planetscale": {
+        "1": "Ver bases de datos, ramas y esquema",
+        "2": "Ejecutar consultas y encontrar las lentas"
+      },
       "netlify": {
         "1": "Ver sitios y deploys",
         "2": "Hacer deploys y cambiar la configuración"
@@ -15483,6 +15487,7 @@
       "gitlab": "Proyectos, merge requests, issues y pipelines de GitLab.com.",
       "neon": "Proyectos, ramas y consultas de Postgres.",
       "prisma": "Bases de datos, copias de seguridad y consultas de Prisma Postgres.",
+      "planetscale": "Bases de datos, ramas, esquema, consultas e Insights.",
       "netlify": "Sitios, deploys y configuración.",
       "vercel": "Proyectos, deployments y logs.",
       "railway": "Proyectos, servicios, deploys y logs.",
@@ -16585,6 +16590,16 @@
     "needsKey": "Este servidor no admite OAuth. Conéctalo con una clave de API.",
     "notApproved": "{{name}} solo deja iniciar sesión a las apps que aprobó, y agentes.chat todavía no está aprobado. Si te da una clave de API, puedes conectarlo con ella.",
     "serverSaid": "El servidor respondió: {{detail}}",
+    "keyGuide": {
+      "title": "Cómo obtener la clave de API",
+      "open": "Abrir {{name}}",
+      "planetscale": {
+        "1": "En PlanetScale, abre **Settings → Service tokens** de tu organización y haz clic en **New service token**.",
+        "2": "Ponle un nombre, elige cuándo caduca y haz clic en **Create service token**. Copia el token que empieza por `pscale_tkn_`, no el ID: solo se muestra una vez.",
+        "3": "Haz clic en **Edit token permissions**. En Organization access, añade `read_organization` y `read_databases`. En Database access, elige cada base de datos y añade `read_database` y `read_branch`.",
+        "4": "Para que los agentes ejecuten consultas, añade también `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` y `delete_production_read_only_branch_password`. Luego pega el token abajo."
+      }
+    },
     "ownClient": {
       "title": "Usar tu propia app OAuth",
       "addressFirst": "Primero escribe la dirección https del servidor.",

@@ -14104,6 +14104,10 @@
         "1": "Melihat database dan menjalankan query",
         "2": "Membuat database dan mengubah data"
       },
+      "planetscale": {
+        "1": "Melihat database, branch, dan skema",
+        "2": "Menjalankan kueri dan menemukan yang lambat"
+      },
       "netlify": {
         "1": "Melihat situs dan deploy",
         "2": "Melakukan deploy dan mengubah pengaturan"
@@ -14477,6 +14481,7 @@
       "gitlab": "Proyek, merge request, issue, dan pipeline GitLab.com.",
       "neon": "Proyek, branch, dan query Postgres.",
       "prisma": "Database, backup, dan query Prisma Postgres.",
+      "planetscale": "Database, branch, skema, kueri, dan Insights.",
       "netlify": "Situs, deploy, dan pengaturan.",
       "vercel": "Proyek, deployment, dan log.",
       "railway": "Proyek, layanan, deploy, dan log.",
@@ -15549,6 +15554,16 @@
     "needsKey": "Server ini tidak mendukung OAuth. Hubungkan dengan kunci API.",
     "notApproved": "{{name}} hanya mengizinkan aplikasi yang sudah disetujuinya untuk masuk, dan agentes.chat belum disetujui. Kalau {{name}} memberimu kunci API, kamu bisa menghubungkan dengan kunci itu.",
     "serverSaid": "Jawaban server: {{detail}}",
+    "keyGuide": {
+      "title": "Cara mendapatkan kunci API",
+      "open": "Buka {{name}}",
+      "planetscale": {
+        "1": "Di PlanetScale, buka **Settings → Service tokens** organisasi kamu lalu klik **New service token**.",
+        "2": "Beri nama, pilih kapan kedaluwarsa, lalu klik **Create service token**. Salin token yang diawali `pscale_tkn_`, bukan ID-nya: token hanya ditampilkan sekali.",
+        "3": "Klik **Edit token permissions**. Di Organization access, tambahkan `read_organization` dan `read_databases`. Di Database access, pilih setiap database lalu tambahkan `read_database` dan `read_branch`.",
+        "4": "Agar agen bisa menjalankan kueri, tambahkan juga `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` dan `delete_production_read_only_branch_password`. Lalu tempel token di bawah."
+      }
+    },
     "ownClient": {
       "title": "Pakai aplikasi OAuth Anda sendiri",
       "addressFirst": "Masukkan dulu alamat https server.",

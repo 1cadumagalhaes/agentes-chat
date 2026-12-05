@@ -14044,6 +14044,10 @@
         "1": "データベースを見てクエリを実行する",
         "2": "データベースを作成し、データを変更する"
       },
+      "planetscale": {
+        "1": "データベース、ブランチ、スキーマを見る",
+        "2": "クエリを実行し、遅いものを見つける"
+      },
       "netlify": {
         "1": "サイトとデプロイを見る",
         "2": "デプロイして設定を変更する"
@@ -14417,6 +14421,7 @@
       "gitlab": "GitLab.comのプロジェクト、マージリクエスト、Issue、パイプライン。",
       "neon": "Postgresのプロジェクト、ブランチ、クエリ。",
       "prisma": "Prisma Postgresのデータベース、バックアップ、クエリ。",
+      "planetscale": "データベース、ブランチ、スキーマ、クエリ、Insights。",
       "netlify": "サイト、デプロイ、設定。",
       "vercel": "プロジェクト、デプロイ、ログ。",
       "railway": "プロジェクト、サービス、デプロイ、ログ。",
@@ -15489,6 +15494,16 @@
     "needsKey": "このサーバーはOAuthに対応していません。APIキーで接続してください。",
     "notApproved": "{{name}}は承認済みのアプリしかログインを許可しておらず、agentes.chatはまだ承認されていません。APIキーが発行されれば、それで接続できます。",
     "serverSaid": "サーバーの応答: {{detail}}",
+    "keyGuide": {
+      "title": "APIキーの取得方法",
+      "open": "{{name}}を開く",
+      "planetscale": {
+        "1": "PlanetScaleで組織の **Settings → Service tokens** を開き、**New service token** をクリックします。",
+        "2": "名前を付けて有効期限を選び、**Create service token** をクリックします。IDではなく `pscale_tkn_` で始まるトークンをコピーしてください。表示されるのは一度だけです。",
+        "3": "**Edit token permissions** をクリックします。Organization access で `read_organization` と `read_databases` を追加します。Database access で各データベースを選び、`read_database` と `read_branch` を追加します。",
+        "4": "エージェントにクエリを実行させるには、`connect_branch`, `connect_production_read_only_branch`, `delete_branch_password`、`delete_production_read_only_branch_password` も追加します。最後にトークンを下に貼り付けます。"
+      }
+    },
     "ownClient": {
       "title": "自分の OAuth アプリを使う",
       "addressFirst": "先にサーバーの https アドレスを入力してください。",

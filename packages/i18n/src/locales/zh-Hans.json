@@ -14113,6 +14113,10 @@
         "1": "查看并查询数据库",
         "2": "创建数据库并更改数据"
       },
+      "planetscale": {
+        "1": "查看数据库、分支和架构",
+        "2": "运行查询并找出慢查询"
+      },
       "netlify": {
         "1": "查看站点和部署",
         "2": "部署并更改设置"
@@ -14486,6 +14490,7 @@
       "gitlab": "GitLab.com 项目、merge request、issue 和流水线。",
       "neon": "Postgres 项目、分支和查询。",
       "prisma": "Prisma Postgres 数据库、备份和查询。",
+      "planetscale": "数据库、分支、架构、查询和 Insights。",
       "netlify": "站点、部署和设置。",
       "vercel": "项目、部署和日志。",
       "railway": "项目、服务、部署和日志。",
@@ -15558,6 +15563,16 @@
     "needsKey": "此服务器不支持 OAuth，请用 API 密钥连接。",
     "notApproved": "{{name}} 只允许它批准过的应用登录，而 agentes.chat 还未获批。如果它提供 API 密钥，你可以用密钥连接。",
     "serverSaid": "服务器返回：{{detail}}",
+    "keyGuide": {
+      "title": "如何获取 API 密钥",
+      "open": "打开 {{name}}",
+      "planetscale": {
+        "1": "在 PlanetScale 中，打开你组织的 **Settings → Service tokens**，点击 **New service token**。",
+        "2": "填写名称，选择过期时间，然后点击 **Create service token**。复制以 `pscale_tkn_` 开头的令牌，不是 ID：它只显示一次。",
+        "3": "点击 **Edit token permissions**。在 Organization access 中添加 `read_organization` 和 `read_databases`。在 Database access 中选择每个数据库，并添加 `read_database` 和 `read_branch`。",
+        "4": "若要让智能体运行查询，还需添加 `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` 和 `delete_production_read_only_branch_password`。然后把令牌粘贴到下方。"
+      }
+    },
     "ownClient": {
       "title": "使用你自己的 OAuth 应用",
       "addressFirst": "请先输入服务器的 https 地址。",

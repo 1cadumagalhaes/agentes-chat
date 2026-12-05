@@ -15179,6 +15179,10 @@
         "1": "Voir les bases de données et les interroger",
         "2": "Créer des bases de données et modifier les données"
       },
+      "planetscale": {
+        "1": "Voir les bases, les branches et le schéma",
+        "2": "Lancer des requêtes et trouver les plus lentes"
+      },
       "netlify": {
         "1": "Voir les sites et les déploiements",
         "2": "Déployer et modifier les paramètres"
@@ -15562,6 +15566,7 @@
       "gitlab": "Projets, merge requests, issues et pipelines GitLab.com.",
       "neon": "Projets, branches et requêtes Postgres.",
       "prisma": "Bases de données, sauvegardes et requêtes Prisma Postgres.",
+      "planetscale": "Bases de données, branches, schéma, requêtes et Insights.",
       "netlify": "Sites, déploiements et paramètres.",
       "vercel": "Projets, déploiements et logs.",
       "railway": "Projets, services, déploiements et logs.",
@@ -16664,6 +16669,16 @@
     "needsKey": "Ce serveur ne prend pas en charge OAuth. Connectez-le avec une clé API.",
     "notApproved": "{{name}} n'autorise la connexion qu'aux applications qu'il a approuvées, et agentes.chat ne l'est pas encore. S'il vous fournit une clé API, vous pouvez vous connecter avec.",
     "serverSaid": "Le serveur a répondu : {{detail}}",
+    "keyGuide": {
+      "title": "Comment obtenir la clé d'API",
+      "open": "Ouvrir {{name}}",
+      "planetscale": {
+        "1": "Dans PlanetScale, ouvrez **Settings → Service tokens** de votre organisation et cliquez sur **New service token**.",
+        "2": "Donnez-lui un nom, choisissez quand il expire et cliquez sur **Create service token**. Copiez le jeton qui commence par `pscale_tkn_`, pas l'ID : il ne s'affiche qu'une fois.",
+        "3": "Cliquez sur **Edit token permissions**. Dans Organization access, ajoutez `read_organization` et `read_databases`. Dans Database access, choisissez chaque base et ajoutez `read_database` et `read_branch`.",
+        "4": "Pour que les agents lancent des requêtes, ajoutez aussi `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` et `delete_production_read_only_branch_password`. Collez ensuite le jeton ci-dessous."
+      }
+    },
     "ownClient": {
       "title": "Utiliser votre propre app OAuth",
       "addressFirst": "Saisissez d'abord l'adresse https du serveur.",

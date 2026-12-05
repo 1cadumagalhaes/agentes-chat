@@ -35733,6 +35733,12 @@
   "connectors.can.prisma.2": {
     "value": "Create databases and change data"
   },
+  "connectors.can.planetscale.1": {
+    "value": "See databases, branches and schema"
+  },
+  "connectors.can.planetscale.2": {
+    "value": "Run queries and find the slow ones"
+  },
   "connectors.can.netlify.1": {
     "value": "See sites and deploys"
   },
@@ -36428,6 +36434,9 @@
   },
   "connectors.descriptions.prisma": {
     "value": "Prisma Postgres databases, backups and queries."
+  },
+  "connectors.descriptions.planetscale": {
+    "value": "Databases, branches, schema, queries and Insights."
   },
   "connectors.descriptions.netlify": {
     "value": "Sites, deploys and settings."
@@ -39584,6 +39593,24 @@
   },
   "connectFlow.serverSaid": {
     "value": "The server answered: {{detail}}"
+  },
+  "connectFlow.keyGuide.title": {
+    "value": "How to get the API key"
+  },
+  "connectFlow.keyGuide.open": {
+    "value": "Open {{name}}"
+  },
+  "connectFlow.keyGuide.planetscale.1": {
+    "value": "In PlanetScale, open your organization's **Settings → Service tokens** and click **New service token**."
+  },
+  "connectFlow.keyGuide.planetscale.2": {
+    "value": "Name it, choose when it expires and click **Create service token**. Copy the token that starts with `pscale_tkn_`, not the ID: it's shown only once."
+  },
+  "connectFlow.keyGuide.planetscale.3": {
+    "value": "Click **Edit token permissions**. In Organization access add `read_organization` and `read_databases`. In Database access pick each database and add `read_database` and `read_branch`."
+  },
+  "connectFlow.keyGuide.planetscale.4": {
+    "value": "For agents to run queries, also add `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` and `delete_production_read_only_branch_password`. Then paste the token below."
   },
   "connectFlow.ownClient.title": {
     "value": "Use your own OAuth app"

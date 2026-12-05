@@ -15677,6 +15677,10 @@
         "1": "Смотреть базы данных и делать к ним запросы",
         "2": "Создавать базы данных и менять данные"
       },
+      "planetscale": {
+        "1": "Просмотр баз, веток и схемы",
+        "2": "Запуск запросов и поиск медленных"
+      },
       "netlify": {
         "1": "Смотреть сайты и деплои",
         "2": "Деплоить и менять настройки"
@@ -16065,6 +16069,7 @@
       "gitlab": "Проекты, мерж-реквесты, задачи и пайплайны GitLab.com.",
       "neon": "Проекты, ветки и запросы Postgres.",
       "prisma": "Базы данных Prisma Postgres, резервные копии и запросы.",
+      "planetscale": "Базы данных, ветки, схема, запросы и Insights.",
       "netlify": "Сайты, деплои и настройки.",
       "vercel": "Проекты, деплои и логи.",
       "railway": "Проекты, сервисы, деплои и логи.",
@@ -17182,6 +17187,16 @@
     "needsKey": "Этот сервер не поддерживает OAuth. Подключите его по API-ключу.",
     "notApproved": "{{name}} пускает только одобренные им приложения, а agentes.chat пока не одобрен. Если там можно получить API-ключ, подключитесь с ним.",
     "serverSaid": "Ответ сервера: {{detail}}",
+    "keyGuide": {
+      "title": "Как получить API-ключ",
+      "open": "Открыть {{name}}",
+      "planetscale": {
+        "1": "В PlanetScale откройте **Settings → Service tokens** вашей организации и нажмите **New service token**.",
+        "2": "Дайте ему имя, выберите срок действия и нажмите **Create service token**. Скопируйте токен, который начинается с `pscale_tkn_`, а не ID: он показывается только один раз.",
+        "3": "Нажмите **Edit token permissions**. В Organization access добавьте `read_organization` и `read_databases`. В Database access выберите каждую базу и добавьте `read_database` и `read_branch`.",
+        "4": "Чтобы агенты могли выполнять запросы, добавьте также `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` и `delete_production_read_only_branch_password`. Затем вставьте токен ниже."
+      }
+    },
     "ownClient": {
       "title": "Использовать своё приложение OAuth",
       "addressFirst": "Сначала введите адрес сервера https.",

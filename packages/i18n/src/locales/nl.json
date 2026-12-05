@@ -14706,6 +14706,10 @@
         "1": "Databases bekijken en bevragen",
         "2": "Databases maken en data wijzigen"
       },
+      "planetscale": {
+        "1": "Databases, branches en schema bekijken",
+        "2": "Query's uitvoeren en de trage vinden"
+      },
       "netlify": {
         "1": "Sites en deploys bekijken",
         "2": "Deployen en instellingen wijzigen"
@@ -15084,6 +15088,7 @@
       "gitlab": "Projecten, merge requests, issues en pipelines op GitLab.com.",
       "neon": "Postgres-projecten, branches en queries.",
       "prisma": "Prisma Postgres-databases, back-ups en queries.",
+      "planetscale": "Databases, branches, schema, query's en Insights.",
       "netlify": "Sites, deploys en instellingen.",
       "vercel": "Projecten, deployments en logs.",
       "railway": "Projecten, services, deploys en logs.",
@@ -16171,6 +16176,16 @@
     "needsKey": "Deze server ondersteunt geen OAuth. Koppel met een API-sleutel.",
     "notApproved": "{{name}} laat alleen goedgekeurde apps inloggen, en agentes.chat is nog niet goedgekeurd. Krijg je er een API-sleutel, dan kun je daarmee koppelen.",
     "serverSaid": "De server antwoordde: {{detail}}",
+    "keyGuide": {
+      "title": "Zo krijg je de API-sleutel",
+      "open": "{{name}} openen",
+      "planetscale": {
+        "1": "Open in PlanetScale **Settings → Service tokens** van je organisatie en klik op **New service token**.",
+        "2": "Geef het een naam, kies wanneer het verloopt en klik op **Create service token**. Kopieer het token dat begint met `pscale_tkn_`, niet de ID: het wordt maar één keer getoond.",
+        "3": "Klik op **Edit token permissions**. Voeg bij Organization access `read_organization` en `read_databases` toe. Kies bij Database access elke database en voeg `read_database` en `read_branch` toe.",
+        "4": "Wil je dat agents query's uitvoeren, voeg dan ook `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` en `delete_production_read_only_branch_password` toe. Plak daarna het token hieronder."
+      }
+    },
     "ownClient": {
       "title": "Je eigen OAuth-app gebruiken",
       "addressFirst": "Vul eerst het https-adres van de server in.",

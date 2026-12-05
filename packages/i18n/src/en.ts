@@ -15484,6 +15484,7 @@ export const en = {
       gitlab: { "1": "Read code, issues and merge requests", "2": "Open merge requests and comment" },
       neon: { "1": "See projects and query the database", "2": "Create branches and change the database" },
       prisma: { "1": "See databases and query them", "2": "Create databases and change data" },
+      planetscale: { "1": "See databases, branches and schema", "2": "Run queries and find the slow ones" },
       netlify: { "1": "See sites and deploys", "2": "Deploy and change settings" },
       vercel: { "1": "See projects, deployments and logs" },
       railway: { "1": "See services and logs", "2": "Deploy and change variables" },
@@ -15718,6 +15719,7 @@ export const en = {
       gitlab: "GitLab.com projects, merge requests, issues and pipelines.",
       neon: "Postgres projects, branches and queries.",
       prisma: "Prisma Postgres databases, backups and queries.",
+      planetscale: "Databases, branches, schema, queries and Insights.",
       netlify: "Sites, deploys and settings.",
       vercel: "Projects, deployments and logs.",
       railway: "Projects, services, deploys and logs.",
@@ -16824,6 +16826,17 @@ export const en = {
     notApproved:
       "{{name}} only lets apps it approved sign in, and agentes.chat isn't approved yet. If it gives you an API key, you can connect with that.",
     serverSaid: "The server answered: {{detail}}",
+    /** Steps to make a service's key, above the key field of a one-click server (PlanetScale's dashboard is in English). */
+    keyGuide: {
+      title: "How to get the API key",
+      open: "Open {{name}}",
+      planetscale: {
+        "1": "In PlanetScale, open your organization's **Settings → Service tokens** and click **New service token**.",
+        "2": "Name it, choose when it expires and click **Create service token**. Copy the token that starts with `pscale_tkn_`, not the ID: it's shown only once.",
+        "3": "Click **Edit token permissions**. In Organization access add `read_organization` and `read_databases`. In Database access pick each database and add `read_database` and `read_branch`.",
+        "4": "For agents to run queries, also add `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` and `delete_production_read_only_branch_password`. Then paste the token below.",
+      },
+    },
     /**
      * A server that lets in only OAuth apps it approved (Meta Ads): an admin registers an app of the workspace's own
      * there and pastes its client ID (and secret). "Redirect URI", "Client ID", "Client secret" and "Scopes" are the

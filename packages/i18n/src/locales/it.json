@@ -15200,6 +15200,10 @@
         "1": "Vedere i database e interrogarli",
         "2": "Creare database e modificare i dati"
       },
+      "planetscale": {
+        "1": "Vedere database, branch e schema",
+        "2": "Eseguire query e trovare quelle lente"
+      },
       "netlify": {
         "1": "Vedere siti e deploy",
         "2": "Fare deploy e cambiare impostazioni"
@@ -15583,6 +15587,7 @@
       "gitlab": "Progetti, merge request, issue e pipeline di GitLab.com.",
       "neon": "Progetti, branch e query Postgres.",
       "prisma": "Database, backup e query di Prisma Postgres.",
+      "planetscale": "Database, branch, schema, query e Insights.",
       "netlify": "Siti, deploy e impostazioni.",
       "vercel": "Progetti, deploy e log.",
       "railway": "Progetti, servizi, deploy e log.",
@@ -16685,6 +16690,16 @@
     "needsKey": "Questo server non supporta OAuth. Collegalo con una chiave API.",
     "notApproved": "{{name}} consente l'accesso solo alle app che ha approvato, e agentes.chat non è ancora approvato. Se ti fornisce una chiave API, puoi collegarti con quella.",
     "serverSaid": "Il server ha risposto: {{detail}}",
+    "keyGuide": {
+      "title": "Come ottenere la chiave API",
+      "open": "Apri {{name}}",
+      "planetscale": {
+        "1": "In PlanetScale, apri **Settings → Service tokens** della tua organizzazione e clicca su **New service token**.",
+        "2": "Dagli un nome, scegli quando scade e clicca su **Create service token**. Copia il token che inizia con `pscale_tkn_`, non l'ID: viene mostrato una sola volta.",
+        "3": "Clicca su **Edit token permissions**. In Organization access aggiungi `read_organization` e `read_databases`. In Database access scegli ogni database e aggiungi `read_database` e `read_branch`.",
+        "4": "Perché gli agenti eseguano query, aggiungi anche `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` e `delete_production_read_only_branch_password`. Poi incolla il token qui sotto."
+      }
+    },
     "ownClient": {
       "title": "Usa la tua app OAuth",
       "addressFirst": "Inserisci prima l'indirizzo https del server.",

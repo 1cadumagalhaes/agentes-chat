@@ -15422,6 +15422,7 @@ export const ptBR = {
       gitlab: { "1": "Ler código, issues e merge requests", "2": "Abrir merge requests e comentar" },
       neon: { "1": "Ver projetos e consultar o banco", "2": "Criar branches e alterar o banco" },
       prisma: { "1": "Ver bancos e consultar", "2": "Criar bancos e alterar dados" },
+      planetscale: { "1": "Ver bancos, branches e schema", "2": "Rodar consultas e achar as lentas" },
       netlify: { "1": "Ver sites e deploys", "2": "Fazer deploy e mudar configurações" },
       vercel: { "1": "Ver projetos, deploys e logs" },
       railway: { "1": "Ver serviços e logs", "2": "Fazer deploy e mudar variáveis" },
@@ -15652,6 +15653,7 @@ export const ptBR = {
       gitlab: "Projetos, merge requests, issues e pipelines do GitLab.com.",
       neon: "Projetos, branches e consultas do Postgres.",
       prisma: "Bancos Prisma Postgres, backups e consultas.",
+      planetscale: "Bancos, branches, schema, consultas e Insights.",
       netlify: "Sites, deploys e configurações.",
       vercel: "Projetos, deploys e logs.",
       railway: "Projetos, serviços, deploys e logs.",
@@ -16727,6 +16729,16 @@ export const ptBR = {
     notApproved:
       "{{name}} só deixa entrar apps que aprovou, e o agentes.chat ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
     serverSaid: "O servidor respondeu: {{detail}}",
+    keyGuide: {
+      title: "Como pegar a chave de API",
+      open: "Abrir {{name}}",
+      planetscale: {
+        "1": "No PlanetScale, abra **Settings → Service tokens** da sua organização e clique em **New service token**.",
+        "2": "Dê um nome, escolha quando ele expira e clique em **Create service token**. Copie o token que começa com `pscale_tkn_`, não o ID: ele só aparece uma vez.",
+        "3": "Clique em **Edit token permissions**. Em Organization access, adicione `read_organization` e `read_databases`. Em Database access, escolha cada banco e adicione `read_database` e `read_branch`.",
+        "4": "Para os agentes rodarem consultas, adicione também `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` e `delete_production_read_only_branch_password`. Depois cole o token abaixo.",
+      },
+    },
     ownClient: {
       title: "Usar seu próprio app OAuth",
       addressFirst: "Primeiro, informe o endereço https do servidor.",

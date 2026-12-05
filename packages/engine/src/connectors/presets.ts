@@ -637,6 +637,14 @@ export const MCP_PRESETS: readonly McpPreset[] = [
     serverUrl: "https://mcp.prisma.io/mcp",
   },
   {
+    id: "planetscale",
+    category: "dev",
+    label: "PlanetScale",
+    description: "PlanetScale databases, branches, schema, queries and Insights.",
+    icon: "planetscale",
+    serverUrl: "https://mcp.pscale.dev/mcp/planetscale",
+  },
+  {
     id: "netlify",
     category: "dev",
     label: "Netlify",
