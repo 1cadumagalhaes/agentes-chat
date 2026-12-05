@@ -102,11 +102,24 @@ export interface Compiled {
    * checker reads to tell that `problem('runs')` names a query of the view.
    */
   calls: readonly FormulaCall[];
+  /**
+   * What it reads of each root, one entry per place: what a checker reads to tell that `answer.note` names a value the
+   * answer has (ADR 0275).
+   */
+  reads: readonly FormulaRead[];
 }
 
 export interface FormulaCall {
   fn: string;
   args: readonly ({ literal: Value } | null)[];
+}
+
+export interface FormulaRead {
+  root: string;
+  /** The member read right after the root (`answer.note`, `answer['note']`); null for the root alone. */
+  member: string | null;
+  /** Read at an index the formula computes (`answer[state.key]`): which member isn't written. */
+  computed: boolean;
 }
 
 export interface CompileOptions {
@@ -669,7 +682,58 @@ export function compile(source: string, options: CompileOptions): Compiled {
   const run = build(node, b);
   const calls: FormulaCall[] = [];
   callsIn(node, calls);
-  return { source, run, roots: b.roots, calls };
+  const reads: FormulaRead[] = [];
+  readsIn(node, reads);
+  return { source, run, roots: b.roots, calls, reads };
+}
+
+/** Every read of a root in a formula, with the member it reads when that is written (`it` is no root). */
+function readsIn(node: Node, out: FormulaRead[]) {
+  const root = (n: Node) => (n.k === "name" && n.name !== "it" ? n.name : null);
+  switch (node.k) {
+    case "name":
+      if (root(node) !== null) out.push({ root: node.name, member: null, computed: false });
+      return;
+    case "member": {
+      const name = root(node.obj);
+      if (name !== null) out.push({ root: name, member: node.name, computed: false });
+      else readsIn(node.obj, out);
+      return;
+    }
+    case "index": {
+      const name = root(node.obj);
+      if (name === null) readsIn(node.obj, out);
+      else if (node.index.k === "lit" && typeof node.index.v === "string") {
+        out.push({ root: name, member: node.index.v, computed: false });
+      } else out.push({ root: name, member: null, computed: true });
+      readsIn(node.index, out);
+      return;
+    }
+    case "call":
+      for (const a of node.args) readsIn(a, out);
+      return;
+    case "not":
+    case "neg":
+      return readsIn(node.arg, out);
+    case "bin":
+    case "and":
+    case "or":
+    case "nullish":
+      readsIn(node.left, out);
+      return readsIn(node.right, out);
+    case "cond":
+      readsIn(node.test, out);
+      readsIn(node.then, out);
+      return readsIn(node.else, out);
+    case "list":
+      for (const i of node.items) readsIn(i, out);
+      return;
+    case "obj":
+      for (const [, v] of node.entries) readsIn(v, out);
+      return;
+    default:
+      return;
+  }
 }
 
 /** Every function call in a formula, with its literal arguments. */

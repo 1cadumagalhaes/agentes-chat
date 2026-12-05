@@ -105,6 +105,7 @@ describe("the expenses example", () => {
       pages: ["mine", "approvals", "reports", "policy"],
       links: true,
       ask: true,
+      agentRuns: false,
       videos: false,
       embeds: false,
       sensitive: ["expenses.delete", "expenses.update"],

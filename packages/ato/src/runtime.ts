@@ -13,9 +13,10 @@ import {
 import { type FunctionContext, isScalar, type Scope, text, truthy, type Value, type ViewParams } from "./expr";
 import { localeChain, translate } from "./i18n";
 import { LIMITS } from "./limits";
-import { APP_NOTICE_KEY, type RFormField, type RFrame, type RNode, type RNotice } from "./nodes";
+import { APP_NOTICE_KEY, type RFormField, type RFrame, type RNode, type RNotice, type RValue } from "./nodes";
 import {
   type Directory,
+  displayValue,
   evalBool,
   evalText,
   evalValue,
@@ -27,11 +28,15 @@ import {
   type ResolveContext,
   resolveNode,
 } from "./resolve";
+import { type AgentAnswer, type AnswerField, type AnswerShape, answerShape, type ReturnsSpec } from "./returns";
 import { type AtoRecord, checkValue, type FieldProblem, type FieldSpec, type SystemField, safeUrl } from "./schema";
+import { cutText, visibleText } from "./text";
 import { type MediaReport, videoSeconds } from "./video";
 import {
+  APPLY_VERBS,
   actionList,
   type CallQuerySpec,
+  CONFIRM_KEYS,
   fieldOf,
   isCallQuery,
   type Presentation,
@@ -120,6 +125,40 @@ export interface ConfirmRequest {
   call?: { label: string; service: string } | null;
 }
 
+/** What applying an agent's answer came to: done, refused with why (the dialog keeps the answer), or no screen left. */
+export type AgentRunApplied = { ok: true } | { ok: false; error?: unknown; gone?: true };
+
+/**
+ * What a screen asks an agent to do in place (`agent.run`, ADR 0275): the app shows the agent's dialog, runs the
+ * request on the server, and lets the person edit the answer and apply it.
+ */
+export interface AgentRunRequest {
+  /** The request in the person's language, as the screen built it: hidden characters out, at most `LIMITS.textChars`. */
+  text: string;
+  /** The agent the screen names (`agent`), or null: the app picks one as it does for `ask`. */
+  agent: string | null;
+  /** The record the agent works on (`table` + `id`), or null. */
+  record: { table: string; id: string } | null;
+  /** The record's table's word for one of its records, in the person's language ("Ticket"); null without one. */
+  item: string | null;
+  returns: ReturnsSpec;
+  shape: AnswerShape;
+  /** The answer's fields as a form draws them, in the person's language: labels, options, currency. */
+  fields: RFormField[];
+  /** A value of one of the answer's fields as the screen shows it: the record's "now" beside what the agent suggests. */
+  display(key: string, value: unknown): RValue;
+  /** The Apply button's words (`applyLabel`); null: the app's own. */
+  applyLabel: string | null;
+  /**
+   * Runs `apply` with the answer as the person left it, as the person's own writes. Null when the action has none.
+   * A refused write comes back with its error, never as a failure the screen shows; no screen left (closed, or the
+   * dialog already settled) is `gone`.
+   */
+  apply: ((answer: AgentAnswer) => Promise<AgentRunApplied>) | null;
+  /** Whether the person may make every write `apply` makes: false disables Apply. */
+  mayApply: boolean;
+}
+
 export interface AtoHost {
   /** The person's languages, most preferred first (`["pt-BR"]`). */
   locales: readonly string[];
@@ -138,6 +177,11 @@ export interface AtoHost {
   copy(text: string): Promise<void>;
   /** Sends `text` to an agent for the person, after the person sees it; false if they didn't. */
   ask(request: { agent: string | null; text: string }): Promise<boolean>;
+  /**
+   * Shows the agent's dialog for `request` (ADR 0275): true once the person applied the answer, false when they
+   * closed it. Without it, `agent.run` does nothing.
+   */
+  agentRun?(request: AgentRunRequest): Promise<boolean>;
   /** Opens a view as a page of the app; without it a page opens as a sheet. */
   navigate?(view: string, params: ViewParams): void;
   /** The page asked to close. */
@@ -256,6 +300,17 @@ export const PROGRESS_EVERY_S = 10;
 export const PLAYBACK_STEP_MAX_S = 15;
 
 type Step = boolean | { result: Value };
+
+/** Where a run that applies an agent's answer keeps a refused write's error, for the dialog instead of the screen. */
+interface Sink {
+  error?: unknown;
+}
+
+/** The person's answer as formulas read it: one plain value, or names → plain values (anything else reads as null). */
+function answerValue(answer: AgentAnswer): Value {
+  if (answer === null || typeof answer !== "object") return isScalar(answer) ? answer : null;
+  return Object.fromEntries(Object.entries(answer).map(([k, v]) => [k, isScalar(v) ? v : null]));
+}
 
 /** What a video's `progress` and `end` read: whole seconds, and 0 to 100. */
 interface MediaValues {
@@ -945,12 +1000,13 @@ export class AtoController {
     scope: Scope,
     busyKey: string | null,
     media?: MediaRun,
+    sink?: Sink,
   ): Promise<boolean> {
     let s = scope;
     for (const a of actionList(actions)) {
       // A video's run outlives its screen (what was played is saved); nothing else runs once it's gone.
       if (this.disposed && !media) return false;
-      const step = await this.action(frame, a, s, busyKey, media);
+      const step = await this.action(frame, a, s, busyKey, media, sink);
       if (step === false) return false;
       if (typeof step === "object") s = { ...s, result: step.result };
     }
@@ -982,22 +1038,119 @@ export class AtoController {
   }
 
   /**
-   * Asks the person before an action. The control that started it takes no second press meanwhile, but shows no
-   * work: nothing runs until they say yes.
+   * Waits on the person (a confirmation, an agent's dialog). The control that started the action takes no second press
+   * meanwhile, but shows no work: nothing of the screen's runs until they decide.
    */
-  private async ask(frame: Frame, busyKey: string | null, request: ConfirmRequest): Promise<boolean> {
+  private async held<T>(frame: Frame, busyKey: string | null, wait: () => Promise<T>): Promise<T> {
     const held = busyKey !== null && frame.busy.has(busyKey) ? busyKey : null;
     if (held !== null) {
       frame.waiting.add(held);
       this.changed();
     }
     try {
-      return await this.host.confirm(request);
+      return await wait();
     } finally {
       if (held !== null) {
         frame.waiting.delete(held);
         this.changed();
       }
+    }
+  }
+
+  /** Asks the person before an action: nothing runs until they say yes. */
+  private ask(frame: Frame, busyKey: string | null, request: ConfirmRequest): Promise<boolean> {
+    return this.held(frame, busyKey, () => this.host.confirm(request));
+  }
+
+  /**
+   * Whether the person may make every write `steps` would (an `agent.run`'s `apply`, ADR 0275), so the dialog
+   * disables Apply up front instead of failing on it: the one place a screen asks. Today every member who can open a
+   * screen may make its writes, and the server checks each one again as it lands.
+   */
+  private mayWrite(_steps: unknown): boolean {
+    return true;
+  }
+
+  /** One of an answer's fields as a form draws it, in the person's language (as `resolve.ts` draws a Form's). */
+  private answerField(f: AnswerField): RFormField {
+    const tr = translationsOf(this.bundle);
+    const spec = f.field;
+    return {
+      key: f.key,
+      type: spec.type,
+      // A free text answer has no label of the package's: the dialog says what it is.
+      label: spec.label === "" ? "" : staticText(spec.label, tr, this.chain) || (f.source?.field ?? f.key),
+      placeholder: null,
+      multiline: spec.multiline === true,
+      required: false,
+      options: spec.options
+        ? spec.options.map((o) => ({ key: o.id, value: o.id, label: staticText(o.label, tr, this.chain) }))
+        : null,
+      currency: spec.type === "money" ? (spec.currency ?? this.fx.currency ?? "USD") : null,
+      min: spec.min ?? null,
+      max: spec.max ?? null,
+    };
+  }
+
+  /**
+   * `agent.run` (ADR 0275): the app shows the agent's dialog. It comes back true only once the person applied the
+   * answer, so what follows it in the list runs only then; closing the dialog stops there. The control that started it
+   * stays held without showing work: the dialog shows the agent's.
+   */
+  private async agentRun(frame: Frame, a: Record<string, unknown>, scope: Scope, busyKey: string | null) {
+    if (!this.host.agentRun) return false;
+    const ctx = this.context(frame);
+    const live: Scope = { ...scope, state: frame.state };
+    // Built from record text it can run long, and hide characters: what the agent gets is what the person could read,
+    // cut to what the server takes.
+    const request = cutText(visibleText(evalText(a["agent.run"], live, ctx)).trim(), LIMITS.textChars);
+    if (!request) return false;
+    const agent = a.agent === undefined ? "" : text(evalValue(a.agent, live, ctx)).trim();
+    const table = typeof a.table === "string" && Object.hasOwn(this.bundle.schema.tables, a.table) ? a.table : null;
+    const id = table ? text(evalValue(a.id, live, ctx)).trim() : "";
+    if (table && !id) return false;
+    const returns = (a.returns ?? "text") as ReturnsSpec;
+    const shape = answerShape(returns, this.bundle.schema.tables);
+    if (!shape) return false;
+    const steps = a.apply;
+    const label = a.applyLabel === undefined ? "" : evalText(a.applyLabel, live, ctx).trim();
+    let applying = false;
+    let applied = false;
+    let settled = false;
+    const apply = async (answer: AgentAnswer): Promise<AgentRunApplied> => {
+      if (settled || applied || this.disposed || !this.frames.includes(frame)) return { ok: false, gone: true };
+      if (applying) return { ok: false };
+      applying = true;
+      const sink: Sink = {};
+      try {
+        const ok = await this.sequence(frame, steps, { ...scope, answer: answerValue(answer) }, null, undefined, sink);
+        applied = ok;
+        return ok ? { ok: true } : { ok: false, ...(sink.error !== undefined ? { error: sink.error } : {}) };
+      } catch (error) {
+        return { ok: false, error };
+      } finally {
+        applying = false;
+      }
+    };
+    const dialog: AgentRunRequest = {
+      text: request,
+      agent: agent || null,
+      record: table ? { table, id } : null,
+      item: table ? this.itemName(table) : null,
+      returns,
+      shape,
+      fields: shape.fields.map((f) => this.answerField(f)),
+      display: (key, value) =>
+        displayValue(shape.fields.find((f) => f.key === key)?.field ?? null, value, this.context(frame)),
+      applyLabel: label || null,
+      apply: steps === undefined ? null : apply,
+      mayApply: steps !== undefined && this.mayWrite(steps),
+    };
+    try {
+      const closed = await this.held(frame, busyKey, async () => (await this.host.agentRun?.(dialog)) === true);
+      return closed && applied;
+    } finally {
+      settled = true;
     }
   }
 
@@ -1007,9 +1160,16 @@ export class AtoController {
     scope: Scope,
     busyKey: string | null,
     media?: MediaRun,
+    sink?: Sink,
   ): Promise<Step> {
     const verb = verbOf(a);
     if (!verb) return false;
+    // Applying an agent's answer is the person's yes (ADR 0275): a step that would ask again, delete, or start
+    // something else is refused here too, whatever the package holds, so no question ever opens over the dialog.
+    if (sink && (!APPLY_VERBS.includes(verb) || CONFIRM_KEYS.some((k) => a[k] !== undefined))) {
+      sink.error = new Error(`an answer applied runs no ${verb} and asks nothing`);
+      return false;
+    }
     const open = !this.disposed && this.frames.includes(frame);
     // Once its screen is gone, a video's run only saves records (ADR 0275 §11).
     if (media && !open && verb !== "data.insert" && verb !== "data.update" && verb !== "if") return true;
@@ -1091,6 +1251,10 @@ export class AtoController {
           }
         }
         const sensitive = this.bundle.manifest.sensitive.includes(`${table}.${op}`);
+        if (sink && sensitive) {
+          sink.error = new Error(`"${table}.${op}" asks the person first, which an answer applied never does`);
+          return false;
+        }
         if (!confirmed && (sensitive || op === "delete")) {
           if (!mayAsk) return false;
           const ok = await this.ask(frame, busyKey, {
@@ -1124,6 +1288,11 @@ export class AtoController {
             this.mediaFailed(media.session, error);
             return false;
           }
+          // An answer being applied: the dialog says what was refused and keeps the answer.
+          if (sink) {
+            sink.error = error;
+            return false;
+          }
           frame.problems = error instanceof AtoWriteError ? error.problems : null;
           if (!(error instanceof AtoWriteError && error.problems.length && scope.form))
             this.host.failed("write", error);
@@ -1134,6 +1303,10 @@ export class AtoController {
         const agent = a.agent === undefined ? "" : text(evalValue(a.agent, live(), ctx));
         return this.host.ask({ agent: agent || null, text: evalText(a.ask, live(), ctx) });
       }
+      case "agent.run":
+        // A person's press only: the checker refuses it anywhere else, and a video's run never starts one.
+        if (media) return false;
+        return this.agentRun(frame, a, scope, busyKey);
       case "link": {
         const href = safeUrl(text(evalValue(a.link, live(), ctx)));
         if (!href) {
@@ -1155,7 +1328,7 @@ export class AtoController {
         return this.runCall(frame, a, live(), busyKey, media, mayAsk, open);
       case "if": {
         const branch = truthy(evalValue(a.if, live(), ctx)) ? a.then : a.else;
-        return branch === undefined ? true : this.sequence(frame, branch, scope, busyKey, media);
+        return branch === undefined ? true : this.sequence(frame, branch, scope, busyKey, media, sink);
       }
     }
   }

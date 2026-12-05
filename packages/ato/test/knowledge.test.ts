@@ -92,6 +92,7 @@ describe("the knowledge base example", () => {
       pages: ["library", "questions", "insights"],
       links: true,
       ask: true,
+      agentRuns: false,
       videos: false,
       embeds: false,
       sensitive: ["questions.delete"],
