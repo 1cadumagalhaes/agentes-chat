@@ -7,7 +7,9 @@
  * extension's screens write, sensitive operations confirmed) and read with the same conditions, search, order, count
  * and sum; a content table's records come from its package, read in the language asked (ADR 0275 §12). Changes are
  * logged; reads are not. Calls of a package's outside services (ADR 0276) are all logged and answered by
- * `fake.answerCall`, as the server answers them; a write goes alone and a sensitive one only confirmed.
+ * `fake.answerCall`, as the server answers them; a write goes alone and a sensitive one only confirmed. An agent asked
+ * to work in place on a screen (ADR 0275) is taken running by `fake.startRun` (a test refuses it by throwing there);
+ * the test ends it with `fake.endRun`, as the agent's answer would, and says so on the socket as the server does.
  */
 import {
   type AtoRecord,
@@ -31,11 +33,13 @@ import {
 import type { QueryInput, QueryResult } from "@agenteschat/ato/runtime";
 import type {
   ApiClient,
+  ExtensionAgentRun,
   ExtensionDetail,
   ExtensionLevel,
   ExtensionPreview,
   ExtensionQueryResult,
   ExtensionSummary,
+  StartAgentRunInput,
 } from "@agenteschat/client";
 import { ApiError } from "@agenteschat/client";
 import { clone } from "./context";
@@ -51,6 +55,12 @@ export interface FakeExtensions {
   nextPreview: (ExtensionPreview & { bundle: Bundle }) | null;
   /** How the server answers each call of a package's outside service (by default: the service isn't connected). */
   answerCall: (input: CallInput) => CallOutcome;
+  /** Agents' work in place on its screens, newest last, as the server keeps each request's ledger. */
+  agentRuns: ExtensionAgentRun[];
+  /** How the server takes a request (by default: running, under a new id); throw an `ApiError` to refuse it. */
+  startRun: (extensionId: string, input: StartAgentRunInput) => ExtensionAgentRun;
+  /** Ends a request as the agent's answer, or its failure, would; returns the ledger as it reads now. */
+  endRun(id: string, patch: Partial<ExtensionAgentRun>): ExtensionAgentRun;
   /** Installs a package as the server would after a preview (an update of the same extension in place), and returns it. */
   add(bundle: Bundle, patch?: Partial<ExtensionSummary>): ExtensionDetail;
   /** The preview the server would answer for `bundle`: against the install of the same extension, if there is one. */
@@ -162,6 +172,32 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     levels: new Map(),
     nextPreview: null,
     answerCall: () => ({ ok: false, problem: { code: "key_missing", status: null, retryAt: null } }),
+    agentRuns: [],
+    startRun: (extensionId, input) => {
+      const n = ++seq;
+      return {
+        id: `ar-${n}`,
+        extensionId,
+        agentId: input.agentId,
+        runId: `run-${n}`,
+        roomId: `room-${n}`,
+        status: "running",
+        code: null,
+        answer: null,
+        why: null,
+        failedText: null,
+        current: null,
+        continuedChannelId: null,
+        createdAt: now().toISOString(),
+        endedAt: null,
+      };
+    },
+    endRun(id, patch) {
+      const run = fake.agentRuns.find((r) => r.id === id);
+      if (!run) throw new Error(`no agent run ${id}`);
+      Object.assign(run, { endedAt: now().toISOString() }, patch);
+      return clone(run);
+    },
     add(bundle, patch = {}) {
       const was = fake.installs.find((i) => i.key === bundle.manifest.id);
       const at = now().toISOString();
@@ -207,6 +243,11 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     const found = fake.installs.find((i) => i.id === id);
     if (!found) throw new ApiError(404, "extension.not_found", "Extension not found");
     return found;
+  };
+  const agentRunOf = (extensionId: string, id: string) => {
+    const run = fake.agentRuns.find((r) => r.id === id && r.extensionId === extensionId);
+    if (!run) throw new ApiError(404, "extension.agent_run.not_found", "Not found");
+    return run;
   };
   const tableOf = (ext: ExtensionDetail, name: string) => {
     const t = Object.hasOwn(ext.bundle.schema.tables, name) ? ext.bundle.schema.tables[name] : undefined;
@@ -382,6 +423,31 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       levels.set(agentId, level);
       fake.levels.set(extensionId, levels);
       return { extensionId, level };
+    },
+    startAgentRun: async (_orgId, extensionId, input) => {
+      log("extensions.startAgentRun", extensionId, input);
+      one(extensionId);
+      const run = fake.startRun(extensionId, input);
+      fake.agentRuns.push(run);
+      return clone(run);
+    },
+    // Only the person's own request, by its id; another's, or one gone, isn't there.
+    getAgentRun: async (_orgId, extensionId, id) => clone(agentRunOf(extensionId, id)),
+    stopAgentRun: async (_orgId, extensionId, id) => {
+      log("extensions.stopAgentRun", id);
+      const run = agentRunOf(extensionId, id);
+      // One that already ended comes back as it is.
+      if (run.status === "running")
+        Object.assign(run, { status: "stopped", code: "stopped", endedAt: now().toISOString() });
+      return clone(run);
+    },
+    continueAgentRun: async (_orgId, extensionId, id) => {
+      log("extensions.continueAgentRun", id);
+      const run = agentRunOf(extensionId, id);
+      if (run.status === "running")
+        throw new ApiError(409, "extension.agent_run.nothing_to_continue", "It is still working");
+      run.continuedChannelId ??= `dm-${run.agentId}`;
+      return { channelId: run.continuedChannelId };
     },
     // The server's own address for a cover's picture, as the real client builds it (ADR 0275 §11).
     coverUrl: (orgId, extensionId, source, width) =>

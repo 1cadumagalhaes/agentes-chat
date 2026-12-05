@@ -1057,6 +1057,108 @@ body:has(.ext-panel) .ac-menu {
   min-width: 0;
 }
 
+/* ── An agent working in place (ADR 0275) ───────────────────────────────────────────────────────────────────────── */
+
+/* The request on the head's one line, cut by its ellipsis, then "See request". */
+.ext-run__ask {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ext-run__ask-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ext-run__ask > .ac-link {
+  flex: none;
+}
+/* The whole request, as the screen wrote it: quiet text, its lines kept. */
+.ext-run__request {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Its values the body's own rhythm apart, as a form's fields. */
+.ext-run__answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+/* A draft is named only for screen readers: the dialog's title says what it is. */
+.ext-run__field--bare > .ac-field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Now → suggested: the record's value, quiet, then the agent's in the field's own control, which takes the room. */
+.ext-run__pair {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ext-run__now {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-run__arrow {
+  flex: none;
+  color: var(--muted);
+}
+.ext-run__suggested {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ext-run__suggested > :is(.ac-select, .ac-select__trigger, .ac-input, .ac-input-affix, textarea, .ext-datetime) {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* What the answer says of itself and where it stands: quiet lines, a state in its tone after its icon. */
+.ext-run__line {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-run__line[data-tone="danger"] {
+  color: var(--danger);
+}
+.ext-run__line-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The agent's own words when it couldn't: its text, as it wrote it. */
+.ext-run__said {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* "What should change?" and its own Try again, on one line. */
+.ext-run__note {
+  display: flex;
+  gap: var(--space-2);
+}
+.ext-run__note > .ac-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 /* ── Settings › Connectors › Extensions ─────────────────────────────────────────────────────────────────────────── */
 
 .ext-install__mark {

@@ -1055,7 +1055,8 @@ function FormFieldNode({
   );
 }
 
-function FieldControl({ field, value, set }: { field: RFormField; value: unknown; set: (v: unknown) => void }) {
+/** One field's control as a form draws it, without its label: a Form's field, and an agent's proposed value (ADR 0275). */
+export function FieldControl({ field, value, set }: { field: RFormField; value: unknown; set: (v: unknown) => void }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
@@ -1196,11 +1197,17 @@ function DateTimeControl({ value, set }: { value: unknown; set: (v: unknown) => 
 /**
  * A screen's text box (a note, a reply): the chat's own box as a field (`look="field"`), one line that grows, send in
  * it at the end. Enter sends and Shift+Enter makes a line; while the screen saves, the key shows it and the words stay,
- * gone only once the save succeeds.
+ * gone only once the save succeeds. Bound to the screen's state (`value`, ADR 0275), the words are typed here and each
+ * change goes there; the state's text replaces them only when it changes from outside (an agent's draft put there, the
+ * box cleared after a send), never as the echo of the typing.
  */
 function ComposerNode({ node }: { node: RComposer }) {
   const { t } = useTranslation();
-  const [text, setText] = useState("");
+  const [own, setOwn] = useState("");
+  const bound = node.value !== null && node.change !== null;
+  const [typed, setTyped] = useTyped(node.value ?? "", (v) => node.change?.(v));
+  const text = bound ? typed : own;
+  const setText = bound ? setTyped : setOwn;
   const label = node.placeholder ?? t("extensions.screen.write");
   const submit = node.submitLabel ?? t("extensions.screen.send");
   return (
@@ -1216,8 +1223,9 @@ function ComposerNode({ node }: { node: RComposer }) {
         sending={node.busy}
         onSend={(words) => {
           if (!words || node.busy) return;
+          // A bound box is cleared by the screen, through its state.
           void node.submit(words).then((ok) => {
-            if (ok) setText("");
+            if (ok && !bound) setOwn("");
           });
         }}
       />

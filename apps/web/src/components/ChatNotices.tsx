@@ -55,6 +55,8 @@ const NOTICE_ICON: Record<string, IconName> = {
   agent_note: "message",
   wait_result: "check",
   wake_skipped: "alert",
+  // An agent's answer on an extension's screen, moved here to go on (ADR 0275): the extensions' own mark.
+  screen_run: "puzzle",
 };
 
 /**
