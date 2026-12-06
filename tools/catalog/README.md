@@ -167,24 +167,35 @@ the default branch, which is all it checks out. `scripts/catalog/from-main.ts` t
 
 - reports only runs of `.github/workflows/catalog.yml` (`workflow_run` matches workflows by name, and any pull
   request can add one named Catalog), and finds the open pull requests into the default branch whose head is the
-  run's commit (by branch, so forks are found too). A status goes only on that head commit;
+  run's commit (by branch, so forks are found too). A status goes only on that head commit. When the commit has a
+  newer finished run (a higher run id, or the same run re-run since), that run's result stands and this one reports
+  nothing, so a late re-run of an older run never overwrites it. The comment names the Catalog run it speaks for;
 - reads only `manifest.json` from the run's `picture-manifest`, streamed out of the zip with nothing extracted, refuses
   it when it is larger than 32 MB, out of shape or holds a control character in a text, and keeps only the fields
   `compare.ts` reads. The run's own `diff.json` and `summary.md` are never read;
 - reads the description and the changed files through the API (the kit flag: a path under `packages/ui/src/` or
   `packages/tokens/`, a rename's old path included; more than the 3,000 files the API lists counts as the kit);
 - finds main's pictures with `base.ts` for the commit the run's test merge sits on (the merge base when the manifest
-  names no test merge of this head), and compares with `compare.ts`;
-- reports the run to the review site when `PICTURES_URL` and the secret `PICTURES_TOKEN` are set (never a fork's: its
-  run sent no pictures), whose answer then words the status;
+  names no test merge of this head), and compares with `compare.ts`. When GitHub did not give main's pictures, main
+  has none for that commit, or they were taken in another environment, the status says `Not compared with main:
+  <why>` and is an error, never a pass: re-run the report (or the Catalog run) once GitHub answers again;
+- reports the run to the review site when `PICTURES_URL` and main's token are set (never a fork's: its run sent no
+  pictures), whose answer then words the status. Main's token is the secret `PICTURES_MAIN_TOKEN` of the environment
+  `catalog-main`, which only main may use. A pull request's own picture jobs hold `PICTURES_TOKEN` instead: they run
+  the pull request's code, so that token must be able to store pictures and nothing else, or a pull request could
+  take it and word its own status;
 - writes the status `Pictures` and the comment when the author opted in, linked to the site's page or else to its job
-  summary, which says which of main's runs it compared with.
+  summary, which says which of main's runs it compared with. The comment shows every story name as code, and only a
+  comment of `github-actions[bot]` is ever edited or read back.
 
-An edit that changes the `Pictures:` line is recomputed in seconds from the last finished Catalog run of the head
-commit, with no new pictures, after the pull request is read again.
+An edit of the description or the base is recomputed in seconds from the last finished Catalog run of the head commit,
+with no new pictures, after the pull request is read again. Every such edit is, not only one that changes the
+`Pictures:` line: a job waiting for another of the same commit is dropped when a newer one queues, so the last one to
+run must speak for the description as it is. A title edit runs nothing.
 
 For now it also writes the status `Pictures (from main)`, on every pull request and with the same words as `Pictures`,
-because some still read that name. It goes away later: read `Pictures`.
+because some still read that name. It goes away later: read `Pictures`. Once the review site is set, a pull request
+that touches the kit gets it as pending, "Waiting for a person.", even when its author did not opt in.
 
 To see what it would write for a real run without writing anything, give it that run as the event and `--dry-run`:
 
@@ -196,8 +207,8 @@ GITHUB_EVENT_NAME=workflow_run GITHUB_EVENT_PATH=event.json GITHUB_REPOSITORY=ag
 ```
 
 What a pull request can still fake: its whole manifest, because its own run writes it. That is the hashes, which
-pictures are marked unstable or broken, the story ids and titles, the environment (another one makes every picture
-count as added, so that nothing changed) and the commit it names. A change can be hidden that way. Each of these takes
+pictures are marked unstable or broken, the story ids and titles, the environment (another one makes the run not
+compared) and the commit it names. A change can be hidden that way. Each of these takes
 an edit to `catalog.yml` or to the picture scripts, which the diff shows to whoever reviews it. What it cannot fake:
 the kit flag, the `Pictures:` line, main's pictures, the comparison and the wording. That is accepted: taking the
 pictures means running the pull request's code, and running it in a job that holds a token able to write is exactly

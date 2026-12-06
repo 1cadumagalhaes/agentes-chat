@@ -239,9 +239,10 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-      # This repository's pull requests hold the CI token, which only stores pictures and reports a pull request's run;
-      # main holds main's token (the scripts read either as PICTURES_TOKEN). Never a fork, never another branch. The
-      # pictures only: the "Catalog" job reports the run. A site that is down leaves the run compared, with a note.
+      # This repository's pull requests hold the CI token, which runs their own code and so may only store pictures:
+      # nothing it sends words a status. Main holds main's token (the scripts read either as PICTURES_TOKEN), which
+      # also reports a pull request's run from catalog-report.yml. Never a fork, never another branch. The pictures
+      # only: the "Catalog" job reports main's run. A site that is down leaves the run compared, with a note.
       - name: Send the pictures to the review site
         id: send
         continue-on-error: true
