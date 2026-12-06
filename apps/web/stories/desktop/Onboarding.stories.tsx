@@ -5,12 +5,14 @@ import { newcomer } from "../onboarding/setup";
 // The pages with a top of their own start under a Mac's window buttons in the desktop app.
 const meta = {
   title: "Desktop/Web app/Onboarding",
+  tags: ["fixed-size"],
   parameters: {
     covers: {
       route: "/onboarding",
       desktop: [
         "css/html[data-desktop=mac]:not([data-fullscreen]) .onbw__top",
         "css/html[data-desktop=mac]:not([data-fullscreen]) .onb__rail",
+        "css/pages/new-agent.css html[data-desktop] .shell .newag",
       ],
     },
   },

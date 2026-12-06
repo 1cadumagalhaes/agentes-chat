@@ -2,6 +2,7 @@ import { holdSkies } from "@agenteschat/ui";
 import type { i18n as I18n } from "i18next";
 import { applyDesktopDevice, type ThisDeviceHealth, type ThisMacStatus } from "@/lib/desktop";
 import type { DesktopServerWorkspaces } from "@/lib/workspaces";
+import type { FakeState } from "../test/fake-api";
 
 /**
  * The web app inside the desktop app's main window (`screen(path, { desktop })`): what the window tells the page, and
@@ -14,9 +15,13 @@ export type DesktopApp = {
   renderer?: "gpu" | "cpu";
   /** The window in full screen (`fit_page`): no room kept for a Mac's window buttons. */
   fullscreen?: boolean;
-  /** `this_mac` `status`: which of this server's workspaces this computer works for. Not paired, agents allowed. */
+  /**
+   * `this_mac` `status`: which of this server's workspaces this computer works for. Not paired, agents allowed. With
+   * `local` (the server the app runs on this computer) agents are never allowed here, and the fake server is a
+   * self-hosted one, as that server is.
+   */
   status?: Partial<ThisMacStatus>;
-  /** `this_mac` `thisMacHealth`: nothing needs the person, the server elsewhere. */
+  /** `this_mac` `thisMacHealth`: nothing needs the person; a server here when `status.local`. */
   health?: ThisDeviceHealth;
   /** `this_mac` `workspaces`: the other servers' workspaces the app reads. None. */
   workspaces?: DesktopServerWorkspaces[];
@@ -24,22 +29,41 @@ export type DesktopApp = {
 
 type Window = typeof window & { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
 
+/** What each system's web view says it is: WKWebView, WebView2 and WebKitGTK, none of which the app changes. */
+const WEB_VIEW = {
+  mac: ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", "MacIntel"],
+  windows: [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+    "Win32",
+  ],
+  linux: ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)", "Linux x86_64"],
+} as const;
+
 /**
  * The page as the desktop app opens it, or as a browser does with no `app`: what `main_window.rs` sets before the page
- * starts (`initialization_script`) and tells it after (`fit_page`), and what `main.tsx` does with it. Storybook keeps
- * one page across stories, so a story without the app takes all of it away again.
+ * starts (`initialization_script`) and tells it after (`fit_page`), what `main.tsx` does with it, and what the web view
+ * says it is. Storybook keeps one page across stories: a `screen()` story without the app takes all of it away again,
+ * a story of another kind opened after one with it does not.
  */
-export function openInDesktopApp(app: DesktopApp | undefined, i18n: I18n) {
+export function openInDesktopApp(app: DesktopApp | undefined, i18n: I18n, state: FakeState) {
   const w = window as Window;
   const root = document.documentElement;
   delete w.__agentesDesktop;
   delete w.__TAURI_INTERNALS__;
+  for (const name of ["userAgent", "platform"] as const) delete (navigator as Partial<Navigator>)[name];
   for (const name of ["data-desktop", "data-desktop-renderer", "data-fullscreen"]) root.removeAttribute(name);
   holdSkies(false);
   if (!app) return;
   const platform = app.platform ?? "mac";
   const renderer = app.renderer ?? (platform === "linux" ? "cpu" : "gpu");
-  // Today's app says every feature it has.
+  const [userAgent, system] = WEB_VIEW[platform];
+  Object.defineProperty(navigator, "userAgent", { value: userAgent, configurable: true });
+  Object.defineProperty(navigator, "platform", { value: system, configurable: true });
+  if (app.status?.local) {
+    state.instance = { ...state.instance, cloud: false };
+    state.edition = "selfhost";
+  }
+  // Every feature flag `main_window.rs` sets.
   w.__agentesDesktop = Object.freeze({
     version: "1.4.0",
     platform,
@@ -63,13 +87,17 @@ export function openInDesktopApp(app: DesktopApp | undefined, i18n: I18n) {
   applyDesktopDevice(i18n, platform);
 }
 
-/** The app's side of the two commands the page may call. Anything else it refuses, as an app without it would. */
+/**
+ * The app's side of the three commands the page may call. `context_menu` draws the system's own menu, outside the
+ * page: nothing to picture. Anything else it refuses, as an app without it would.
+ */
 async function answer(app: DesktopApp, cmd: string, args: Record<string, unknown>): Promise<unknown> {
-  if (cmd === "page_ready") return undefined;
+  if (cmd === "page_ready" || cmd === "context_menu") return undefined;
   if (cmd !== "this_mac") throw new Error(`${cmd}: not a command of the app`);
   const kind = (args.request as { kind?: string } | undefined)?.kind;
-  if (kind === "status") return { orgs: [], agentsHere: true, local: false, ...app.status };
-  if (kind === "thisMacHealth") return app.health ?? { needs: 0, server: false };
+  const local = app.status?.local === true;
+  if (kind === "status") return { orgs: [], agentsHere: !local, local, ...app.status };
+  if (kind === "thisMacHealth") return app.health ?? { needs: 0, server: local };
   if (kind === "workspaces") return { servers: app.workspaces ?? [] };
   // The badge, the Go menu, notifications, opening the app's own windows: done, nothing to say.
   return {};

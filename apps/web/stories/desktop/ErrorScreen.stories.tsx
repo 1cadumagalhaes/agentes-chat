@@ -3,6 +3,7 @@ import { ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Desktop/Web app/Error screen",
+  tags: ["fixed-size"],
   parameters: { covers: { route: "/org/$orgId", desktop: ["components/ErrorScreen.tsx#ErrorScreen"] } },
 } satisfies Meta;
 export default meta;

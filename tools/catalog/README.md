@@ -107,17 +107,21 @@ The desktop app's main window loads the web app, which draws differently there: 
 Mac's window buttons (`apps/web/src/desktop.css`), This Mac, a right click's menu, sign-in through the browser. The
 option `desktop` of `screen()` opens a story as that window does (`apps/web/stories/desktop.ts`): it sets
 `window.__agentesDesktop` as `main_window.rs` does, `data-desktop`, `data-desktop-renderer` and `data-fullscreen` on
-`<html>` as `main.tsx` and the app do, and answers the app's `this_mac` command with what the story gives.
+`<html>` as `main.tsx` and the app do, the user agent as each system's web view says it, and answers the app's
+`this_mac` command with what the story gives. With `status: { local: true }` (the server the app runs on this
+computer) the fake server is a self-hosted one.
 
 ```tsx
 export const ServerHere: StoryObj = screen("/login", { desktop: { status: { local: true } } });
 export const Windows: StoryObj = screen(path, { desktop: { platform: "windows" } });
 ```
 
-These stories are in `apps/web/stories/desktop/`, titled `Desktop/Web app/<Screen>` and named by what differs. Their
+These stories are in `apps/web/stories/desktop/`, titled `Desktop/Web app/<Screen>`, named by what differs and tagged
+`fixed-size`: the app's window is 960 wide or more with a mouse, so they are pictured at 1280 only. Their
 `covers.desktop` names what they show, from what `scripts/catalog/desktop-looks.ts` lists: each place in
-`apps/web/src` that asks whether it is in the app (`<file>#<function>`), and each rule of `desktop.css` that draws
-(`css/<media condition> <selector>`, quotes dropped). Coverage prints the ones no story shows. What no picture can show
+`apps/web/src` that asks whether it is in the app (`<file>#<function>`), each rule of `desktop.css` that draws
+(`css/<media condition> <selector>`, quotes dropped), and each rule of another stylesheet whose selector names the
+app's attributes on `<html>` (`css/<file> <media condition> <selector>`). Coverage prints the ones no story shows. What no picture can show
 (where a sign-in comes back, the Dock's badge) is in its `UNSEEN` list with the reason.
 
 ## The pictures

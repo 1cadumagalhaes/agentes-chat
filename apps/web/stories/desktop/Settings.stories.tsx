@@ -9,6 +9,7 @@ import { edited } from "../shell/shell";
 // the Dock, no browser notifications, and on the server the app runs here its folder and its owner's sign-in.
 const meta = {
   title: "Desktop/Web app/Settings",
+  tags: ["fixed-size"],
   parameters: {
     covers: {
       route: "/org/$orgId/settings/$section",
@@ -37,9 +38,20 @@ const scrollTo = async (text: string | RegExp) => {
   found?.scrollIntoView({ block: "center" });
 };
 
+/** The server's owner, who signs in with the app and has no password, on a server that sends no email. */
 const ownerOnThisMac = edited((s) => {
-  if (s.me) s.me.user = { ...s.me.user, confirmsOnThisMac: true };
+  if (s.me) s.me.user = { ...s.me.user, confirmsOnThisMac: true, hasPassword: false };
+  s.authConfig = { ...s.authConfig, passwordReset: false };
 });
+
+/** Opens a danger row's fold by its title, then its dialog with the button named `button`. */
+const dangerDialog = (fold: string, button: string) => async () => {
+  const [title] = await page().findAllByText(fold, {}, { timeout: 5000 });
+  await userEvent.click(title as HTMLElement);
+  const [press] = await page().findAllByRole("button", { name: button }, { timeout: 5000 });
+  await userEvent.click(press as HTMLElement);
+  await dialogOpen();
+};
 
 /** This Mac's sections at the end of the settings list, Overview marked while two things need the person. */
 export const ThisMac: StoryObj = screen(settings("general"), {
@@ -87,11 +99,7 @@ StorageServerHere.name = "Storage on the server this Mac runs";
 export const DeleteAccountServerHere: StoryObj = screen(settings("account"), {
   state: ownerOnThisMac,
   desktop: { status: { local: true } },
-  play: async () => {
-    const [button] = await page().findAllByRole("button", { name: "Delete account" }, { timeout: 5000 });
-    await userEvent.click(button as HTMLElement);
-    await dialogOpen();
-  },
+  play: dangerDialog("Delete account", "Delete account"),
 });
 DeleteAccountServerHere.name = "Delete account on the server this Mac runs";
 
@@ -119,19 +127,11 @@ export const UsageStatisticsServerHere: StoryObj = screen(settings("general"), {
 });
 UsageStatisticsServerHere.name = "Usage statistics on the server this Mac runs";
 
-const dangerDialog = (button: string) => async () => {
-  const [fold] = await page().findAllByText("Reset or delete", {}, { timeout: 5000 });
-  await userEvent.click(fold as HTMLElement);
-  const [press] = await page().findAllByRole("button", { name: button }, { timeout: 5000 });
-  await userEvent.click(press as HTMLElement);
-  await dialogOpen();
-};
-
 /** Deleting the workspace on the server this Mac runs: its owner proves it with the app. */
 export const DeleteWorkspaceServerHere: StoryObj = screen(settings("general"), {
   state: ownerOnThisMac,
   desktop: { status: { local: true } },
-  play: dangerDialog("Delete workspace"),
+  play: dangerDialog("Reset or delete", "Delete workspace"),
 });
 DeleteWorkspaceServerHere.name = "Delete workspace on the server this Mac runs";
 
@@ -139,6 +139,6 @@ DeleteWorkspaceServerHere.name = "Delete workspace on the server this Mac runs";
 export const ResetWorkspaceServerHere: StoryObj = screen(settings("general"), {
   state: ownerOnThisMac,
   desktop: { status: { local: true } },
-  play: dangerDialog("Reset workspace"),
+  play: dangerDialog("Reset or delete", "Reset workspace"),
 });
 ResetWorkspaceServerHere.name = "Reset workspace on the server this Mac runs";

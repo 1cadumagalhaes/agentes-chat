@@ -1,9 +1,12 @@
 import type { ApiClient, Machine } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fakeDevicesOf, fakeMachinesOf, NOW } from "../../test/fake-api";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { type FakeState, fakeBrowserOf, fakeDevicesOf, fakeMachinesOf, NOW } from "../../test/fake-api";
+import type { FakeDevices } from "../../test/fakes/devices";
 import { acmeDevices, acmeState, MAC } from "../../test/fixtures/devices";
 import { ADA_ID, ENG_ID, ORG_ID, screen } from "../app";
 import type { DesktopApp } from "../desktop";
+import { inEng } from "../files/page";
 import { INVITED, out } from "../onboarding/setup";
 import { dialogOpen, press } from "../plays";
 
@@ -11,6 +14,7 @@ import { dialogOpen, press } from "../plays";
 // This Mac's own settings wherever a choice is this computer's to make.
 const meta = {
   title: "Desktop/Web app/This Mac",
+  tags: ["fixed-size"],
   parameters: {
     covers: {
       route: "/org/$orgId/settings/$section",
@@ -29,6 +33,9 @@ const meta = {
         "pages/agent/Work.tsx#BrowserForm",
         "components/MachineOutages.tsx#OutageNotice",
         "pages/InvitePage.tsx#EmailInvitation",
+        "components/missions/MissionCards.tsx#TaskNoticeLine",
+        "components/devices/ConnectPhone.tsx#WifiSteps",
+        "pages/agent/brain/BrainDialog.tsx#BrainFlow",
       ],
     },
   },
@@ -55,6 +62,12 @@ const adaOnThisMac =
   };
 const agent = `/org/${ORG_ID}/agents/${ADA_ID}`;
 
+/** Ada may browse websites. */
+const browses = (s: FakeState) => {
+  s.scopes[ADA_ID] = [...(s.scopes[ADA_ID] ?? []), { connectionId: null, scope: "browser:use" }];
+  return s;
+};
+
 /** The device page of this very Mac: folders and tools are granted in This Mac's settings, one click away. */
 export const DevicePage: StoryObj = screen(`/org/${ORG_ID}/settings/devices/${MAC}`, {
   state: () => acmeState(),
@@ -80,16 +93,39 @@ export const ConnectThisMac: StoryObj = screen(`/org/${ORG_ID}/settings/devices`
 });
 ConnectThisMac.name = "Connect a device with this Mac first";
 
-/** An agent on this Mac with its browser off: the switch is in This Mac's settings. */
-export const AgentOnThisMac: StoryObj = screen(agent, { prepare: adaOnThisMac(), desktop: here(THIS_MAC) });
-AgentOnThisMac.name = "Agent on this Mac";
+/** Ada may browse, and the browser's switch on this Mac is off: it is turned on in This Mac's settings. */
+export const AgentOnThisMac: StoryObj = screen(agent, {
+  state: browses,
+  prepare: async (api) => {
+    await adaOnThisMac()(api);
+    fakeBrowserOf.get(api)?.settings.set(ADA_ID, {
+      allowedDomains: null,
+      available: false,
+      reason: "switched_off",
+      detail: null,
+      machine: { id: THIS_MAC, name: "MacBook" },
+    });
+  },
+  desktop: here(THIS_MAC),
+});
+AgentOnThisMac.name = "Agent on this Mac with its browser switched off";
 
-/** This Mac went offline: reconnect it from here. */
+/** Ada thinks with Claude Code on this Mac, which went offline: reconnect it from here. */
 export const AgentOnThisMacOffline: StoryObj = screen(agent, {
-  prepare: adaOnThisMac({ online: false }),
+  prepare: async (api) => {
+    await adaOnThisMac({ online: false })(api);
+    await api.agents.setBrain(ORG_ID, ADA_ID, { brain: "claude_code" });
+  },
   desktop: here(THIS_MAC, "offline"),
 });
 AgentOnThisMacOffline.name = "Agent on this Mac, offline";
+
+/** The agent's computer settings, this Mac offline there: reconnect it from here too. */
+export const ComputerSettingsOffline: StoryObj = screen(`${agent}?tab=advanced&sec=computer`, {
+  prepare: adaOnThisMac({ online: false }),
+  desktop: here(THIS_MAC, "offline"),
+});
+ComputerSettingsOffline.name = "The agent's computer settings, this Mac offline";
 
 /** Where the agent works: this Mac offered in one click. */
 export const ChangeComputer: StoryObj = screen(agent, {
@@ -101,16 +137,39 @@ export const ChangeComputer: StoryObj = screen(agent, {
 });
 ChangeComputer.name = "Where the agent works, with this Mac";
 
-/** The agent's browser on this Mac: switched on in This Mac's settings. */
-export const ChangeBrowser: StoryObj = screen(agent, {
-  prepare: adaOnThisMac(),
+/** Who thinks, with Claude Code switched off on this Mac: it is turned on in This Mac's settings. */
+export const BrainToolOff: StoryObj = screen(agent, {
+  prepare: async (api) => {
+    await adaOnThisMac({
+      access: { folders: [], tools: { claude: false, codex: true, commands: true, browser: false } },
+    })(api);
+    const brain = api.agents.brain;
+    api.agents.brain = async (orgId, agentId) => {
+      const view = await brain(orgId, agentId);
+      const options = view.options.map((o) =>
+        o.kind === "claude_code" ? { ...o, available: false, reason: "tool_off" as const } : o,
+      );
+      return { ...view, computer: { machineId: THIS_MAC, name: "MacBook", online: true }, options };
+    };
+  },
   desktop: here(THIS_MAC),
+  play: async () => {
+    await press("Change who thinks");
+    await dialogOpen();
+  },
+});
+BrainToolOff.name = "Who thinks, a tool switched off on this Mac";
+
+/** A browser needs a computer, and no computer is connected: this Mac is offered in one click. */
+export const ChangeBrowser: StoryObj = screen(agent, {
+  state: browses,
+  desktop: {},
   play: async () => {
     await press("Change the browser");
     await dialogOpen();
   },
 });
-ChangeBrowser.name = "The agent's browser on this Mac";
+ChangeBrowser.name = "The agent's browser with this Mac";
 
 /** This Mac is offline and agents wait on it: reconnect it. */
 export const Outage: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
@@ -123,7 +182,7 @@ export const Outage: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
           name: "MacBook",
           platform: "darwin",
           offlineSince: "2026-10-14T13:20:00Z",
-          agents: [],
+          agents: [{ agentId: ADA_ID, name: "Ada", brain: "claude_code", waiting: { routines: 0, conversations: 1 } }],
           waitingRuns: 1,
         },
       ],
@@ -134,9 +193,57 @@ export const Outage: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
 });
 Outage.name = "This Mac offline with work waiting";
 
-/** An invitation in the app's window: an address and password, the providers being the browser's. */
+/**
+ * An invitation in the app's window: a name and a password, with no Google or GitHub under Continue as in a browser,
+ * their sign-in being the browser's.
+ */
 export const Invitation: StoryObj = screen("/invite/inv", {
   state: { ...out(undefined, { socialProviders: { google: true, github: true } }), previews: { inv: INVITED } },
   desktop: {},
 });
 Invitation.name = "Invitation in the app";
+
+/** Ada asks for a folder on this Mac: the request is answered in the app's menu bar, one click away. */
+export const FolderRequest: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
+  state: (s) => {
+    s.messages.push({
+      ...inEng("m-folder-ask", { type: "agent", id: ADA_ID }, "Ada asked for the folder shop", "2026-10-14T13:43:00Z"),
+      meta: {
+        bodyCode: "machine_access_requested",
+        bodyParams: { path: "/Users/walter/code/shop", computer: "MacBook" },
+        machineAccess: { machineId: THIS_MAC, requestId: "req-folder" },
+      },
+    });
+    return s;
+  },
+  prepare: adaOnThisMac(),
+  desktop: here(THIS_MAC),
+});
+FolderRequest.name = "Folder request answered on this Mac";
+
+let devices: FakeDevices | undefined;
+
+/** A phone over Wi-Fi from this very Mac failed the way its Local Network permission causes: open that setting here. */
+export const WifiLocalNetwork: StoryObj = screen(`/org/${ORG_ID}/settings/devices`, {
+  state: () => acmeState(),
+  prepare: (api) => {
+    devices = fakeDevicesOf.get(api);
+    devices?.set(acmeDevices(NOW));
+  },
+  desktop: here(MAC),
+  play: async () => {
+    await press("Connect a device");
+    await press(/Android phone/);
+    const dialog = within(await dialogOpen("Connect an Android phone"));
+    await userEvent.click(await dialog.findByRole("radio", { name: "Over Wi-Fi" }, { timeout: 5000 }));
+    // The pairing starts, then fails: the page reads it at its next look.
+    await waitFor(
+      () => {
+        devices?.setPairing({ state: "failed", reason: "same_wifi" });
+        expect(dialog.getByRole("button", { name: "Open Local Network" })).toBeVisible();
+      },
+      { timeout: 8000 },
+    );
+  },
+});
+WifiLocalNetwork.name = "Phone over Wi-Fi failed on this Mac's Local Network";

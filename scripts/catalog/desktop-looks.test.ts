@@ -25,6 +25,9 @@ export function desktopPlatform() {
 }
 const invoke = () => (inDesktopApp() ? 1 : 0);
 export const thisMac = { status: () => invoke() };
+export const viaApp = (path: string) => (desktopPlatform() ? path : "/");
+export const plain = (path: string) => path;
+// The app's flags are on window.__agentesDesktop.
 `;
 
 test("the places that ask, through the hooks and helpers that pass it on", () => {
@@ -57,8 +60,22 @@ const platform = desktopPlatform();
 if (platform) start();
 function later() {}`,
     "components/Bar.test.tsx": `test(() => inDesktopApp());`,
+    "components/Back.tsx": `export function Back() {
+  return viaApp("/x");
+}
+export function Said() {
+  return plain("/x");
+}
+export function Noted() {
+  return "/x"; // inDesktopApp()
+}`,
   });
-  expect(desktopPlaces(root)).toEqual(["components/Bar.tsx#Bar", "components/Bar.tsx#Memo", "main.tsx"]);
+  expect(desktopPlaces(root)).toEqual([
+    "components/Back.tsx#Back",
+    "components/Bar.tsx#Bar",
+    "components/Bar.tsx#Memo",
+    "main.tsx",
+  ]);
 });
 
 test("the stylesheet's rules that draw, with their media condition and no quotes", () => {
@@ -79,6 +96,26 @@ html[data-desktop] .shell { cursor: default; height: 100vh; }`,
     "css/html[data-desktop=mac] .bar, html[data-desktop=linux] .bar",
     "css/(min-width: 761px) html[data-desktop] .bar",
     "css/html[data-desktop] .shell",
+  ]);
+});
+
+test("elsewhere, only the rules that name the app's attributes, under their file", () => {
+  const root = tree({
+    "lib/desktop.ts": LIB,
+    "desktop.css": ".titlebar { height: 48px; }",
+    "pages/page.css": `/* html[data-desktop] .said { top: 0; } */
+.page { top: 0; }
+html[data-desktop] .page { height: 10px; }
+@media (min-width: 721px) {
+  html[data-fullscreen] .page { top: 0; }
+  .page { top: 1px; }
+}
+html[data-desktop] .page button { cursor: default; }`,
+  });
+  expect(desktopRules(root)).toEqual([
+    "css/.titlebar",
+    "css/pages/page.css html[data-desktop] .page",
+    "css/pages/page.css (min-width: 721px) html[data-fullscreen] .page",
   ]);
 });
 

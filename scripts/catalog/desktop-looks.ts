@@ -3,9 +3,11 @@
  * rule of its desktop stylesheet. `coverage.ts` lists the ones no story shows.
  *
  * A place is `<file under apps/web/src>#<top-level declaration>` (the file alone for its top-level statements) that
- * calls an asker: an export of `lib/desktop.ts` that reads `window.__agentesDesktop`, or a function or hook elsewhere
- * that calls one (a component that calls one is itself the place). A rule is `css/<media condition> <selector>`, quotes
- * dropped. Stories name what they show in `parameters.covers.desktop: [...]`.
+ * calls an asker: an export of `lib/desktop.ts` that reads `window.__agentesDesktop`, or a function or hook (there or
+ * elsewhere) that calls one (a component that calls one is itself the place). A rule is `css/<media condition>
+ * <selector>` for each rule of `desktop.css` that draws, and `css/<file under apps/web/src> <media condition>
+ * <selector>` for one elsewhere whose selector names `data-desktop`, `data-desktop-renderer` or `data-fullscreen`,
+ * quotes dropped. Stories name what they show in `parameters.covers.desktop: [...]`.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,13 +27,13 @@ export const UNSEEN: Record<string, string> = {
   "components/DesktopMenus.tsx#MenuBarActions": "the Dock's badge and the menu bar's actions, outside the page",
   "pages/OnboardingPage.tsx#OnboardingPage": "the workspaces it hands the menu bar's Go menu",
   "components/Connectors.tsx#ConnectorsSection": "where a connector's sign-in comes back",
+  "components/ConnectFlow.tsx#ConnectStep": "where a connector's sign-in comes back",
   "components/MailConnect.tsx#OAuthStep": "where a mailbox's sign-in comes back",
   "components/GitHubAppPanel.tsx#GitHubAppPanel": "where GitHub's install comes back",
   "components/GitHubAppPanel.tsx#CreateServerAppDialog": "where GitHub's app creation comes back",
   "components/SignInMethods.tsx#SignInMethods": "where linking GitHub comes back",
   "components/ai/AddAccountFlow.tsx#AddAccountFlow": "which browser tab a provider's sign-in opens in",
   "components/ai/AddAccountFlow.tsx#OpenPage": "which browser tab a provider's sign-in opens in",
-  "components/devices/ConnectPhone.tsx#WifiSteps": "the system's own Local Network question",
   "components/arrival/FeedbackDialog.tsx#FeedbackHost": "a right click on a link or a picture: the menu is pictured",
   "components/artifacts/ArtifactCard.tsx#AudioAttachment": "a right click on a link or a picture: the menu is pictured",
   "components/artifacts/ArtifactCard.tsx#Tile": "a right click on a link or a picture: the menu is pictured",
@@ -40,12 +42,22 @@ export const UNSEEN: Record<string, string> = {
   "css/html[data-sight=away] *, html[data-sight=away] *::before, html[data-sight=away] *::after, html[data-sight=hidden] *, html[data-sight=hidden] *::before, html[data-sight=hidden] *::after":
     "loops end with nobody looking, in a browser tab too: a still picture is the same",
   "css/:fullscreen": "an element in the browser engine's own full screen, which a story can't enter",
+  "css/.titlebar-strip": "an empty strip that drags the window: nothing is drawn",
+  "css/html:is([data-fullscreen], [data-desktop=windows], [data-desktop=linux]) .titlebar-strip":
+    "the empty strip taken away: nothing is drawn either way",
+  "css/(max-width: 760px) html[data-desktop=mac]:not([data-fullscreen]) .shell .sidebar":
+    "a window narrower than 761 CSS px: the app's is 960 wide or more, so only zoomed in past 1.26, and the catalog pictures the app at 1280",
+  "css/html[data-desktop=mac]:not([data-fullscreen], :fullscreen) .ac-dialog.cmp-dialog.is-full":
+    "the agent's computer at full size, which only a live screen offers and no story streams",
 };
 
 /** Properties that change nothing a picture shows: the pointer, selecting, dragging, scrolling past the end. */
 const UNDRAWN = new Set(["cursor", "user-select", "-webkit-user-select", "-webkit-user-drag", "overscroll-behavior"]);
 
 const read = (root: string, file: string) => readFileSync(join(root, WEB, file), "utf8");
+/** A source without its comments, which may name an asker without calling it. A `//` after a colon is a URL's. */
+const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+const IN_APP = /data-desktop|data-fullscreen/;
 const sources = (root: string) =>
   [...new Bun.Glob("**/*.{ts,tsx}").scanSync(join(root, WEB))].filter((f) => !/\.(test|d)\.tsx?$/.test(f)).sort();
 
@@ -76,13 +88,15 @@ const calls = (text: string, names: Set<string>) =>
 export function desktopPlaces(root: string): string[] {
   if (!existsSync(join(root, WEB, LIB))) return [];
   const exported = new Set(
-    declarations(read(root, LIB))
+    declarations(code(read(root, LIB)))
       .parts.filter((d) => d.body.includes("__agentesDesktop"))
       .map((d) => d.name),
   );
-  const files = sources(root)
-    .filter((f) => f !== LIB)
-    .map((file) => ({ file, local: new Set<string>(), ...declarations(read(root, file)) }));
+  const files = sources(root).map((file) => ({
+    file,
+    local: new Set<string>(),
+    ...declarations(code(read(root, file))),
+  }));
   const asks = (text: string, local: Set<string>) => calls(text, exported) || calls(text, local);
   // Functions and hooks that ask pass it on to their callers (an exported one to every file, another to its own),
   // until none is new.
@@ -99,6 +113,8 @@ export function desktopPlaces(root: string): string[] {
   }
   const places = new Set<string>();
   for (const { file, top, parts, local } of files) {
+    // Its own functions are the askers, never a place.
+    if (file === LIB) continue;
     if (asks(top, local)) places.add(file);
     // An asker itself is no place: its callers are.
     for (const d of parts)
@@ -110,10 +126,18 @@ export function desktopPlaces(root: string): string[] {
 
 const tidy = (text: string) => text.replace(/["']/g, "").replace(/\s+/g, " ").trim();
 
-/** The rules of `desktop.css` that change what is drawn, as `css/<media condition> <selector>`. */
+/**
+ * The rules that change what is drawn in the app: every one of `desktop.css`, and elsewhere those whose selector names
+ * the app's attributes on `<html>`.
+ */
 export function desktopRules(root: string): string[] {
-  if (!existsSync(join(root, WEB, CSS))) return [];
-  const css = read(root, CSS).replace(/\/\*[\s\S]*?\*\//g, "");
+  if (!existsSync(join(root, WEB))) return [];
+  const files = [...new Bun.Glob("**/*.css").scanSync(join(root, WEB))].sort();
+  return [...new Set(files.flatMap((file) => rulesOf(read(root, file), file === CSS ? "" : `${file} `, file === CSS)))];
+}
+
+function rulesOf(source: string, prefix: string, all: boolean) {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
   const rules: string[] = [];
   const walk = (text: string, media: string) => {
     let at = 0;
@@ -128,13 +152,14 @@ export function desktopRules(root: string): string[] {
       if (prelude.startsWith("@media")) walk(body, `${prelude.slice(6).trim()} `);
       else {
         const props = [...body.matchAll(/(?:^|;)\s*([-\w]+)\s*:/g)].map((m) => m[1] as string);
-        if (props.some((p) => !UNDRAWN.has(p))) rules.push(`css/${media}${prelude}`);
+        if (props.some((p) => !UNDRAWN.has(p)) && (all || IN_APP.test(prelude)))
+          rules.push(`css/${prefix}${media}${prelude}`);
       }
       at = close;
     }
   };
   walk(css, "");
-  return [...new Set(rules)];
+  return rules;
 }
 
 /** Every place and rule: what a story can show, and what it can't (`UNSEEN`). */

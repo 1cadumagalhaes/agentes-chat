@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { ENG_ID, ORG_ID, screen } from "../app";
+import { ADA_ID, ENG_ID, ORG_ID, screen } from "../app";
+import { dialogOpen, press, rightClick } from "../plays";
 import { edited, openNav } from "../shell/shell";
 
 // The workspace in the desktop app's main window: the page draws the window's title bar (desktop.css), with room for
 // a Mac's window buttons, which the system draws over its left end and no picture shows.
 const meta = {
   title: "Desktop/Web app/Workspace",
+  tags: ["fixed-size"],
   parameters: {
     covers: {
       route: "/org/$orgId/c/$channelId",
@@ -38,9 +40,9 @@ const meta = {
         "css/html[data-desktop] .shell",
         "css/html[data-desktop] :is(.sidebar__collapse, .sidebar__head-collapse)",
         "css/html[data-fullscreen], html[data-desktop=windows], html[data-desktop=linux]",
-        "css/(max-width: 760px) html[data-desktop=mac]:not([data-fullscreen]) .shell .sidebar",
         "css/html[data-desktop-renderer=cpu], html[data-desktop-renderer=cpu] [data-theme]",
         "css/html[data-desktop-renderer=cpu] *, html[data-desktop-renderer=cpu] *::before, html[data-desktop-renderer=cpu] *::after",
+        "css/components/computer/computer.css (min-width: 721px) html[data-desktop] .ac-dialog.cmp-dialog:not(.is-full)",
       ],
     },
   },
@@ -70,8 +72,19 @@ Windows.name = "Title bar on Windows";
 export const FullScreen: StoryObj = screen(path, { desktop: { fullscreen: true } });
 FullScreen.name = "Full screen on a Mac";
 
-/** Linux painting in software: glass turns solid and the skies stand still. */
-export const Linux: StoryObj = screen(path, { desktop: { platform: "linux" } });
+/** Linux painting in software: glass turns solid (a menu over the messages, no blur) and the skies stand still. */
+export const Linux: StoryObj = screen(path, {
+  desktop: { platform: "linux" },
+  play: async () => {
+    const message = await waitFor(() => {
+      const row = document.querySelector(".ac-msg");
+      if (!row) throw new Error("no message");
+      return row;
+    });
+    await rightClick(message);
+    await expect((await page().findAllByRole("menuitem", {}, { timeout: 5000 }))[0]).toBeVisible();
+  },
+});
 Linux.name = "Painted in software on Linux";
 
 const toggleSidebar = async () => {
@@ -85,7 +98,7 @@ const toggleSidebar = async () => {
   await waitFor(() => expect(toggle.getAttribute("aria-expanded")).not.toBe(before));
 };
 
-/** The bar's sidebar button: a wide window folds the sidebar to its column, a narrow one (zoomed in) opens the drawer. */
+/** The bar's sidebar button folds the sidebar to its column. */
 export const SidebarToggled: StoryObj = screen(path, { desktop: {}, play: toggleSidebar });
 SidebarToggled.name = "Sidebar toggled from the title bar";
 
@@ -141,3 +154,13 @@ export const WorkspaceMenu: StoryObj = screen(path, {
   },
 });
 WorkspaceMenu.name = "Workspace menu with other servers";
+
+/** The agent's computer: its window centres in the room under the title bar, not in the whole window. */
+export const ComputerWindow: StoryObj = screen(`/org/${ORG_ID}/agents/${ADA_ID}`, {
+  desktop: {},
+  play: async () => {
+    await press("Open");
+    await dialogOpen();
+  },
+});
+ComputerWindow.name = "The agent's computer under the title bar";

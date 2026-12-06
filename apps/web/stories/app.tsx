@@ -97,7 +97,7 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
   englishAnswers(api);
   await options.prepare?.(api);
   const i18n = await loadI18n(locale);
-  openInDesktopApp(options.desktop, i18n);
+  openInDesktopApp(options.desktop, i18n, state);
   const toasts = createToastStore();
   const queryClient = createQueryClient({
     onUnauthorized: () => {},

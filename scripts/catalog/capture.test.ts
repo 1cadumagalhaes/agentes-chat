@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { findChrome, launch } from "../geometry/check";
 import { capture, type Manifest, openTab, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
 import { compare } from "./compare";
-import { LONG_TEXT, MODES } from "./modes";
+import { LONG_TEXT, MODES, modesFor } from "./modes";
 import { contentBox, decode } from "./png";
 
 const SITE = join(import.meta.dir, "fixture");
@@ -37,6 +37,17 @@ test("a story's page carries its theme, and its language when it isn't English",
     "http://x/iframe.html?id=kit-button--primary&viewMode=story&globals=theme:dark",
   );
   expect(storyUrl("http://x", "a--b", LONG_TEXT)).toEndWith("globals=theme:light;locale:de");
+});
+
+test("a window of its own size is pictured on a desktop only, one that ignores the theme in light only", () => {
+  const ids = (tags: string[]) => modesFor(tags).map((m) => m.id);
+  expect(ids([])).toEqual(["light-1280", "dark-1280", "light-390", "dark-390"]);
+  expect(ids(["long-text"])).toEqual(["light-1280", "dark-1280", "light-390", "dark-390", "de-390"]);
+  expect(ids(["fixed-size"])).toEqual(["light-1280", "dark-1280"]);
+  expect(ids(["fixed-size", "long-text"])).toEqual(["light-1280", "dark-1280", "de-1280"]);
+  expect(ids(["fixed-size", "one-theme", "long-text"])).toEqual(["light-1280", "de-1280"]);
+  expect(ids(["one-theme"])).toEqual(["light-1280", "light-390"]);
+  expect(modesFor(["fixed-size", "long-text"]).at(-1)).toMatchObject({ width: 1280, locale: "de", theme: "light" });
 });
 
 test("a PNG's size from its header", () => {
