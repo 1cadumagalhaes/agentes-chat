@@ -1,7 +1,7 @@
 # The catalog
 
-Every part of the kit and every screen of the web app, in each of its states, as a story: one place to see the
-interface, and the pictures CI compares on every pull request that touches it.
+Every part of the kit, every screen of the web app and every window of the desktop app, in each of its states, as a
+story: one place to see the interface, and the pictures CI compares on every pull request that touches it.
 
 It is a Storybook (React and Vite). It is not a workspace of the monorepo: it has its own `bun.lock`, so the app's
 install and build never pay for it.
@@ -13,6 +13,7 @@ install and build never pay for it.
 | Storybook's settings | `tools/catalog/.storybook` |
 | Kit stories | `packages/ui/stories/<Component>.stories.tsx`, title `Kit/<Group>/<Name>` |
 | Screen stories | `apps/web/stories/<area>/<Screen>.stories.tsx`, title `Web/<Area>/<Screen>` |
+| Desktop window stories | `apps/desktop/stories/<Window>.stories.tsx`, title `Desktop/<Window>` |
 | The harness screens mount in | `apps/web/stories/app.tsx` (`screen()`), `apps/web/stories/english.ts` |
 | Picture, compare, coverage, seal, report | `scripts/catalog/*.ts` (each file starts with its usage) |
 | Web and phone twins | `scripts/catalog/parity.ts`, `scripts/catalog/twins.json` |
@@ -31,7 +32,7 @@ bun run check:catalog                              # what has no story yet, into
 ```
 
 CI builds the catalog and takes the pictures on every pull request that touches the kit, the web app, the phone app,
-the tokens, the translations or a dependency. You never need to build it to open a pull request.
+the desktop app, the tokens, the translations or a dependency. You never need to build it to open a pull request.
 
 ## A kit story
 
@@ -101,10 +102,48 @@ To picture one area while you write its stories, start the workflow by hand with
 gh workflow run catalog.yml --ref <your branch> -f only='Web/Settings/**'
 ```
 
+## A desktop window story
+
+The desktop app (`apps/desktop`) draws its own windows with web code: the tray popover, the notch, the main window's
+app layer (the first run, Settings › This computer, the sheets), the cover over the site while it loads, and the
+report panel. Their stories draw them with the app's own code, styles and fonts, on the fake host the app uses in a
+browser (`apps/desktop/src/host/fake.ts`): no Tauri, no runner, no network.
+
+```tsx
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { desktopWindow } from "./window";
+
+const meta = {
+  title: "Desktop/Popover",
+  tags: ["fixed-size"],
+  parameters: { layout: "fullscreen", covers: ["window/popover"] },
+} satisfies Meta;
+export default meta;
+
+export const Paused: StoryObj = desktopWindow("window=popover&scenario=selfhost&mac=ready&requests=0&paused=1", {
+  covers: ["popover/paused"],
+});
+```
+
+- A story is a design address: the one `bun run dev` takes in a browser (`?window=popover&scenario=here&phase=failing`),
+  every option listed in `src/host/fake.ts`, `src/dev/DevFrame.tsx` and `src/dev/first-run-start.ts`.
+  `desktopWindow(address)` (`apps/desktop/stories/window.tsx`) draws that window at its real size (the popover 424
+  wide, the notch 480 × 420, the main window 1240 × 800 with a stand-in of the site behind its sheets), waits until
+  nothing on it has changed for a moment, and holds it still. `routeAt(route)` writes an app layer route into the
+  address. `cover(address)` (`cover.tsx`) runs the cover's own page and script, answered by `src/dev/fake-cover.ts`.
+- Tag every desktop story `fixed-size`: a window of its own size gives the same picture at any width, so it is pictured
+  at 1280 only, light and dark, and in German at 1280 when it is also `long-text`.
+- `covers: [...]` names what the story shows: `window/<name>`, `layer/<screen>`, `settings/<section>`,
+  `first-run/<state>`, `popover/<head line>`, `cover/<state>`. Coverage lists every one the desktop's code has
+  (`desktopStates` in `scripts/catalog/coverage.ts`) and fails on a name that does not exist.
+- The fake host's sample data is the app's: the workspaces Acme and Horizonte, their agents, Ana Souza's Mac.
+- The catalog's preview loads the web app's base sheet for every story. Under the desktop's own sheet it changes
+  little (headings and paragraphs wrap long words anywhere), but a word that overflows in the app may wrap here.
+
 ## The pictures
 
 `scripts/catalog/capture.ts` opens every story in a pinned Chrome in four modes: light and dark, 1280 wide and 390
-wide (plus German at 390 for `long-text`). Each is pictured twice. Two equal pictures give the story's hash for that
+wide (plus German at 390 for `long-text`). A `fixed-size` story is pictured at 1280 only (plus German at 1280). Each is pictured twice. Two equal pictures give the story's hash for that
 mode. Two that still differ after one retry mark it `unstable`. A story that throws is `broken`. A picture of one flat colour is
 `blank`. None of these fails the run on its own: the run's summary lists them.
 
@@ -157,8 +196,9 @@ is still compared. Forks get the summary and the sealed pictures only.
 
 ## Coverage and twins
 
-`scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, and its
-files that open a dialog, a menu, a popover or a sheet. The run's summary prints the three counts.
+`scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, its
+files that open a dialog, a menu, a popover or a sheet, and the desktop app's windows and their states. The run's
+summary prints the four counts.
 
 `scripts/catalog/parity.ts` knows which components the phone app re-implements from the web (`twins.json` holds the
 pairs a shared name cannot find). A pull request that changes one side of a twin is told so. A line `Phone: <why>` or
