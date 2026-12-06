@@ -12730,6 +12730,9 @@ html:not([data-pointer]) .sidebar__more:focus-visible {
   width: max-content;
   max-width: min(400px, var(--radix-popover-content-available-width, calc(100vw - 32px)));
 }
+.sidebar__more-menu .ac-menu__desc {
+  text-wrap: pretty;
+}
 .sidebar__more-item {
   text-decoration: none;
 }
