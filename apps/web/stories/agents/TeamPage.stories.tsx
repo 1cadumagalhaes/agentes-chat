@@ -135,8 +135,10 @@ export const RowMenu: StoryObj = screen(TEAM, {
   state: (s) => withSectors(s),
   play: async () => {
     const [options] = await body().findAllByRole("button", { name: "Ada options" }, { timeout: 5000 });
-    (options as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
-    // The table's scroll event lands a frame later: open the menu after it, so it is placed once.
+    // Slide only the table's own scroller (scrollIntoView would also move the page, which the picture puts back), and
+    // open the menu once its scroll event has landed, so the menu is placed once.
+    const scroller = (options as HTMLElement).closest("table")?.parentElement;
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     await userEvent.click(options as HTMLElement);
     await body().findByRole("menu", {}, { timeout: 5000 });
