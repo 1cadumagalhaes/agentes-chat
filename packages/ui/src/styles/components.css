@@ -2464,8 +2464,7 @@ html:not([data-pointer]) .ac-chip--button:focus-visible {
   color: var(--ink-muted);
 }
 .ac-logo--mono .ac-logo__chat {
-  background: var(--ink);
-  color: var(--surface);
+  color: inherit;
 }
 
 /* Select: our own trigger + listbox, never the native <select> */
