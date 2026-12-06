@@ -88,7 +88,10 @@ export const NewDashboard: StoryObj = withBoards(`/org/${ORG_ID}/dashboards`, {
 });
 
 /** A board with one of every widget kind. */
-export const Board: StoryObj = withBoards(`/org/${ORG_ID}/dashboards/${BOARD}`, { prepare: prepareBoards });
+export const Board: StoryObj = {
+  ...withBoards(`/org/${ORG_ID}/dashboards/${BOARD}`, { prepare: prepareBoards }),
+  parameters: { layout: "fullscreen", covers: { route: "/org/$orgId/dashboards/$dashboardId" } },
+};
 
 /** A board still to be filled. */
 export const BoardEmpty: StoryObj = withBoards(`/org/${ORG_ID}/dashboards/dash-empty`, { prepare: prepareBoards });

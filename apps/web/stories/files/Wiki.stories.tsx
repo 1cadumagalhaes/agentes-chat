@@ -36,7 +36,10 @@ export const Empty: StoryObj = screen(wiki, {
 });
 
 /** A page, with its outline and the pages that mention it. */
-export const Article: StoryObj = screen(`${wiki}/overview`, {});
+export const Article: StoryObj = {
+  ...screen(`${wiki}/overview`, {}),
+  parameters: { layout: "fullscreen", covers: { route: "/org/$orgId/wiki/$slug" } },
+};
 
 /** A page opened for editing. */
 export const Editing: StoryObj = screen(`${wiki}/overview`, {

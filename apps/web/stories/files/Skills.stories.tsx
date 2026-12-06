@@ -60,13 +60,16 @@ export const Install: StoryObj = screen(skills, {
 });
 
 /** One skill: its text, files, versions, the agents that use it and an update waiting from its link. */
-export const Detail: StoryObj = screen(skills, {
-  play: async () => {
-    const [first] = await page().findAllByRole("link", { name: /PR review/ }, { timeout: 5000 });
-    await userEvent.click(first as HTMLElement);
-    await page().findByText("How to do it", {}, { timeout: 5000 });
-  },
-});
+export const Detail: StoryObj = {
+  ...screen(skills, {
+    play: async () => {
+      const [first] = await page().findAllByRole("link", { name: /PR review/ }, { timeout: 5000 });
+      await userEvent.click(first as HTMLElement);
+      await page().findByText("How to do it", {}, { timeout: 5000 });
+    },
+  }),
+  parameters: { layout: "fullscreen", covers: { route: "/org/$orgId/skills/$skillId" } },
+};
 
 /** The agents dialog on a skill. */
 export const DetailAgents: StoryObj = screen(skills, {
