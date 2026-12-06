@@ -202,8 +202,9 @@ jobs:
           bun scripts/catalog/compare.ts "${args[@]}"
           echo "compared=true" >> "$GITHUB_OUTPUT"
       # Some stories draw from a clock the capture can't fix, or a file that loads or fails at its own pace: their
-      # pictures agree within a run and differ between runs. A picture counts as changed only when a second take
-      # repeats it. The second compare rewrites catalog-out/result, which every step after this one reads.
+      # pictures agree within a run and differ between runs, on machines of another speed. A picture counts as changed
+      # only when a second take on a slowed CPU repeats it: on this machine at full speed the same look tends to come
+      # back. The second compare rewrites catalog-out/result, which every step after this one reads.
       - name: Picture again what seems to have changed
         run: |
           changed=$(jq '.changed | length' catalog-out/result/diff.json)
@@ -219,7 +220,7 @@ jobs:
           jq -r '.changed[].story' catalog-out/result/diff.json | sort -u > catalog-out/again-ids.txt
           start=$SECONDS
           bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/again \
-            --ids catalog-out/again-ids.txt --browsers "$(nproc)" | tee catalog-out/again.txt
+            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" | tee catalog-out/again.txt
           echo "Pictured again what seemed to have changed: $(cat catalog-out/again.txt) (the second take added $((SECONDS - start)) s)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           mapfile -t args < catalog-out/compare-args.txt

@@ -150,7 +150,7 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
   }
 }, 240_000);
 
-test("a story that looks different on every load seems changed, and a second take of it alone says unstable", async () => {
+test("a story that looks different on every load seems changed, and a slowed second take says unstable", async () => {
   const outs = ["base-", "head-", "again-"].map((p) => mkdtempSync(join(tmpdir(), `catalog-${p}`)));
   const [baseOut, headOut, againOut] = outs as [string, string, string];
   try {
@@ -161,8 +161,10 @@ test("a story that looks different on every load seems changed, and a second tak
     expect(new Set(first.changed.map((x) => x.story))).toEqual(new Set(["fixture-phase--now"]));
     expect(first.unstable).toEqual([]);
 
-    const again = await capture({ site: SITE, out: againOut, ids: first.changed.map((x) => x.story), browsers: 2 });
-    expect(again.stories.map((s) => s.id)).toEqual(["fixture-phase--now"]);
+    const again = await capture({ site: SITE, out: againOut, ids, slow: 4, browsers: 2 });
+    expect(again.stories.map((s) => s.id)).toEqual(["fixture-part--small", "fixture-phase--now"]);
+    // A slower CPU leaves a steady picture as it was.
+    expect(again.stories[0]?.shots).toEqual(head.stories.find((s) => s.id === "fixture-part--small")?.shots);
     const d = compare(head, base, null, true, again);
     expect(d.changed).toEqual([]);
     expect(d.unstable).toEqual(first.changed.map(({ story, mode }) => ({ story, mode })));

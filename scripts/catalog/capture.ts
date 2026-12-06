@@ -4,9 +4,11 @@
  * found on the machine, over plain DevTools Protocol.
  *
  *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
- *     [--browsers n]
+ *     [--slow n] [--browsers n]
  *
- * `--ids` names a file of exact story ids, one per line: only those stories are pictured.
+ * `--ids` names a file of exact story ids, one per line: only those stories are pictured. `--slow` runs the pages on a
+ * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
+ * `performance.now()`, a race with a load) then looks different, where a steady one doesn't.
  *
  * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
  * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
@@ -199,7 +201,7 @@ function paintedBox(margin: number, maxHeight: number) {
 
 type Browser = Awaited<ReturnType<typeof launch>>;
 
-async function openTab(browser: Browser) {
+async function openTab(browser: Browser, slow = 1) {
   const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
   const call = <T = Record<string, never>>(method: string, params: object = {}) =>
@@ -215,6 +217,7 @@ async function openTab(browser: Browser) {
   await call("Page.enable");
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
   return { call, run };
 }
 
@@ -355,6 +358,7 @@ export async function capture(opts: {
   shard?: string;
   only?: string;
   ids?: string[];
+  slow?: number;
   browsers: number;
 }) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
@@ -378,7 +382,7 @@ export async function capture(opts: {
     let next = 0;
     await Promise.all(
       browsers.map(async (browser) => {
-        const tab = await openTab(browser);
+        const tab = await openTab(browser, opts.slow);
         let size = "";
         for (let job = jobs[next++]; job; job = jobs[next++]) {
           const { story, mode } = job;
@@ -443,12 +447,13 @@ if (import.meta.main) {
       shard: { type: "string" },
       only: { type: "string" },
       ids: { type: "string" },
+      slow: { type: "string" },
       browsers: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--browsers n]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n]",
     );
   }
   const started = Date.now();
@@ -463,6 +468,7 @@ if (import.meta.main) {
           .map((line) => line.trim())
           .filter(Boolean)
       : undefined,
+    slow: Number(values.slow) || 1,
     browsers: Number(values.browsers) || 2,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));
