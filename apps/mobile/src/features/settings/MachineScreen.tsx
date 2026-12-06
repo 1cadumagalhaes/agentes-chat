@@ -251,8 +251,7 @@ function MachinePage({ machineId }: { machineId: string }) {
   // needs you) where there is one; away for upkeep; else since when it is offline.
   const deviceView = s && s.kind !== "offline" && s.kind !== "paused" ? statusView(t, s, when) : null;
   // Its words where they say why (what it needs, what it prepares), not who uses it since when.
-  const why =
-    s?.kind === "needs_you" || s?.kind === "preparing" || s?.kind === "unsupported" ? deviceView?.line : null;
+  const why = s?.kind === "needs_you" || s?.kind === "preparing" || s?.kind === "unsupported" ? deviceView?.line : null;
   const state: { label: string; tone: "ok" | "amber" | "quiet" } = paused
     ? { label: paused, tone: "amber" }
     : m.online
