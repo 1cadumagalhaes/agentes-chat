@@ -83,8 +83,12 @@ describe("statuses, worded as the table says", () => {
     ["accepted", 12, 0, "success", "12 changed. Accepted by a maintainer."],
     ["sent_back", 12, 0, "failure", "12 changed. Sent back with a note."],
     ["accepted", null, 0, "success", "Accepted by a maintainer."],
+    ["not_compared", 0, 0, "error", "Not compared with main: it has no pictures for this commit"],
   ] as const)("%s", (state, changed, unlisted, want, description) => {
-    expect(statusOf(state, changed, unlisted)).toEqual({ state: want, description });
+    expect(statusOf(state, changed, unlisted, "it has no pictures for this commit")).toEqual({
+      state: want,
+      description,
+    });
   });
 });
 
@@ -247,6 +251,38 @@ describe("report", () => {
       "Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.",
       "Pictures: main at merge00 sent.",
     ]);
+  });
+
+  test("a pull request not compared: no run for the site, an error status and a comment that say so", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": () => ({ missing: [] }),
+      "GET /repos/acme/app/issues/7/comments": () => [],
+      "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+      "POST /repos/acme/app/issues/7/comments": () => ({}),
+    });
+    const none: Diff = {
+      ...diff,
+      base_commit: null,
+      changed: [],
+      unlisted: [],
+      state: "not_compared",
+      not_compared: "it has no pictures for this commit",
+    };
+    await report(
+      { ...input, diff: none },
+      { ...SITE, ...GH, GITHUB_EVENT_PATH: event("Pictures: none") },
+      fetch,
+      () => {},
+    );
+    expect(calls.some((c) => c.url.endsWith("/api/ci/runs"))).toBe(false);
+    expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toEqual({
+      context: "Pictures",
+      state: "error",
+      description: "Not compared with main: it has no pictures for this commit",
+    });
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain("**Pictures:** Not compared with main: it has no pictures for this commit");
+    expect(posted.body).not.toContain("No picture changed");
   });
 
   test("a service that fails fails the report", async () => {
