@@ -136,6 +136,50 @@ describe("floating layers", () => {
     expect(fitsBeside({ left: 0, right: 40 }, 320, 6, 40 + 320 + 6 + EDGE_ROOM - 1)).toBe(false);
   });
 
+  test("on a phone, a card asked to open beside a trigger as wide as the screen opens under it", async () => {
+    const proto = HTMLElement.prototype;
+    const was = {
+      width: Object.getOwnPropertyDescriptor(proto, "offsetWidth"),
+      window: Object.getOwnPropertyDescriptor(window, "innerWidth"),
+    };
+    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
+    Object.defineProperty(proto, "offsetWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("ac-popover") ? 320 : 0;
+      },
+    });
+    const trigger = (
+      <button
+        type="button"
+        ref={(el) => {
+          if (el)
+            el.getBoundingClientRect = () =>
+              ({ left: 67, right: 372, top: 200, bottom: 240, width: 305, height: 40, x: 67, y: 200 }) as DOMRect;
+        }}
+      >
+        Daily standup
+      </button>
+    );
+    try {
+      const { unmount } = render(
+        <Popover open side="right" label="Evento" trigger={trigger}>
+          <p>Edit</p>
+        </Popover>,
+      );
+      await act(() => new Promise((r) => setTimeout(r, 0)));
+      // Asked under it (this DOM has no layout, so the placer may flip it over the trigger): never beside it.
+      expect(["bottom", "top"]).toContain(
+        body().getByRole("dialog", { name: "Evento" }).getAttribute("data-side") ?? "",
+      );
+      unmount();
+    } finally {
+      if (was.width) Object.defineProperty(proto, "offsetWidth", was.width);
+      else delete (proto as { offsetWidth?: number }).offsetWidth;
+      if (was.window) Object.defineProperty(window, "innerWidth", was.window);
+    }
+  });
+
   test("a card the room on its side cuts moves over its trigger by what it lacks, never past the window's edges", () => {
     const card = { scroll: 473, client: 420, height: 420, room: 420, base: 420, window: 900 };
     expect(pullToFit(card)).toBe(53);
