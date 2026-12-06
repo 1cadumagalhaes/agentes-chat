@@ -554,3 +554,71 @@ describe("expenses: the policy checked on the expense and asked on its own page,
     p.c.dispose();
   });
 });
+
+describe("knowledge: a question about the article, answered under it", () => {
+  const article = (locale = "en") =>
+    open(
+      "knowledge",
+      { view: "article", params: { id: "time-off" } },
+      { articles: contentOf(example("knowledge"), "articles", locale) },
+      locale,
+    );
+
+  test("the question is part of the article's page, with a label of its own, and the answer comes back there", async () => {
+    const s = await article();
+    // The page's header no longer sends the reader to a conversation.
+    expect(() => button(s.c, "Ask about this article")).toThrow();
+    expect(one(s.c, "Section", (x) => x.title === "Have a question?").description).toBe(
+      "An agent answers from the article, right here. Only you see the answer.",
+    );
+    const form = () => one(s.c, "Form");
+    expect(form().fields.map((f) => [f.key, f.type, f.label, f.placeholder, f.multiline, f.required])).toEqual([
+      ["question", "text", "Your question", "Ask anything about what you just read", true, true],
+    ]);
+    expect(form().submitLabel).toBe("Ask about this article");
+
+    form().submit();
+    await settle();
+    expect(form().errors).toEqual({ question: "required" });
+    expect(s.requests).toEqual([]);
+
+    const question = "Can I carry days off over to next year?";
+    form().set("question", question);
+    await press(() => form().submit());
+    const r = s.request();
+    expect(r.text).toBe(`About the article “Time off and holidays”: ${question}`);
+    // The agent works on the article on screen, a record that came with the package.
+    expect(r.record).toEqual({ table: "articles", id: "time-off" });
+    expect(r.item).toBe("Article");
+    expect(r.agent).toBeNull();
+    expect(r.returns).toBe("text");
+    expect(r.shape.kind).toBe("text");
+    expect(r.apply).toBeNull();
+    s.dialogs[0]?.(false);
+    await settle();
+    // Only the reader saw the answer: no question left for the team, no conversation.
+    expect(s.m.writes).toEqual([]);
+    expect(s.asked).toEqual([]);
+    expect(form().values.question).toBe(question);
+    expect(s.errors).toEqual([]);
+    s.c.dispose();
+  });
+
+  test("in Portuguese, the field, the button and the request are the package's", async () => {
+    const s = await article("pt-BR");
+    expect(one(s.c, "Section", (x) => x.title === "Tem alguma dúvida?").description).toBe(
+      "Um agente responde a partir do artigo, aqui mesmo. Só você vê a resposta.",
+    );
+    const form = () => one(s.c, "Form");
+    expect([form().fields[0]?.label, form().fields[0]?.placeholder, form().submitLabel]).toEqual([
+      "Sua pergunta",
+      "Pergunte qualquer coisa sobre o que você leu",
+      "Perguntar sobre este artigo",
+    ]);
+    form().set("question", "Posso levar dias de folga para o ano que vem?");
+    await press(() => form().submit());
+    expect(s.request().text).toBe("Sobre o artigo “Folgas e feriados”: Posso levar dias de folga para o ano que vem?");
+    expect(s.request().item).toBe("Artigo");
+    s.c.dispose();
+  });
+});

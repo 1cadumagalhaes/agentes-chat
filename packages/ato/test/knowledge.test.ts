@@ -73,7 +73,8 @@ describe("the knowledge base example", () => {
       "question",
       "questions",
     ]);
-    // Articles are only read, by everyone; agents read the votes but never vote.
+    // Articles are only read, by everyone; agents read the votes but never vote. A question about an article is
+    // answered on its page (ADR 0275): nothing sends the reader to a conversation.
     expect(capabilitiesOf(bundle)).toEqual({
       tables: [
         { name: "answers", agents: { read: true, write: true, delete: false } },
@@ -91,8 +92,8 @@ describe("the knowledge base example", () => {
       ],
       pages: ["library", "questions", "insights"],
       links: true,
-      ask: true,
-      agentRuns: false,
+      ask: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["questions.delete"],

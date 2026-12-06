@@ -6,6 +6,6 @@ Os artigos vêm com a extensão e ninguém os altera no workspace, nem pessoas n
 
 Os agentes com acesso leem os artigos para responder e, com Ler e escrever, também respondem às perguntas em Perguntas. Eles leem os votos e as notas, mas nunca votam. Apagar uma pergunta sempre pede confirmação: as pessoas confirmam, e quando um agente faz, uma pessoa aprova no chat com o motivo do agente.
 
-"Perguntar sobre este artigo" escreve para um agente com o título do artigo e pede que ele responda a partir do artigo; "Perguntar ao time" abre uma pergunta que qualquer pessoa pode responder.
+Embaixo de cada artigo, "Tem alguma dúvida?" recebe a sua pergunta, e "Perguntar sobre este artigo" pede a um agente que consegue ler a Base de conhecimento, o braço direito do workspace quando ele consegue, que responda ali mesmo a partir do artigo: uma janela sobre a página mostra o que ele consulta e depois a resposta, que só você vê. Quando o artigo não cobre a dúvida, o agente diz isso e a quem perguntar, e "Perguntar ao time" abre uma pergunta que qualquer pessoa pode responder. Trabalhando ali, o agente lê a Base de conhecimento e não grava nada, então acesso de leitura basta. Se nenhum agente consegue ler a base ainda, o app avisa antes de enviar qualquer coisa e oferece dar acesso em "Agentes que usam Base de conhecimento".
 
 Os artigos são exemplos de uma empresa fictícia. Troque pelos do seu time.
