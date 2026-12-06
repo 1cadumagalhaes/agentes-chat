@@ -84,13 +84,18 @@ jobs:
       - name: Test the phone picture scripts
         run: bun test scripts/catalog/phone.test.ts
 
-      - name: This commit's JavaScript
+      - name: This commit's JavaScript, on the made-up workspace
         working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_PICTURES: "1"
         run: |
           entry=$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" android absolute | tail -n 1)
           echo "ENTRY=$entry" >> "$GITHUB_ENV"
           bunx expo export:embed --platform android --dev false --reset-cache \
             --entry-file "$entry" --bundle-output "$RUNNER_TEMP/pictures.bundle" --assets-dest "$RUNNER_TEMP/res"
+          for marker in '[pictures] settled' 'Not in the made-up workspace'; do
+            grep -qF "$marker" "$RUNNER_TEMP/pictures.bundle" || { echo "::error::The picture bundle lacks $marker"; exit 1; }
+          done
           hermesc=$(ls ../../node_modules/.bun/hermes-compiler@*/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc | head -1)
           mkdir -p "$RUNNER_TEMP/swap/assets"
           "$hermesc" -emit-binary -max-diagnostic-width=80 -O -out "$RUNNER_TEMP/swap/assets/index.android.bundle" \
@@ -99,6 +104,24 @@ jobs:
           images=$(cd "$RUNNER_TEMP/res" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
           fingerprint=$("$GITHUB_WORKSPACE/node_modules/.bin/fingerprint" fingerprint:generate --platform android | jq -r .hash)
           echo "APK_KEY=phone-apk-$APK_BUILD-$fingerprint-$images" >> "$GITHUB_ENV"
+
+      # The made-up workspace is not in a store build's module graph at all (metro.config.js), and a store build that
+      # sets the flag is refused. Both checked here on every run, the store bundle against the picture bundle above.
+      - name: No made-up data in a store build
+        working-directory: apps/mobile
+        run: |
+          if EXPO_PUBLIC_PICTURES=1 APP_VARIANT=production bunx expo export:embed --platform android --dev false \
+            --reset-cache --entry-file "$ENTRY" --bundle-output "$RUNNER_TEMP/refused.bundle" \
+            --assets-dest "$RUNNER_TEMP/refused-res" > "$RUNNER_TEMP/refused.txt" 2>&1; then
+            echo "::error::A production bundle with EXPO_PUBLIC_PICTURES=1 was not refused"; exit 1
+          fi
+          grep -qF "EXPO_PUBLIC_PICTURES=1 is for picture builds" "$RUNNER_TEMP/refused.txt"
+          APP_VARIANT=production bunx expo export:embed --platform android --dev false --reset-cache \
+            --entry-file "$ENTRY" --bundle-output "$RUNNER_TEMP/store.bundle" --assets-dest "$RUNNER_TEMP/store-res"
+          for marker in '[pictures] settled' 'Not in the made-up workspace'; do
+            if grep -qF "$marker" "$RUNNER_TEMP/store.bundle"; then echo "::error::A store bundle holds $marker"; exit 1; fi
+          done
+          echo "A store bundle holds none of the made-up workspace; a store bundle with the flag set is refused." >> "$GITHUB_STEP_SUMMARY"
 
       - name: The native app, as last built
         id: apk
@@ -172,7 +195,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           # 390 x 844 points at 2x, as the web's phone pictures; a hardware keyboard keeps the soft one down.
           pre-emulator-launch-script: printf 'hw.lcd.width=780\nhw.lcd.height=1688\nhw.lcd.density=320\nhw.keyboard=yes\n' >> "$HOME/.android/avd/test.avd/config.ini"
-          script: bun scripts/catalog/phone.ts --apk "$APK" --out phone-out/head --plain
+          script: bun scripts/catalog/phone.ts --apk "$APK" --out phone-out/head
 
       - name: Main's pictures to compare with
         env:

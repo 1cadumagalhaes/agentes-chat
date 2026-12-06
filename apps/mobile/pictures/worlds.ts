@@ -1,0 +1,163 @@
+import type { ApiClient, DriveFolder } from "@agenteschat/client";
+import { ADA_ID, ATLAS_ID, ENG_ID, type FakeState, NOW, ORG_ID, seedDm } from "../../web/test/fake-api";
+import type { FakeSocket } from "../../web/test/fake-socket";
+import { notification } from "../../web/test/fakes/notifications";
+
+/**
+ * A made-up workspace a shot opens in (`screens.ts`), on the web tests' fake server seeded in English, as the web's
+ * screen stories have it (`apps/web/stories/app.tsx`). Names only from that seed (Acme, Walter, João, Ada, Atlas) and
+ * addresses at example.com.
+ */
+export type World = {
+  signedIn: boolean;
+  /** The fake's own sample files, wiki pages, skills and routines; off: none. */
+  samples?: boolean;
+  /** Changes the seeded (English) state; its return value replaces it. */
+  state?: (state: FakeState) => FakeState | undefined;
+  /** Seeds the fake's parts that FakeState has no field for, by wrapping the api (synchronously). */
+  prepare?: (api: ApiClient) => void;
+  /** Frames pushed on the first socket once it is open (an agent at work: `agent.run`). */
+  live?: (socket: FakeSocket) => void;
+};
+
+export const DESIGN_ID = "00000000-0000-4000-8000-0000000000c3";
+export const DM_ADA_ID = `dm-${ADA_ID}`;
+export const QUESTION_ID = "n-question";
+export const REPORTS_FOLDER_ID = "folder-reports";
+export const EMPTY_FOLDER_ID = "folder-empty";
+/** Stands for the first sample file, whose id the fake makes up as it seeds. */
+export const FIRST_FILE_ID = "file-first";
+export const MISSING_AGENT_ID = "00000000-0000-4000-8000-0000000000ff";
+
+const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
+
+function team(state: FakeState) {
+  state.channels.push({
+    id: DESIGN_ID,
+    name: "design",
+    topic: "Screens, icons and copy",
+    visibility: "public",
+    isMember: true,
+    createdAt: ago(9000),
+  });
+  state.channelMembers[DESIGN_ID] = [
+    { type: "person", id: "u-walter" },
+    { type: "person", id: "u-joao" },
+  ];
+  seedDm(state, { type: "agent", id: ADA_ID }, { ago: 12, unread: 1, body: "The weekly report is in the Drive." });
+  state.notifications = [
+    notification({
+      id: QUESTION_ID,
+      kind: "agent_question",
+      waiting: true,
+      actors: [{ type: "agent", id: ADA_ID }],
+      source: { channelId: ENG_ID, threadId: "m-1", messageId: "m-2", questionId: "q-1" },
+      latest: { title: "Ship the login fix today or wait for Monday?", text: "The fix is ready and reviewed." },
+      createdAt: ago(4),
+      updatedAt: ago(4),
+    }),
+    notification({
+      id: "n-ap",
+      kind: "approval",
+      waiting: true,
+      actors: [{ type: "agent", id: ATLAS_ID }],
+      source: { approvalId: "ap-deploy", channelId: ENG_ID },
+      latest: { title: "Run deploy workflow", text: "The 500 errors came back after release 2.14." },
+      createdAt: ago(14),
+      updatedAt: ago(14),
+    }),
+    notification({
+      id: "n-thread",
+      kind: "thread_reply",
+      actors: [
+        { type: "user", id: "u-joao" },
+        { type: "agent", id: ADA_ID },
+      ],
+      count: 2,
+      source: { channelId: ENG_ID, threadId: "m-1", label: "Login 401" },
+      latest: { text: "Can we ship it today?" },
+      createdAt: ago(30),
+      updatedAt: ago(30),
+    }),
+  ];
+  return state;
+}
+
+/**
+ * Two folders with fixed ids, the first holding the first two sample files, and a fixed id for the first file (the fake
+ * makes its files' ids up as it seeds them).
+ */
+function drive(api: ApiClient) {
+  const files = api.artifacts;
+  const list = files.list.bind(files);
+  const real = files.folders.bind(files);
+  const made = (id: string, name: string): DriveFolder => ({
+    id,
+    name,
+    parentId: null,
+    createdBy: { type: "person", id: "u-walter" },
+    createdAt: ago(600),
+    updatedAt: ago(600),
+  });
+  let placed: Promise<unknown> | null = null;
+  const place = () =>
+    (placed ??= list(ORG_ID).then((all) =>
+      files.move(
+        ORG_ID,
+        all.slice(0, 2).map((f) => f.id),
+        REPORTS_FOLDER_ID,
+      ),
+    ));
+  files.folders = async (orgId) => {
+    await place();
+    return [...(await real(orgId)), made(REPORTS_FOLDER_ID, "Reports"), made(EMPTY_FOLDER_ID, "Archive")];
+  };
+  files.list = async (orgId, filters) => {
+    await place();
+    return list(orgId, filters);
+  };
+  const get = files.get.bind(files);
+  files.get = async (orgId, id, version) =>
+    get(orgId, id === FIRST_FILE_ID ? ((await list(orgId))[0]?.id ?? id) : id, version);
+}
+
+export const WORLDS: Record<string, World> = {
+  team: { signedIn: true, state: team, prepare: drive },
+  "first-day": {
+    signedIn: true,
+    samples: false,
+    state: (state) => {
+      state.messages = [];
+      state.agents = [];
+      state.approvals = [];
+      state.runs = [];
+      state.notifications = [];
+      for (const id of Object.keys(state.channelMembers))
+        state.channelMembers[id] = (state.channelMembers[id] ?? []).filter((m) => m.type === "person");
+      return state;
+    },
+  },
+  working: {
+    signedIn: true,
+    state: (state) => {
+      team(state);
+      state.activeRuns = {
+        [ENG_ID]: [
+          {
+            runId: "r-live",
+            agentId: ADA_ID,
+            channelId: ENG_ID,
+            threadId: "m-1",
+            status: "running",
+            triggerMessageId: "m-1",
+            startedAt: ago(1),
+            createdAt: ago(1),
+          },
+        ],
+      };
+      return state;
+    },
+    prepare: drive,
+  },
+  "signed-out": { signedIn: false },
+};
