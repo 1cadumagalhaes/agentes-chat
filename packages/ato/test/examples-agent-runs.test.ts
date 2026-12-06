@@ -622,3 +622,122 @@ describe("knowledge: a question about the article, answered under it", () => {
     s.c.dispose();
   });
 });
+
+describe("projects: how a task is going, asked in place; a conversation only when the task is handed over", () => {
+  const NAMES = { u1: "Ana", scout: "Scout" };
+  const PROJECT = { id: "p1", name: "Website relaunch", lead: "u1", status: "active" };
+  const TASK = {
+    id: "t2",
+    project: "p1",
+    title: "Draft the pricing page",
+    status: "doing",
+    priority: "medium",
+    archived: false,
+    agent: "scout",
+  };
+  const task = (values: Record<string, unknown> = {}, locale = "en") =>
+    open(
+      "projects",
+      { view: "task", params: { id: "t2", project: "p1" } },
+      { projects: [PROJECT], tasks: [{ ...TASK, ...values }], updates: [] },
+      locale,
+      NAMES,
+    );
+  const asking = (c: AtoController) =>
+    findAll(top(c).root, "Menu")
+      .flatMap((m) => m.items.map((i) => i.label))
+      .filter((label) => label.endsWith("how it's going"));
+
+  test("the task's agent answers on the task, and the person posts it as an update only if they want", async () => {
+    const s = await task();
+    await press(() => menuItem(s.c, "Ask Scout how it's going").press());
+    const r = s.request();
+    expect(r.text).toBe(
+      "How is the task “Draft the pricing page” in the project “Website relaunch” going? Say what's done, what's left and whether anything is in your way.",
+    );
+    // Asked of the agent on the task, about the task.
+    expect(r.agent).toBe("scout");
+    expect(r.record).toEqual({ table: "tasks", id: "t2" });
+    expect(r.item).toBe("Task");
+    // One value typed like an update, the way the task's updates are written.
+    expect(r.returns).toBe("updates.body");
+    expect(r.shape.kind).toBe("value");
+    expect(r.fields.map((f) => [f.key, f.type, f.label, f.max])).toEqual([["value", "text", "Update", 3000]]);
+    expect(r.applyLabel).toBe("Post as an update");
+    expect(s.m.writes).toEqual([]);
+
+    const status = "The draft is done and the prices are in. Left: the comparison table. Nothing in the way.";
+    expect(await r.apply?.(status)).toEqual({ ok: true });
+    expect(s.m.writes).toEqual([
+      { op: "insert", table: "updates", values: { project: "p1", task: "t2", body: status, kind: "update" } },
+    ]);
+    expect(s.m.toasts).toEqual(["Update posted"]);
+    s.dialogs[0]?.(true);
+    await reread();
+    // The person's own update, among the task's updates.
+    expect(one(s.c, "Thread").messages.map((x) => [x.text, x.mine])).toEqual([[status, true]]);
+    expect(s.asked).toEqual([]);
+    expect(s.errors).toEqual([]);
+    s.c.dispose();
+  });
+
+  test("closing writes nothing; with no agent on the task, or once it is done, there is no one to ask", async () => {
+    const s = await task();
+    await press(() => menuItem(s.c, "Ask Scout how it's going").press());
+    s.dialogs[0]?.(false);
+    await settle();
+    expect(s.m.writes).toEqual([]);
+    expect(s.m.toasts).toEqual([]);
+    s.c.dispose();
+
+    for (const values of [{ agent: null }, { status: "done", doneOn: "2026-12-10" }]) {
+      const other = await task(values);
+      expect(asking(other.c)).toEqual([]);
+      other.c.dispose();
+    }
+  });
+
+  test("handing the task over still opens a conversation, and the dialog says so before it does", async () => {
+    const s = await task({ agent: null, status: "todo" });
+    await press(() => menuItem(s.c, "Hand to an agent…").press());
+    expect(top(s.c).view).toBe("assign");
+    // The agent will move the task, post updates and send it for review: its own tools and approvals, in a
+    // conversation the person sees before it starts.
+    expect(one(s.c, "Text", (t) => t.style === "muted").value).toBe(
+      "The agent works on the task, moves it on the board and posts what it did in the task's updates. Next, a conversation with it opens, with your request ready to send. You stay responsible for the task.",
+    );
+    expect(one(s.c, "Form").submitLabel).toBe("Hand it over");
+    one(s.c, "Form").set("agent", "scout");
+    await press(() => one(s.c, "Form").submit());
+    expect(s.asked).toHaveLength(1);
+    expect(s.asked[0]?.agent).toBe("scout");
+    expect(s.asked[0]?.text).toStartWith(
+      "I handed you the task “Draft the pricing page” in the project “Website relaunch” in Projects.",
+    );
+    expect(s.requests).toEqual([]);
+    s.c.dispose();
+  });
+
+  test("in Portuguese, the question, its answer and the hand-over speak the package's words", async () => {
+    const s = await task({}, "pt-BR");
+    await press(() => menuItem(s.c, "Perguntar a Scout como está indo").press());
+    const r = s.request();
+    expect(r.text).toBe(
+      "Como está indo a tarefa “Draft the pricing page” do projeto “Website relaunch”? Diga o que já foi feito, o que falta e se algo está atrapalhando.",
+    );
+    expect(r.item).toBe("Tarefa");
+    expect(r.fields[0]?.label).toBe("Atualização");
+    expect(r.applyLabel).toBe("Publicar como atualização");
+    expect(await r.apply?.("O rascunho está pronto; falta a tabela de comparação.")).toEqual({ ok: true });
+    expect(s.m.toasts).toEqual(["Atualização publicada"]);
+    s.dialogs[0]?.(true);
+    await settle();
+
+    await press(() => menuItem(s.c, "Entregar a um agente…").press());
+    expect(one(s.c, "Text", (t) => t.style === "muted").value).toContain(
+      "Em seguida, a conversa com ele se abre com o seu pedido pronto para enviar.",
+    );
+    expect(one(s.c, "Form").submitLabel).toBe("Entregar");
+    s.c.dispose();
+  });
+});

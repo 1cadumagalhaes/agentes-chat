@@ -80,7 +80,8 @@ describe("the projects example", () => {
       "projects",
       "task",
     ]);
-    // Agents read and write every table; only people delete, and deleting asks first.
+    // Agents read and write every table; only people delete, and deleting asks first. Handing a task over opens a
+    // conversation; asking how it's going works in place (ADR 0275).
     expect(capabilitiesOf(bundle)).toEqual({
       tables: [
         { name: "projects", agents: { read: true, write: true, delete: false } },
@@ -99,7 +100,7 @@ describe("the projects example", () => {
       pages: ["projects"],
       links: false,
       ask: true,
-      agentRuns: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["projects.delete", "tasks.delete"],

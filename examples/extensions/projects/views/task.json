@@ -86,12 +86,28 @@
           },
           {
             "label": { "t": "task.askAgent", "name": "=person(data.task.agent)" },
-            "icon": "message",
-            "visible": "=data.task.agent",
+            "icon": "sparkle",
+            "visible": "=data.task.agent && data.task.status != 'done'",
             "on": {
               "press": {
-                "ask": { "t": "task.askAgentText", "title": "=data.task.title", "project": "=data.project.name" },
-                "agent": "=data.task.agent"
+                "agent.run": { "t": "task.askAgentText", "title": "=data.task.title", "project": "=data.project.name" },
+                "agent": "=data.task.agent",
+                "table": "tasks",
+                "id": "=params.id",
+                "returns": "updates.body",
+                "apply": [
+                  {
+                    "data.insert": "updates",
+                    "values": {
+                      "project": "=data.task.project",
+                      "task": "=params.id",
+                      "body": "=answer",
+                      "kind": "update"
+                    }
+                  },
+                  { "toast": { "t": "task.statusPosted" }, "tone": "success" }
+                ],
+                "applyLabel": { "t": "task.postStatus" }
               }
             }
           },

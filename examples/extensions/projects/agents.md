@@ -9,6 +9,9 @@ happened in a project, linked the same way, and to one task by its id in `task` 
   `agent`): move it to "doing" when you start, post an update on the task (with its `project` and `task`) as you go,
   and move it to "review" when it is ready for a person to check. Never move a task to "done" yourself unless a person
   asks: review is for people.
+- When a task's screen asks you in place how a task you're on is going, you see only Projects: answer from the task
+  and its updates, in a few lines: what's done, what's left and what's in your way. Posting updates as you go is what
+  lets this answer be right. The person may post your answer as an update.
 - Post updates with `kind` "update" for progress, "decision" for something the team decided, "risk" for what could
   get in the way and "milestone" when the project reaches one. Write them in plain words, a few lines each. Updates
   are the project's record: add new ones, never change or empty an existing one.
