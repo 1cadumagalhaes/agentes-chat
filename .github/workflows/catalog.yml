@@ -13,6 +13,8 @@ name: Catalog
 # or the variable PICTURES_COMMENTS is "on", never for a fork, and by a job of their own: no other job may write.
 on:
   pull_request:
+    # `edited`: a `Pictures:` line added to the description after the run is read without a new push.
+    types: [opened, synchronize, reopened, edited]
     paths: &paths
       - "packages/ui/**"
       - "apps/web/**"
@@ -55,7 +57,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      # Main's last "picture-manifest", to compare with.
+      # The "picture-manifest" of main's run for the commit this run sits on, to compare with.
       actions: read
     # Main's token lives in an environment only main may use; no pull request's run names it.
     environment: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PICTURES_URL != '' && 'catalog-main' || '' }}
@@ -143,17 +145,6 @@ jobs:
           if grep -qE '^packages/(ui/src|tokens)/' catalog-out/changed.txt; then kit=true; else kit=false; fi
           echo "kit=$kit" >> "$GITHUB_OUTPUT"
           echo "$(wc -l < catalog-out/changed.txt) files changed; kit changed: $kit"
-      - name: Main's pictures to compare with
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh run list -R "$GITHUB_REPOSITORY" -w catalog.yml -b main -e push -s success -L 1 \
-            --json databaseId -q '.[0].databaseId // empty')
-          if [ -n "$id" ] && gh run download "$id" -R "$GITHUB_REPOSITORY" -n picture-manifest -D catalog-out/base; then
-            echo "Comparing with main's run $id"
-          else
-            echo "No pictures from main yet: every picture counts as added."
-          fi
       - name: Picture every story
         run: |
           start=$SECONDS
@@ -163,6 +154,12 @@ jobs:
           took=$((SECONDS - start))
           echo "Pictured: $(cat catalog-out/capture.txt) ($(nproc) browsers, $((took * 1000 / (shots > 0 ? shots : 1))) ms a picture)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
+      # After the pictures: main's run for the same commit gets those minutes to finish.
+      - name: Main's pictures to compare with
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before || 'HEAD' }}
+        run: bun scripts/catalog/base.ts --target "$TARGET" --out catalog-out/base
       - name: Compare with main
         id: compare
         env:
@@ -196,7 +193,8 @@ jobs:
             catalog-out/result/coverage.json
             catalog-out/result/summary.md
           if-no-files-found: error
-          retention-days: 14
+          # Main's list is the base of every run after it: it must outlive a quiet spell on main.
+          retention-days: 90
 
       # On a pull request the pictures that changed or were added; on main every picture.
       - name: Seal the pictures

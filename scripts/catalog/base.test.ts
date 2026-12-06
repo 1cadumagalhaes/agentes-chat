@@ -1,0 +1,39 @@
+import { expect, test } from "bun:test";
+import { type MainRun, pickBase } from "./base";
+
+const run = (headSha: string, status = "completed", conclusion: string | null = "success"): MainRun => ({
+  databaseId: headSha.charCodeAt(0),
+  headSha,
+  status,
+  conclusion,
+});
+// main: a, then b, then c (newest). The lists are newest first, as `gh run list` gives them.
+const ancestorsOf =
+  (...shas: string[]) =>
+  (sha: string) =>
+    shas.includes(sha);
+
+test("a pull request on b compares with b's run, not with c's that main got later", () => {
+  expect(pickBase([run("c"), run("b"), run("a")], ancestorsOf("a", "b"))).toMatchObject({ headSha: "b" });
+});
+
+test("while the run of the commit it sits on is still picturing, it waits instead of taking the one before", () => {
+  expect(pickBase([run("b", "in_progress", null), run("a")], ancestorsOf("a", "b"))).toBe("wait");
+});
+
+test("a failed run is passed over for the last one that worked", () => {
+  expect(pickBase([run("b", "completed", "failure"), run("a")], ancestorsOf("a", "b"))).toMatchObject({ headSha: "a" });
+});
+
+test("a commit that touched no picture has no run of its own: the nearest ancestor's is taken", () => {
+  expect(pickBase([run("a")], ancestorsOf("a", "b"))).toMatchObject({ headSha: "a" });
+});
+
+test("no ancestor with a run that worked gives none", () => {
+  expect(pickBase([run("c"), run("b", "completed", "cancelled")], ancestorsOf("a", "b"))).toBeNull();
+});
+
+test("the run that asks is never its own base, even when it pictures an ancestor", () => {
+  const self = run("b", "in_progress", null);
+  expect(pickBase([self, run("a")], ancestorsOf("a", "b"), self.databaseId)).toMatchObject({ headSha: "a" });
+});
