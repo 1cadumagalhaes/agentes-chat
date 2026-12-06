@@ -1,4 +1,9 @@
 {
+  "apps/desktop/src/layer/first-run/first-run.css": 19,
+  "apps/desktop/src/layer/settings/settings.css": 9,
+  "apps/desktop/src/layer/sheets/sheets.css": 4,
+  "apps/desktop/src/styles.css": 13,
+  "apps/desktop/src/ui/reach-way.css": 2,
   "apps/web/src/chat/agent-talk.css": 4,
   "apps/web/src/chat/looks.css": 121,
   "apps/web/src/components/agent-actions.css": 7,
