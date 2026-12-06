@@ -187,7 +187,8 @@ holds none of the made-up workspace and that a store build with the flag set is 
   lines with the device's last log lines after each broken shot. `api-missing <path>` there is a call the made-up
   workspace has no answer for: add it to the web fake (`apps/web/test/fake-api.ts`) or to the world.
 - What they cannot show: motion (the device runs with animations off, so in reduced motion), the iPhone, anything that
-  needs a tap or typing (a menu open, the keyboard up), a tablet's layout, the largest text size and other languages.
+  needs a tap or typing (a menu open, the keyboard up), a tablet's layout, the largest text size, other languages, and
+  the status bar's clock and icons (hidden: their layout moves between two boots of the emulator).
 
 ```
 gh run download <run id> -R agentes-chat/agentes-chat -n phone-pictures-sealed

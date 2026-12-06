@@ -16,6 +16,7 @@
  */
 import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpus } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Shot as Row, SHOTS } from "../../apps/mobile/pictures/screens";
@@ -228,11 +229,10 @@ if (import.meta.main) {
     const shots = shotsOf(SHOTS, values.only);
     const byId = new Map(shots.map((s) => [s.id, {} as Record<string, Shot>]));
     for (const mode of modes) {
-      // Each pass starts from a theme change, as the dark one does: without it the light pass (the emulator boots
-      // light) kept white status bar icons on the app's light screens.
-      shell(`cmd uimode night ${mode.theme === "dark" ? "no" : "yes"}`);
-      await sleep(1000);
       shell(`cmd uimode night ${mode.theme === "dark" ? "yes" : "no"}`);
+      // The status bar is the system's, not the app's, and its layout moves between two boots of the same emulator:
+      // its clock and icons are hidden, so the app draws under an empty bar.
+      shell("cmd statusbar send-disable-flag clock system-icons notification-icons");
       await sleep(2000);
       let running: string | null = null;
       for (const shot of shots) {
@@ -327,6 +327,8 @@ if (import.meta.main) {
   notes.push(
     `${stories.length} shots, ${count.pictures} pictures, ${count.unstable} unstable, ${count.broken} broken, in ${minutes} min on the device.`,
     `Seconds to a picture: ${mean(timings.cold)} from a cold start (${timings.cold.length}), ${mean(timings.warm)} from a link into the running app (${timings.warm.length}).`,
+    // The emulator draws in software: a shader's pixels can differ on another processor.
+    `Runner processor: ${cpus()[0]?.model ?? "unknown"}.`,
     ...(missing.size
       ? ["", "Not in the made-up workspace (the screens asked for them):", ...[...missing].sort().map((m) => `- ${m}`)]
       : []),
