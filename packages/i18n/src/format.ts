@@ -50,7 +50,10 @@ function wordParts(locale: string, items: readonly string[], type: "conjunction"
   return items.flatMap((value, i): ListPart[] => {
     if (i === 0) return [{ type: "element", value }];
     const between = items.length < 3 ? (and ? pairAnd : pairOr) : i < items.length - 1 ? sep : and ? lastAnd : lastOr;
-    return [{ type: "literal", value: between }, { type: "element", value }];
+    return [
+      { type: "literal", value: between },
+      { type: "element", value },
+    ];
   });
 }
 

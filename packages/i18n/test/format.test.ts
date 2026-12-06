@@ -26,7 +26,13 @@ describe("Intl formatting", () => {
     const cases: [string, string, "conjunction" | "disjunction", string[], ListPart[]][] = [];
     for (const { code, intl } of LOCALES)
       for (const type of ["conjunction", "disjunction"] as const)
-        for (const items of [[], ["Ada"], ["Ada", "Bruno"], ["Ada", "Bruno", "Theo"], ["Ada", "Bruno", "Theo", "Zoe"]]) {
+        for (const items of [
+          [],
+          ["Ada"],
+          ["Ada", "Bruno"],
+          ["Ada", "Bruno", "Theo"],
+          ["Ada", "Bruno", "Theo", "Zoe"],
+        ]) {
           const native = new Intl.ListFormat(intl, { type, style: "long" });
           expect([code, type, joinList(intl, items, type)]).toEqual([code, type, native.format(items)]);
           cases.push([code, intl, type, items, native.formatToParts(items)]);
