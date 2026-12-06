@@ -80,6 +80,30 @@
       "importPath": "./fixture/shell.stories.tsx",
       "tags": ["dev", "test"],
       "type": "story"
+    },
+    "fixture-card--window": {
+      "id": "fixture-card--window",
+      "title": "Fixture/Card",
+      "name": "Window",
+      "importPath": "./fixture/card.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-card--alone": {
+      "id": "fixture-card--alone",
+      "title": "Fixture/Card",
+      "name": "Alone",
+      "importPath": "./fixture/card.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-field--focused": {
+      "id": "fixture-field--focused",
+      "title": "Fixture/Field",
+      "name": "Focused",
+      "importPath": "./fixture/field.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
     }
   }
 }

@@ -2,8 +2,16 @@ import { expect, test } from "bun:test";
 import { deflateSync } from "node:zlib";
 import { contentBox, decode, type Image } from "./png";
 
-/** A PNG of `image`, row `y` written with filter `filterOf(y)`. CRCs are left at zero: `decode` does not read them. */
-function encode({ width, height, channels, pixels }: Image, filterOf: (y: number) => number = () => 0, header = {}) {
+/**
+ * A PNG of `image`, row `y` written with filter `filterOf(y)`, its data split over `parts` IDAT chunks. CRCs are left
+ * at zero: `decode` does not read them.
+ */
+function encode(
+  { width, height, channels, pixels }: Image,
+  filterOf: (y: number) => number = () => 0,
+  header = {},
+  parts = 1,
+) {
   const ihdr = { depth: 8, type: channels === 4 ? 6 : 2, interlace: 0, ...header };
   const stride = width * channels;
   const raw = new Uint8Array(height * (stride + 1));
@@ -37,10 +45,12 @@ function encode({ width, height, channels, pixels }: Image, filterOf: (y: number
   new DataView(head.buffer).setUint32(0, width);
   new DataView(head.buffer).setUint32(4, height);
   head.set([ihdr.depth, ihdr.type, 0, 0, ihdr.interlace], 8);
+  const data = deflateSync(raw);
+  const size = Math.ceil(data.length / parts);
   return Buffer.concat([
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", head),
-    chunk("IDAT", deflateSync(raw)),
+    ...Array.from({ length: parts }, (_, i) => chunk("IDAT", data.subarray(i * size, (i + 1) * size))),
     chunk("IEND", new Uint8Array()),
   ]);
 }
@@ -63,6 +73,18 @@ test.each([3, 4])("every filter, %i channels, decodes back to the same pixels", 
   }
 });
 
+test("data split over several IDAT chunks is read whole, and a file cut short is refused", () => {
+  const image = {
+    width: 9,
+    height: 12,
+    channels: 3,
+    pixels: new Uint8Array(9 * 12 * 3).map((_, i) => (i * 53) & 0xff),
+  };
+  const png = encode(image, (y) => y % 5, {}, 3);
+  expect(decode(png)).toEqual(image);
+  expect(() => decode(png.subarray(0, png.length - 30))).toThrow();
+});
+
 test("anything but 8-bit RGB or RGBA, not interlaced, is refused", () => {
   const image = page(2, 2, []);
   expect(() => decode(encode(image, undefined, { depth: 16 }))).toThrow("bit depth 16");
@@ -83,8 +105,16 @@ test("a page of one colour is flat", () => {
   expect(contentBox(page(40, 30, []))).toBe("flat");
 });
 
-test("a page whose corners differ is left as it is", () => {
+test("a page with only two corners alike is left as it is", () => {
   expect(contentBox(page(40, 30, [{ x: 0, y: 0, w: 10, h: 30, rgb: [20, 20, 30] }]))).toBeNull();
+});
+
+test("three corners alike are the page: a soft shadow in the fourth does not block the box", () => {
+  const image = page(40, 30, [
+    { x: 2, y: 2, w: 12, h: 8, rgb: [0, 0, 0] },
+    { x: 0, y: 29, w: 1, h: 1, rgb: [250, 250, 249] },
+  ]);
+  expect(contentBox(image)).toEqual({ x: 0, y: 2, width: 14, height: 28 });
 });
 
 test("a part touching an edge reaches that edge", () => {

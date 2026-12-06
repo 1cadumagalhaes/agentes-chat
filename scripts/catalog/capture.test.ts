@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { capture, type Manifest, pngSize, type Shot, storiesOf, storyUrl, trimmed } from "./capture";
+import { capture, type Manifest, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
 import { LONG_TEXT, MODES } from "./modes";
 import { contentBox, decode } from "./png";
 
@@ -11,7 +11,7 @@ const SITE = join(import.meta.dir, "fixture");
 test("the stories of an index: no docs pages, narrowed by id or by title and name", () => {
   const index = JSON.parse(readFileSync(join(SITE, "index.json"), "utf8"));
   expect(storiesOf(index).map((s) => s.id)).not.toContain("fixture-plain--docs");
-  expect(storiesOf(index)).toHaveLength(9);
+  expect(storiesOf(index)).toHaveLength(12);
   expect(storiesOf(index, "Fixture/Motion/*").map((s) => s.id)).toEqual([
     "fixture-motion--animated",
     "fixture-motion--restless",
@@ -41,6 +41,26 @@ test("a trimmed box: whole CSS px outward of what is drawn at scale 2, 24 px aro
   expect(trimmed(clip, null, 2)).toBeNull();
 });
 
+test("a trimmed box saves 8 CSS px or more on some side, or the first box stays", () => {
+  const clip = { x: 0, y: 0, width: 100, height: 100 };
+  // At scale 1 with no margin: 7 px of page right of what is drawn, then 8.
+  expect(trimmed(clip, { x: 0, y: 0, width: 93, height: 100 }, 1, 0)).toBeNull();
+  expect(trimmed(clip, { x: 0, y: 0, width: 92, height: 100 }, 1, 0)).toEqual({ x: 0, y: 0, width: 92, height: 100 });
+});
+
+test("the catalog's scripts are kept by the browser, its page and index are read fresh", async () => {
+  const server = serve(import.meta.dir);
+  try {
+    const header = async (path: string) =>
+      (await fetch(`http://127.0.0.1:${server.port}${path}`)).headers.get("cache-control");
+    expect(await header("/capture.ts")).toBe("public, max-age=31536000, immutable");
+    expect(await header("/fixture/iframe.html")).toBe("no-store");
+    expect(await header("/fixture/index.json")).toBe("no-store");
+  } finally {
+    server.stop(true);
+  }
+});
+
 test("the fixture catalog: the same hashes twice, the broken and the restless recorded, portals and themes seen", async () => {
   const outs = [mkdtempSync(join(tmpdir(), "catalog-a-")), mkdtempSync(join(tmpdir(), "catalog-b-"))];
   try {
@@ -64,6 +84,9 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
       "fixture-motion--animated",
       "fixture-canvas--random",
       "fixture-menu--open",
+      "fixture-card--window",
+      "fixture-card--alone",
+      "fixture-field--focused",
     ]) {
       for (const mode of MODES) {
         expect(existsSync(join(outs[0] as string, "pictures", `${hash(id, mode.id)}.png`))).toBe(true);
@@ -97,6 +120,21 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
     // The shell's corners differ, and its pane's content below the window is not on the page.
     expect(by["fixture-shell--screen"]?.["light-1280"]).toMatchObject({ width: 1280, height: 800 });
     expect(by["fixture-shell--screen"]?.["light-390"]).toMatchObject({ width: 390 * 2, height: 844 * 2 });
+
+    // The same card on one colour: a whole window when it says so, else trimmed to the card and its margin.
+    expect(by["fixture-card--window"]?.["light-1280"]).toMatchObject({ width: 1280, height: 800 });
+    expect(by["fixture-card--window"]?.["light-390"]).toMatchObject({ width: 390 * 2, height: 844 * 2 });
+    expect(by["fixture-card--alone"]?.["light-1280"]).toMatchObject({ width: 200 + 48, height: 120 + 48 });
+
+    // The page the focused field scrolled sideways is pictured from its left edge: the field's red start is in it.
+    const field = by["fixture-field--focused"]?.["light-390"] as Taken;
+    expect(field).not.toHaveProperty("flat");
+    const image = decode(readFileSync(join(outs[0] as string, "pictures", `${field.hash}.png`)));
+    const red = (x: number, y: number) => {
+      const i = (y * image.width + x) * image.channels;
+      return image.pixels[i] === 0xcc && image.pixels[i + 1] === 0x33 && image.pixels[i + 2] === 0x33;
+    };
+    expect(Array.from({ length: 100 }, (_, x) => red(x, image.height >> 1)).some(Boolean)).toBe(true);
 
     expect(a.environment.chrome).toMatch(/Chrome/);
     expect(a.modes.map((m) => m.id)).toEqual([...MODES.map((m) => m.id), "de-390"]);

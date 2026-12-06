@@ -7,12 +7,15 @@
  *
  * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
  * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
+ *
+ * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
+ * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
-import { join, resolve, sep } from "node:path";
+import { basename, join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { findChrome, launch, parseShard, sliceOf } from "../geometry/check";
 import { type Mode, modesFor } from "./modes";
@@ -259,10 +262,12 @@ export function trimmed(clip: Clip, box: ReturnType<typeof contentBox>, scale: n
  * colour. Null when the two never agree.
  */
 async function stablePicture(tab: Tab, mode: Mode) {
-  const painted = await tab.run<Clip>(`(async () => {
+  // A focused field wider than the window scrolls the page sideways, and the box starts at the page's left edge.
+  const { whole, ...painted } = await tab.run<Clip & { whole: boolean }>(`(async () => {
+    scrollTo(0, 0);
     await document.fonts.ready;
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    return (${paintedBox})(${MARGIN}, ${MAX_HEIGHT});
+    return { ...(${paintedBox})(${MARGIN}, ${MAX_HEIGHT}), whole: !!document.querySelector("[data-whole-window]") };
   })()`);
   // Only when it must: it resizes the window for the shot, which a `100vh` screen would follow. Every shot of a story
   // keeps the first one's choice, so the trimmed box is measured on the same layout.
@@ -275,17 +280,27 @@ async function stablePicture(tab: Tab, mode: Mode) {
         captureBeyondViewport,
       })
     ).data;
-  const first = await shot(painted);
-  const box = contentBox(decode(Buffer.from(first, "base64")));
-  const clip = trimmed(painted, box, mode.scale);
-  let a = clip ? await shot(clip) : first;
-  let b = await shot(clip ?? painted);
-  if (a !== b) {
-    a = b;
-    b = await shot(clip ?? painted);
+  const twice = async (clip: Clip) => {
+    let a = await shot(clip);
+    let b = await shot(clip);
+    if (a !== b) {
+      a = b;
+      b = await shot(clip);
+    }
+    return a === b ? a : null;
+  };
+  // Measured on a settled picture only: a late image or font would otherwise be cut by the trimmed clip.
+  const full = await twice(painted);
+  if (!full) return null;
+  let box: ReturnType<typeof contentBox> = null;
+  try {
+    box = contentBox(decode(Buffer.from(full, "base64")));
+  } catch {
+    // A PNG the decoder doesn't read is pictured untrimmed.
   }
-  if (a !== b) return null;
-  return { png: Buffer.from(a, "base64"), flat: box === "flat" && a === first };
+  const clip = whole ? null : trimmed(painted, box, mode.scale);
+  const png = clip ? await twice(clip) : full;
+  return png ? { png: Buffer.from(png, "base64"), flat: box === "flat" } : null;
 }
 
 function environment(chrome: string) {
@@ -309,7 +324,7 @@ function commitHere() {
   }
 }
 
-function serve(site: string) {
+export function serve(site: string) {
   const root = resolve(site);
   return Bun.serve({
     port: 0,
@@ -318,7 +333,13 @@ function serve(site: string) {
       const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
       if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
       const file = Bun.file(path === root ? join(root, "index.html") : path);
-      return (await file.exists()) ? new Response(file) : new Response("", { status: 404 });
+      if (!(await file.exists())) return new Response("", { status: 404 });
+      // The built files can't change during a run: Chrome keeps the app's scripts (and their compiled code) for the
+      // next story. The page and the index are read fresh.
+      const fresh = ["iframe.html", "index.json"].includes(basename(path));
+      return new Response(file, {
+        headers: { "cache-control": fresh ? "no-store" : "public, max-age=31536000, immutable" },
+      });
     },
   });
 }

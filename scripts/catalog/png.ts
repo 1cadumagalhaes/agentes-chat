@@ -57,8 +57,9 @@ export function decode(png: Uint8Array): Image {
 }
 
 /**
- * The box of what is drawn on a plain page: the pixels that differ from the colour all four corners share. `null`
- * when the corners differ (a screen or a scene, nothing to trim), `"flat"` when every pixel has that colour.
+ * The box of what is drawn on a plain page: the pixels that differ from the page's colour, the one at least three of
+ * the four corners share (a soft shadow may reach the fourth). `null` when fewer share one (a screen or a scene,
+ * nothing to trim), `"flat"` when every pixel has that colour.
  */
 export function contentBox({ width, height, channels, pixels }: Image) {
   const at = (x: number, y: number) => (y * width + x) * channels;
@@ -67,8 +68,8 @@ export function contentBox({ width, height, channels, pixels }: Image) {
     for (let k = 0; k < channels; k++) if (pixels[i + k] !== pixels[j + k]) return false;
     return true;
   };
-  const page = corners[0] as number;
-  if (!corners.every((c) => same(c, page))) return null;
+  const page = corners.find((c) => corners.filter((d) => same(c, d)).length >= 3);
+  if (page === undefined) return null;
   let left = width;
   let top = height;
   let right = -1;

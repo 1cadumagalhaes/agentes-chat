@@ -31,6 +31,13 @@
       document.documentElement.dataset.theme = theme;
       const root = document.getElementById("storybook-root");
 
+      const card = (whole) => {
+        root.style.padding = "0";
+        root.innerHTML =
+          `<div ${whole ? "data-whole-window" : ""} style="min-height: 100vh; display: grid; place-items: center">` +
+          '<div style="width: 200px; height: 120px; background: #36c"></div></div>';
+      };
+
       const stories = {
         "fixture-plain--plain": () => {
           root.innerHTML = "<h1>Acme</h1><p>Walter added Ada to the channel.</p>";
@@ -75,6 +82,20 @@
           root.innerHTML =
             '<div style="display: flex; height: 100vh"><nav style="width: 240px; background: #223"></nav>' +
             '<main style="flex: 1; overflow: auto"><div style="height: 2000px">Ada</div></main></div>';
+        },
+        // A card on one colour: with `data-whole-window` it is a whole window, without it a part on a page.
+        "fixture-card--window": () => card(true),
+        "fixture-card--alone": () => card(false),
+        // A focused field wider than the window, its caret at the end: the browser scrolls the page sideways to it.
+        "fixture-field--focused": () => {
+          root.innerHTML =
+            '<input style="width: 900px; font: 16px monospace; border: 0; padding: 8px 8px 8px 32px; background: linear-gradient(to right, #c33 24px, #eee 24px)" ' +
+            'value="Walter renamed the channel to the launch plan for Acme in the spring">';
+          const input = root.firstChild;
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+          // What a browser does to show the caret when the field is focused by a person or a play function.
+          scrollTo(document.documentElement.scrollWidth, 0);
         },
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
