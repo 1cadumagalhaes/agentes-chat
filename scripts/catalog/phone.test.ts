@@ -67,7 +67,8 @@ test("no store build names the made-up workspace's flag", () => {
   const naming = readdirSync(workflows).filter((f) =>
     readFileSync(join(workflows, f), "utf8").includes("EXPO_PUBLIC_PICTURES"),
   );
-  expect(naming.filter((f) => f !== "phone.yml")).toEqual([]);
+  // ci.yml sets it only to see it refused.
+  expect(naming.filter((f) => f !== "phone.yml" && f !== "ci.yml")).toEqual([]);
   expect(readFileSync(join(root, "apps/mobile/eas.json"), "utf8")).not.toContain("EXPO_PUBLIC_PICTURES");
 });
 
