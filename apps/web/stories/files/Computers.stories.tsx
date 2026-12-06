@@ -25,14 +25,14 @@ export default meta;
 
 const agent = `/org/${ORG_ID}/agents/${ADA_ID}`;
 
-/** Ada on a MacBook that Walter connected, with or without its browser turned on. */
-const pairMac = async (api: ApiClient, browser: boolean) => {
+/** Ada on a MacBook that Walter connected, its browser turned on. */
+const pairMac = async (api: ApiClient) => {
   const mac = fakeMachinesOf.get(api)?.pair({
     id: "machine_1",
     name: "MacBook",
     os: "darwin",
-    access: { folders: [], tools: { claude: true, codex: true, commands: true, browser } },
-    browser: { available: browser, version: browser ? "1" : null, chrome: null, reason: null },
+    access: { folders: [], tools: { claude: true, codex: true, commands: true, browser: true } },
+    browser: { available: true, version: "1", chrome: null, reason: null },
   });
   if (mac) await api.sandbox.setTarget(ORG_ID, ADA_ID, mac.id);
 };
@@ -41,11 +41,11 @@ const pairMac = async (api: ApiClient, browser: boolean) => {
 export const AgentWithoutComputer: StoryObj = screen(agent, {});
 
 /** The same agent on a connected MacBook, with a browser. */
-export const AgentOnMac: StoryObj = screen(agent, { prepare: (api) => pairMac(api, true) });
+export const AgentOnMac: StoryObj = screen(agent, { prepare: (api) => pairMac(api) });
 
 /** Change where the agent works. */
 export const ChangeComputerDialog: StoryObj = screen(agent, {
-  prepare: (api) => pairMac(api, true),
+  prepare: (api) => pairMac(api),
   play: async () => {
     await press(/Change where (he|she) works/);
     await dialogOpen();
@@ -54,16 +54,7 @@ export const ChangeComputerDialog: StoryObj = screen(agent, {
 
 /** Change the browser: browse any site, some, or none. */
 export const ChangeBrowserDialog: StoryObj = screen(agent, {
-  prepare: (api) => pairMac(api, true),
-  play: async () => {
-    await press("Change the browser");
-    await dialogOpen();
-  },
-});
-
-/** Change the browser on a computer that has none yet: the steps to turn it on. */
-export const ChangeBrowserSteps: StoryObj = screen(agent, {
-  prepare: (api) => pairMac(api, false),
+  prepare: (api) => pairMac(api),
   play: async () => {
     await press("Change the browser");
     await dialogOpen();
@@ -72,7 +63,7 @@ export const ChangeBrowserSteps: StoryObj = screen(agent, {
 
 /** Change who thinks. */
 export const ChangeBrainDialog: StoryObj = screen(agent, {
-  prepare: (api) => pairMac(api, true),
+  prepare: (api) => pairMac(api),
   play: async () => {
     await press("Change who thinks");
     await dialogOpen();
