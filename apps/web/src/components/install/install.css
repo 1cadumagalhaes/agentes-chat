@@ -1459,7 +1459,7 @@
 }
 /* The language and "Open agentes.chat" keep one line beside the logo: its mark alone says whose page this is. */
 @media (max-width: 520px) {
-  .dlp__bar .ac-logo > span {
+  .dlp__bar .ac-logo__name {
     display: none;
   }
 }

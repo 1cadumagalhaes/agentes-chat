@@ -89,7 +89,9 @@ export function Logo({ variant = "main", mono, size = 24, className, style }: Lo
           <span className="ac-logo__chat">{TLD}</span>
         </span>
       ) : (
-        <span aria-hidden="true">agentes</span>
+        <span className="ac-logo__name" aria-hidden="true">
+          agentes
+        </span>
       )}
     </span>
   );
