@@ -7,9 +7,11 @@ const meta = {
   component: InlineName,
   parameters: { layout: "padded" },
   args: { value: "Quarterly plan", onSave: fn(), onDone: fn(), "aria-label": "Rename" },
+  // A title's font and line, as the field takes from what it renames: a whole-pixel line keeps the focus ring's
+  // corners on whole pixels, where a fractional one shades them differently from one run to the next.
   decorators: [
     (Story) => (
-      <div style={{ width: 360, fontSize: 20, fontWeight: 600 }}>
+      <div style={{ width: 360, fontSize: 20, lineHeight: "28px", fontWeight: 600 }}>
         <Story />
       </div>
     ),
