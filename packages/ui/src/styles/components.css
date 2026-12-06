@@ -11998,6 +11998,7 @@ html:not([data-pointer]) .ac-run-bars__bar:focus-visible {
 }
 .ac-inlinename--fit {
   width: auto;
+  max-width: 100%;
 }
 .ac-inlinename[aria-busy] {
   opacity: 0.6;
