@@ -1,8 +1,8 @@
 import type { ApiClient, BrowserHandoff, BrowserHandoffStatus } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ADA_ID, ENG_ID, fakeBrowserOf, fakeMachinesOf, NOW, ORG_ID } from "../../test/fake-api";
-import { screen } from "../app";
 import { dialogOpen, press } from "../plays";
+import { filesScreen as screen } from "./page";
 
 const meta = {
   title: "Web/Files/Computers and browser",
@@ -25,14 +25,17 @@ export default meta;
 
 const agent = `/org/${ORG_ID}/agents/${ADA_ID}`;
 
-const pairMac = (api: ApiClient, browser: boolean) =>
-  fakeMachinesOf.get(api)?.pair({
+/** Ada on a MacBook that Walter connected, with or without its browser turned on. */
+const pairMac = async (api: ApiClient, browser: boolean) => {
+  const mac = fakeMachinesOf.get(api)?.pair({
     id: "machine_1",
     name: "MacBook",
     os: "darwin",
     access: { folders: [], tools: { claude: true, codex: true, commands: true, browser } },
     browser: { available: browser, version: browser ? "1" : null, chrome: null, reason: null },
   });
+  if (mac) await api.sandbox.setTarget(ORG_ID, ADA_ID, mac.id);
+};
 
 /** An agent with no computer: where it works, who thinks and the browser, as three cells. */
 export const AgentWithoutComputer: StoryObj = screen(agent, {});
@@ -133,7 +136,7 @@ export const BrowserRequestExpired: StoryObj = requestIn("expired", -1);
 /** The person did what was asked and handed the browser back. */
 export const BrowserRequestDone: StoryObj = requestIn("done", 10);
 
-/** Open here: the browser opens in the card for the person to drive. */
+/** Open here: the card turns into the browser for the person to drive, while it connects. */
 export const BrowserRequestOpen: StoryObj = requestIn("pending", 10, async () => {
   await press("Open here");
 });

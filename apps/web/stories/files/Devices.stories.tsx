@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { fakeDevicesOf, fakeMachinesOf, NOW } from "../../test/fake-api";
 import { acmeDevices, acmeState, BUILD_PC, IMAC, IPHONE, MAC, ORG_ID, PIXEL } from "../../test/fixtures/devices";
-import { screen } from "../app";
 import { dialogOpen, press } from "../plays";
+import { filesScreen as screen } from "./page";
 
 const meta = {
   title: "Web/Files/Devices",
@@ -74,28 +74,19 @@ export const RowMenu: StoryObj = withDevices(devices, async () => {
   await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
 });
 
-/** Connect a device: a computer or a phone. */
-export const ConnectMenu: StoryObj = withDevices(devices, async () => {
+/** Connect a device: the computers and phones it can be. */
+export const ConnectDialog: StoryObj = withDevices(devices, async () => {
   await press("Connect a device");
-  await page()
-    .findByRole("menu", {}, { timeout: 5000 })
-    .catch(() => dialogOpen());
+  await dialogOpen("Connect a device");
 });
 
-/** Connect a computer. */
+/** Connect another computer: the app to install on it. */
 export const ConnectComputer: StoryObj = withDevices(devices, async () => {
   await press("Connect a device");
-  const menu = await page().findByRole("menu", {}, { timeout: 5000 });
-  await userEvent.click(await within(menu).findByRole("menuitem", { name: /computer/i }));
-  await dialogOpen();
-});
-
-/** Connect a phone. */
-export const ConnectPhone: StoryObj = withDevices(devices, async () => {
-  await press("Connect a device");
-  const menu = await page().findByRole("menu", {}, { timeout: 5000 });
-  await userEvent.click(await within(menu).findByRole("menuitem", { name: /phone/i }));
-  await dialogOpen();
+  await press(/^Another computer/);
+  await waitFor(() => expect(page().queryByRole("button", { name: /^Another computer/ })).toBeNull(), {
+    timeout: 5000,
+  });
 });
 
 /** A Mac's page: its specs, toolchains, who can use it and its phones. */
@@ -109,9 +100,6 @@ export const ComputerBusy: StoryObj = withDevices(`${devices}/${BUILD_PC}`);
 
 /** The workspace's own computer. */
 export const WorkspaceComputer: StoryObj = withDevices(`${devices}/m-workspace`);
-
-/** The old Computers address lands on the same page. */
-export const OldComputerAddress: StoryObj = withDevices(`/org/${ORG_ID}/settings/computers/${MAC}`);
 
 /** A phone an agent is using. */
 export const PhoneInUse: StoryObj = withDevices(`${devices}/phones/${PIXEL}`);

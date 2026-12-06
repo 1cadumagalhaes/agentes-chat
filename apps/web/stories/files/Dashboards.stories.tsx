@@ -2,8 +2,8 @@ import type { ApiClient } from "@agenteschat/client";
 import { type ExampleWords, exampleWidgetSpec, type WidgetKind } from "@agenteschat/ui/widgets/spec";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ADA_ID, ATLAS_ID, fakeDashboardsOf, meWithRole, ORG_ID } from "../../test/fake-api";
-import { screen } from "../app";
 import { dialogOpen, press } from "../plays";
+import { filesScreen } from "./page";
 
 const meta = {
   title: "Web/Files/Dashboards",
@@ -42,7 +42,7 @@ const WIDGETS: [string, WidgetKind, 1 | 2][] = [
 
 const BOARD = "dash-team";
 
-const withBoards = screen;
+const withBoards = filesScreen;
 
 /** The workspace's boards page: one for the team, one for a role, one only Walter sees, and an empty one. */
 const prepareBoards = (api: ApiClient) => {
@@ -76,7 +76,7 @@ const prepareBoards = (api: ApiClient) => {
 export const List: StoryObj = withBoards(`/org/${ORG_ID}/dashboards`, { prepare: prepareBoards });
 
 /** Nothing but My Home: what a dashboard is, and New dashboard. */
-export const ListEmpty: StoryObj = screen(`/org/${ORG_ID}/dashboards`, {});
+export const ListEmpty: StoryObj = filesScreen(`/org/${ORG_ID}/dashboards`, {});
 
 /** New dashboard, opened from the list. */
 export const NewDashboard: StoryObj = withBoards(`/org/${ORG_ID}/dashboards`, {
@@ -140,7 +140,14 @@ export const BoardAsMember: StoryObj = withBoards(`/org/${ORG_ID}/dashboards/${B
   prepare: (api) => {
     prepareBoards(api);
     const board = fakeDashboardsOf.get(api)?.boards.find((b) => b.id === BOARD);
-    if (board) Object.assign(board, { ownerUserId: "u-joao", owner: { kind: "person", id: "u-joao", name: "João" } });
+    if (board)
+      Object.assign(board, {
+        ownerUserId: "u-joao",
+        owner: { kind: "person", id: "u-joao", name: "João" },
+        mine: false,
+        canEdit: false,
+        canManage: false,
+      });
   },
   state: (s) => {
     meWithRole(s, []);
