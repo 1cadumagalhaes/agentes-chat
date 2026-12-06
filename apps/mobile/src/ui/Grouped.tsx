@@ -18,6 +18,7 @@ import {
   View,
 } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
+import { BUTTON_SIZES, Button } from "./Button";
 import { CodeWords } from "./CodeWords";
 import { haptics } from "./haptics";
 import { Icon, type IconName } from "./Icon";
@@ -448,6 +449,16 @@ interface RowProps {
   accent?: boolean;
   /** The label in faint: something listed that won't count. */
   faint?: boolean;
+  /**
+   * The label in the color of the state it says (a computer's "Online" green, "Paused" amber, "Offline" in the quiet
+   * secondary label), as `valueTone` does for a value.
+   */
+  labelTone?: "ok" | "amber" | "quiet";
+  /**
+   * A word button at the row's end, before its marks (an agent's "View screen" on a computer's page): the kit's small
+   * secondary button, on the label's line. `said` names it for VoiceOver, which has it as one of the row's actions.
+   */
+  action?: { label: string; said?: string; onPress: () => void };
   disabled?: boolean;
   onPress?: () => void;
   /** An × at the row's end that takes it off the list; VoiceOver merges it into the row, so it is the row's action too. */
@@ -526,6 +537,8 @@ function Row({
   centered = false,
   accent = false,
   faint = false,
+  labelTone,
+  action,
   disabled = false,
   onPress,
   remove,
@@ -543,9 +556,21 @@ function Row({
   const onSheet = useContext(SheetInset) !== null;
   // A split's row opens its page beside the list: no chevron, it isn't a screen over this one (ADR 0212).
   const chevron = opensScreen && selected === undefined;
-  const tone = danger ? c.danger : accent ? c.agent : faint ? c.faint : c.ink;
   // A value's quiet color: the system's secondary label on iOS, the secondary ink on Android (Material's, at 4.5:1).
   const quiet = ANDROID ? c.muted : c.label2;
+  const tone = danger
+    ? c.danger
+    : accent
+      ? c.agent
+      : faint
+        ? c.faint
+        : labelTone === "ok"
+          ? c.ok
+          : labelTone === "amber"
+            ? c.amberInk
+            : labelTone === "quiet"
+              ? quiet
+              : c.ink;
   const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : quiet;
   // Android: what the row is set to is its summary under the label (Material's supporting text, as a setting's), its
   // note after it on that line; a value drawn with a picture (`valueLeading`: a face, a count) stays with it at the end.
@@ -772,6 +797,23 @@ function Row({
           </Text>
         </View>
       ) : null}
+      {action ? (
+        // The small button's middle on the label's line, as the switch's: it overhangs the line into the row's padding.
+        <View
+          style={
+            line
+              ? {
+                  marginTop: line.middle - BUTTON_SIZES.sm.height / 2,
+                  marginBottom: line.height - line.middle - BUTTON_SIZES.sm.height / 2,
+                }
+              : null
+          }
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <Button variant="secondary" size="sm" label={action.label} onPress={action.onPress} disabled={disabled} />
+        </View>
+      ) : null}
       {/* iOS's marks at the end. Android's list has none: the value is the summary, a choice its radio, and a row that
           opens a screen says so by opening it. */}
       {menu && !ANDROID ? (
@@ -841,6 +883,7 @@ function Row({
   // VoiceOver reads the row as one: its × and its buttons are its actions.
   const actions = [
     ...(remove ? [{ name: "delete", label: remove.label, run: remove.onPress }] : []),
+    ...(action && !disabled ? [{ name: "action", label: action.said ?? action.label, run: action.onPress }] : []),
     ...(buttons ?? []).filter((b) => !b.disabled).map((b) => ({ name: b.label, label: b.label, run: b.onPress })),
   ];
   return (
