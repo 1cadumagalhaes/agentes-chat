@@ -151,7 +151,7 @@
   "task.assignedToYou": "Assigned to you",
   "task.handToAgent": "Hand to an agent…",
   "task.askAgent": "Ask {name} how it's going",
-  "task.askAgentText": "How is the task “{title}” in the project “{project}” going? Say what's done, what's left and whether anything is in your way.",
+  "task.askAgentText": "How is the task “{title}” in the project “{project}” going? Write it as an update on the task: what's done, what's left and whether anything is in the way.",
   "task.postStatus": "Post as an update",
   "task.statusPosted": "Update posted",
   "task.reopen": "Reopen",

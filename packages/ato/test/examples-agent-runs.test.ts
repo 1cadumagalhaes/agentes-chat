@@ -674,8 +674,9 @@ describe("projects: how a task is going, asked in place; a conversation only whe
     const s = await task();
     await press(() => menuItem(s.c, "Ask Scout how it's going").press());
     const r = s.request();
+    // It asks for an update on the task, not a reply about the agent: the person may post it as their own.
     expect(r.text).toBe(
-      "How is the task “Draft the pricing page” in the project “Website relaunch” going? Say what's done, what's left and whether anything is in your way.",
+      "How is the task “Draft the pricing page” in the project “Website relaunch” going? Write it as an update on the task: what's done, what's left and whether anything is in the way.",
     );
     // Asked of the agent on the task, about the task.
     expect(r.agent).toBe("scout");
@@ -688,7 +689,8 @@ describe("projects: how a task is going, asked in place; a conversation only whe
     expect(r.applyLabel).toBe("Post as an update");
     expect(s.m.writes).toEqual([]);
 
-    const status = "The draft is done and the prices are in. Left: the comparison table. Nothing in the way.";
+    // Written about the task, naming who did what, so it reads right under the person's name.
+    const status = "Scout drafted the page and put the prices in. Left: the comparison table. Nothing in the way.";
     expect(await r.apply?.(status)).toEqual({ ok: true });
     expect(s.m.writes).toEqual([
       { op: "insert", table: "updates", values: { project: "p1", task: "t2", body: status, kind: "update" } },
@@ -701,6 +703,15 @@ describe("projects: how a task is going, asked in place; a conversation only whe
     expect(s.asked).toEqual([]);
     expect(s.errors).toEqual([]);
     s.c.dispose();
+  });
+
+  test("the guide has the agent write that answer as the person's update would read: by name, never “I”", () => {
+    // Posted, the answer is the person's own update: an agent's "I drafted it" would read as the person's work.
+    const guide = (example("projects").guide ?? "").replace(/\s+/g, " ");
+    expect(guide).toContain(
+      'The person may post your answer as their own update, so write it as one, about the task: say who did what by name, yours included ("Scout drafted the page"), never "I" or "you".',
+    );
+    expect(guide).not.toContain("in your way");
   });
 
   test("closing writes nothing; with no agent on the task, or once it is done, there is no one to ask", async () => {
@@ -745,12 +756,12 @@ describe("projects: how a task is going, asked in place; a conversation only whe
     await press(() => menuItem(s.c, "Perguntar a Scout como está indo").press());
     const r = s.request();
     expect(r.text).toBe(
-      "Como está indo a tarefa “Draft the pricing page” do projeto “Website relaunch”? Diga o que já foi feito, o que falta e se algo está atrapalhando.",
+      "Como está indo a tarefa “Draft the pricing page” do projeto “Website relaunch”? Escreva como uma atualização da tarefa: o que já foi feito, o que falta e se algo está atrapalhando.",
     );
     expect(r.item).toBe("Tarefa");
     expect(r.fields[0]?.label).toBe("Atualização");
     expect(r.applyLabel).toBe("Publicar como atualização");
-    expect(await r.apply?.("O rascunho está pronto; falta a tabela de comparação.")).toEqual({ ok: true });
+    expect(await r.apply?.("Scout terminou o rascunho; falta a tabela de comparação.")).toEqual({ ok: true });
     expect(s.m.toasts).toEqual(["Atualização publicada"]);
     s.dialogs[0]?.(true);
     await settle();

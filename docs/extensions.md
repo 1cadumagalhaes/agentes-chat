@@ -707,9 +707,10 @@ and an update that adds it asks again.
 Use `agent.run` when the answer comes back to this screen: a draft, a field's value, a quick answer to read. Use `ask`
 only where the button's words promise a conversation, or where the agent should act (send, schedule, change other
 apps) through its own tools and approvals, which a conversation gives it. The CRM example has both on a deal:
-"Suggest the next step" works in place, and "Talk to an agent about it" opens a conversation. So does the projects
-example on a task: "Hand to an agent" opens a conversation, since the agent then moves the task, posts updates and
-sends it for review, while "Ask … how it's going" works in place and the person may post the answer as an update.
+"Suggest the next step" works in place, and "Talk to an agent about it" opens a conversation. The projects example has
+both on a task too: "Hand to an agent" opens a conversation, since the agent then moves the task, posts updates and
+sends it for review, while "Ask … how it's going" works in place, its answer written as an update on the task that the
+person may post as their own.
 
 ## Installing and updating
 
