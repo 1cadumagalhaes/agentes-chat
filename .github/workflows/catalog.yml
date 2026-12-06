@@ -31,6 +31,11 @@ on:
     branches: [main]
     paths: *paths
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Picture only the stories whose id or title matches this glob, such as Web/Settings/**"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -155,11 +160,15 @@ jobs:
             echo "No pictures from main yet: every picture counts as added."
           fi
       - name: Picture every story
+        env:
+          # A run started by hand may ask for some stories only: a quick look at one area.
+          ONLY: ${{ inputs.only }}
         run: |
           # Only a pull request's steps made this folder before: a push to main has none of them.
           mkdir -p catalog-out
           start=$SECONDS
           bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/head --browsers "$(nproc)" \
+            ${ONLY:+--only "$ONLY"} \
             | tee catalog-out/capture.txt
           shots=$(jq '[.stories[].shots[]] | length' catalog-out/head/manifest.json)
           took=$((SECONDS - start))
