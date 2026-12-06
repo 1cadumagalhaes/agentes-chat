@@ -64,13 +64,12 @@ TitleBar.name = "Title bar with window buttons";
 export const PersonalWorkspace: StoryObj = screen(path, { state: personal, desktop: {} });
 PersonalWorkspace.name = "Title bar over a personal workspace";
 
-/** Windows keeps the system's own title bar above the page: no room for window buttons in the page's. */
+/**
+ * Windows keeps the system's own title bar above the page: no room for window buttons in the page's. A Mac's window in
+ * full screen draws the same, its buttons hidden.
+ */
 export const Windows: StoryObj = screen(path, { desktop: { platform: "windows" } });
 Windows.name = "Title bar on Windows";
-
-/** A Mac's window in full screen: its buttons hide, and so does their room. */
-export const FullScreen: StoryObj = screen(path, { desktop: { fullscreen: true } });
-FullScreen.name = "Full screen on a Mac";
 
 /** Linux painting in software: glass turns solid (a menu over the messages, no blur) and the skies stand still. */
 export const Linux: StoryObj = screen(path, {
@@ -118,14 +117,14 @@ export const SettingsTile: StoryObj = screen(path, {
 });
 SettingsTile.name = "Settings tile with This Mac";
 
-/** The same on the server the app runs on this Mac: its settings are the server's. */
+/** The same on the server the app runs on this Mac: "This server", its settings being the server's too. */
 export const SettingsTileServerHere: StoryObj = screen(path, {
   desktop: { status: { local: true } },
   play: async () => {
     await openNav();
     const [tile] = await page().findAllByRole("button", { name: "Settings" }, { timeout: 5000 });
     await userEvent.click(tile as HTMLElement);
-    await expect(await page().findByText("Server on this Mac", {}, { timeout: 5000 })).toBeVisible();
+    await expect(await page().findByText("This server", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 SettingsTileServerHere.name = "Settings tile on the server this Mac runs";

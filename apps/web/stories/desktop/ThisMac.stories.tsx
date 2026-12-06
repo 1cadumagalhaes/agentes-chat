@@ -244,6 +244,7 @@ export const WifiLocalNetwork: StoryObj = screen(`/org/${ORG_ID}/settings/device
       },
       { timeout: 8000 },
     );
+    dialog.getByRole("button", { name: "Open Local Network" }).scrollIntoView({ block: "center" });
   },
 });
 WifiLocalNetwork.name = "Phone over Wi-Fi failed on this Mac's Local Network";
