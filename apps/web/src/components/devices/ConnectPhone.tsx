@@ -794,7 +794,7 @@ function XcodeFixActs({
         {FIX_PHASES.map((phase, i) => (
           <li key={phase} className="ac-iconline small" data-done={i < step ? "" : undefined}>
             {i < step ? (
-              <Icon name="check" size={14} />
+              <Icon name="check" size={14} tone="ok" />
             ) : i === step ? (
               <PixelSpinner size={14} />
             ) : (

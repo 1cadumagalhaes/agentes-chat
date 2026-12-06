@@ -1040,7 +1040,7 @@ function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairC
                   >
                     <Icon name="plus" size={16} />
                     <span>{t("connectAi.chat.other")}</span>
-                    <Icon name="chevronRight" size={16} />
+                    <Icon name="chevronRight" size={16} tone="faint" />
                   </button>
                 )}
               </>
@@ -1248,7 +1248,7 @@ function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairC
                   >
                     <Icon name="plus" size={16} />
                     <span>{t("connectAi.chat.other")}</span>
-                    <Icon name="chevronRight" size={16} />
+                    <Icon name="chevronRight" size={16} tone="faint" />
                   </button>
                 )}
               </>
@@ -1266,7 +1266,7 @@ function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairC
     const stepping = chosen && !connected;
     const without = (
       <span className="ac-iconline">
-        <Icon name="info" />
+        <Icon name="info" size={16} tone="faint" />
         <span>{t("arrival.connect.without")}</span>
       </span>
     );

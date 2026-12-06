@@ -362,7 +362,7 @@ function DesktopUseNote({ machine: m }: { machine: Machine }) {
   const command = commandInReason(use.reason);
   return (
     <div className="brw-note ac-iconline">
-      <Icon name="computer" size={16} />
+      <Icon name="computer" size={16} tone="ink2" />
       <div style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block" }}>
           {t("desktop.use.agent", { ...g, computer: computerNameOf(t, org.name, m.name, isPersonal(org)) })}

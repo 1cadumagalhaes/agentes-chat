@@ -133,7 +133,7 @@ export function useOrderMoves(orgId: string, group: AccountOrderGroup) {
         }}
       >
         <span>{n}</span>
-        <Icon name="grip" size={14} />
+        <Icon name="grip" size={14} tone="faint" />
       </button>
     );
   };

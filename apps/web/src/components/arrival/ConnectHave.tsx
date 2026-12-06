@@ -464,7 +464,7 @@ export function HaveList({
       <button type="button" className="arrival-have__link" onClick={onAll}>
         <Icon name="layers" size={16} />
         <span>{t("connectAi.chat.seeAll", { count: items.length })}</span>
-        <Icon name="chevronRight" size={16} />
+        <Icon name="chevronRight" size={16} tone="faint" />
       </button>
       {notes.map(note)}
     </>

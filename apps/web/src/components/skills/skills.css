@@ -330,12 +330,6 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   line-height: 20px;
   color: var(--ink-muted);
 }
-.sk-teach__check .ac-icon {
-  color: var(--ok);
-}
-.sk-teach__check--miss .ac-icon {
-  color: var(--warn);
-}
 .sk-teach__other {
   display: inline-flex;
   flex-wrap: wrap;
@@ -512,9 +506,6 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   gap: 6px;
   color: var(--ink2);
 }
-.sk-files__one .ac-icon {
-  color: var(--faint);
-}
 /* Editar: when to use it over the text and its preview, two equal columns of one height, each scrolling inside. */
 .sk-edit {
   display: flex;
@@ -659,9 +650,6 @@ html:not([data-pointer]) .sk-line__open:focus-visible {
   font-size: 15px;
   line-height: 22px;
   color: var(--ink);
-}
-.sk-choice__text .ac-icon {
-  color: var(--warn);
 }
 .sk-choice__text small {
   display: block;

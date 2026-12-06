@@ -492,7 +492,7 @@ export function SkillPage({ id }: { id: string }) {
         <section className="sk-choice" aria-label={t("skills.waitingChip")}>
           <div className="sk-choice__line ac-actline">
             <span className="sk-choice__text ac-iconline">
-              <Icon name="alert" size={16} />
+              <Icon name="alert" size={16} tone="warn" />
               <span>
                 {waiting.title}
                 <small>{[by && `${by}.`, waiting.lead].filter(Boolean).join(" ")}</small>
@@ -641,6 +641,7 @@ export function SkillPage({ id }: { id: string }) {
                   <Icon
                     name={f.status === "script" ? "code" : f.mime.startsWith("image/") ? "image" : "file"}
                     size={14}
+                    tone="faint"
                   />
                   <span>{f.path}</span>
                 </span>

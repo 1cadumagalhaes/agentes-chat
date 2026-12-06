@@ -1074,7 +1074,7 @@ function BrainFlow({
   const footer = (o: { note?: ReactNode; icon?: IconName; second?: ReactNode; main?: ReactNode }) => {
     const note = o.note ? (
       <span className="ac-iconline">
-        <Icon name={o.icon ?? "info"} />
+        <Icon name={o.icon ?? "info"} size={16} tone="faint" />
         <span>{o.note}</span>
       </span>
     ) : null;

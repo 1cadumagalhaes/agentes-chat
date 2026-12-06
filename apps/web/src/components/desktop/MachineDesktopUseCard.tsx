@@ -60,7 +60,7 @@ export function MachineDesktopUseCard({ machine: m }: { machine: Machine }) {
       ) : (
         off && (
           <div className="brw-note ac-iconline">
-            <Icon name="computer" size={16} />
+            <Icon name="computer" size={16} tone="ink2" />
             <div style={{ flex: 1, minWidth: 0 }}>
               {t("desktop.use.offHelp")}
               <CommandBlock command={TURN_ON} />
@@ -70,7 +70,7 @@ export function MachineDesktopUseCard({ machine: m }: { machine: Machine }) {
       )}
       {reason && (
         <div className="brw-note ac-iconline">
-          <Icon name="alert" size={16} />
+          <Icon name="alert" size={16} tone="ink2" />
           <div style={{ flex: 1, minWidth: 0 }}>
             {reason}
             {command && <CommandBlock command={command} />}

@@ -188,7 +188,7 @@ export function VaultStats({ report }: { report: VaultReport }) {
   );
 }
 
-type Line = { icon: "check" | "alert" | "close"; tone: "ok" | "warn" | "muted"; title: string; text?: string };
+type Line = { icon: "check" | "alert" | "close"; tone: "ok" | "warn" | "faint"; title: string; text?: string };
 
 /** "How it lands here": what is kept, what needs a look, what stays out. */
 export function vaultMapping(t: TFunction, locale: string, r: VaultReport): Line[] {
@@ -229,11 +229,11 @@ export function vaultMapping(t: TFunction, locale: string, r: VaultReport): Line
       text: t("wiki.import.map.dataviewText"),
     });
   if (r.canvases.length)
-    lines.push({ icon: "close", tone: "muted", title: t("wiki.import.map.canvas", { count: r.canvases.length }) });
+    lines.push({ icon: "close", tone: "faint", title: t("wiki.import.map.canvas", { count: r.canvases.length }) });
   if (r.skipped.config)
     lines.push({
       icon: "close",
-      tone: "muted",
+      tone: "faint",
       title: t("wiki.import.map.config"),
       text: t("wiki.import.map.configText", { count: r.skipped.config }),
     });
@@ -245,8 +245,8 @@ export function VaultLines({ lines }: { lines: Line[] }) {
     <ul className="vault-lines">
       {lines.map((l, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list per report
-        <li key={i} className="ac-iconline" data-tone={l.tone}>
-          <Icon name={l.icon} size={16} />
+        <li key={i} className="ac-iconline">
+          <Icon name={l.icon} size={16} tone={l.tone} />
           <span>
             <b>{l.title}</b>
             {l.text && <small>{l.text}</small>}
@@ -300,7 +300,7 @@ function failureLines(t: TFunction, locale: string, done: ImportDone): Line[] {
   if (tooLong.length)
     lines.push({
       icon: "close",
-      tone: "muted",
+      tone: "faint",
       title: t("wiki.import.why.tooLong", { count: tooLong.length }),
       text: titlesOf(tooLong.map((f) => f.title)),
     });
@@ -308,14 +308,14 @@ function failureLines(t: TFunction, locale: string, done: ImportDone): Line[] {
   if (untitled.length)
     lines.push({
       icon: "close",
-      tone: "muted",
+      tone: "faint",
       title: t("wiki.import.why.title", { count: untitled.length }),
       text: titlesOf(untitled.map((f) => f.title)),
     });
   if (done.skipped.length)
     lines.push({
       icon: "close",
-      tone: "muted",
+      tone: "faint",
       title: t("wiki.import.why.skipped", { count: done.skipped.length }),
       text: titlesOf(done.skipped),
     });
@@ -710,7 +710,7 @@ export function WikiImportDialog({
                   setPick(next);
                 }}
               />
-              <Icon name="drive" size={16} />
+              <Icon name="drive" size={16} tone="faint" />
               <span className="vault-row__name">{f.name || t("wiki.import.rootNotes")}</span>
               <span className="muted small">{t("wiki.import.stat.notes", { count: f.count })}</span>
             </div>
@@ -742,7 +742,7 @@ export function WikiImportDialog({
           </div>
           {report.conflicts.length > 0 && dest === "merge" && (
             <div className="vault-row vault-row--wrap">
-              <Icon name="alert" size={16} />
+              <Icon name="alert" size={16} tone="faint" />
               <span className="vault-row__name">
                 {t("wiki.import.conflicts", { count: report.conflicts.length })}
                 <small>{report.conflicts.slice(0, 6).join(", ")}</small>

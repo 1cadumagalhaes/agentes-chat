@@ -1639,7 +1639,7 @@ function SkillDialog({
           <blockquote className="nac-skill__body">{body.length > 280 ? `${body.slice(0, 280)}…` : body}</blockquote>
         )}
         <p className="nac-app__asks ac-iconline">
-          <Icon name="info" size={16} />
+          <Icon name="info" size={16} tone="faint" />
           <span>{agentName ? t("newAgentCard.skill.opens", g) : t("newAgentCard.skill.opensBlank")}</span>
         </p>
       </DialogBody>
@@ -1715,7 +1715,7 @@ function AppLevelDialog({
           ]}
         />
         <p className="nac-app__asks ac-iconline">
-          <Icon name="shield" size={16} />
+          <Icon name="shield" size={16} tone="faint" />
           <span>
             {asks.length > 0
               ? t("newAgentCard.app.asks", { actions: asks.slice(0, 3).join(", ") })

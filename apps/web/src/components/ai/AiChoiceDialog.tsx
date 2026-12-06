@@ -170,7 +170,7 @@ function Body({
           className="bd-foot"
           note={
             <span className="ac-iconline">
-              <Icon name="info" />
+              <Icon name="info" size={16} tone="faint" />
               <span>{note}</span>
             </span>
           }

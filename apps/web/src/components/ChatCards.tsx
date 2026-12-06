@@ -378,7 +378,7 @@ export function ProposalGroup({ proposalIds }: { proposalIds: string[] }) {
           <li key={p.id} className="proposal-row ac-mediarow ac-mediarow--row">
             <span className="ac-mediarow__face">
               {p.target.type === "org_context" ? (
-                <Icon name="layers" size={20} />
+                <Icon name="layers" size={20} tone="muted" />
               ) : (
                 <AgentAvatar agentId={p.agentId} size="sm" name={name} />
               )}

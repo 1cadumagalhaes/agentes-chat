@@ -237,7 +237,7 @@ export function RangeRows({
             adjust.change(stepEdge(list, sel, edge, e.key === "ArrowUp" ? -1 : 1));
           }}
         >
-          <Icon name="grip" size={14} />
+          <Icon name="grip" size={14} tone="faint" />
           <span>{time}</span>
         </button>
       </div>

@@ -1098,7 +1098,7 @@ export function PlanAudience({
       : t(on ? "connectAi.team.audience.onAll" : "connectAi.team.audience.offAll");
   return (
     <p className="ai-aud ac-iconline">
-      <Icon name={on ? "audienceEveryone" : "audienceOwner"} size={16} />
+      <Icon name={on ? "audienceEveryone" : "audienceOwner"} size={16} tone="faint" />
       <span className="ai-aud__text">
         <span>{line}</span>{" "}
         <button type="button" className="ac-link" disabled={busy} onClick={() => void toggle(!on)}>
@@ -1583,7 +1583,7 @@ function PlanSteps({
           <button type="button" className="arrival-have__link arrival-have__link--other" onClick={() => setOther(true)}>
             <Icon name="plus" size={16} />
             <span>{t("connectAi.which.other", { brand })}</span>
-            <Icon name="chevronRight" size={16} />
+            <Icon name="chevronRight" size={16} tone="faint" />
           </button>
           {actionsAt &&
             picked &&

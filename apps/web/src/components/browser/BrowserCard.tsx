@@ -1497,7 +1497,11 @@ export function BrowserCard({
               const now = i === all.length - 1 && s.running;
               return (
                 <li key={s.id} className={now ? "ac-iconline is-now" : "ac-iconline"}>
-                  {now ? <PixelSpinner size={14} color={color} /> : <Icon name={iconOf(s.tool)} size={14} />}
+                  {now ? (
+                    <PixelSpinner size={14} color={color} />
+                  ) : (
+                    <Icon name={iconOf(s.tool)} size={14} tone="muted" />
+                  )}
                   <span>{stepText(t, s)}</span>
                   {s.since && <small>{formatTime(i18n.language, new Date(s.since).toISOString())}</small>}
                 </li>

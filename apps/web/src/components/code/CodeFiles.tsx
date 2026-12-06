@@ -248,7 +248,7 @@ function FolderItems({
               onClick={() => onToggle(f.path)}
             >
               <Icon name={isOpen ? "chevronDown" : "chevronRight"} size={14} className="code-tree__chev" />
-              <Icon name="drive" size={16} />
+              <Icon name="drive" size={16} tone="muted" />
               <span className="code-tree__name">{f.name}</span>
               {changedFolders.has(f.path) && (
                 <span className="ac-visually-hidden">{t("codeSessions.files.hasChanges")}</span>
@@ -309,7 +309,7 @@ function FileRow({
       onClick={() => onOpen(path)}
     >
       <span className="code-tree__chev" aria-hidden="true" />
-      <Icon name="file" size={16} />
+      <Icon name="file" size={16} tone="faint" />
       <span className="code-tree__name" data-status={status}>
         {name}
       </span>

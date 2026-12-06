@@ -238,7 +238,7 @@ export function ComputerDialog({ agent, open, onClose }: { agent: Agent; open: b
         <>
           {said && (
             <span key={said.at} className="cmp-said ac-iconline" role="alert">
-              <Icon name="alert" size={14} />
+              <Icon name="alert" size={14} tone="danger" />
               <span>{said.text}</span>
             </span>
           )}

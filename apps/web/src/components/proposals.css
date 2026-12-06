@@ -19,9 +19,6 @@
   font-size: 13.5px;
   line-height: 20px;
 }
-.proposal-row > .ac-mediarow__face > .ac-icon {
-  color: var(--ink-muted);
-}
 .proposal-row__status {
   font-size: 12px;
   color: var(--ink-muted);
