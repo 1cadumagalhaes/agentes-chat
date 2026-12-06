@@ -166,8 +166,20 @@ export const ViewerMenu: StoryObj = screen(drive, {
 /** A file Walter attached in #eng, its card's ⋯ open. */
 export const FileCardMenu: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
   prepare: async (api) => {
-    const [table] = (await api.artifacts.list(ORG_ID)).filter((a) => a.kind === "table");
-    if (!table) throw new Error("no table in the Drive");
+    // A file of its own: the message keeps the first version, and the Drive's seeded files are English from their second.
+    const table = await api.artifacts.create(ORG_ID, {
+      title: "Review requests",
+      channelId: ENG_ID,
+      content: {
+        kind: "table",
+        columns: ["Request", "Mentions"],
+        rows: [
+          ["Offline mode", "31"],
+          ["Export to PDF", "18"],
+          ["Dark theme", "12"],
+        ],
+      },
+    });
     await api.chat.post(ORG_ID, ENG_ID, { body: "The review requests, as a table.", attachments: [table.id] });
   },
   play: async () => {

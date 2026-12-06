@@ -171,7 +171,8 @@ export const DocumentImageFromDrive: StoryObj = opened("document", async () => {
 
 /** The document's fonts, for its headings and its text. */
 export const DocumentFonts: StoryObj = opened("document", async () => {
-  await press("Font");
+  const [font] = await within(document.body).findAllByRole("combobox", { name: "Font" }, { timeout: 5000 });
+  await userEvent.click(font as HTMLElement);
   await press(/^Document fonts/);
   await dialogOpen("Document fonts");
 });
