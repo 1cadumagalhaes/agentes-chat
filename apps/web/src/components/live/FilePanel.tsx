@@ -11,12 +11,13 @@ import "@/components/threads/threads.css";
 
 /**
  * A live file opened from a preview in a conversation (a channel's, a DM's, a thread's), instead of on its own page,
- * so the person keeps their place there: the wide side panel floating over the conversation at every width, as a
- * thread opens (ADR 0196 addendum of 2026-12-05). Never a column docked beside it: with the file's own conversation
- * open that made three columns. The file's own conversation opens inside it, ↗ opens the file's page, Esc or × closes
- * it. What the editor writes in the address (a sheet, a slide) stays the panel's own. `over`: opened from inside the
- * viewer (a document in a video's comments), the panel floats over the viewer, inside its dialog: closing it shows the
- * video again.
+ * so the person keeps their place there: centered over the conversation in the viewer's frame, as a picture, a video
+ * or a PDF opens (`lf-sheet`, ADR 0196 addendum of 2026-12-05), its own conversation the column on its right with the
+ * viewer's handle. Never a column docked beside the conversation (with the file's conversation open that made three
+ * columns). It is a sheet, not the Radix dialog the viewer is: what the editor hangs from the page (a formula's
+ * suggestions) stays in reach. ↗ opens the file's page, Esc or × closes it. What the editor writes in the address (a
+ * sheet, a slide) stays the sheet's own. `over`: opened from inside the viewer (a document in a video's comments), it
+ * is the side panel floating over the viewer, inside its dialog: closing it shows the video again.
  */
 export function FilePanel({
   place,
@@ -74,7 +75,7 @@ export function FilePanel({
   return (
     <SidePanel
       label={label}
-      className="thread-panel--wide"
+      className={over ? "thread-panel--wide" : "lf-sheet"}
       panelRef={sheet}
       inAddress={!over}
       container={over}

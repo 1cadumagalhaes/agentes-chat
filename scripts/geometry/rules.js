@@ -921,14 +921,17 @@
       // An inline position is a test's own stand-in for a narrow window, not the app's layout. A live file's docked
       // conversation is a column of the work area beside the file's page, with no scrim, never over it (ADR 0199).
       // One opened from a dialog (a file over the viewer) hangs inside it and floats over the dialog's box, its scrim
-      // dimming only the dialog: the dialog is its frame there, the window everywhere else.
+      // dimming only the dialog: the dialog is its frame there, the window everywhere else. A file opened from a
+      // conversation (`.lf-sheet`) is centered in the viewer's frame instead, 16 from every edge.
       for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk)")) {
         if (!seen(pane)) continue;
         const a = pane.getBoundingClientRect();
         const host = pane.parentElement?.closest(".ac-details");
         const f = host ? host.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-        const gaps = { Top: a.top - f.top - GAP, Right: f.right - a.right - GAP, Bottom: f.bottom - a.bottom - GAP };
-        if (a.left - f.left < GAP) gaps.Left = a.left - f.left - GAP;
+        const centered = pane.matches(".lf-sheet");
+        const gap = centered ? 16 : GAP;
+        const gaps = { Top: a.top - f.top - gap, Right: f.right - a.right - gap, Bottom: f.bottom - a.bottom - gap };
+        if (centered || a.left - f.left < gap) gaps.Left = a.left - f.left - gap;
         const before = pane.previousElementSibling;
         const scrim = before?.matches(".thread-panel__scrim") ? before : null;
         const s = scrim?.getBoundingClientRect();

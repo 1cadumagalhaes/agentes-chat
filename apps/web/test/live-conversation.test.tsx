@@ -379,15 +379,16 @@ describe("a live file opened from a conversation", () => {
       return aside;
     });
 
-  test("its preview opens it floating over the channel, the conversation closed; × closes it, Back too", async () => {
+  test("its preview opens it centered over the channel, the conversation closed; × closes it, Back too", async () => {
     const { app, file } = await inChannel(3);
-    // The channel stays where it was, the file in the panel over it (in the address, so Back closes it).
+    // The channel stays where it was, the file over it (in the address, so Back closes it).
     expect(app.router.state.location.pathname).toBe(`/org/${ORG_ID}/c/${GENERAL_ID}`);
     expect(app.router.state.location.search).toMatchObject({ file: file.id });
     const aside = await shown();
-    // The wide side panel floating over the channel, as a thread opens, at every width: in <body> over its scrim,
-    // never a column docked beside the channel (with the file's own conversation open, that made three columns).
-    expect(aside.classList.contains("thread-panel--wide")).toBe(true);
+    // Centered in the viewer's frame, as a picture or a video opens: in <body> over its scrim, never at the window's
+    // right nor a column docked beside the channel (with the file's own conversation open, that made three columns).
+    expect(aside.classList.contains("lf-sheet")).toBe(true);
+    expect(aside.classList.contains("thread-panel--wide")).toBe(false);
     expect(aside.parentElement).toBe(document.body);
     expect(aside.previousElementSibling?.classList.contains("thread-panel__scrim")).toBe(true);
     expect(document.querySelector(".shell__work > .thread-panel")).toBeNull();
@@ -413,15 +414,20 @@ describe("a live file opened from a conversation", () => {
     expect(side()).toBeNull();
   });
 
-  test("its conversation opens inside the panel; ↗ opens the file's own page", async () => {
+  test("its conversation opens inside it, the viewer's column with its handle; ↗ opens the file's own page", async () => {
     const { app, file } = await inChannel(1);
     const aside = await shown();
     await click(within(aside).getByRole("button", { name: "Conversa, 1 mensagem" }));
     await settle(8);
     const talk = await waitFor(() => aside.querySelector(".lf-talk-inline") as HTMLElement);
     await waitFor(() => expect(within(talk).getByRole("heading", { name: "Conversa da planilha" })).toBeTruthy());
-    // Inside the panel, never a column docked on the work area beside it.
+    // Inside the file, never a column docked on the work area beside it.
     expect(panel()).toBeNull();
+    // Beside the file, sized by the handle the viewer's comments have: dragged, the column takes that width.
+    const body = talk.parentElement as HTMLElement;
+    expect(body.classList.contains("lf-body")).toBe(true);
+    const grip = await waitFor(() => body.querySelector(":scope > .lf-talk-grip--inline") as HTMLElement);
+    expect(grip.getAttribute("role")).toBe("separator");
     await click(within(aside).getByRole("button", { name: "Abrir em página inteira" }));
     await settle(8);
     expect(app.router.state.location.pathname).toBe(`/org/${ORG_ID}/drive/${file.id}`);
