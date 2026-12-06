@@ -63,6 +63,17 @@ describe("geometry check", () => {
     expect([...edges]).toEqual(["root>ul.list", "ul.list>li.", "li.>input.x", "li.>b."]);
   });
 
+  test("an icon's tone is its look: the icon keeps its name, and its screen makes no new pair", () => {
+    const plain = '<p class="row"><svg class="ac-icon sk-a sk-b"></svg></p>';
+    const toned = plain.replace("ac-icon ", "ac-icon ac-icon--faint ");
+    expect([...edgesOf(toned)]).toEqual([...edgesOf(plain)]);
+    const window: { geometry?: { sig: (el: object) => string } } = {};
+    new Function("window", readFileSync(join(import.meta.dir, "rules.js"), "utf8"))(window);
+    const svg = (className: string) => ({ tagName: "SVG", className: { baseVal: className }, matches: () => false });
+    expect(window.geometry?.sig(svg("ac-icon ac-icon--faint sk-a sk-b"))).toBe("svg.ac-icon.sk-a.sk-b");
+    expect(window.geometry?.sig(svg("ac-btn ac-btn--sm sk-a sk-b"))).toBe("svg.ac-btn.ac-btn--sm.sk-a");
+  });
+
   test("a screen that adds no new pair isn't laid out again, whatever order they came in", () => {
     const html: Record<string, string> = {
       a: '<div class="a"><span class="c"></span></div>',

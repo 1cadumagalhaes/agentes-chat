@@ -55,8 +55,13 @@
     const el = worded(labelOrEl);
     const classes = (typeof el.className === "string" ? el.className : (el.className?.baseVal ?? ""))
       .split(/\s+/)
-      // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size.
-      .filter((c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c))
+      // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size. An
+      // icon's modifiers (`ac-icon--faint`) are its look: an icon keeps its name, and its baseline entry, when a screen
+      // asks the kit for its color. `edgesOf` in check.ts leaves them out of a screen's pairs the same way.
+      .filter(
+        (c) =>
+          c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-|ac-icon--)|^ac-dialog--(sm|md|lg|full)$/.test(c),
+      )
       .slice(0, 3);
     return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join("");
   };
@@ -2774,6 +2779,8 @@
   };
 
   window.geometry = {
+    /** The name a finding gives an element, as its baseline entry spells it. */
+    sig,
     /** Puts a captured screen in the page and waits for the type its words use. */
     async load(html) {
       document.body.innerHTML = html;
