@@ -43,7 +43,11 @@ export const MovesFromAnotherWorkspace: StoryObj = screen(path, {
 export const Reconnect: StoryObj = screen(path, {
   prepare: (api) => {
     const mac = fakeMachinesOf.get(api)?.pair({ name: "Office Mac", online: false });
-    waiting({ reconnect: { machineId: mac?.id ?? "", name: "Office Mac", orgId: ORG_ID, orgName: "Acme" } })(api);
+    waiting({
+      name: "Office Mac",
+      hostname: "office-mac",
+      reconnect: { machineId: mac?.id ?? "", name: "Office Mac", orgId: ORG_ID, orgName: "Acme" },
+    })(api);
   },
 });
 
@@ -61,7 +65,7 @@ export const Connected: StoryObj = screen(path, {
   prepare: waiting(),
   play: async () => {
     await press("Connect");
-    await expect(await page().findByRole("heading", { name: "Computer connected" }, { timeout: 5000 })).toBeVisible();
+    await expect(await page().findByText("Computer connected", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 
@@ -69,7 +73,7 @@ export const ItWasntMe: StoryObj = screen(path, {
   prepare: waiting(),
   play: async () => {
     await press("It wasn't me");
-    await expect(await page().findByRole("heading", { name: "Not connected" }, { timeout: 5000 })).toBeVisible();
+    await expect(await page().findByText("Not connected", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 

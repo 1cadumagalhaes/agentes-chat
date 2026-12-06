@@ -11,42 +11,45 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-/** The newest build on the fake server; `targets`: the builds that have it (every one when unset). */
-const released = (targets?: string[]) => (api: ApiClient) =>
-  fakeMachinesOf.get(api)?.setRelease(
-    {
-      version: "1.8.0",
-      url: "/api/desktop/download/1.8.0/agentes.dmg",
-      sha256: "0".repeat(64),
-      publishedAt: "2026-11-01T12:00:00.000Z",
-      size: 98_765_432,
-    },
-    targets,
-  );
+/** The newest build on the fake server, as `file`; `targets`: the builds that have it (every one when unset). */
+const released =
+  (file = "agentes_1.8.0_universal.dmg", targets?: string[]) =>
+  (api: ApiClient) =>
+    fakeMachinesOf.get(api)?.setRelease(
+      {
+        version: "1.8.0",
+        url: `/api/desktop/download/1.8.0/${file}`,
+        sha256: "0".repeat(64),
+        publishedAt: "2026-11-01T12:00:00.000Z",
+        size: 98_765_432,
+      },
+      targets,
+    );
 
 /** Opened from a link for the Mac (the system is named so the picture is the same on every computer). */
 export const Mac: StoryObj = screen("/download?system=mac", { state: out(), prepare: released() });
 
-export const Windows: StoryObj = screen("/download?system=windows", { state: out(), prepare: released() });
-
-export const LinuxArm: StoryObj = screen("/download?system=linux&arch=arm64", { state: out(), prepare: released() });
-
 /** Signed in, the system switched to Windows by hand. */
-export const SwitchedByHand: StoryObj = screen("/download?system=mac", {
-  prepare: released(),
+export const Windows: StoryObj = screen("/download?system=mac", {
+  prepare: released("agentes_1.8.0_x64-setup.exe"),
   play: async () => {
     await userEvent.click(await within(document.body).findByRole("radio", { name: "Windows" }, { timeout: 5000 }));
   },
 });
 
+export const LinuxArm: StoryObj = screen("/download?system=linux&arch=arm64", {
+  state: out(),
+  prepare: released("agentes_1.8.0_arm64.deb"),
+});
+
 /** No build for this system yet. */
 export const NoBuildYet: StoryObj = {
-  ...screen("/download?system=linux", { state: out(), prepare: released(["darwin"]) }),
+  ...screen("/download?system=linux", { state: out(), prepare: released(undefined, ["darwin"]) }),
   tags: ["long-text"],
 };
 
 /** The Portuguese address goes to the same page, keeping the system it asks for. */
 export const FromThePortugueseAddress: StoryObj = {
-  ...screen("/baixar?system=windows", { state: out(), prepare: released() }),
+  ...screen("/baixar?system=windows", { state: out(), prepare: released("agentes_1.8.0_x64-setup.exe") }),
   parameters: { covers: { route: "/baixar" } },
 };
