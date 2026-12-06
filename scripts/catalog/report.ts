@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest } from "./capture";
-import { type Diff, details, storyCount } from "./compare";
+import { type Diff, details, HINT, storyCount } from "./compare";
 import { parseIntent } from "./intent";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
@@ -83,12 +83,7 @@ export function comment(diff: Diff, manifest: Manifest, data: CommentData, descr
   return [
     commentHead(data, description),
     ...details(diff, manifest),
-    ...(diff.changed.length && !diff.listed
-      ? [
-          "",
-          "To list the stories you meant to change, add a line like `Pictures: Kit/Inputs/Button/*` to the description.",
-        ]
-      : []),
+    ...(diff.changed.length && !diff.listed ? ["", HINT] : []),
     "",
     `For commit ${data.commit.slice(0, 7)}.`,
   ].join("\n");

@@ -100,7 +100,7 @@ describe("compare", () => {
     expect(text).toContain("- Kit/Button/Primary\n- Kit/Button/Loading\n- Kit/Menu/Open");
     expect(text).toContain("- Kit/Spinner/Spin (light-1280)");
     expect(text).toContain("- Kit/Broken/Throws (light-1280): storyThrewException: boom\n");
-    expect(text).toContain("`Pictures: Kit/Inputs/Button/*`");
+    expect(text).toContain("`Pictures: Kit/Actions/Button`");
     expect(text).not.toContain("<img");
   });
 

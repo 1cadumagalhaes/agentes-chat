@@ -107,7 +107,7 @@ export function names(list: string[], max = 20) {
   return unique.length > max ? [...shown, `- and ${unique.length - max} more`] : shown;
 }
 
-/** A story as people know it: `Kit/Inputs/Button/Primary`, which a `Pictures:` line can name too. */
+/** A story as people know it: `Kit/Actions/Button/Primary`, which a `Pictures:` line can name too. */
 export const titlesOf = (manifest: Manifest) =>
   new Map(manifest.stories.map((s) => [s.id, `${s.title}/${s.name}`] as const));
 
@@ -146,6 +146,10 @@ export function details(diff: Diff, head: Manifest) {
   return lines;
 }
 
+/** How an author lists the stories they meant to change. */
+export const HINT =
+  "To list the stories you meant to change, add a line like `Pictures: Kit/Actions/Button` to the description.";
+
 export function summary(diff: Diff, head: Manifest, why: string | null) {
   const changed = storyCount(diff.changed);
   const headline = {
@@ -162,12 +166,7 @@ export function summary(diff: Diff, head: Manifest, why: string | null) {
     `${diff.changed.length} pictures changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable, ${diff.errors.length} broken, ${blankOf(head).length} blank.`,
     ...(why ? ["", why] : diff.base_commit ? ["", `Compared with main at \`${diff.base_commit.slice(0, 7)}\`.`] : []),
     ...details(diff, head),
-    ...(diff.changed.length && !diff.listed
-      ? [
-          "",
-          "To list the stories you meant to change, add a line like `Pictures: Kit/Inputs/Button/*` to the description.",
-        ]
-      : []),
+    ...(diff.changed.length && !diff.listed ? ["", HINT] : []),
     "",
   ].join("\n");
 }

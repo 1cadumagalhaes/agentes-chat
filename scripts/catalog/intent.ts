@@ -1,5 +1,5 @@
 /**
- * What a pull request's author says they meant to change: a line `Pictures: <patterns>` in its description, globs
+ * What a pull request's author says they meant to change: a line `Pictures: <patterns>` in its description, patterns
  * over story titles or ids separated by commas, or `none`. No such line lists nothing (`null`).
  */
 export function parseIntent(body: string | null | undefined): string[] | null {
@@ -22,9 +22,12 @@ export function parseIntent(body: string | null | undefined): string[] | null {
     .filter(Boolean);
 }
 
-/** A pattern names a story by its id, its title (all of that file's stories), or its title and name. */
+/**
+ * A pattern names a story by its id, its title (all of that file's stories), or its title and name. A `*` stands for
+ * any run of characters, slashes included: `Kit/*` is everything in the kit.
+ */
 export const matches = (patterns: string[], story: { id: string; title: string; name: string }) =>
   patterns.some((p) => {
-    const glob = new Bun.Glob(p);
-    return glob.match(story.id) || glob.match(story.title) || glob.match(`${story.title}/${story.name}`);
+    const pattern = new RegExp(`^${p.split(/\*+/).map(RegExp.escape).join(".*")}$`);
+    return [story.id, story.title, `${story.title}/${story.name}`].some((s) => pattern.test(s));
   });
