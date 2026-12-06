@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { channelTopic, type PubSub, userTopic } from "@agenteschat/adapters";
-import { eq, schema } from "@agenteschat/db";
+import { eq, schema, sql } from "@agenteschat/db";
 import { type ModelRequest, systemText } from "@agenteschat/providers";
 import type { FakeReply } from "@agenteschat/providers/testing";
 import {
@@ -9,6 +9,7 @@ import {
   createExtensionToolSource,
   createScreenAnswerToolSource,
   executeRun,
+  extensionAgentRunDeadline,
   getExtensionAgentRun,
   grantScopes,
   type PersonAccessReader,
@@ -17,6 +18,7 @@ import {
   SCREEN_HOW_YOU_WORK,
   SCREEN_STOPS,
   screenRunOf,
+  stopExtensionAgentRun,
   writeExtensionRecord,
 } from "../src";
 import { getMessage } from "../src/messages";
@@ -444,6 +446,42 @@ describe("a screen's run", () => {
       status: "answered",
       answer: "Hi Rita, we're on it and will write back within the hour.",
     });
+  });
+
+  test("a plain answer whose ledger couldn't close with its end still counts, at its person's Stop or its deadline", async () => {
+    const said = [
+      "Hi Rita, we're on it and will write back within the hour.",
+      "Hi Rita, it's fixed: please try again.",
+    ];
+    f = await screenSetup(said.map((text) => ({ chunks: [text] })));
+    const { ext, ticket } = await installScreen(f);
+    const deps = { db: f.db, pubsub: f.pubsub };
+    /** A run that ends with its plain reply while the database refuses its own close of its ledger, as a close can. */
+    const endedUnclosed = async () => {
+      const view = await startOn(f, ext.id, ticket.id, { returns: "text", request: "Draft a reply" });
+      await f.db.execute(sql`create function refuse_close() returns trigger language plpgsql as
+        $$ begin raise exception 'the disk is full'; end $$`);
+      await f.db.execute(sql`create trigger refuse_close before update on extension_agent_runs
+        for each row when (new.status <> 'running') execute function refuse_close()`);
+      await executeRun(f.jobDeps, view.runId, { finalAttempt: true });
+      await f.db.execute(sql`drop trigger refuse_close on extension_agent_runs`);
+      await f.db.execute(sql`drop function refuse_close()`);
+      expect((await runRow(f, view.runId))?.status).toBe("done");
+      expect(await ledgerRow(f, view.id)).toMatchObject({ status: "running" });
+      return view;
+    };
+
+    // Its person's Stop closes it as it ended: answered with the reply the run kept.
+    const stopped = await endedUnclosed();
+    expect((await runRow(f, stopped.runId))?.transcript).toMatchObject({ unclosedReply: said[0] });
+    expect(await stopExtensionAgentRun(deps, f.owner.id, f.org.id, ext.id, stopped.id)).toMatchObject({
+      status: "answered",
+      answer: said[0],
+    });
+    // Nobody pressed Stop: its deadline closes it the same way.
+    const late = await endedUnclosed();
+    await extensionAgentRunDeadline(deps, { orgId: f.org.id, id: late.id, runId: late.runId });
+    expect(await ledgerRow(f, late.id)).toMatchObject({ status: "answered", answer: said[1] });
   });
 
   test("its agent's budget running out fails it at once, never waiting", async () => {

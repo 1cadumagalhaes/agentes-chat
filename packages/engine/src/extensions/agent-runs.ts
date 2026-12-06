@@ -461,19 +461,23 @@ export async function stopExtensionAgentRun(
 /**
  * A screen's ledger an ending left open, closed as its run ended (`closeExtensionAgentRun`): done (its answer, or none),
  * failed with its code, stopped by a person, or stopped by the system with its reason; a run gone is stopped. `going`:
- * the end for a run that hasn't ended. A done run whose own close never came has no text left to read: it ended
- * without an answer.
+ * the end for a run that hasn't ended. A done run reaches here only when its own close failed: its reply was kept on
+ * the run then (`Transcript.unclosedReply`), so a plain answer still counts.
  */
 async function closeAsRunEnded(deps: LedgerDeps, orgId: string, runId: string, going: RoutineRunEnd) {
   const [run] = await deps.db
-    .select({ status: agentRuns.status, error: agentRuns.error })
+    .select({
+      status: agentRuns.status,
+      error: agentRuns.error,
+      reply: sql<string | null>`${agentRuns.transcript}->>'unclosedReply'`,
+    })
     .from(agentRuns)
     .where(and(eq(agentRuns.orgId, orgId), eq(agentRuns.id, runId)));
   const byUserId = run?.status === "canceled" ? canceledBy(run.error) : null;
   const end: RoutineRunEnd = !run
     ? { status: "canceled", code: "stopped" }
     : run.status === "done"
-      ? { status: "done", text: "" }
+      ? { status: "done", text: run.reply ?? "" }
       : run.status === "failed"
         ? { status: "failed", code: routineFailureCode(run.error) }
         : run.status === "canceled"

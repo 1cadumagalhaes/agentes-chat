@@ -710,6 +710,11 @@ export interface Transcript {
   postedCount: number;
   /** The text of replies cut at the output limit with no call in flight, which the next call goes on with. */
   cutReply?: string;
+  /**
+   * A screen's run (ADR 0275) whose ledger didn't close with its end (`closeBackgroundRun` failed): its final reply,
+   * kept for whoever closes that ledger later (its person's Stop, its deadline), so a plain answer isn't lost.
+   */
+  unclosedReply?: string;
   /** The words of the last message it posted (trimmed): saying exactly them again next adds nothing. */
   lastPosted?: string;
   /** Its first message of its own in a channel's main timeline, which the rest of the run goes under (ADR 0261). */
@@ -4320,9 +4325,15 @@ async function executeRunInner(
   const finishBackground = async (text: string) => {
     await deferred;
     const t = transcript as Transcript;
-    await closeBackgroundRun({ db, pubsub: deps.pubsub }, run, { status: "done", text }).catch((error) =>
-      addRunStep(db, run, "error", { reason: "background_finish", message: String(error) }),
+    const closed = await closeBackgroundRun({ db, pubsub: deps.pubsub }, run, { status: "done", text }).then(
+      () => true,
+      async (error) => {
+        await addRunStep(db, run, "error", { reason: "background_finish", message: String(error) });
+        return false;
+      },
     );
+    // A screen's ledger left open: its reply stays on the run, for whoever closes the ledger later.
+    if (!closed && screen && text) t.unclosedReply = text;
     t.postedUpTo = t.messages.length;
     const done = await transitionRun(db, run.id, "running", "done", { error: null, transcript: storedTranscript(t) });
     if (!done) throw new PermanentJobError("run changed state while executing");
