@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { screen } from "../app";
+import { ORG_ID, screen } from "../app";
 import { out } from "./setup";
 
 const meta = {
@@ -56,4 +56,4 @@ export const BackLinkMissing: StoryObj = screen("/desktop/back", { state: signed
 /** The one-time code from another device. */
 export const HandoverNoToken: StoryObj = screen("/desktop/handover", { state: signedOut });
 
-export const ConnectorRefused: StoryObj = screen("/desktop/connector?org=org-acme&error=access_denied");
+export const ConnectorRefused: StoryObj = screen(`/desktop/connector?org=${ORG_ID}&error=access_denied`);

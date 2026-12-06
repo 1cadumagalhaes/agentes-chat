@@ -1,8 +1,8 @@
-import { ApiError, type InvitationPreview } from "@agenteschat/client";
+import type { InvitationPreview } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
-import { screen } from "../app";
+import { ORG_ID, screen } from "../app";
 import { INVITED, LINK, out } from "./setup";
 
 const meta = {
@@ -27,10 +27,15 @@ const signedOut = (preview: Partial<InvitationPreview>, extra: Partial<FakeState
 const signedIn = (preview: Partial<InvitationPreview>, asInvitee: boolean) =>
   screen("/invite/inv", {
     state: (s) => {
-      s.previews = { inv: { ...INVITED, ...(asInvitee ? { email: s.me?.user.email ?? "" } : {}), ...preview } };
+      if (s.me) s.me.user.email = "walter@example.com";
+      s.previews = { inv: { ...INVITED, ...(asInvitee ? { email: "walter@example.com" } : {}), ...preview } };
       return s;
     },
   });
+
+/** A token the server no longer opens, and what it says happened to it. */
+const dead = (states: FakeState["invitationStates"]) =>
+  screen("/invite/inv", { state: { ...out(undefined, GOOD), ...(states ? { invitationStates: states } : {}) } });
 
 export const EmailInvitationNewAccount: StoryObj = signedOut({});
 export const EmailInvitationExistingAccount: StoryObj = signedOut({
@@ -56,23 +61,13 @@ export const Closed: StoryObj = signedOut({ closed: true });
 export const SignedInAsInvitee: StoryObj = signedIn({}, true);
 export const SignedInWithAnotherAccount: StoryObj = signedIn({}, false);
 
-export const Expired: StoryObj = signedOut(
-  {},
-  {
-    invitationStates: {
-      inv: { state: "expired", orgName: "Acme", invitedBy: "João", at: "2026-10-10T12:00:00.000Z" },
-    },
-  },
-);
-export const AlreadyAccepted: StoryObj = signedOut(
-  {},
-  {
-    invitationStates: {
-      inv: { state: "accepted", orgId: "org-acme", orgName: "Acme", at: "2026-10-10T12:00:00.000Z" },
-    },
-  },
-);
-export const Gone: StoryObj = signedOut({}, { previewFails: [new ApiError(404, "invite.not_found", "Not found")] });
+export const Expired: StoryObj = dead({
+  inv: { state: "expired", orgName: "Acme", invitedBy: "João", at: "2026-10-10T12:00:00.000Z" },
+});
+export const AlreadyAccepted: StoryObj = dead({
+  inv: { state: "accepted", orgId: ORG_ID, orgName: "Acme", at: "2026-10-10T12:00:00.000Z" },
+});
+export const Gone: StoryObj = dead(undefined);
 export const FailedToLoad: StoryObj = signedOut({}, { previewFails: [new Error("network down")] });
 
 /** A workspace's invitation link, asking to join. */
