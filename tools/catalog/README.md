@@ -121,6 +121,8 @@ export const BudgetExhausted = email("budget-exhausted");
 - A new kind of email needs both: `scripts/catalog/emails.test.ts` fails on a kind the server can send (each kind has
   a sample in `packages/engine/test/email-samples.ts`) with no email here, and on an email with no story.
 - One story per kind, plus one for each state that changes the layout (many items, a long name, no inviter).
+- `typecheck:stories` type-checks the made-up data too (`scripts/catalog/tsconfig.emails.json`), so a field the
+  server renames or makes required fails there instead of drawing an email the server cannot send.
 - Every email story is tagged `long-text`, so its German picture is taken at 390.
 - Dark: the frame gets `color-scheme: dark`, which a frame's document reads as `prefers-color-scheme: dark`, the
   design the emails declare for mail apps that honour it (Apple Mail, Outlook.com through its own hooks). The Gmail
