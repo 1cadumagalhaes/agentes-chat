@@ -132,7 +132,7 @@ describe("a pull request's run, from main's code", () => {
       (l) => lines.push(l),
       RUN,
     );
-    expect(calls.filter((c) => c.url.startsWith("https://pictures.example.com")).map((c) => c.url)).toEqual([
+    expect(calls.filter((c) => new URL(c.url).host === "pictures.example.com").map((c) => c.url)).toEqual([
       "https://pictures.example.com/api/ci/runs",
     ]);
     expect(calls[0]?.body).toEqual({
@@ -216,7 +216,7 @@ describe("a pull request's run, from main's code", () => {
   test("a fork: never sent to the service, names only, and its status and comment written all the same", async () => {
     const { fetch, calls } = fakeFetch(github());
     await reportPull({ ...run, pr: pull("Pictures: none", "joao/app") }, { ...SITE, ...GH }, fetch, () => {}, RUN);
-    expect(calls.some((c) => c.url.startsWith("https://pictures.example.com"))).toBe(false);
+    expect(calls.some((c) => new URL(c.url).host === "pictures.example.com")).toBe(false);
     expect(statuses(calls)).toHaveLength(2);
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toContain("Pictures are not available for pull requests from forks");
