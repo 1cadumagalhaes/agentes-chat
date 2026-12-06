@@ -12,6 +12,7 @@ import {
   type AgentRunStep,
   agentRunActions,
   agentRunCan,
+  agentRunNow,
   agentRunPick,
   agentRunPrimary,
   agentRunReducer,
@@ -28,7 +29,7 @@ import {
   agentRunProblems,
   agentRunRetryNote,
   agentRunSteps,
-  agentRunStepsToggleText,
+  agentRunStepsFoldText,
   agentRunStepsView,
 } from "../src/extensions/agent-run-words";
 import { ApiError, NetworkError } from "../src/index";
@@ -217,6 +218,16 @@ describe("a screen run's state", () => {
     // Own keys only: a value named like Object's own is no proposal.
     const odd = answered({ answer: { priority: "low" }, current: { close: "2026-12-01", toString: "x" } });
     expect(draftOf(keysShape, odd)).toEqual({ priority: "low", close: "2026-12-01", reply: null });
+  });
+
+  test("what the record holds now shows under a value only when it holds one, on both apps", () => {
+    const current = { priority: "normal", close: null, reply: "", tags: [], seats: 0, done: false };
+    expect(agentRunNow(current, "priority")).toEqual({ value: "normal" });
+    // A zero and a false are values; nothing, an empty text and an empty list say nothing beside a suggestion.
+    expect(agentRunNow(current, "seats")).toEqual({ value: 0 });
+    expect(agentRunNow(current, "done")).toEqual({ value: false });
+    for (const key of ["close", "reply", "tags", "missing", "toString"]) expect(agentRunNow(current, key)).toBeNull();
+    expect(agentRunNow(null, "priority")).toBeNull();
   });
 
   test("an edit is told from the answer the agent gave", () => {
@@ -986,37 +997,29 @@ describe("a screen run's steps", () => {
     ]);
   });
 
-  test("which show: the last few while it works, all behind one line once it answered, all once opened", () => {
+  test("which show: the last few while it works after a line for the ones before, all behind it once answered", () => {
     const steps = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ key: `s${i}`, text: `Step ${i}`, running: false, failed: false }));
-    expect(agentRunStepsView([], { folded: false, open: false })).toEqual({ shown: [], toggle: null });
-    expect(agentRunStepsView([], { folded: true, open: true })).toEqual({ shown: [], toggle: null });
-    expect(agentRunStepsView(steps(4), { folded: false, open: false })).toEqual({ shown: steps(4), toggle: null });
-    const six = agentRunStepsView(steps(6), { folded: false, open: false });
+    expect(agentRunStepsView([], { folded: false })).toEqual({ fold: null, folded: [], shown: [] });
+    expect(agentRunStepsView([], { folded: true })).toEqual({ fold: null, folded: [], shown: [] });
+    expect(agentRunStepsView(steps(4), { folded: false })).toEqual({ fold: null, folded: [], shown: steps(4) });
+    const six = agentRunStepsView(steps(6), { folded: false });
+    expect(six.fold).toEqual({ kind: "earlier", count: 2 });
+    expect(six.folded.map((s) => s.key)).toEqual(["s0", "s1"]);
     expect(six.shown.map((s) => s.key)).toEqual(["s2", "s3", "s4", "s5"]);
-    expect(six.toggle).toEqual({ kind: "earlier", count: 2 });
-    expect(agentRunStepsView(steps(6), { folded: false, open: true })).toEqual({
-      shown: steps(6),
-      toggle: { kind: "open" },
-    });
-    expect(agentRunStepsView(steps(3), { folded: false, open: true })).toEqual({ shown: steps(3), toggle: null });
-    expect(agentRunStepsView(steps(3), { folded: true, open: false })).toEqual({
+    expect(agentRunStepsView(steps(3), { folded: true })).toEqual({
+      fold: { kind: "folded", count: 3 },
+      folded: steps(3),
       shown: [],
-      toggle: { kind: "folded", count: 3 },
-    });
-    expect(agentRunStepsView(steps(1), { folded: true, open: true })).toEqual({
-      shown: steps(1),
-      toggle: { kind: "open" },
     });
   });
 
-  test("the line that opens or closes them, in the reader's words", () => {
-    expect(agentRunStepsToggleText(i18n.t, { kind: "folded", count: 1 })).toBe("1 step");
-    expect(agentRunStepsToggleText(i18n.t, { kind: "folded", count: 3 })).toBe("3 steps");
-    expect(agentRunStepsToggleText(i18n.t, { kind: "earlier", count: 2 })).toBe("2 earlier steps");
-    expect(agentRunStepsToggleText(i18n.t, { kind: "open" })).toBe("Hide steps");
-    expect(agentRunStepsToggleText(pt.t, { kind: "folded", count: 3 })).toBe("3 passos");
-    expect(agentRunStepsToggleText(pt.t, { kind: "earlier", count: 1 })).toBe("1 passo antes");
-    expect(agentRunStepsToggleText(pt.t, { kind: "open" })).toBe("Ocultar passos");
+  test("the line that opens them, in the reader's words, the same open or closed", () => {
+    expect(agentRunStepsFoldText(i18n.t, { kind: "folded", count: 1 })).toBe("1 step");
+    expect(agentRunStepsFoldText(i18n.t, { kind: "folded", count: 3 })).toBe("3 steps");
+    expect(agentRunStepsFoldText(i18n.t, { kind: "earlier", count: 2 })).toBe("2 earlier steps");
+    expect(agentRunStepsFoldText(pt.t, { kind: "folded", count: 3 })).toBe("3 passos");
+    expect(agentRunStepsFoldText(pt.t, { kind: "earlier", count: 1 })).toBe("1 passo anterior");
+    expect(agentRunStepsFoldText(pt.t, { kind: "earlier", count: 2 })).toBe("2 passos anteriores");
   });
 });

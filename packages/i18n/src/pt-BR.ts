@@ -19231,7 +19231,7 @@ export const ptBR = {
       videos: "Toca arquivos de vídeo da internet, mostrando de onde cada um vem, só depois que você aperta o play.",
       embeds: "Mostra vídeos do YouTube, do Vimeo ou do Loom, que só carregam depois que você aperta o play.",
       agentRuns:
-        "Pede aos seus agentes que trabalhem nos registros dele ali mesmo. Nada muda até você aplicar a resposta.",
+        "Pede aos seus agentes que trabalhem nos registros dela sem sair da tela. Nada muda até você usar a resposta.",
       sensitive: "Sempre pede aprovação",
       changes: "O que esta versão pede e a instalada não fazia",
       noChanges: "Nada novo para liberar",
@@ -19254,7 +19254,7 @@ export const ptBR = {
       ask: "Deixar mensagens prontas para agentes, que você envia",
       videos: "Tocar arquivos de vídeo da internet",
       embeds: "Mostrar vídeos do YouTube, do Vimeo ou do Loom",
-      agentRuns: "Pedir aos agentes que trabalhem nos registros dele ali mesmo",
+      agentRuns: "Pedir aos agentes que trabalhem nos registros dela sem sair da tela",
       op: { insert: "Criar {{item}}", update: "Editar {{item}}", delete: "Excluir {{item}}" },
     },
     agents: {
@@ -19454,11 +19454,10 @@ export const ptBR = {
       seeRequest: "Ver pedido",
       hideRequest: "Ocultar pedido",
       /** The agent's reason for its answer, under it. */
-      why: "Por quê: {{text}}",
-      /** Beside a proposed value: the record's value now, then what the agent suggests. */
-      now: "Agora",
-      suggested: "Sugerido",
-      apply: "Usar",
+      why: "Motivo: {{text}}",
+      /** Under a proposed value, before the record's value now. */
+      now: "Agora:",
+      apply: "Usar esta resposta",
       retryNote: "O que deve mudar? (opcional)",
       continue: "Continuar na conversa",
       stop: "Parar",
@@ -19479,13 +19478,12 @@ export const ptBR = {
         /** It called something the work on a screen can't use: refused, nothing was done. */
         refused: "Tentou algo que não pode fazer aqui",
       },
-      /** Once it answered, its steps folded into this line, which opens them. */
+      /** Once it answered, its steps folded behind this line, which opens them (the same words open or closed). */
       steps_one: "{{count}} passo",
       steps_other: "{{count}} passos",
-      /** While it works, the steps before the last few, on a line that opens them. */
-      earlierSteps_one: "{{count}} passo antes",
-      earlierSteps_other: "{{count}} passos antes",
-      hideSteps: "Ocultar passos",
+      /** While it works, the steps before the last few, behind a line that opens them. */
+      earlierSteps_one: "{{count}} passo anterior",
+      earlierSteps_other: "{{count}} passos anteriores",
       failed: {
         generic: "{{agent}} não conseguiu terminar.",
         no_answer: "{{agent}} terminou sem responder.",

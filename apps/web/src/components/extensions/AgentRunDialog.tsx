@@ -1,4 +1,4 @@
-import type { AgentAnswer } from "@agenteschat/ato";
+import { type AgentAnswer, LIMITS } from "@agenteschat/ato";
 import type { AgentRunRequest, RFormField } from "@agenteschat/ato/runtime";
 import {
   type AgentRunActions,
@@ -8,12 +8,13 @@ import {
   agentRunActions,
   agentRunCan,
   agentRunHead,
+  agentRunNow,
   agentRunOpen,
   agentRunPrimary,
   agentRunProblems,
   agentRunRetryNote,
   agentRunSteps,
-  agentRunStepsToggleText,
+  agentRunStepsFoldText,
   agentRunStepsView,
   type ExtensionSummary,
 } from "@agenteschat/client";
@@ -23,6 +24,7 @@ import {
   Dialog,
   DialogBody,
   DialogFooter,
+  Disclosure,
   Field,
   Icon,
   type IconName,
@@ -41,7 +43,7 @@ import { FieldControl, ValueView } from "./AtoView";
 /**
  * An agent working in place on an extension's screen (ADR 0275), in our dialog: the agent's face with its working sign,
  * the request on one line, its steps in plain words (what it looked through, by the table's own name), then the answer
- * to edit, with the record's value now beside each value it proposes. Apply hands the answer to the screen, which
+ * to edit, with the record's value now under each value it proposes. Apply hands the answer to the screen, which
  * writes it as the person's own; nothing else is written. The state, the buttons and the words are the shared
  * client's (`createAgentRun`, `agentRunActions`, `agentRunHead`, `agentRunSteps`), the same as the phone's sheet; this
  * file only draws them. Closing it while the agent works stops the work (the host disposes the handle): nobody would
@@ -80,8 +82,6 @@ export function AgentRunDialog({
   const [noting, setNoting] = useState(false);
   const [note, setNote] = useState("");
   const [continuing, setContinuing] = useState(false);
-  // The steps opened by the person: folded once it answered, and the earlier ones while it works.
-  const [stepsOpen, setStepsOpen] = useState(false);
 
   const agent = state.agentId ? dir.anyAgent(state.agentId) : undefined;
   // An agent the directory doesn't know (yet) is still someone: the app's word for it, never "Answer from ".
@@ -97,14 +97,15 @@ export function AgentRunDialog({
   const names = { agent: agentName, extension: extension.name };
   const head = agentRunHead(t, i18n.language, state, names);
   const steps = agentRunSteps(t, state.work, { tables: request.tables, extension: extension.name });
-  // The face, while someone is asked: at work it wears its working sign, waiting for its computer the waiting one.
+  // The face, while someone is asked: at work it wears its working sign. Waiting for its computer it rests: the face's
+  // waiting look means a person's decision, and nothing here waits on the person.
   const face =
     state.agentId && !(state.phase === "blocked" && state.blocked?.code === "no_agent") ? (
       <AgentAvatar
         agentId={state.agentId}
         size="sm"
         name={agentName}
-        state={state.phase === "waiting" ? "waiting" : open ? "thinking" : "idle"}
+        state={open && state.phase !== "waiting" ? "thinking" : "idle"}
       />
     ) : undefined;
 
@@ -112,8 +113,6 @@ export function AgentRunDialog({
     const said = noting ? note : null;
     setNoting(false);
     setNote("");
-    // The new work shows as it comes, not the steps opened before.
-    setStepsOpen(false);
     void handle.retry(said);
   };
   const stop = () => {
@@ -144,17 +143,28 @@ export function AgentRunDialog({
   const ended = state.phase === "failed" || state.phase === "stopped" || state.phase === "blocked";
   const body = (
     <>
-      {showRequest && <p className="ext-run__request">{request.text}</p>}
+      {/* What the screen asked, on one line until opened: plain text, not the head's live line. */}
+      <div className="ext-run__ask">
+        {showRequest ? (
+          <p className="ext-run__request">{request.text}</p>
+        ) : (
+          <span className="ext-run__ask-text">{oneLine(request.text)}</span>
+        )}
+        <Button variant="link" aria-expanded={showRequest} onClick={() => setShowRequest(!showRequest)}>
+          {showRequest ? t("extensions.agentRun.hideRequest") : t("extensions.agentRun.seeRequest")}
+        </Button>
+      </div>
+      {/* The agent's own words when it said why it couldn't: they go on from the title's "couldn't do it:". */}
+      {state.phase === "failed" && head.said && <p className="ext-run__said">{head.said}</p>}
       {steps.length > 0 && (
         <Steps
           steps={steps}
-          // Once it answered, the answer has the room: the steps fold into one line that opens them.
+          // Once it answered, the answer has the room: the steps fold behind one line that opens them.
           folded={state.phase === "answered" || state.phase === "applying"}
-          open={stepsOpen}
-          onToggle={() => setStepsOpen(!stepsOpen)}
+          // A new request's steps start folded again (a try again), as do an answer's.
+          runKey={state.run?.id ?? "new"}
         />
       )}
-      {state.phase === "failed" && head.said && <p className="ext-run__said">{head.said}</p>}
       {hasAnswer && (
         <Answer
           state={state}
@@ -177,35 +187,27 @@ export function AgentRunDialog({
             retry();
           }}
         >
-          <Input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={500}
-            placeholder={t("extensions.agentRun.retryNote")}
-            aria-label={t("extensions.agentRun.retryNote")}
-            autoFocus
-          />
+          <Field label={t("extensions.agentRun.retryNote")}>
+            <Input
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={LIMITS.agentRunNoteChars}
+              autoFocus
+            />
+          </Field>
           <Button type="submit">{t("common.retry")}</Button>
         </form>
       )}
     </>
   );
-  const bodyShown = showRequest || steps.length > 0 || hasAnswer || noting || Boolean(head.said);
 
   return (
     <Dialog
       open
       onOpenChange={(o) => !o && onClose()}
       title={head.title}
-      description={head.text ?? undefined}
-      subtitle={
-        <span className="ext-run__ask">
-          <span className="ext-run__ask-text">{oneLine(request.text)}</span>
-          <Button variant="link" aria-expanded={showRequest} onClick={() => setShowRequest(!showRequest)}>
-            {showRequest ? t("extensions.agentRun.hideRequest") : t("extensions.agentRun.seeRequest")}
-          </Button>
-        </span>
-      }
+      // The head's live line: a block's what to do, right under its title.
+      subtitle={head.text ?? undefined}
       leading={face}
       closeLabel={t("common.close")}
       width={560}
@@ -218,17 +220,28 @@ export function AgentRunDialog({
       <span className="ac-visually-hidden" role="status">
         {head.title}
       </span>
-      {bodyShown && <DialogBody className="ext-run">{body}</DialogBody>}
-      <DialogFooter>
+      <DialogBody className="ext-run">{body}</DialogBody>
+      <DialogFooter
+        // Going on in the conversation is a quiet way out beside the buttons, never one of them: an apply label of the
+        // package's own length then never leaves the main button alone on a row.
+        note={
+          actions.continue ? (
+            <Button
+              variant="link"
+              icon="message"
+              loading={continuing}
+              disabled={applying || continuing}
+              onClick={() => void goOn()}
+            >
+              {t("extensions.agentRun.continue")}
+            </Button>
+          ) : undefined
+        }
+      >
         {ended && <Button onClick={onClose}>{t("common.close")}</Button>}
         {actions.stop && (
           <Button loading={state.stopping} disabled={state.stopping} onClick={stop}>
             {t("extensions.agentRun.stop")}
-          </Button>
-        )}
-        {actions.continue && (
-          <Button icon="message" loading={continuing} disabled={applying || continuing} onClick={() => void goOn()}>
-            {t("extensions.agentRun.continue")}
           </Button>
         )}
         {actions.retry && !noting && (
@@ -308,42 +321,35 @@ function AnswerNotes({
 
 /**
  * The agent's steps in plain words (`agentRunSteps`): what it looked through, by the table's own name, as quiet lines,
- * the one under way in the text's own color. While it works the last few show, after a line that opens the ones
- * before; once it answered they fold into one line ("3 steps") that opens them.
+ * the one under way in the text's own color. While it works the last few show, after the app's fold line that opens
+ * the ones before; once it answered all of them fold behind that line ("3 steps"). The line's words stay as they are
+ * open or closed (its chevron turns), and it starts closed for each request and for its answer.
  */
-function Steps({
-  steps,
-  folded,
-  open,
-  onToggle,
-}: {
-  steps: AgentRunStep[];
-  folded: boolean;
-  open: boolean;
-  onToggle: () => void;
-}) {
+function Steps({ steps, folded, runKey }: { steps: AgentRunStep[]; folded: boolean; runKey: string }) {
   const { t } = useTranslation();
-  const view = agentRunStepsView(steps, { folded, open });
+  const view = agentRunStepsView(steps, { folded });
+  const list = (items: AgentRunStep[]) =>
+    items.length > 0 && (
+      <ol className="ext-run__step-list">
+        {items.map((step) => (
+          <li
+            key={step.key}
+            className="ext-run__step"
+            data-state={step.running ? "running" : step.failed ? "failed" : "done"}
+          >
+            {step.text}
+          </li>
+        ))}
+      </ol>
+    );
   return (
     <div className="ext-run__steps">
-      {view.toggle && (
-        <Button variant="link" aria-expanded={view.toggle.kind === "open"} onClick={onToggle}>
-          {agentRunStepsToggleText(t, view.toggle)}
-        </Button>
+      {view.fold && (
+        <Disclosure key={`${runKey}:${view.fold.kind}`} summary={agentRunStepsFoldText(t, view.fold)}>
+          {list(view.folded)}
+        </Disclosure>
       )}
-      {view.shown.length > 0 && (
-        <ol className="ext-run__step-list">
-          {view.shown.map((step) => (
-            <li
-              key={step.key}
-              className="ext-run__step"
-              data-state={step.running ? "running" : step.failed ? "failed" : "done"}
-            >
-              {step.text}
-            </li>
-          ))}
-        </ol>
-      )}
+      {list(view.shown)}
     </div>
   );
 }
@@ -369,8 +375,8 @@ function Line({
 }
 
 /**
- * The answer to edit: a text as a long field, values each as a form draws its field, after what the record holds now
- * (`current`) where the value is typed like one of its fields. Read only while a try again works or it is applied.
+ * The answer to edit: a text as a long field, values each as a form draws its field, with what the record holds now
+ * under it (`agentRunNow`). Read only while a try again works or it is applied.
  */
 function Answer({
   state,
@@ -408,13 +414,12 @@ function Answer({
             key={field.key}
             field={field}
             value={valueAt(field.key)}
-            now={current && Object.hasOwn(current, field.key) ? { value: current[field.key] } : null}
+            now={agentRunNow(current, field.key)}
             // A draft (a text, or one long text) is named by the dialog's title; a value, by its field's label.
             label={field.label === "" || (!keyed && field.multiline) ? null : field.label}
             hiddenLabel={label}
             error={problems.byKey.get(field.key)}
             display={request.display}
-            suggested={t("extensions.agentRun.suggested")}
             nowLabel={t("extensions.agentRun.now")}
             set={(v) => set(field.key, v)}
           />
@@ -437,62 +442,43 @@ function AnswerField({
   hiddenLabel,
   error,
   display,
-  suggested,
   nowLabel,
   set,
 }: {
   field: RFormField;
   value: unknown;
-  /** What the record holds now for it, when the value is typed like one of its fields. */
+  /** What the record holds now for it, when the value is typed like one of its fields and it holds one. */
   now: { value: unknown } | null;
   /** Its label, or null for a draft named only for screen readers (`hiddenLabel`). */
   label: string | null;
   hiddenLabel: string;
   error: string | undefined;
   display: AgentRunRequest["display"];
-  suggested: string;
   nowLabel: string;
   set: (v: unknown) => void;
 }) {
   const id = useId();
-  const control =
-    field.type === "boolean" ? (
-      <Switch id={id} checked={value === true} onCheckedChange={set} />
-    ) : (
-      <FieldControl field={field} value={value} set={set} />
-    );
-  if (!now)
-    return (
-      <Field
-        id={id}
-        label={label ?? hiddenLabel}
-        error={error}
-        className={label === null ? "ext-run__field ext-run__field--bare" : "ext-run__field"}
-      >
-        {control}
-      </Field>
-    );
-  // Now → suggested: the record's value as the screen shows it, then the agent's, to edit.
+  // The agent's value in the field's own control, the field's whole width; what the record holds now stays in sight
+  // under it, in the field's own line (which also describes the control).
   return (
     <Field
       id={id}
-      label={
-        <>
-          {label ?? hiddenLabel}
-          <span className="ac-visually-hidden">, {suggested}</span>
-        </>
-      }
+      label={label ?? hiddenLabel}
       error={error}
-      className="ext-run__field"
+      example={
+        now ? (
+          <span className="ext-run__now">
+            {nowLabel} <ValueView value={display(field.key, now.value)} />
+          </span>
+        ) : undefined
+      }
+      className={label === null ? "ext-run__field ext-run__field--bare" : "ext-run__field"}
     >
-      <div className="ext-run__pair">
-        <span className="ext-run__now">
-          <span className="ac-visually-hidden">{nowLabel}: </span>
-          <ValueView value={display(field.key, now.value)} />
-        </span>
-        <Icon name="arrowRight" size={14} className="ext-run__arrow" />
-        <div className="ext-run__suggested">{control}</div>
-      </div>
+      {field.type === "boolean" ? (
+        <Switch id={id} checked={value === true} onCheckedChange={set} />
+      ) : (
+        <FieldControl field={field} value={value} set={set} />
+      )}
     </Field>
   );
 }

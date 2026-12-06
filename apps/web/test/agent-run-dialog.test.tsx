@@ -26,7 +26,7 @@ import { renderApp, renderPage, screen, settle } from "./render";
 
 /**
  * An agent working in place on an extension's screen, on the web (ADR 0275): the dialog the screen's button opens,
- * with the agent's face and its steps while it works, its answer to edit (the record's value now beside each value it
+ * with the agent's face and its steps while it works, its answer to edit (the record's value now under each value it
  * proposes), and Apply as the person's own write. Nothing is written until then, and closing it stops the work. The
  * package is the example support desk, whose ticket carries the agent's two buttons, read as the server reads it.
  */
@@ -73,8 +73,6 @@ const TICKET = {
 };
 const TICKET_AT = `/org/${ORG_ID}/extensions/ext-1/ticket?p=${encodeURIComponent(JSON.stringify({ id: "t1" }))}`;
 const DRAFT = "Pedir um rascunho a um agente";
-/** The suggested value's control, named by its field and as the suggestion (a hidden word after the label). */
-const SUGGESTED_PRIORITY = /^Prioridade\s*,\s*Sugerido$/;
 const TRIAGE = "Pedir a prioridade a um agente";
 
 /** The support desk installed with one open ticket; `readers`: the agents that read it, at Read. */
@@ -113,12 +111,16 @@ const runDialog = () => document.querySelector(".ext-run-dialog") as HTMLElement
 /** The agent's face before the title: how it looks now (at work, waiting, at rest). */
 const face = () => runDialog()?.querySelector(".ac-dialog__lead .ac-avatar")?.getAttribute("data-state") ?? null;
 const dialogTitle = () => runDialog()?.querySelector(".ac-dialog__title")?.textContent ?? null;
-/** The agent's steps as shown: each one's words and whether it is under way, done or didn't work. */
+/**
+ * The agent's steps on show: each one's words and whether it is under way, done or didn't work. The ones behind its
+ * closed fold line aren't.
+ */
 const steps = () =>
-  [...(runDialog()?.querySelectorAll(".ext-run__step") ?? [])].map((s) => [
-    s.textContent,
-    s.getAttribute("data-state"),
-  ]);
+  [...(runDialog()?.querySelectorAll(".ext-run__step") ?? [])]
+    .filter((s) => (s.closest("details") as HTMLDetailsElement | null)?.open !== false)
+    .map((s) => [s.textContent, s.getAttribute("data-state")]);
+/** The line that folds the steps: the app's fold (a native `<details>`), its words and whether it is open. */
+const stepsFold = () => runDialog()?.querySelector(".ext-run__steps details") as HTMLDetailsElement | null;
 const buttons = () =>
   [...(runDialog()?.querySelectorAll(".ac-dialog__foot button") ?? [])].map((b) => b.textContent?.trim() ?? "");
 
@@ -164,12 +166,13 @@ describe("an agent working in place on a screen", () => {
         },
       ],
     ]);
-    // The request on one line under the title, whole on "Ver pedido".
-    const sub = runDialog()?.querySelector(".ac-dialog__sub") as HTMLElement;
-    expect(sub.textContent).toContain("Leia o chamado");
-    await click(within(sub).getByRole("button", { name: "Ver pedido" }));
+    // The request on one line at the top of the body, whole on "Ver pedido": plain text, never the head's live line.
+    const ask = runDialog()?.querySelector(".ext-run__ask") as HTMLElement;
+    expect(ask.textContent).toContain("Leia o chamado");
+    expect(runDialog()?.querySelector(".ac-dialog__sub")).toBeNull();
+    await click(within(ask).getByRole("button", { name: "Ver pedido" }));
     expect(runDialog()?.querySelector(".ext-run__request")?.textContent).toContain("escreva um rascunho");
-    expect(within(sub).getByRole("button", { name: "Ocultar pedido" }).getAttribute("aria-expanded")).toBe("true");
+    expect(within(ask).getByRole("button", { name: "Ocultar pedido" }).getAttribute("aria-expanded")).toBe("true");
     // At work: the face wears its working sign, and Stop is the only button.
     expect(face()).toBe("thinking");
     expect(buttons()).toEqual(["Parar"]);
@@ -219,23 +222,25 @@ describe("an agent working in place on a screen", () => {
     await settle(10);
     expect(dialogTitle()).toBe("Resposta de Ada");
     expect(face()).toBe("idle");
-    // The answer has the room: the steps fold into one line that opens them, and closes them again.
+    // The answer has the room: the steps fold behind the app's fold line, closed, whose words stay as it opens.
     expect(steps()).toEqual([]);
-    const fold = within(runDialog() as HTMLElement).getByRole("button", { name: "3 passos" });
-    expect(fold.getAttribute("aria-expanded")).toBe("false");
-    await click(fold);
+    const fold = stepsFold() as HTMLDetailsElement;
+    expect(fold.querySelector("summary")?.textContent).toBe("3 passos");
+    expect(fold.open).toBe(false);
+    await act(async () => {
+      fold.open = true;
+    });
     expect(steps().map(([text]) => text)).toEqual([
       "Buscou em Chamados",
       "Buscou em Mensagens",
       "Tentou algo que não pode fazer aqui",
     ]);
-    const hide = within(runDialog() as HTMLElement).getByRole("button", { name: "Ocultar passos" });
-    expect(hide.getAttribute("aria-expanded")).toBe("true");
-    await click(hide);
-    expect(steps()).toEqual([]);
+    expect(fold.querySelector("summary")?.textContent).toBe("3 passos");
     const box = within(runDialog() as HTMLElement).getByRole("textbox", { name: "Resposta de Ada" });
     expect((box as HTMLTextAreaElement).value).toBe(answer);
     expect(buttons()).toEqual(["Continuar na conversa", "Tentar de novo", "Colocar na resposta"]);
+    // Going on in the conversation is the footer's quiet way out, beside the buttons, never one of them.
+    expect(runDialog()?.querySelector(".ac-dialog__foot-note button")?.textContent).toBe("Continuar na conversa");
     // Nothing is written, and nothing in the reply box, until the person uses it.
     expect(reply.value).toBe("");
     await type(box, "Oi Marta, já liberamos seu acesso.");
@@ -247,7 +252,7 @@ describe("an agent working in place on a screen", () => {
     expect(calls(state, "extensions.stopAgentRun")).toEqual([]);
   });
 
-  test("values: the record's now beside the suggestion; applied as the person's write, a refusal keeps the answer", async () => {
+  test("values: the record's now under the suggestion; applied as the person's write, a refusal keeps the answer", async () => {
     const { api, state, ext } = supportApi();
     const app = await renderApp(TICKET_AT, { api });
     await settle(10);
@@ -264,12 +269,12 @@ describe("an agent working in place on a screen", () => {
     await settle(10);
     const d = runDialog() as HTMLElement;
     expect(dialogTitle()).toBe("Resposta de Ada");
-    // Now → suggested: the ticket's priority as the screen shows it, then the agent's in the field's own control.
-    const pair = d.querySelector(".ext-run__pair") as HTMLElement;
-    expect(pair.querySelector(".ext-run__now")?.textContent).toBe("Agora: Normal");
-    const pick = within(d).getByRole("combobox", { name: SUGGESTED_PRIORITY });
+    // The agent's value in the field's own control, the field's whole width; the ticket's priority now under it as the
+    // screen shows it, in the field's line that also describes the control.
+    const pick = within(d).getByRole("combobox", { name: "Prioridade", description: "Agora: Normal" });
     expect(pick.textContent).toContain("Alta");
-    expect(d.textContent).toContain("Por quê: Ela escreveu duas vezes e não consegue trabalhar");
+    expect(d.querySelector(".ac-field__example .ext-run__now")?.textContent).toBe("Agora: Normal");
+    expect(d.textContent).toContain("Motivo: Ela escreveu duas vezes e não consegue trabalhar");
 
     // The first save is refused: the answer stays, with why, and nothing closes.
     const extensions = api.extensions as { write: typeof api.extensions.write };
@@ -286,7 +291,7 @@ describe("an agent working in place on a screen", () => {
     await settle(8);
     expect(dialogTitle()).toBe("Resposta de Ada");
     expect(within(d).getByRole("alert").textContent).toBe("Não deu para salvar. Sua resposta continua aqui.");
-    expect(within(d).getByRole("combobox", { name: SUGGESTED_PRIORITY }).textContent).toContain("Alta");
+    expect(within(d).getByRole("combobox", { name: "Prioridade" }).textContent).toContain("Alta");
 
     // Again: the person's own write, with the screen's toast after it.
     await click(within(d).getByRole("button", { name: "Usar esta prioridade" }));
@@ -341,7 +346,8 @@ describe("an agent working in place on a screen", () => {
     await settle(10);
     await press(DRAFT);
     expect(dialogTitle()).toBe("Nenhum agente tem acesso a Suporte ainda");
-    expect(runDialog()?.querySelector(".ac-dialog__desc")?.textContent).toBe(
+    // What to do, right under the title as the dialog's live line.
+    expect(runDialog()?.querySelector(".ac-dialog__sub")?.textContent).toBe(
       "Dê acesso a um agente para ele trabalhar aqui.",
     );
     expect(buttons()).toEqual(["Fechar", "Dar acesso"]);
@@ -442,15 +448,26 @@ describe("an agent working in place on a screen", () => {
     await act(async () => ws.push(roomEvent(run, { type: "agent.run", status: "running", computer: "queued" })));
     await settle(4);
     expect(dialogTitle()).toBe("Esperando o computador de Ada…");
-    expect(face()).toBe("waiting");
+    // The face rests: its waiting look means a person's decision, and nothing here waits on the person.
+    expect(face()).toBe("idle");
     expect(buttons()).toEqual(["Parar"]);
-    // It couldn't, and said why: its words, Try again, and Continue to talk it over.
+    // It looked through the tickets, then couldn't, and said why: its words go on from the title, before its steps;
+    // Try again, and Continue to talk it over.
+    await act(async () => {
+      ws.push(roomEvent(run, { type: "agent.tool", tool: "sup_tickets_find", connector: "Suporte", toolUseId: "tu1" }));
+      ws.push(roomEvent(run, { type: "agent.tool", tool: null, toolUseId: "tu1" }));
+    });
+    await settle(4);
     const failed = ext.endRun(run.id, { status: "failed", code: "agent", failedText: "O chamado não tem mensagens." });
     await act(async () => ws.push(changed(failed)));
     await settle(10);
     expect(dialogTitle()).toBe("Ada não conseguiu:");
-    expect(runDialog()?.querySelector(".ext-run__said")?.textContent).toBe("O chamado não tem mensagens.");
-    expect(buttons()).toEqual(["Fechar", "Continuar na conversa", "Tentar de novo"]);
+    const said = runDialog()?.querySelector(".ext-run__said") as HTMLElement;
+    expect(said.textContent).toBe("O chamado não tem mensagens.");
+    expect(steps()).toEqual([["Buscou em Chamados", "done"]]);
+    const stepsAt = runDialog()?.querySelector(".ext-run__steps") as HTMLElement;
+    expect(said.compareDocumentPosition(stepsAt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(buttons()).toEqual(["Continuar na conversa", "Fechar", "Tentar de novo"]);
 
     // Try again says what should change, and goes with the earlier request.
     await click(within(runDialog() as HTMLElement).getByRole("button", { name: "Tentar de novo" }));
@@ -582,7 +599,9 @@ describe("the dialog's answer", () => {
 
   test("a change the person can't make here: Apply is there but off, the reason under it, Copy offered", async () => {
     await answeredDialog(textRequest({ apply: async () => ({ ok: true }), mayApply: false }));
-    const apply = within(runDialog() as HTMLElement).getByRole("button", { name: "Usar" }) as HTMLButtonElement;
+    const apply = within(runDialog() as HTMLElement).getByRole("button", {
+      name: "Usar esta resposta",
+    }) as HTMLButtonElement;
     expect(apply.disabled).toBe(true);
     expect(runDialog()?.textContent).toContain("Você não pode fazer essa alteração aqui.");
     expect(buttons()).toContain("Copiar");

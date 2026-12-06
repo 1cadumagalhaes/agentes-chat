@@ -315,44 +315,41 @@ export function agentRunSteps(
 export const AGENT_RUN_STEPS_SHOWN = 4;
 
 /**
- * The line that opens or closes the steps: `folded` (once it answered, every step behind "3 steps"), `earlier` (the
- * steps before the last few), `open` (all on show: "Hide steps").
+ * The line that opens the steps it folds, whose words stay the same open or closed (its chevron turns): `folded`, every
+ * step once it answered ("3 steps"); `earlier`, the steps before the last few while it works ("2 earlier steps").
  */
-export type AgentRunStepsToggle = { kind: "folded" | "earlier"; count: number } | { kind: "open" };
+export interface AgentRunStepsFold {
+  kind: "folded" | "earlier";
+  count: number;
+}
 
-/** The steps on show and the line that opens or closes the rest (`toggle`, drawn before them), on both apps. */
+/** The steps behind the fold's line (`folded`, opened by it), and the ones on show after it, on both apps. */
 export interface AgentRunStepsView {
+  fold: AgentRunStepsFold | null;
+  folded: AgentRunStep[];
   shown: AgentRunStep[];
-  toggle: AgentRunStepsToggle | null;
 }
 
 /**
- * Which steps show (ADR 0275): while the agent works, or once it ended without an answer, the last few, with a line
- * for the ones before; once it answered they fold into one line ("3 steps"), and the answer has the room. `open`: the
- * person opened them, and all show until they close them.
+ * Which steps show (ADR 0275): while the agent works, or once it ended without an answer, the last few, after a line
+ * that opens the ones before; once it answered all of them fold behind one line ("3 steps"), and the answer has the
+ * room.
  */
-export function agentRunStepsView(
-  steps: readonly AgentRunStep[],
-  view: { folded: boolean; open: boolean },
-): AgentRunStepsView {
-  if (steps.length === 0) return { shown: [], toggle: null };
-  if (view.open)
-    return {
-      shown: [...steps],
-      toggle: view.folded || steps.length > AGENT_RUN_STEPS_SHOWN ? { kind: "open" } : null,
-    };
-  if (view.folded) return { shown: [], toggle: { kind: "folded", count: steps.length } };
-  if (steps.length <= AGENT_RUN_STEPS_SHOWN) return { shown: [...steps], toggle: null };
+export function agentRunStepsView(steps: readonly AgentRunStep[], view: { folded: boolean }): AgentRunStepsView {
+  if (steps.length === 0) return { fold: null, folded: [], shown: [] };
+  if (view.folded) return { fold: { kind: "folded", count: steps.length }, folded: [...steps], shown: [] };
+  if (steps.length <= AGENT_RUN_STEPS_SHOWN) return { fold: null, folded: [], shown: [...steps] };
+  const before = steps.length - AGENT_RUN_STEPS_SHOWN;
   return {
-    shown: steps.slice(-AGENT_RUN_STEPS_SHOWN),
-    toggle: { kind: "earlier", count: steps.length - AGENT_RUN_STEPS_SHOWN },
+    fold: { kind: "earlier", count: before },
+    folded: steps.slice(0, before),
+    shown: steps.slice(before),
   };
 }
 
-/** The steps' line in the person's words: "3 steps", "2 earlier steps", "Hide steps". */
-export function agentRunStepsToggleText(t: TFunction, toggle: AgentRunStepsToggle): string {
-  if (toggle.kind === "open") return t("extensions.agentRun.hideSteps");
-  return toggle.kind === "folded"
-    ? t("extensions.agentRun.steps", { count: toggle.count })
-    : t("extensions.agentRun.earlierSteps", { count: toggle.count });
+/** The fold's line in the person's words: "3 steps", "2 earlier steps". */
+export function agentRunStepsFoldText(t: TFunction, fold: AgentRunStepsFold): string {
+  return fold.kind === "folded"
+    ? t("extensions.agentRun.steps", { count: fold.count })
+    : t("extensions.agentRun.earlierSteps", { count: fold.count });
 }

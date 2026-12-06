@@ -6,27 +6,39 @@ import {
   agentRunActions,
   agentRunCan,
   agentRunHead,
+  agentRunNow,
   agentRunOpen,
   agentRunProblems,
   agentRunRetryNote,
   agentRunSteps,
-  agentRunStepsToggleText,
+  agentRunStepsFoldText,
   agentRunStepsView,
 } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Alert, Pressable, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
-import { Button, type ButtonProps, GroupedList, Locked, SheetBar, SheetScreen, Text, useToast } from "@/ui";
+import {
+  Button,
+  type ButtonProps,
+  GroupedList,
+  Icon,
+  Locked,
+  SheetBar,
+  SheetScreen,
+  Text,
+  TOUCH,
+  useToast,
+} from "@/ui";
 import { goBack, router } from "@/ui/navigation";
 import { useRouteSheetGuard } from "@/ui/Sheet";
 import { useOpenDm } from "../new/useOpenDm";
 import { AgentFace } from "../shared/Face";
-import { useDirectory } from "../shared/hooks";
+import { useColors, useDirectory } from "../shared/hooks";
 import { SheetTitle } from "../shared/PromptForm";
-import { copyText } from "../shared/parts";
+import { copyText, tapHaptic } from "../shared/parts";
 import { TextArea } from "../shared/TextArea";
 import { formFieldRows, useTyped } from "./AtoForm";
 import { ValueLine } from "./AtoNodes";
@@ -92,8 +104,6 @@ function RunSheet({ run, leave }: { run: HeldRun; leave: Leave }) {
   const [noting, setNoting] = useState(false);
   const [note, setNote] = useState("");
   const [continuing, setContinuing] = useState(false);
-  // The steps opened by the person: folded once it answered, and the earlier ones while it works.
-  const [stepsOpen, setStepsOpen] = useState(false);
 
   // An agent the directory doesn't know (yet) is still someone: the app's word for it.
   const agentName = state.agentId ? (dir.anyAgent(state.agentId)?.name ?? t("channel.unknownAgent")) : "";
@@ -109,6 +119,8 @@ function RunSheet({ run, leave }: { run: HeldRun; leave: Leave }) {
   const ended = state.phase === "failed" || state.phase === "stopped" || state.phase === "blocked";
   const buttons = agentRunSheetButtons(actions, { ended, copyable: textAnswer !== null });
   const hasAnswer = state.answered !== null;
+  // Once it answered, the answer has the room: the steps fold behind one line that opens them.
+  const folded = state.phase === "answered" || state.phase === "applying";
 
   // What the sheet shows now, said as it changes: a screen reader hears the work end, or the answer come.
   const said = useRef(head.title);
@@ -150,8 +162,6 @@ function RunSheet({ run, leave }: { run: HeldRun; leave: Leave }) {
     const words = note;
     setNoting(false);
     setNote("");
-    // The new work shows as it comes, not the steps opened before.
-    setStepsOpen(false);
     void handle.retry(words);
   };
   const apply = async () => {
@@ -238,8 +248,15 @@ function RunSheet({ run, leave }: { run: HeldRun; leave: Leave }) {
         title={head.title}
         {...(head.text ? { subtitle: head.text } : {})}
       />
-      <View style={styles.request}>
-        <Text variant="small" tone="muted" style={styles.grow} selectable={showRequest} {...oneLine(showRequest)}>
+      {/* On one line beside its button; opened, all of it, with the button under it rather than beside its lines. */}
+      <View style={showRequest ? styles.requestOpen : styles.request}>
+        <Text
+          variant="small"
+          tone="muted"
+          style={showRequest ? undefined : styles.grow}
+          selectable={showRequest}
+          {...oneLine(showRequest)}
+        >
           {showRequest ? request.text : request.text.replace(/\s+/g, " ").trim()}
         </Text>
         <Button
@@ -249,19 +266,19 @@ function RunSheet({ run, leave }: { run: HeldRun; leave: Leave }) {
           onPress={() => setShowRequest(!showRequest)}
         />
       </View>
-      {steps.length > 0 ? (
-        <Steps
-          steps={steps}
-          // Once it answered, the answer has the room: the steps fold into one line that opens them.
-          folded={state.phase === "answered" || state.phase === "applying"}
-          open={stepsOpen}
-          onToggle={() => setStepsOpen(!stepsOpen)}
-        />
-      ) : null}
+      {/* The agent's own words when it said why it couldn't: they go on from the title's "couldn't do it:". */}
       {state.phase === "failed" && head.said ? (
         <Text variant="body" selectable>
           {head.said}
         </Text>
+      ) : null}
+      {steps.length > 0 ? (
+        <Steps
+          // A new request's steps start folded again (a try again), as do an answer's.
+          key={`${state.run?.id ?? "new"}:${folded ? "folded" : "working"}`}
+          steps={steps}
+          folded={folded}
+        />
       ) : null}
       {hasAnswer ? (
         <Answer
@@ -304,34 +321,44 @@ const oneLine = (shown: boolean) => (shown ? {} : { numberOfLines: 1 });
 
 /**
  * The agent's steps in plain words (`agentRunSteps`): what it looked through, by the table's own name, as quiet lines,
- * the one under way in the text's own color. While it works the last few show, after a line that opens the ones
- * before; once it answered they fold into one line ("3 steps") that opens them.
+ * the one under way in the text's own color. While it works the last few show, after the app's fold line (its words,
+ * then a chevron that turns, as the chat's steps) that opens the ones before; once it answered all of them fold behind
+ * that line ("3 steps"). It starts closed for each request and for its answer (the sheet keys it).
  */
-function Steps({
-  steps,
-  folded,
-  open,
-  onToggle,
-}: {
-  steps: AgentRunStep[];
-  folded: boolean;
-  open: boolean;
-  onToggle: () => void;
-}) {
+function Steps({ steps, folded }: { steps: AgentRunStep[]; folded: boolean }) {
   const { t } = useTranslation();
-  const view = agentRunStepsView(steps, { folded, open });
+  const c = useColors();
+  const [open, setOpen] = useState(false);
+  const view = agentRunStepsView(steps, { folded });
+  const list = (items: AgentRunStep[]) =>
+    items.map((step) => (
+      <Text key={step.key} variant="small" tone={step.running ? "ink" : "muted"}>
+        {step.text}
+      </Text>
+    ));
   return (
     <View style={styles.steps}>
-      {view.toggle ? (
-        <View style={styles.toggle}>
-          <Button variant="text" size="sm" label={agentRunStepsToggleText(t, view.toggle)} onPress={onToggle} />
-        </View>
+      {view.fold ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={() => {
+            tapHaptic();
+            setOpen(!open);
+          }}
+          hitSlop={{ top: (TOUCH - FOLD_H) / 2, bottom: (TOUCH - FOLD_H) / 2 }}
+          style={({ pressed }) => [styles.fold, pressed ? styles.pressed : null]}
+        >
+          <Text variant="small" tone="ink2">
+            {agentRunStepsFoldText(t, view.fold)}
+          </Text>
+          <View style={open ? styles.flip : undefined}>
+            <Icon name="chev" size={13} color={c.faint} />
+          </View>
+        </Pressable>
       ) : null}
-      {view.shown.map((step) => (
-        <Text key={step.key} variant="small" tone={step.running ? "ink" : "muted"}>
-          {step.text}
-        </Text>
-      ))}
+      {open ? list(view.folded) : null}
+      {list(view.shown)}
     </View>
   );
 }
@@ -379,8 +406,7 @@ function AnswerNotes({
 
 /**
  * The answer to edit: a text as the sheets' long field, values each as a form draws its field, with what the record
- * holds now under the value suggested where the value is typed like one of its fields. Read only while a try again
- * works or it is applied.
+ * holds now under the value suggested (`agentRunNow`). Read only while a try again works or it is applied.
  */
 function Answer({
   state,
@@ -417,18 +443,16 @@ function Answer({
   return (
     <Locked when={!editable} style={styles.answer}>
       <GroupedList>
-        {request.fields.flatMap((field) =>
-          formFieldRows({
+        {request.fields.flatMap((field) => {
+          const now = agentRunNow(current, field.key);
+          return formFieldRows({
             field,
             value: keyed ? (values[field.key] ?? null) : draft,
             error: problems.byKey.get(field.key),
             set: (v) => onEdit(keyed ? { ...values, [field.key]: v ?? null } : ((v ?? null) as AgentAnswer)),
-            note:
-              current && Object.hasOwn(current, field.key) ? (
-                <NowLine value={request.display(field.key, current[field.key])} />
-              ) : undefined,
-          }),
-        )}
+            note: now ? <NowLine value={request.display(field.key, now.value)} /> : undefined,
+          });
+        })}
       </GroupedList>
       {rest}
     </Locked>
@@ -466,6 +490,8 @@ function NowLine({ value }: { value: RValue }) {
 
 /** The face before the title, as the sheets' title tiles. */
 const TITLE_FACE = 40;
+/** The steps' fold line: a small line's height and a little room, reaching a finger's target with its slop. */
+const FOLD_H = 28;
 /** The line for what should change: one line's room, growing with what is typed. */
 const NOTE_HEIGHT = 44;
 /** A draft opens with room for a few lines and grows to about half a phone's height, then scrolls inside. */
@@ -474,9 +500,12 @@ const ANSWER_MAX = 320;
 
 const styles = StyleSheet.create({
   request: { flexDirection: "row", alignItems: "center", gap: 8 },
+  requestOpen: { alignItems: "flex-start" },
   grow: { flex: 1, minWidth: 0 },
   steps: { gap: 4, alignItems: "stretch" },
-  toggle: { alignItems: "flex-start" },
+  fold: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, minHeight: FOLD_H },
+  pressed: { opacity: 0.6 },
+  flip: { transform: [{ rotate: "180deg" }] },
   answer: { gap: 8 },
   now: { flexDirection: "row", alignItems: "flex-start", gap: 6, paddingTop: 2 },
   buttons: { gap: 8, paddingTop: 4 },

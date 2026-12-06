@@ -151,6 +151,18 @@ export function draftOf(shape: AnswerShape, run: Pick<ExtensionAgentRun, "answer
   return draft;
 }
 
+/**
+ * What the record holds now for one of the answer's values, shown under the agent's (`current`): only for a value typed
+ * like one of its fields (the only ones the server sends), and only when it holds one. An empty value says nothing
+ * beside a suggestion, on both apps.
+ */
+export function agentRunNow(current: Record<string, unknown> | null, key: string): { value: unknown } | null {
+  if (!current || !Object.hasOwn(current, key)) return null;
+  const value = current[key];
+  const empty = value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0);
+  return empty ? null : { value };
+}
+
 const sameAnswer = (a: AgentAnswer | null, b: AgentAnswer | null) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Its calls, ended: once the request ended, none is still at work, even if its end was never heard. */

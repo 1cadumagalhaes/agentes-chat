@@ -19440,7 +19440,8 @@ export const en = {
       ask: "Writes a message to an agent for you to read and send.",
       videos: "Plays video files from web addresses, showing where each one comes from, only after you press play.",
       embeds: "Shows videos from YouTube, Vimeo or Loom, loaded only after you press play.",
-      agentRuns: "Asks your agents to work on its records in place. Nothing changes until you apply their answer.",
+      agentRuns:
+        "Asks your agents to work on its records right on its screens. Nothing changes until you use their answer.",
       sensitive: "Always asks for approval",
       changes: "What this version asks for that the installed one couldn't do",
       noChanges: "Nothing new to allow",
@@ -19464,7 +19465,7 @@ export const en = {
       ask: "Write messages to agents for you to send",
       videos: "Play video files from web addresses",
       embeds: "Show videos from YouTube, Vimeo or Loom",
-      agentRuns: "Ask agents to work on its records in place",
+      agentRuns: "Ask agents to work on its records right on its screens",
       op: { insert: "Create {{item}}", update: "Edit {{item}}", delete: "Delete {{item}}" },
     },
     agents: {
@@ -19668,9 +19669,8 @@ export const en = {
       hideRequest: "Hide request",
       /** The agent's reason for its answer, under it. */
       why: "Why: {{text}}",
-      /** Beside a proposed value: the record's value now, then what the agent suggests. */
-      now: "Now",
-      suggested: "Suggested",
+      /** Under a proposed value, before the record's value now. */
+      now: "Now:",
       apply: "Use this",
       retryNote: "What should change? (optional)",
       continue: "Continue in conversation",
@@ -19692,13 +19692,12 @@ export const en = {
         /** It called something the work on a screen can't use: refused, nothing was done. */
         refused: "Tried something it can't do here",
       },
-      /** Once it answered, its steps folded into this line, which opens them. */
+      /** Once it answered, its steps folded behind this line, which opens them (the same words open or closed). */
       steps_one: "{{count}} step",
       steps_other: "{{count}} steps",
-      /** While it works, the steps before the last few, on a line that opens them. */
+      /** While it works, the steps before the last few, behind a line that opens them. */
       earlierSteps_one: "{{count}} earlier step",
       earlierSteps_other: "{{count}} earlier steps",
-      hideSteps: "Hide steps",
       failed: {
         generic: "{{agent}} couldn't finish.",
         no_answer: "{{agent}} finished without an answer.",

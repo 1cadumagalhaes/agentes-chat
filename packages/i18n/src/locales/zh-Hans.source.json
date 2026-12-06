@@ -45591,7 +45591,7 @@
     "value": "Shows videos from YouTube, Vimeo or Loom, loaded only after you press play."
   },
   "extensions.review.agentRuns": {
-    "value": "Asks your agents to work on its records in place. Nothing changes until you apply their answer."
+    "value": "Asks your agents to work on its records right on its screens. Nothing changes until you use their answer."
   },
   "extensions.review.sensitive": {
     "value": "Always asks for approval"
@@ -45654,7 +45654,7 @@
     "value": "Show videos from YouTube, Vimeo or Loom"
   },
   "extensions.change.agentRuns": {
-    "value": "Ask agents to work on its records in place"
+    "value": "Ask agents to work on its records right on its screens"
   },
   "extensions.change.op.insert": {
     "value": "Create {{item}}"
@@ -46116,10 +46116,7 @@
     "value": "Why: {{text}}"
   },
   "extensions.agentRun.now": {
-    "value": "Now"
-  },
-  "extensions.agentRun.suggested": {
-    "value": "Suggested"
+    "value": "Now:"
   },
   "extensions.agentRun.apply": {
     "value": "Use this"
@@ -46168,9 +46165,6 @@
       "one": "{{count}} earlier step",
       "other": "{{count}} earlier steps"
     }
-  },
-  "extensions.agentRun.hideSteps": {
-    "value": "Hide steps"
   },
   "extensions.agentRun.failed.generic": {
     "value": "{{agent}} couldn't finish."

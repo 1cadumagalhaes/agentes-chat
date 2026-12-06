@@ -320,12 +320,43 @@ describe("the agent's steps on the phone, in plain words (ADR 0275)", () => {
     const sheet = src("features/extensions/AgentRunSheet.tsx");
     expect(sheet).toContain("agentRunSteps(t, state.work, { tables: request.tables, extension: extension.name })");
     const steps = fn(sheet, "Steps");
-    expect(steps).toContain("agentRunStepsView(steps, { folded, open })");
+    expect(steps).toContain("agentRunStepsView(steps, { folded })");
     expect(steps).toContain('<Text key={step.key} variant="small" tone={step.running ? "ink" : "muted"}>');
     expect(steps).toContain("{step.text}");
-    for (const inside of [".tool", ".said", ".connector", "<Icon", "·", "dot"]) expect(steps).not.toContain(inside);
+    // The only mark is the fold line's chevron, the chat's own.
+    expect(steps.match(/<Icon /g)).toHaveLength(1);
+    expect(steps).toContain('<Icon name="chev" size={13} color={c.faint} />');
+    for (const inside of [".tool", ".said", ".connector", "·", "dot"]) expect(steps).not.toContain(inside);
     // Nothing of the live work reaches the sheet but through the shared words.
     expect(sheet).not.toMatch(/state\.work\.(map|filter|find)/);
+  });
+
+  test("the fold line is the chat's: its words stay as it opens, its chevron turns, and each request starts it closed", () => {
+    const sheet = src("features/extensions/AgentRunSheet.tsx");
+    const steps = fn(sheet, "Steps");
+    expect(steps).toContain('accessibilityRole="button"');
+    expect(steps).toContain("accessibilityState={{ expanded: open }}");
+    expect(steps).toContain('<Text variant="small" tone="ink2">');
+    expect(steps).toContain("{agentRunStepsFoldText(t, view.fold)}");
+    expect(steps).toContain("<View style={open ? styles.flip : undefined}>");
+    expect(steps).not.toContain("<Button");
+    // A try again's new request, and the answer, each start with it closed.
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the sheet's source
+    expect(sheet).toContain('key={`${state.run?.id ?? "new"}:${folded ? "folded" : "working"}`}');
+  });
+
+  test("the agent's own words go on from the title, before its steps; an opened request keeps its button under it", () => {
+    const sheet = src("features/extensions/AgentRunSheet.tsx");
+    const body = fn(sheet, "RunSheet");
+    expect(body.indexOf("{head.said}")).toBeGreaterThan(body.indexOf("styles.requestOpen"));
+    expect(body.indexOf("{head.said}")).toBeLessThan(body.indexOf("<Steps"));
+    expect(sheet).toContain('requestOpen: { alignItems: "flex-start" },');
+  });
+
+  test("what the record holds now goes under a value only when it holds one", () => {
+    const answer = fn(src("features/extensions/AgentRunSheet.tsx"), "Answer");
+    expect(answer).toContain("const now = agentRunNow(current, field.key);");
+    expect(answer).toContain("note: now ? <NowLine value={request.display(field.key, now.value)} /> : undefined,");
   });
 });
 
