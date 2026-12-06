@@ -1,15 +1,15 @@
 /**
- * Reports a run's pictures: to the private review service when PICTURES_URL and PICTURES_TOKEN are set (the pictures
- * it lacks, then the run), and on a pull request to GitHub as the commit status `Pictures` and one comment, edited in
- * place, when the author opted in (a `Pictures:` line in the description) or PICTURES_COMMENTS is `on`. Text only on
- * GitHub: no picture ever goes there.
+ * Reports a run's pictures to the private review service when PICTURES_URL and PICTURES_TOKEN are set: the pictures it
+ * lacks, and main's run. A pull request's run is reported by `from-main.ts` with `reportPull`, from main's code: to the
+ * service, and to GitHub as the commit status `Pictures` and one comment, edited in place, when the author opted in (a
+ * `Pictures:` line in the description) or PICTURES_COMMENTS is `on`. Text only on GitHub: no picture ever goes there.
  *
- *   bun scripts/catalog/report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]...
+ *   bun scripts/catalog/report.ts --manifest <file> [--diff <file> --part blobs] [--pictures <dir>]...
  *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run]
  *
- * With `--diff` it reports a pull request (from GITHUB_EVENT_PATH); without, main's run with every picture and the
- * coverage. Changed pictures never fail it. `--part` does one half where the run is reported from several jobs: `blobs`
- * sends the pictures the service lacks (and the catalog, when given) and nothing else; `run` all the rest, no picture.
+ * With `--diff --part blobs` it sends a pull request's changed and added pictures; without `--diff`, main's run with
+ * every picture and the coverage. `--part` does one half where main's run is reported from several jobs: `blobs` sends
+ * the pictures the service lacks (and the catalog, when given) and nothing else; `run` all the rest, no picture.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,15 +22,16 @@ type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 type Env = Record<string, string | undefined>;
 
 export type ServerState = "none" | "listed" | "unlisted" | "waiting" | "accepted" | "sent_back";
-type PullRequest = {
+export type PullRequest = {
   number: number;
+  state: string;
   title: string;
   body: string | null;
   html_url: string;
   draft?: boolean;
   user: { login: string };
   head: { sha: string; repo: { full_name: string } | null };
-  base: { repo: { full_name: string } };
+  base: { ref: string; repo: { full_name: string } };
 };
 
 export const MARKER = "<!-- pictures -->";
@@ -185,6 +186,15 @@ export function site(fetch: Fetch, env: Env) {
 /** Whether the pull request asked for its status and comment. */
 export const optedIn = (env: Env, body: string | null) => env.PICTURES_COMMENTS === "on" || parseIntent(body) !== null;
 
+/**
+ * The status main's code first wrote beside the pull request's own `Pictures`. Some still read it, so it keeps being
+ * written with the same words as `Pictures` until they read `Pictures`.
+ */
+export const OLD_CONTEXT = "Pictures (from main)";
+
+/** The statuses a pull request's result is written to: always the earlier name, and `Pictures` when the author opted in. */
+export const contexts = (env: Env, body: string | null) => [OLD_CONTEXT, ...(optedIn(env, body) ? ["Pictures"] : [])];
+
 const isFork = (pr: PullRequest) => pr.head.repo?.full_name !== pr.base.repo.full_name;
 
 /** The hashes the service should hold: on a pull request what changed and was added, with its before; on main all. */
@@ -220,7 +230,6 @@ async function sendBlobs(service: ReturnType<typeof site>, hashes: string[], dir
 export type ReportInput = {
   manifest: Manifest;
   diff: Diff | null;
-  kit: boolean;
   pictures: string[];
   coverage: unknown;
   catalog: Uint8Array | null;
@@ -241,73 +250,67 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
       `Pictures: ${blobs.sent} new pictures sent${input.catalog ? " and the catalog" : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`,
     );
   }
-  const send = (hashes: string[]) =>
-    input.part === "run" || !service ? null : sendBlobs(service, hashes, input.pictures);
+  if (input.diff) throw new Error("A pull request's run is reported by from-main.ts: here only --part blobs");
+  if (!service) return log("Pictures: PICTURES_URL is not set, so main's pictures stay in CI.");
+  const blobs =
+    input.part === "run" ? null : await sendBlobs(service, hashesToSend(input.manifest, null), input.pictures);
+  await service.json("POST", "/api/ci/main", {
+    commit: input.manifest.commit,
+    manifest: input.manifest,
+    coverage: input.coverage,
+  });
+  if (input.catalog) await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
+  log(
+    `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent${blobs ? `, ${blobs.sent} new pictures` : ""}${input.catalog ? " and the catalog" : ""}${blobs?.absent ? `, ${blobs.absent} not found here` : ""}.`,
+  );
+}
 
-  if (!input.diff) {
-    if (!service) return log("Pictures: PICTURES_URL is not set, so main's pictures stay in CI.");
-    const blobs = await send(hashesToSend(input.manifest, null));
-    await service.json("POST", "/api/ci/main", {
-      commit: input.manifest.commit,
-      manifest: input.manifest,
-      coverage: input.coverage,
-    });
-    if (input.catalog)
-      await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
-    return log(
-      `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent${blobs ? `, ${blobs.sent} new pictures` : ""}${input.catalog ? " and the catalog" : ""}${blobs?.absent ? `, ${blobs.absent} not found here` : ""}.`,
-    );
-  }
+export type PullInput = { pr: PullRequest; manifest: Manifest; diff: Diff; kit: boolean };
 
-  const diff = input.diff;
-  const event = env.GITHUB_EVENT_PATH ? JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8")) : null;
-  const pr = event?.pull_request as PullRequest | undefined;
-  if (!pr) return log("Pictures: not a pull request event, nothing to report.");
+/**
+ * A pull request's run, worked out by main's code: posted to the review service when it is configured (not a fork's,
+ * whose run sent no picture), whose state then words the status; then the statuses (`contexts`) on the pull request's
+ * head and, when the author opted in, the comment. `link` is where a status points when the service gives no page.
+ * Returns the status.
+ */
+export async function reportPull(
+  { pr, manifest, diff, kit }: PullInput,
+  env: Env,
+  fetch: Fetch,
+  log: (line: string) => void,
+  link: string | null,
+) {
   const repo = pr.base.repo.full_name;
   const fork = isFork(pr);
-
   let state: Diff["state"] | ServerState = diff.state;
   let url: string | null = null;
-  if (service) {
-    const blobs = await send(hashesToSend(input.manifest, diff));
-    const answer = (await service.json("POST", "/api/ci/runs", {
+  if (env.PICTURES_URL && env.PICTURES_TOKEN && !fork) {
+    const answer = (await site(fetch, env).json("POST", "/api/ci/runs", {
       repo,
       pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
       commit: pr.head.sha,
-      kit: input.kit,
-      manifest: input.manifest,
+      kit,
+      manifest,
       diff,
     })) as { state: ServerState; url: string; waiting: boolean };
     state = answer.state;
     url = answer.url;
-    log(
-      `Pictures: ${state}, ${url}${blobs ? ` (${blobs.sent} pictures sent${blobs.absent ? `, ${blobs.absent} not found here` : ""})` : ""}`,
-    );
+    log(`Pictures: ${state}, ${url}`);
   }
 
-  if (!env.GITHUB_TOKEN || !optedIn(env, pr.body)) {
-    return log("Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.");
-  }
   const changed = storyCount(diff.changed);
-  const status = statusOf(state, changed, storyCount(diff.unlisted));
-  const data: CommentData = {
-    commit: pr.head.sha,
-    changed,
-    unlisted: storyCount(diff.unlisted),
-    url: fork ? null : url,
-    fork,
-  };
+  const unlisted = storyCount(diff.unlisted);
+  const status = statusOf(state, changed, unlisted);
   const gh = github(fetch, env);
-  try {
-    await gh.status(repo, pr.head.sha, status, fork ? null : url);
-    await gh.putComment(repo, pr.number, comment(diff, input.manifest, data, status.description), state !== "none");
-  } catch (e) {
-    // A fork's token may only read: the job summary still has it all.
-    if (e instanceof HttpError && e.status === 403)
-      return log("Pictures: GitHub refused the status and comment (403).");
-    throw e;
+  for (const context of contexts(env, pr.body)) await gh.status(repo, pr.head.sha, status, url ?? link, context);
+  if (!optedIn(env, pr.body)) {
+    log(`Pictures: "${status.description}" (${status.state}) as ${OLD_CONTEXT} only: the author didn't opt in.`);
+    return status;
   }
-  log(`Pictures: status "${status.description}" (${status.state}) on ${pr.head.sha.slice(0, 7)}`);
+  const data: CommentData = { commit: pr.head.sha, changed, unlisted, url, fork };
+  await gh.putComment(repo, pr.number, comment(diff, manifest, data, status.description), state !== "none");
+  log(`Pictures: "${status.description}" (${status.state}) on ${pr.head.sha.slice(0, 7)}, and the comment.`);
+  return status;
 }
 
 if (import.meta.main) {
@@ -315,7 +318,6 @@ if (import.meta.main) {
     options: {
       manifest: { type: "string" },
       diff: { type: "string" },
-      kit: { type: "string" },
       pictures: { type: "string", multiple: true },
       coverage: { type: "string" },
       catalog: { type: "string" },
@@ -327,7 +329,7 @@ if (import.meta.main) {
   }
   if (!values.manifest) {
     throw new Error(
-      "Usage: report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]... [--coverage <file>] [--catalog <tar.gz>] [--part blobs|run]",
+      "Usage: report.ts --manifest <file> [--diff <file> --part blobs] [--pictures <dir>]... [--coverage <file>] [--catalog <tar.gz>] [--part blobs|run]",
     );
   }
   const json = (file?: string) => (file ? JSON.parse(readFileSync(file, "utf8")) : null);
@@ -335,7 +337,6 @@ if (import.meta.main) {
     {
       manifest: json(values.manifest),
       diff: json(values.diff),
-      kit: values.kit === "true",
       pictures: values.pictures ?? [],
       coverage: json(values.coverage),
       catalog: values.catalog ? readFileSync(values.catalog) : null,
