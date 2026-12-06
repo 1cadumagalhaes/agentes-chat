@@ -9,13 +9,16 @@
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { formatWhen } from "../../packages/engine/src/calendar";
 import { type EmailLocale, type EmailTemplate, renderEmail } from "../../packages/engine/src/email";
 import { type Feedback, renderFeedback } from "../../packages/engine/src/feedback";
-import { LOCALE_CODES, localeInfo } from "../../packages/i18n/src/locale";
+import { LOCALE_CODES } from "../../packages/i18n/src/locale";
 
 export type Sample = EmailTemplate | { kind: "feedback"; feedback: Feedback };
 
 const APP = "https://agentes.chat";
+/** A self-hosted server's address, for the emails pictured as a self-hosted server sends them. */
+const SELF_HOSTED = "https://chat.example.com";
 const ORG = "0b9a4c1e-7d2f-4e8a-9c3b-5f6d7e8a9b0c";
 const ORG_URL = `${APP}/org/${ORG}`;
 const TOKEN = "made-up-link-token";
@@ -31,7 +34,7 @@ const LONG_ORG = "Acme International Logistics and Customer Operations Departmen
 export const EMAILS: Record<string, Sample | ((locale: EmailLocale) => Sample)> = {
   // Account
   verify_email: { kind: "verify_email", url: `${APP}/api/auth/verify-email?token=${TOKEN}` },
-  "verify_email-self-hosted": { kind: "verify_email", url: `${APP}/api/auth/verify-email?token=${TOKEN}` },
+  "verify_email-self-hosted": { kind: "verify_email", url: `${SELF_HOSTED}/api/auth/verify-email?token=${TOKEN}` },
   password_reset: { kind: "password_reset", url: `${APP}/reset-password?token=${TOKEN}` },
   email_change_code: {
     kind: "email_change_code",
@@ -208,15 +211,7 @@ export const EMAILS: Record<string, Sample | ((locale: EmailLocale) => Sample)> 
     orgName: "Acme",
     inviterName: "Walter",
     title: "Weekly support review",
-    when: new Intl.DateTimeFormat(localeInfo(locale).intl, {
-      timeZone: "America/New_York",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short",
-    }).format(new Date("2026-10-20T13:00:00.000Z")),
+    when: formatWhen(new Date("2026-10-20T13:00:00.000Z"), "America/New_York", locale),
     url: `${ORG_URL}/calendar?open=4c0a&day=2026-10-20`,
   }),
   budget: {
@@ -359,6 +354,23 @@ export const EMAILS: Record<string, Sample | ((locale: EmailLocale) => Sample)> 
       ai: "Claude",
     },
   },
+  // The second reminder lists the day's deliveries, which the first one only counts.
+  "plan_waiting-later": {
+    kind: "plan_waiting",
+    locale: "en",
+    orgName: "Acme",
+    agents: 1,
+    channels: 1,
+    routines: 1,
+    url: `${ORG_URL}/settings/billing`,
+    picked: {
+      agentName: "Ada",
+      role: "Billing",
+      today: ["The list of who is late", "A reminder ready for each one", "A summary for Walter"],
+      ai: "Claude",
+      later: true,
+    },
+  },
 
   // Chat surfaces
   surface_linked: {
@@ -492,8 +504,8 @@ export const EMAILS: Record<string, Sample | ((locale: EmailLocale) => Sample)> 
 
 /** Served from the catalog's own files: what the emails' `<img>` and font addresses start with. */
 export const ART_BASE = "email/";
-/** A self-hosted server's address, which the footer names; the rest come from the Cloud's. */
-const HOME: Record<string, string> = { "verify_email-self-hosted": "https://chat.example.com" };
+/** The emails a self-hosted server sends, whose footer names it; the rest come from the Cloud's. */
+const HOME: Record<string, string> = { "verify_email-self-hosted": SELF_HOSTED };
 
 export function sampleFor(id: string, locale: EmailLocale): Sample {
   const fixture = EMAILS[id];
