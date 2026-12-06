@@ -19377,7 +19377,7 @@
     "value": "Create another agent"
   },
   "newAgent.adminsOnly": {
-    "value": "Only admins and owners create agents. Ask a {{org}} admin."
+    "value": "Only admins and owners create agents. Ask an admin of {{org}}."
   },
   "newAgent.adminsOnlyKeeper": {
     "value": "Ask {{keeper}} to let you create agents."
@@ -19629,7 +19629,7 @@
     "value": "In the chat: @{{handle}} · {{role}}"
   },
   "newAgentCard.handleTaken": {
-    "value": "In the chat: @{{handle}} · there's already a {{name}} here"
+    "value": "In the chat: @{{handle}} · another {{name}} is already here"
   },
   "newAgentCard.handleBlank": {
     "value": "Its @ for the chat comes from the name"
