@@ -24,6 +24,7 @@ import {
   evaluate,
   FUNCTIONS,
   isCallQuery,
+  isMessage,
   LIMITS,
   localeChain,
   PACKAGE_EXTENSION,
@@ -35,6 +36,7 @@ import {
   translationsOf,
   truthy,
   type Value,
+  verbOf,
 } from "../packages/ato/src/index";
 import {
   type CheckedPackage,
@@ -168,14 +170,32 @@ export function connectionLines(bundle: Bundle): string[] {
   return lines.length ? ["outside services:", ...lines] : [];
 }
 
-/** The calls a view's actions make (`{ "call": "<connection>.<call>" }`), anywhere in its tree. */
+/**
+ * What holds values, never actions, under each verb: a key named `call` there is no call. An `agent.run`'s `returns`
+ * holds the answer's names, and a value may be named `call` (ADR 0275 §13); `set`, `values` and `params` hold a state
+ * key's, a field's or a param's value.
+ */
+const VALUES_UNDER: Partial<Record<string, string>> = {
+  "agent.run": "returns",
+  set: "set",
+  "data.insert": "values",
+  "data.update": "values",
+  open: "params",
+  call: "params",
+};
+
+/**
+ * The calls a view's actions make (`{ "call": "<connection>.<call>" }`), anywhere in its tree: only an action whose verb
+ * is `call` (a text of the package's languages with a param named `call` is none), never inside what holds values.
+ */
 function actionCalls(node: unknown, out = new Set<string>()): Set<string> {
   if (Array.isArray(node)) for (const n of node) actionCalls(n, out);
-  else if (node && typeof node === "object") {
-    for (const [k, v] of Object.entries(node)) {
-      if (k === "call" && typeof v === "string" && v.includes(".")) out.add(v);
-      else actionCalls(v, out);
-    }
+  else if (node && typeof node === "object" && !isMessage(node)) {
+    const o = node as Record<string, unknown>;
+    const verb = verbOf(o);
+    if (verb === "call" && typeof o.call === "string" && o.call.includes(".")) out.add(o.call);
+    const values = verb ? VALUES_UNDER[verb] : undefined;
+    for (const [k, v] of Object.entries(o)) if (k !== values) actionCalls(v, out);
   }
   return out;
 }

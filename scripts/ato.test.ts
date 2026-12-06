@@ -140,4 +140,39 @@ describe("ato check on a package with an outside service (ADR 0276)", () => {
     (home.repos as { limit?: number }).limit = 3;
     expect(viewCalls(bundle, "home").atOpen).toBe(10);
   });
+
+  test("only a call action counts: an answer, a state key or a text's param named call is none", () => {
+    const { bundle } = checkPackage(packFiles(readFolder(CRM).files));
+    const root = bundle.views.deal?.root;
+    const run = actionWith(root, "agent.run");
+    const edit = actionWith(root, "set");
+    if (!run || !edit) throw new Error("the example changed");
+    // A legal answer name (ADR 0275 §13), typed like a field: "deals.nextStep" reads like a call's name.
+    run.returns = { call: "deals.nextStep", closeDate: "deals.closeDate" };
+    run["agent.run"] = { t: "deal.askText", call: "deals.company" };
+    edit.set = { call: "deals.stage" };
+    expect(viewCalls(bundle, "deal").actions).toEqual([]);
+    // A call in the answer's apply still counts where one could be (the checker refuses it there, the count doesn't).
+    run.apply = [{ call: "github.rerunFailed", params: { call: "a.b" } }];
+    expect(viewCalls(bundle, "deal").actions).toEqual(["github.rerunFailed"]);
+  });
 });
+
+/** The first action in a view's tree with `verb`, to change in place. */
+function actionWith(node: unknown, verb: string): Record<string, unknown> | null {
+  if (Array.isArray(node)) {
+    for (const n of node) {
+      const found = actionWith(n, verb);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (!node || typeof node !== "object") return null;
+  const o = node as Record<string, unknown>;
+  if (Object.hasOwn(o, verb)) return o;
+  for (const v of Object.values(o)) {
+    const found = actionWith(v, verb);
+    if (found) return found;
+  }
+  return null;
+}
