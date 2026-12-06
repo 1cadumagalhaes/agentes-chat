@@ -1,6 +1,6 @@
 # Design system 2026-10: mais viva, mais em camadas
 
-Tokens em `design-system/tokens.css` (cópia em `packages/ui/src/styles/tokens.css`, um teste mantém as duas iguais) e `design-system/tokens.json`.
+Tokens em `packages/ui/src/styles/tokens.css`, a fonte única (`@agenteschat/tokens` é gerado dele).
 
 As regras não mudam: cards neutros (estado em chip com ícone, nunca card tingido nem borda da mesma cor), azul só na identidade dos agentes, âmbar só no que espera um humano, mono só em código, controles sempre próprios, sem exclamações.
 
