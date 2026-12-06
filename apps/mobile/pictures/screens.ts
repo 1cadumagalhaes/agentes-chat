@@ -254,14 +254,6 @@ export const SHOTS: Shot[] = [
     path: "/",
   },
   {
-    area: "Chat",
-    screen: "Conversation",
-    state: "Agent working",
-    world: "working",
-    route: "(app)/(main,sheet)/chat/[channelId].tsx",
-    path: `/chat/${ENG_ID}`,
-  },
-  {
     area: "Agents",
     screen: "Agents",
     state: "Agent working",
