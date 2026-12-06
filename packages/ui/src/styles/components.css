@@ -10515,11 +10515,15 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
     flex-basis: 100%;
     min-height: 0;
   }
-  /* A line of its own here: with nothing in it yet (Settings' "Saved" between saves) it left a blank row and its gap
-     under the title. A page's slot for its sections' actions is one `.ac-acts` row, empty when its items are. */
-  .ac-pagehead__actions:not(:has(> :not(:empty))),
-  .ac-pagehead__actions:has(> .ac-acts:only-child):not(:has(> .ac-acts > :not(:empty))) {
+  /* A line of its own here: with nothing in it yet it left a blank row and its gap under the title. */
+  .ac-pagehead__actions:not(:has(> :not(:empty))) {
     display: none;
+  }
+  /* A slot holding only a status (Settings' "Saved", there between saves too, to fade in place) stays on the title's
+     line: on a line of its own each save would push the page down and back. */
+  .ac-pagehead__actions:has(> .ac-acts:only-child):not(:has(> .ac-acts > :not([role="status"]))) {
+    flex-basis: auto;
+    align-self: center;
   }
   .ac-pagehead__actions > .ac-btn:not(.ac-btn--icon) {
     flex: 1 1 auto;
