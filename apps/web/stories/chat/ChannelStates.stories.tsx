@@ -1,0 +1,192 @@
+import type { Message } from "@agenteschat/client";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { meWithRole } from "../../test/fake-api";
+import { ADA_ID, ENG_ID, GENERAL_ID, ORG_ID, screen } from "../app";
+import { inEnglish, said } from "./english";
+
+const meta = {
+  title: "Web/Chat/Channel states",
+  parameters: {
+    covers: {
+      route: "/org/$orgId/c/$channelId",
+      files: [
+        "pages/ChannelPage.tsx",
+        "components/ChannelHeader.tsx",
+        "components/ChatCards.tsx",
+        "components/MessageMore.tsx",
+        "components/ConversationMenu.tsx",
+      ],
+    },
+  },
+} satisfies Meta;
+export default meta;
+
+const ENG = `/org/${ORG_ID}/c/${ENG_ID}`;
+const page = () => within(document.body);
+const UNBROKEN =
+  "https://example.com/reports/2026/quarterly/very-long-path-without-any-break-opportunity-at-all/final.pdf";
+
+const question = (over: Record<string, unknown>) => ({
+  id: "q-1",
+  agentId: ADA_ID,
+  channelId: ENG_ID,
+  threadId: null,
+  messageId: "msg-q",
+  text: "Should I revert the 9 o'clock deploy?",
+  choices: ["Yes", "No"],
+  status: "open",
+  answer: null,
+  answeredByUserId: null,
+  ...over,
+});
+
+const questionCard = (over: Record<string, unknown>): Message =>
+  said("msg-q", { type: "agent", id: ADA_ID }, "", 3, {
+    agentRunId: "r-ada",
+    meta: { question: question(over) },
+  } as never);
+
+/** A channel nobody has written in. */
+export const Empty: StoryObj = screen(`/org/${ORG_ID}/c/${GENERAL_ID}`);
+
+/** A channel id the workspace does not have. */
+export const NotFound: StoryObj = screen(`/org/${ORG_ID}/c/00000000-0000-4000-8000-0000000000ff`);
+
+export const OpenQuestion: StoryObj = screen(ENG, {
+  state: (s) => {
+    inEnglish(s).messages.push(questionCard({}));
+    return s;
+  },
+  play: async () => {
+    await expect(await page().findByRole("group", { name: "Question from Ada" }, { timeout: 5000 })).toBeVisible();
+  },
+});
+
+export const AnsweredQuestionWithLongAnswer: StoryObj = {
+  ...screen(ENG, {
+    state: (s) => {
+      inEnglish(s).messages.push(
+        questionCard({
+          status: "answered",
+          answer: `Send it to ${UNBROKEN}, with a copy to everyone.`,
+          answeredByUserId: "u-joao",
+        }),
+      );
+      return s;
+    },
+  }),
+  tags: ["long-text"],
+};
+
+/** Many messages: the timeline opens at the newest. */
+export const ManyMessages: StoryObj = screen(ENG, {
+  state: (s) => {
+    inEnglish(s);
+    for (let i = 0; i < 60; i++) {
+      const who =
+        i % 3 === 0
+          ? { type: "agent" as const, id: ADA_ID }
+          : { type: "person" as const, id: i % 2 ? "u-joao" : "u-walter" };
+      s.messages.push(
+        said(
+          `bulk-${i}`,
+          who,
+          `Update ${i + 1}: the staging build ${i % 2 ? "passed" : "is still running"}.`,
+          600 - i * 9,
+        ),
+      );
+    }
+    return s;
+  },
+});
+
+export const MessageKinds: StoryObj = {
+  ...screen(ENG, {
+    state: (s) => {
+      inEnglish(s).messages.push(
+        said(
+          "k-md",
+          { type: "agent", id: ADA_ID },
+          "**Plan**\n\n- Fix the refresh\n- Add a test\n\n```ts\nconst ok = expiresAt * 1000 > Date.now();\n```\n\n> Quoted note\n\nSee " +
+            UNBROKEN,
+          20,
+          { agentRunId: "r-1" },
+        ),
+        said("k-react", { type: "person", id: "u-joao" }, "Shipping this tonight.", 10, {
+          reactions: [
+            { reaction: "🚀", count: 2, userIds: ["u-joao"], agentIds: [ADA_ID] },
+            { reaction: "👍", count: 1, userIds: ["u-walter"] },
+          ],
+        } as never),
+        said("k-mention", { type: "person", id: "u-walter" }, "@ada @atlas thanks, both of you.", 5, {
+          mentionedAgentIds: [ADA_ID],
+        }),
+      );
+      return s;
+    },
+  }),
+  tags: ["long-text"],
+};
+
+/** A member who may post but is not an admin. */
+export const AsMember: StoryObj = screen(ENG, {
+  state: (s) => {
+    inEnglish(s);
+    meWithRole(s, []);
+    return s;
+  },
+});
+
+export const LongChannelName: StoryObj = {
+  ...screen(ENG, {
+    state: (s) => {
+      inEnglish(s);
+      for (const c of s.channels)
+        if (c.id === ENG_ID) {
+          c.name = "engineering-platform-reliability-and-incident-review-board-weekly";
+          c.topic = `Everything about deploys, incidents and the roadmap for the quarter. ${UNBROKEN}`;
+        }
+      return s;
+    },
+  }),
+  tags: ["long-text"],
+};
+
+export const MentionPicker: StoryObj = screen(ENG, {
+  state: inEnglish,
+  play: async () => {
+    const box = await page().findByRole("combobox", { name: "Message #eng" }, { timeout: 5000 });
+    await userEvent.type(box, "@a");
+    await expect(await page().findByRole("option", { name: /Ada/ }, { timeout: 5000 })).toBeVisible();
+  },
+});
+
+export const MessageMenuOpen: StoryObj = screen(ENG, {
+  state: inEnglish,
+  play: async () => {
+    const [more] = await page().findAllByRole("button", { name: "More message actions" }, { timeout: 5000 });
+    await userEvent.click(more as HTMLElement);
+    await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
+  },
+});
+
+export const HeaderMenuOpen: StoryObj = screen(ENG, {
+  state: inEnglish,
+  play: async () => {
+    await userEvent.click(await page().findByRole("button", { name: "More options" }, { timeout: 5000 }));
+    await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
+  },
+});
+
+export const DetailsDialogOpen: StoryObj = screen(ENG, {
+  state: inEnglish,
+  play: async () => {
+    const [details] = await page().findAllByRole("button", { name: /Channel details/ }, { timeout: 5000 });
+    await userEvent.click(details as HTMLElement);
+    await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+  },
+});
+
+/** An agent's page in the panel beside the conversation. */
+export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`, { state: inEnglish });
