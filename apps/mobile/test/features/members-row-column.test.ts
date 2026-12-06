@@ -56,7 +56,10 @@ describe("a person's row on Members", () => {
     expect(row).toContain("onStartShouldSetResponder={() => true}");
     expect(menu).toContain("<swift.Menu");
     expect(menu).toContain('menuStyle("button"), buttonStyle("plain"), menuIndicator("hidden")');
-    expect(menu).toContain('glassEffect({ glass: { variant: "regular", interactive: true }, shape: "circle" })');
+    // A quiet filled circle of 32, never the 44-point glass bubble iOS 26 drew.
+    expect(menu).toContain("background(withAlpha(colors.ink, FILL_ALPHA), shapes.circle()),");
+    expect(menu).toContain("const CIRCLE = 32;");
+    expect(menu).not.toContain("glassEffect(");
     // Android opens Material 3's menu from an icon button, as a bar's "…" does.
     expect(menu).toContain("<BarMenu");
   });
