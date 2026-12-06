@@ -18,6 +18,14 @@ export const WithUnreadChannel: StoryObj = screen(path, {
           mentionCount: 1,
           lastReadAt: new Date(NOW.getTime() - 90 * 60_000).toISOString(),
         });
+    // An approval card's message as the server writes it: its words for previews, beside the card's request.
+    const merge = s.approvals.find((a) => a.id === "ap-merge");
+    for (const m of s.messages)
+      if (merge && m.meta?.approvalId === merge.id)
+        Object.assign(m, {
+          body: `Approval request: ${merge.title}`,
+          meta: { ...m.meta, bodyCode: "approval_request", bodyParams: { title: merge.title } },
+        });
     return s;
   },
 });
