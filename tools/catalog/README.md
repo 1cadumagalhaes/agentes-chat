@@ -92,12 +92,16 @@ request: the check's log names the story and the error.
 
 ## Pictures stay private
 
-Pictures never leave CI as they are. The run uploads text (story ids, hashes, counts) as the artifact
-`picture-manifest`, and the pictures sealed with `scripts/catalog/pictures-public.pem` as `pictures-sealed`. Only the
-holder of the private key opens them:
+Pictures never leave CI as they are. Four jobs each picture a quarter of the stories, and the run uploads text (story
+ids, hashes, counts) as the artifact `picture-manifest`, and the pictures sealed with
+`scripts/catalog/pictures-public.pem` as `pictures-sealed-1` to `pictures-sealed-4`, one per quarter (a quarter with
+nothing to seal has none). Only the holder of the private key opens them:
 
 ```
-bun scripts/catalog/seal.ts open --in pictures.sealed --out <folder> --key <private key>
+gh run download <run id> -R agentes-chat/agentes-chat -p 'pictures-sealed-*'
+for f in pictures-sealed-*/pictures.sealed; do
+  bun scripts/catalog/seal.ts open --in "$f" --out pictures --key <private key>
+done
 ```
 
 When the repository variable `PICTURES_URL` names a review site, runs of this repository's own branches also send the
