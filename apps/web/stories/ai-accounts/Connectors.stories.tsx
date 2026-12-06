@@ -25,10 +25,8 @@ export default meta;
 const STORE = `/org/${ORG_ID}/connectors`;
 const SETTINGS = `/org/${ORG_ID}/settings/connectors`;
 
-const asMember = (state: FakeState) => {
-  if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
-  return state;
-};
+/** The seeded GitHub connection's own page in Settings. */
+const GITHUB = `${SETTINGS}?service=on:conn-gh`;
 
 /** The store: featured services, the categories, what is already connected. */
 export const Store: StoryObj = screen(STORE, {});
@@ -42,18 +40,18 @@ export const StoreEmpty: StoryObj = screen(STORE, {
   },
 });
 
-/** A member who may not manage connectors. */
-export const StoreAsMember: StoryObj = screen(STORE, { state: asMember });
+/** A connected service's page: its account, who uses it, what agents can do with it. */
+export const ServicePage: StoryObj = screen(GITHUB, {});
 
-/** One service's page, connected: who uses it, what agents can do with it. */
-export const ServicePage: StoryObj = screen(`${STORE}?service=github`, {});
+/** A connected service as the store shows it. */
+export const StoreServiceConnected: StoryObj = screen(`${STORE}?service=github`, {});
 
 /** A service not connected yet: its page offers the connect button. */
 export const ServicePageNotConnected: StoryObj = screen(`${STORE}?service=sentry`, {});
 
 /** A connection whose sign-in ended: it asks to be reconnected. */
-export const NeedsReconnect: StoryObj = screen(`${STORE}?service=github`, {
-  state: (s) => {
+export const NeedsReconnect: StoryObj = screen(GITHUB, {
+  state: (s: FakeState) => {
     const github = s.connections[0];
     if (github) github.status = "needs_reconnect";
     return s;
@@ -85,40 +83,41 @@ export const SettingsEmpty: StoryObj = screen(SETTINGS, {
   },
 });
 
-const fromMenu =
-  (item: RegExp): StoryObj["play"] =>
-  async () => {
-    const page = within(document.body);
-    const [more] = await page.findAllByRole("button", { name: /^More for / }, { timeout: 5000 });
-    await userEvent.click(more as HTMLElement);
-    const menu = await page.findByRole("menu", {}, { timeout: 5000 });
-    await userEvent.click(within(menu).getByRole("menuitem", { name: item }));
-    const dialog = await page.findByRole("dialog", {}, { timeout: 5000 });
-    await expect(dialog).toBeVisible();
-  };
+const openMenu = async () => {
+  const page = within(document.body);
+  await userEvent.click(await page.findByRole("button", { name: "More for GitHub" }, { timeout: 5000 }));
+  return page.findByRole("menu", {}, { timeout: 5000 });
+};
 
 /** A connection's menu, open. */
-export const ConnectionMenu: StoryObj = screen(`${STORE}?service=github`, {
+export const ConnectionMenu: StoryObj = screen(GITHUB, {
   play: async () => {
-    const page = within(document.body);
-    const [more] = await page.findAllByRole("button", { name: /^More for / }, { timeout: 5000 });
-    await userEvent.click(more as HTMLElement);
-    await page.findByRole("menu", {}, { timeout: 5000 });
+    await openMenu();
   },
 });
 
 /** Renaming a connection. */
-export const Rename: StoryObj = screen(`${STORE}?service=github`, { play: fromMenu(/^Rename/) });
+export const Rename: StoryObj = screen(GITHUB, {
+  play: async () => {
+    await userEvent.click(within(await openMenu()).getByRole("menuitem", { name: "Rename" }));
+    await expect(await within(document.body).findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+  },
+});
 
 /** Disconnecting a connection asks first. */
-export const Disconnect: StoryObj = screen(`${STORE}?service=github`, { play: fromMenu(/^Disconnect/) });
+export const Disconnect: StoryObj = screen(GITHUB, {
+  play: async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole("button", { name: "Disconnect GitHub" }, { timeout: 5000 }));
+    await expect(await page.findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+  },
+});
 
 /** Connecting a service from its page: the connect flow. */
 export const Connect: StoryObj = screen(`${STORE}?service=sentry`, {
   play: async () => {
     const page = within(document.body);
-    const [connect] = await page.findAllByRole("button", { name: /^Connect/ }, { timeout: 5000 });
-    await userEvent.click(connect as HTMLElement);
-    await page.findByRole("dialog", {}, { timeout: 5000 });
+    await userEvent.click(await page.findByRole("button", { name: "Connect Sentry" }, { timeout: 5000 }));
+    await page.findAllByRole("dialog", {}, { timeout: 5000 });
   },
 });

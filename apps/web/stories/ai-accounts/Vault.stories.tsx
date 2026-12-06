@@ -243,8 +243,28 @@ export const ItemDialog: StoryObj = screen(PATH, { ...normal, play: () => opens(
 /** New item. */
 export const NewItem: StoryObj = screen(PATH, { ...normal, play: () => opens("New item") });
 
+const fromImport =
+  (item: string): StoryObj["play"] =>
+  async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole("button", { name: "Import" }, { timeout: 5000 }));
+    const menu = await page.findByRole("menu", {}, { timeout: 5000 });
+    await userEvent.click(within(menu).getByRole("menuitem", { name: item }));
+    await expect(await page.findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+  };
+
+/** The Import menu: a browser's passwords or a .env file. */
+export const ImportMenu: StoryObj = screen(PATH, {
+  ...normal,
+  play: async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole("button", { name: "Import" }, { timeout: 5000 }));
+    await page.findByRole("menu", {}, { timeout: 5000 });
+  },
+});
+
 /** Import passwords from a browser's export. */
-export const ImportPasswords: StoryObj = screen(PATH, { ...normal, play: () => opens("Import") });
+export const ImportPasswords: StoryObj = screen(PATH, { ...normal, play: fromImport("Import passwords") });
 
 /** Import keys from a .env file. */
-export const ImportKeys: StoryObj = screen(PATH, { ...normal, play: () => opens("Import .env") });
+export const ImportKeys: StoryObj = screen(PATH, { ...normal, play: fromImport("Import .env") });

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
-import { noAi, step, withComputer } from "./shared";
+import { englishRoutines, noAi, step, withComputer } from "./shared";
 
 const meta = {
   title: "Web/AI accounts/Connect an AI",
@@ -22,7 +22,14 @@ export default meta;
 const PATH = `/org/${ORG_ID}?connect=ai`;
 
 const connect = (play?: StoryObj["play"], computer = true): StoryObj =>
-  screen(PATH, { state: noAi, prepare: computer ? withComputer() : undefined, play });
+  screen(PATH, {
+    state: noAi,
+    prepare: (api) => {
+      englishRoutines(api);
+      if (computer) withComputer()(api);
+    },
+    play,
+  });
 
 const shown = async () => {
   const dialogs = await within(document.body).findAllByRole("dialog", {}, { timeout: 5000 });
@@ -52,5 +59,7 @@ export const ApiKey: StoryObj = connect(async () => {
   await step(/^(API key|Pay as you go)/);
 });
 
-/** No computer paired yet: the way to pair one comes first. */
-export const NoComputer: StoryObj = connect(shown, false);
+/** Claude with no computer paired yet: the way to pair one comes first. */
+export const NoComputer: StoryObj = connect(async () => {
+  await step(/^Claude/);
+}, false);

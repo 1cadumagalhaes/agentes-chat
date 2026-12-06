@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import type { FakeState } from "../../test/fake-api";
 import { ORG_ID, screen } from "../app";
-import { account, CHATGPT, KEY, MAC, openDialog, thinking, WORK, withAccounts } from "./shared";
+import { account, CHATGPT, KEY, noPlans, openDialog, thinking, WORK, withAccounts, withComputer } from "./shared";
 
 const meta = {
   title: "Web/AI accounts/AI accounts",
@@ -30,8 +31,20 @@ const list = (over: Parameters<typeof screen>[1] = {}): StoryObj =>
 /** The workspace's AI accounts as an owner sees them: plans with their usage meters, and an API key. */
 export const Accounts: StoryObj = list();
 
+const noKeys = (s: FakeState) => {
+  s.credentials = [];
+  s.defaultCredentialId = null;
+  return s;
+};
+
 /** Nothing connected yet: the first-connect moment. */
-export const Empty: StoryObj = screen(PATH, { prepare: withAccounts([], [MAC]) });
+export const Empty: StoryObj = screen(PATH, {
+  state: noKeys,
+  prepare: (api) => {
+    withAccounts([])(api);
+    noPlans(api);
+  },
+});
 
 /** A member who is not an admin: their own accounts, never the workspace's keys. */
 export const Member: StoryObj = screen(PATH, {
@@ -99,9 +112,6 @@ export const ManyAccounts: StoryObj = list({
   ),
 });
 
-/** A computer that is offline: its accounts stay listed. */
-export const ComputerOffline: StoryObj = list({ prepare: withAccounts(accounts, [{ ...MAC, online: false }]) });
-
 const openAccount = async () => {
   const page = within(document.body);
   const [row] = await page.findAllByText("Work", {}, { timeout: 5000 });
@@ -158,9 +168,13 @@ export const AddAccount: StoryObj = list({
   },
 });
 
-/** Add account on a workspace with nothing connected. */
+/** Add account on a workspace with nothing connected and a computer to sign in on. */
 export const AddFirstAccount: StoryObj = screen(PATH, {
-  prepare: withAccounts([], [MAC]),
+  state: noKeys,
+  prepare: (api) => {
+    withComputer()(api);
+    noPlans(api);
+  },
   play: async () => {
     await openDialog("Add account");
   },
