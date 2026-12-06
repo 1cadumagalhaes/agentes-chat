@@ -246,7 +246,26 @@ describe("a second take of what seems to have changed", () => {
     const head = manifest({ "Glow--Soft": { m: flat } });
     const d = compare(head, manifest({ "Glow--Soft": { m: h("f1") } }), null, false, manifest({}));
     expect(d.unstable).toEqual([{ story: "Glow--Soft", mode: "m" }]);
-    expect(kept(head, d, null, manifest({})).stories[0]?.shots.m).toEqual(flat);
+    const keeps = kept(head, d, null, manifest({}));
+    expect(keeps.stories[0]?.shots.m).toEqual({ unstable: true, flat: true });
+    expect(summary(d, keeps, null)).toContain("Blank (one flat colour, the story draws nothing):\n- Kit/Glow/Soft (m)");
+  });
+
+  test("what main keeps, compared again without a second take, changes what comparing with it changed", () => {
+    const flat = { hash: "F1", width: 10, height: 10, flat: true as const };
+    const head = manifest({
+      ...Object.fromEntries(first.stories.map((s) => [s.id, s.shots])),
+      "Glow--Soft": { m: flat },
+    });
+    const withBlank = manifest({
+      ...Object.fromEntries(main.stories.map((s) => [s.id, s.shots])),
+      "Glow--Soft": { m: h("f1") },
+    });
+    const d = compare(head, withBlank, null, false, again);
+    const redone = compare(kept(head, d, withBlank, again), withBlank, null, false);
+    expect(redone.changed).toEqual(d.changed);
+    expect(redone.state).toBe(d.state);
+    expect(redone.unstable.map((x) => x.story).sort()).toEqual(d.unstable.map((x) => x.story).sort());
   });
 
   test("a second take from another environment is refused", () => {
