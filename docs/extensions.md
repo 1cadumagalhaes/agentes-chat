@@ -696,6 +696,10 @@ names none, so the agent works on no record and searches the policy. A form's bu
 say who answers: "Ask an agent", while the article's box that posts a question for everyone says "Ask the team about
 this article".
 
+The request reaches the agent as the person's own words. The expenses example's check names the expense by its amount
+and category and leaves out its description: the person who spent wrote it, and the check judges their expense, so the
+agent reads it only in the record, as outside data, where it can't pass for the approver's words.
+
 The agent works in the background, for 180 seconds and 16 model calls at most, with the person who asked behind it.
 It reads the record, only the fields that person can see, and searches this extension's tables; its only other tool
 is the answer. It writes nothing, reaches nobody, and can't use other apps or a computer, and only that person sees
