@@ -12,7 +12,7 @@ import {
   useSurfaceLinks,
 } from "@agenteschat/client";
 import { errorCode, errorText } from "@agenteschat/client/lib/errors";
-import { rightHandName } from "@agenteschat/client/lib/right-hand";
+import { type RightHandWords, rightHandName, rightHandWords } from "@agenteschat/client/lib/right-hand";
 import {
   codeDeadline,
   DAY_HOURS,
@@ -70,11 +70,12 @@ export function SurfaceLinkRow() {
   const row = surfaceRowOf(links.data, now);
   if (row.kind === "hidden") return null;
   const assistant = rightHandName(agents.data);
+  const words = rightHandWords(t, assistant);
   const text = surfaceRowText(t, row, assistant);
   const unlink = (link: SurfaceLink) =>
     confirmAction({
       title: t("surface.row.unlinkTitle", { surface: row.surface }),
-      text: t("surface.row.unlinkText", { assistant: assistant ?? t("rightHand.labelCapitalized") }),
+      text: t("surface.row.unlinkText", { assistant: words.start }),
       action: t("surface.row.unlink"),
       cancel: t("mobile.common.cancel"),
       onConfirm: () =>
@@ -109,9 +110,7 @@ export function SurfaceLinkRow() {
             onPress={() => setPinOpen(true)}
           />
         ) : null}
-        {row.kind === "active" && (
-          <NudgeRows link={row.link} surface={row.surface} assistant={assistant ?? t("rightHand.labelCapitalized")} />
-        )}
+        {row.kind === "active" && <NudgeRows link={row.link} surface={row.surface} assistant={words.inside} />}
       </GroupedList>
       <SurfaceLinkSheet open={open} onClose={() => setOpen(false)} row={row} />
       <SurfacePinSheet
@@ -327,7 +326,7 @@ function LinkSteps({
   const step = linkStep(row, Boolean(linked));
   // The link answers in its own workspace, which may not be the one the phone is in (a code made elsewhere).
   const linkOrg = (linked ?? (row.kind === "pending" ? row.link : null))?.orgId ?? orgId;
-  const assistant = linkAssistant(useAgents(linkOrg), t("rightHand.labelCapitalized"));
+  const assistant = linkAssistant(useAgents(linkOrg), t);
   // The failure of the last action, said in whichever step follows it (a refused confirm lands back on the code).
   const [error, setError] = useState<string | null>(null);
   // A confirm step that ran out falls back to a fresh code, saying why.
@@ -353,7 +352,7 @@ function LinkSteps({
       <View style={styles.col}>
         <Text variant="title">{t("surface.link.doneTitle", { surface: row.surface })}</Text>
         <Text variant="body" tone="muted">
-          {t("surface.link.doneText", { assistant: assistant ?? t("rightHand.labelCapitalized") })}
+          {t("surface.link.doneText", { assistant: (assistant ?? rightHandWords(t, null)).start })}
         </Text>
         <Button variant="primary" wide label={t("mobile.common.done")} onPress={onClose} />
       </View>
@@ -379,7 +378,7 @@ function CodeStep({
   setError,
 }: {
   surface: string;
-  assistant: string | null;
+  assistant: RightHandWords | null;
   error: string | null;
   setError: (error: string | null) => void;
 }) {
@@ -411,7 +410,7 @@ function CodeStep({
   return (
     <View style={styles.col}>
       <Text variant="title">
-        {t("surface.link.title", { assistant: assistant ?? t("rightHand.labelCapitalized"), surface })}
+        {t("surface.link.title", { assistant: (assistant ?? rightHandWords(t, null)).inside, surface })}
       </Text>
       <Text variant="body" tone="muted">
         {t("mobile.surface.codeText")}
@@ -480,7 +479,7 @@ function ConfirmStep({
 }: {
   surface: string;
   link: SurfaceLink;
-  assistant: string | null;
+  assistant: RightHandWords | null;
   error: string | null;
   setError: (error: string | null) => void;
   onLinked: (link: SurfaceLink) => void;
@@ -547,7 +546,7 @@ function ConfirmStep({
       ) : null}
       {assistant ? (
         <Text variant="small" tone="muted">
-          {t("surface.link.consent", { assistant, surface })}
+          {t("surface.link.consent", { assistant: assistant.start, surface })}
         </Text>
       ) : (
         <ActivityIndicator color={c.muted} />

@@ -210,6 +210,19 @@ export const rightHandOf = <A extends Pick<Agent, "builtin">>(agents: readonly A
 export const rightHandName = (agents: readonly Pick<Agent, "builtin" | "name">[] | undefined) =>
   (agents && rightHandOf(agents)?.name) ?? null;
 
+export interface RightHandWords {
+  /** Where a sentence starts with it: "Your right hand answers you there". */
+  start: string;
+  /** Anywhere else in a sentence: "Talk to your right hand on…". */
+  inside: string;
+}
+
+/** How a sentence names the right hand: by `name`, else the generic words, capitalized only at the sentence's start. */
+export const rightHandWords = (t: TFunction, name: string | null): RightHandWords => ({
+  start: name ?? t("rightHand.labelCapitalized"),
+  inside: name ?? t("rightHand.label"),
+});
+
 /** The agents a scene of the team shows: the right hand in front (second in the row), then the others, four at most. */
 export function sceneTeam<A extends { id: string }>(agents: readonly A[], lead: A | undefined): A[] {
   const rest = agents.filter((a) => a.id !== lead?.id).slice(0, lead ? 3 : 4);

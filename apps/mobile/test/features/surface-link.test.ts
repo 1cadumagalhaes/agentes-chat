@@ -112,7 +112,7 @@ describe("the row in Notificações", () => {
       "Lodi stops answering you there. You can link it again any time.",
     );
     const src = readFileSync(join(import.meta.dir, "../../src/features/me/SurfaceLink.tsx"), "utf8");
-    expect(src).toContain('t("surface.row.unlinkText", { assistant: assistant ?? t("rightHand.labelCapitalized") })');
+    expect(src).toContain('t("surface.row.unlinkText", { assistant: words.start })');
   });
 });
 
@@ -178,15 +178,15 @@ describe("the sheet", () => {
     expect(notMe).toContain('errorCode(e) === "surface.link_gone" ? fresh()');
   });
 
-  test("the confirm step waits only while the agents load, then names the right hand or the generic label", () => {
+  test("the confirm step waits only while the agents load, then names the right hand or the generic label", async () => {
+    const t = await translator("en");
     const lodi = [{ builtin: "right_hand" as const, name: "Lodi" }];
-    expect(linkAssistant({ isPending: true, data: undefined }, "Your right hand")).toBeNull();
-    expect(linkAssistant({ isPending: false, data: lodi }, "Your right hand")).toBe("Lodi");
+    const generic = { start: "Your right hand", inside: "your right hand" };
+    expect(linkAssistant({ isPending: true, data: undefined }, t)).toBeNull();
+    expect(linkAssistant({ isPending: false, data: lodi }, t)).toEqual({ start: "Lodi", inside: "Lodi" });
     // No right hand in that workspace, or the agents failed: the server's confirm says why if it refuses.
-    expect(linkAssistant({ isPending: false, data: [{ builtin: null, name: "Theo" }] }, "Your right hand")).toBe(
-      "Your right hand",
-    );
-    expect(linkAssistant({ isPending: false, data: undefined }, "Your right hand")).toBe("Your right hand");
+    expect(linkAssistant({ isPending: false, data: [{ builtin: null, name: "Theo" }] }, t)).toEqual(generic);
+    expect(linkAssistant({ isPending: false, data: undefined }, t)).toEqual(generic);
   });
 
   test("a pending link that runs out drops the confirm step and says why, one removed by Not me does not", async () => {

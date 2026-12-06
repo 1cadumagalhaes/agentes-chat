@@ -1,6 +1,6 @@
 import type { Agent, SurfaceLink, SurfaceLinks } from "@agenteschat/client";
 import { formatTimeLeft } from "@agenteschat/client/lib/actions";
-import { rightHandName } from "@agenteschat/client/lib/right-hand";
+import { rightHandName, rightHandWords } from "@agenteschat/client/lib/right-hand";
 import {
   hourLabel,
   RENEW_BEFORE_MS,
@@ -36,8 +36,8 @@ export const codeLeftText = (t: TFunction, deadline: number, now: number) =>
  */
 export const linkAssistant = (
   agents: { isPending: boolean; data?: readonly Pick<Agent, "builtin" | "name">[] | undefined },
-  fallback: string,
-) => (agents.isPending ? null : (rightHandName(agents.data) ?? fallback));
+  t: TFunction,
+) => (agents.isPending ? null : rightHandWords(t, rightHandName(agents.data)));
 
 /** A pending link whose 10 minutes ran out on this device's clock; a link removed by "Not me" has not. */
 export const linkRanOut = (link: Pick<SurfaceLink, "expiresAt">, now: number) =>

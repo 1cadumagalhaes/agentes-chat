@@ -7,7 +7,7 @@ import { applyUnreadEvent } from "../src/api/queries";
 import type { SurfaceLink, SurfaceLinks } from "../src/api/types";
 import { ApiError } from "../src/index";
 import { errorText } from "../src/lib/errors";
-import { rightHandName } from "../src/lib/right-hand";
+import { rightHandName, rightHandWords } from "../src/lib/right-hand";
 import {
   CODE_TTL_MS,
   codeDeadline,
@@ -144,6 +144,18 @@ test("the right hand's name, null while the agents load or when there is none", 
       { builtin: "right_hand", name: "Iris" },
     ]),
   ).toBe("Iris");
+});
+
+test("a sentence names the right hand by its name, else in the generic words, capitalized only at its start", () => {
+  const i18n = i18next.createInstance();
+  void i18n.init({ lng: "en", resources, initAsync: false, interpolation: { escapeValue: false } });
+  const t = i18n.t;
+  expect(rightHandWords(t, "Iris")).toEqual({ start: "Iris", inside: "Iris" });
+  const none = rightHandWords(t, null);
+  expect(none).toEqual({ start: "Your right hand", inside: "your right hand" });
+  expect(t("surface.link.title", { assistant: none.inside, surface: "Example Chat" })).toBe(
+    "Talk to your right hand on Example Chat",
+  );
 });
 
 test("a PIN field keeps six digits; choosing one takes the same six twice", () => {
