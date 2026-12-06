@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { added, count, type Hit, restylesKit, type Tree } from "./ui-counters";
+import { added, count, type Hit, restylesKit, selectorsOf, type Tree } from "./ui-counters";
 
 const where = (tree: Tree) =>
   Object.fromEntries(Object.entries(count(tree)).map(([id, hits]) => [id, hits.map((h) => `${h.file}:${h.line}`)]));
@@ -34,6 +34,15 @@ test("kit-boundary: a selector styles a kit element when its last compound names
   expect(restylesKit(".ac-msg--own .artifact-cards")).toBe(false);
   expect(restylesKit(".ac-btn > .connector-icon")).toBe(false);
   const css = ".x:not(.ac-a, .ac-b), .ac-c { gap: 0; }";
+  expect(where(new Map([["apps/web/src/a.css", css]]))["kit-boundary"]).toEqual(["apps/web/src/a.css:1"]);
+});
+
+test("kit-boundary: a comma inside nested parentheses does not split the selector", () => {
+  expect(selectorsOf(".m .t :is(a, .ac-mention, code:not(pre code)):not(.x *), .b")).toEqual([
+    ".m .t :is(a, .ac-mention, code:not(pre code)):not(.x *)",
+    " .b",
+  ]);
+  const css = ".m .ac-msg__text :is(a, .ac-mention, code:not(pre code)) { color: red; }";
   expect(where(new Map([["apps/web/src/a.css", css]]))["kit-boundary"]).toEqual(["apps/web/src/a.css:1"]);
 });
 
