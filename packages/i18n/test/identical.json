@@ -4848,7 +4848,9 @@
       "calendar.participantsCount",
       "voice.nowPlayingFile",
       "chats.view.sections",
-      "sections.title"
+      "sections.title",
+      "settings.machine.agents",
+      "settings.machine.version"
     ],
     "de": [
       "dashboards.example.status1",
@@ -4933,7 +4935,8 @@
       "aiHub.limits",
       "aiHub.choice.api",
       "voice.nowPlayingFile",
-      "taskManager.routine"
+      "taskManager.routine",
+      "settings.machine.version"
     ],
     "it": [
       "dashboards.example.rank3",
@@ -5098,7 +5101,8 @@
       "aiHub.missionAi",
       "taskManager.sections.later",
       "taskManager.routine",
-      "voice.nowPlayingFile"
+      "voice.nowPlayingFile",
+      "settings.machine.agents"
     ],
     "ja": [
       "devices.os.android",
