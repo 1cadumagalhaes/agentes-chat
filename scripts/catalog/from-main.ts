@@ -8,21 +8,22 @@
  *
  *   bun scripts/catalog/from-main.ts --out <dir> [--dry-run]
  *
- * After a Catalog run (`workflow_run`) it reports that run; after an edit of a pull request's description
- * (`pull_request_target`) it reports the last finished Catalog run of the pull request's head commit, with no new
- * pictures. It reports the run with `reportPull` (report.ts): to the review site when PICTURES_URL and PICTURES_TOKEN are
+ * After a Catalog run (`workflow_run`) it reports that run, unless a newer run of the commit finished first; after an
+ * edit of a pull request's description or base (`pull_request_target`) it reports the last finished Catalog run of the
+ * pull request's head commit, with no new pictures. When main's pictures could not be fetched, or were taken in another
+ * environment, the status says the run was not compared with main, and is no success. It reports the run with `reportPull` (report.ts): to the review site when PICTURES_URL and PICTURES_TOKEN are
  * set, then the commit statuses and the comment, and writes the job summary. `--dry-run` reads all it would read and
  * prints what it would write instead, and never calls the review site. Needs GITHUB_EVENT_NAME, GITHUB_EVENT_PATH,
  * GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
  */
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
 import { compare, incomparable, summary } from "./compare";
-import { editMatters, parseIntent } from "./intent";
+import { parseIntent } from "./intent";
 import { contexts, github, type PullRequest, reportPull } from "./report";
 
 /** The only workflow whose runs are reported: `workflow_run` matches workflows by name, which any pull request can take. */
@@ -32,6 +33,8 @@ export type Get = (path: string) => Promise<unknown>;
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 export type CatalogRun = {
   id: number;
+  run_attempt: number;
+  conclusion: string | null;
   event: string;
   path: string;
   head_sha: string;
@@ -64,6 +67,20 @@ export const runsForEdit = (runs: CatalogRun[], pr: PullRequest) =>
       r.head_sha === pr.head.sha &&
       !!pr.head.repo &&
       r.head_repository?.full_name === pr.head.repo.full_name,
+  );
+
+/**
+ * A finished run of the same commit newer than `run` (a higher id, or the same run re-run since), not cancelled: the
+ * one the result speaks for. An older run, or an older attempt re-run late, must not overwrite its result.
+ */
+export const newerRun = (runs: CatalogRun[], run: CatalogRun) =>
+  runs.find(
+    (r) =>
+      r.path === CATALOG &&
+      r.head_sha === run.head_sha &&
+      r.head_repository?.full_name === run.head_repository?.full_name &&
+      r.conclusion !== "cancelled" &&
+      (r.id > run.id || (r.id === run.id && r.run_attempt > run.run_attempt)),
   );
 
 /** Whether a pull request touches the shared components, from its changed paths (a rename's old path included). */
@@ -128,12 +145,13 @@ export const dryFetch =
 
 /**
  * What an event asks to report: the Catalog run, its `picture-manifest` artifact and the open pull requests whose head
- * it pictured, or why there is nothing to report. After a run of catalog.yml, that run; after an edit that changes the
- * `Pictures:` line or the base, the newest finished run of the pull request's head that still has its artifact.
+ * it pictured, or why there is nothing to report. After a run of catalog.yml, that run, unless a newer run of the same
+ * commit has finished; after an edit of the description or the base, the newest finished run of the pull request's
+ * head that still has its artifact.
  */
 export async function whatToReport(
   name: string | undefined,
-  event: Parameters<typeof editMatters>[0] & {
+  event: {
     repository: { default_branch: string };
     workflow_run?: CatalogRun;
     pull_request?: { number: number };
@@ -147,8 +165,15 @@ export async function whatToReport(
     const { artifacts } = (await get(`/repos/${repo}/actions/runs/${id}/artifacts?name=picture-manifest`)) as {
       artifacts: { id: number; expired: boolean }[];
     };
-    return artifacts.find((a) => !a.expired)?.id;
+    // A re-run uploads it again: the newest is the run's last attempt.
+    return artifacts.filter((a) => !a.expired).sort((a, b) => b.id - a.id)[0]?.id;
   };
+  const finished = async (sha: string) =>
+    (
+      (await get(
+        `/repos/${repo}/actions/workflows/catalog.yml/runs?head_sha=${sha}&event=pull_request&status=completed&per_page=20`,
+      )) as { workflow_runs: CatalogRun[] }
+    ).workflow_runs;
   if (name === "workflow_run" && event.workflow_run) {
     const run = event.workflow_run;
     if (run.event !== "pull_request" || run.path !== CATALOG || !run.head_repository) {
@@ -162,6 +187,10 @@ export async function whatToReport(
       main,
     );
     if (!pulls.length) return `No open pull request into ${main} has this run's commit as its head: nothing to report.`;
+    const newer = newerRun(await finished(run.head_sha), run);
+    if (newer) {
+      return `Catalog run ${newer.id} (attempt ${newer.run_attempt}) of this commit finished after run ${run.id} (attempt ${run.run_attempt}): the result is that run's, so nothing is reported.`;
+    }
     const artifact = await manifestOf(run.id);
     if (artifact === undefined)
       return "This Catalog run has no pictures' list (it failed before comparing): nothing to report.";
@@ -169,21 +198,27 @@ export async function whatToReport(
   }
   if (name === "pull_request_target" && event.pull_request) {
     const { number } = event.pull_request;
-    // Read again: the event's copy may be older than another edit or a push since.
-    const pr = editMatters(event) ? await pull(repo, number) : null;
-    if (pr?.state !== "open" || pr.base.ref !== main) {
-      return `#${number}: closed, not into ${main}, or the edit changes neither its base nor its \`Pictures:\` line. Nothing to redo.`;
-    }
-    const { workflow_runs } = (await get(
-      `/repos/${repo}/actions/workflows/catalog.yml/runs?head_sha=${pr.head.sha}&event=pull_request&status=completed&per_page=20`,
-    )) as { workflow_runs: CatalogRun[] };
-    for (const r of runsForEdit(workflow_runs, pr)) {
+    // Read again, and redone whatever the edit was: the event's copy may be older than another edit or a push since,
+    // and a waiting edit is dropped when a newer one queues, so the last to run speaks for the description as it is.
+    const pr = await pull(repo, number);
+    if (pr.state !== "open" || pr.base.ref !== main) return `#${number}: closed, or not into ${main}. Nothing to redo.`;
+    for (const r of runsForEdit(await finished(pr.head.sha), pr)) {
       const artifact = await manifestOf(r.id);
       if (artifact !== undefined) return { pulls: [pr], run: r.id, artifact };
     }
     return "No finished Catalog run of this commit still has its pictures' list: nothing to report.";
   }
   throw new Error(`from-main.ts runs on workflow_run or pull_request_target, not ${name}`);
+}
+
+/**
+ * The status when main's pictures could not be fetched, from base.ts's last line: never a pass, and within the 140
+ * characters a status holds.
+ */
+export function notCompared(line: string) {
+  const why = line.replace(/^Not compared: /, "").replace(/\.$/, "") || "main's pictures could not be fetched";
+  const description = `Not compared with main: ${why}`;
+  return { state: "error", description: description.length > 140 ? `${description.slice(0, 139)}…` : description };
 }
 
 /** The largest `manifest.json` read: a run of every story is about 1.2 MB. */
@@ -312,7 +347,8 @@ if (import.meta.main) {
     );
   }
   writeFileSync(zip, got.stdout);
-  const runUrl = `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+  const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
+  const runUrl = `${server}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`;
   let head: Manifest;
   try {
     head = checkedManifest(readManifest(zip));
@@ -331,8 +367,8 @@ if (import.meta.main) {
       const target = await targetOf(gh.get, repo, head.commit, pr);
       const baseDir = join(out, `base-${target}`);
       if (!existsSync(baseDir)) {
-        // After an edit, in seconds: main's run still picturing is not waited for.
-        const wait = name === "pull_request_target" ? "0" : "600";
+        // Main's run still picturing is not waited for: the Catalog run already waited for it, and an edit waiting
+        // behind this job must come in seconds.
         const args = [
           join(import.meta.dir, "base.ts"),
           "--target",
@@ -340,10 +376,17 @@ if (import.meta.main) {
           "--out",
           baseDir,
           "--wait",
-          wait,
+          "0",
           "--strict",
         ];
-        if (spawnSync("bun", args, { stdio: "inherit" }).status !== 0) throw new Error("base.ts failed");
+        const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
+        process.stdout.write(got.stdout ?? "");
+        if (got.status !== 0) {
+          rmSync(baseDir, { recursive: true, force: true });
+          const why = notCompared((got.stdout ?? "").trim().split("\n").at(-1) ?? "");
+          for (const context of contexts(env, pr.body)) await gh.status(repo, pr.head.sha, why, runUrl, context);
+          throw new Error(why.description);
+        }
       }
       const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
       const base = existsSync(join(baseDir, "manifest.json")) ? read(join(baseDir, "manifest.json")) : null;
@@ -358,10 +401,11 @@ if (import.meta.main) {
         ? readFileSync(join(baseDir, "runs.txt"), "utf8").trim()
         : "none";
 
-      const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen);
+      const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen, true);
       writeFileSync(join(out, `diff-${pr.number}.json`), `${JSON.stringify(diff, null, 2)}\n`);
       const lines: string[] = [];
-      await reportPull({ pr, manifest: head, diff, kit }, env, send, (l) => lines.push(l), runUrl);
+      const run = { id: runId, url: `${server}/${repo}/actions/runs/${runId}` };
+      await reportPull({ pr, manifest: head, diff, kit, run }, env, send, (l) => lines.push(l), runUrl);
       say(
         [
           `# Pull request #${pr.number}, Catalog run ${runId}${dry ? " (a dry run: nothing was written)" : ""}`,

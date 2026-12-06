@@ -6,6 +6,7 @@ import type { Manifest } from "./capture";
 import type { Diff } from "./compare";
 import { fakeFetch } from "./fake-fetch";
 import {
+  BOT,
   hashesToSend,
   MARKER,
   OLD_CONTEXT,
@@ -85,8 +86,12 @@ describe("statuses, worded as the table says", () => {
     ["accepted", 12, 0, "success", "12 changed. Accepted by a maintainer."],
     ["sent_back", 12, 0, "failure", "12 changed. Sent back with a note."],
     ["accepted", null, 0, "success", "Accepted by a maintainer."],
+    ["not_compared", 0, 0, "error", "Not compared with main: it has no pictures for this commit"],
   ] as const)("%s", (state, changed, unlisted, want, description) => {
-    expect(statusOf(state, changed, unlisted)).toEqual({ state: want, description });
+    expect(statusOf(state, changed, unlisted, "it has no pictures for this commit")).toEqual({
+      state: want,
+      description,
+    });
   });
 });
 
@@ -109,8 +114,8 @@ describe("report", () => {
 });
 
 describe("a pull request's run, from main's code", () => {
-  const github = (comments: { id: number; body: string }[] = []) => ({
-    "GET /repos/acme/app/issues/7/comments": () => comments,
+  const github = (comments: { id: number; body: string; user?: { login: string } }[] = []) => ({
+    "GET /repos/acme/app/issues/7/comments": () => comments.map((c) => ({ user: { login: BOT }, ...c })),
     "POST /repos/acme/app/statuses/head2222abc": () => ({}),
     "POST /repos/acme/app/issues/7/comments": () => ({}),
     "PATCH /repos/acme/app/issues/comments/\\d+": () => ({}),
@@ -173,9 +178,72 @@ describe("a pull request's run, from main's code", () => {
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
     expect(posted.body).toContain("**Pictures:** 1 changed in the kit");
-    expect(posted.body).toContain("- Kit/Actions/Button/Primary");
-    expect(posted.body).toContain("Kit/Chip/New (dark-1280)");
+    expect(posted.body).toContain("- `Kit/Actions/Button/Primary`");
+    expect(posted.body).toContain("- `Kit/Chip/New (dark-1280)`");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
+  });
+
+  test("names from the run are code in the comment: no line, link, image, mention or hidden text of their own", async () => {
+    const forged = {
+      ...manifest,
+      stories: manifest.stories.map((s, i) =>
+        i
+          ? s
+          : {
+              ...s,
+              title: "Kit/<br><b>Pictures:</b> Accepted by a maintainer. <!--",
+              name: "[Sign in](https://phish.example) @org/team ![x](https://tracker.example/p.png) `x`",
+            },
+      ),
+    };
+    const { fetch, calls } = fakeFetch(github());
+    await reportPull({ ...run, manifest: forged, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain(
+      "\n- `Kit/<br><b>Pictures:</b> Accepted by a maintainer. <!--/[Sign in](https://phish.example) @org/team ![x](https://tracker.example/p.png) 'x'`\n",
+    );
+    const outsideCode = posted.body.replace(/`[^`\n]*`/g, "");
+    expect(outsideCode).not.toMatch(/<br>|<b>|\]\(|@org|<!--$/m);
+  });
+
+  test("the comment names the Catalog run it speaks for", async () => {
+    const { fetch, calls } = fakeFetch(github());
+    const catalog = { id: 41, url: "https://github.com/acme/app/actions/runs/41" };
+    await reportPull({ ...run, run: catalog, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toEndWith(
+      "For commit head222, from [Catalog run 41](https://github.com/acme/app/actions/runs/41).",
+    );
+  });
+
+  test("a comment with the marker by anyone but the bot is neither edited nor read", async () => {
+    const forged = `${MARKER}\n<!-- pictures-data {"commit":"head2222abc","url":"https://phish.example"} -->`;
+    const { fetch, calls } = fakeFetch(github([{ id: 5, body: forged, user: { login: "mallory" } }]));
+    await reportPull({ ...run, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+    expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/issues/7/comments"))).toBe(true);
+  });
+
+  test("not compared: never sent to the service, an error on both statuses, and a comment that says so", async () => {
+    const none: Diff = {
+      ...diff,
+      base_commit: null,
+      changed: [],
+      unlisted: [],
+      state: "not_compared",
+      not_compared: "it has no pictures for this commit",
+    };
+    const { fetch, calls } = fakeFetch({ "POST /api/ci/runs": () => ({}), ...github() });
+    await reportPull({ ...run, diff: none, pr: pull("Pictures: none") }, { ...SITE, ...GH }, fetch, () => {}, RUN);
+    expect(calls.some((c) => c.url.endsWith("/api/ci/runs"))).toBe(false);
+    const words = { state: "error", description: "Not compared with main: it has no pictures for this commit" };
+    expect(statuses(calls)).toEqual([
+      { context: OLD_CONTEXT, ...words, target_url: RUN },
+      { context: "Pictures", ...words, target_url: RUN },
+    ]);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain("**Pictures:** Not compared with main: it has no pictures for this commit");
+    expect(posted.body).not.toContain("No picture changed");
   });
 
   test("the comment is edited in place, and the page linked, when the service is set", async () => {

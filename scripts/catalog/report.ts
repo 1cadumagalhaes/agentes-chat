@@ -35,16 +35,22 @@ export type PullRequest = {
 };
 
 export const MARKER = "<!-- pictures -->";
+/** Who writes the comment: every workflow here posts with its own GITHUB_TOKEN. */
+export const BOT = "github-actions[bot]";
 const DETAILS = "<!-- pictures-details -->";
 /** What a later decision needs to rewrite the comment's first lines: the counts and the page. */
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
-/** The commit status for a state, worded as people read it in the pull request's checks. */
+/**
+ * The commit status for a state, worded as people read it in the pull request's checks. `why` says why a run was not
+ * compared.
+ */
 export function statusOf(
   state: Diff["state"] | ServerState,
   changed: number | null,
   unlisted = 0,
-): { state: "success" | "pending" | "failure"; description: string } {
+  why = "",
+): { state: "success" | "pending" | "failure" | "error"; description: string } {
   const n = changed === null ? "" : `${changed} changed. `;
   switch (state) {
     case "none":
@@ -56,6 +62,8 @@ export function statusOf(
       return { state: "success", description: `${unlisted} changed that the author did not list` };
     case "needs_person":
       return { state: "success", description: `${changed} changed in the kit` };
+    case "not_compared":
+      return { state: "error", description: `Not compared with main: ${why}` };
     case "waiting":
       return { state: "pending", description: `${n}Waiting for a person.` };
     case "accepted":
@@ -81,13 +89,27 @@ export function commentHead(data: CommentData, description: string, note?: strin
   ].join("\n");
 }
 
-export function comment(diff: Diff, manifest: Manifest, data: CommentData, description: string) {
+/**
+ * A listed name as inline code: titles, modes and errors come from the pull request's run, and as Markdown they could
+ * write a line, a link, an image or a mention under the bot's name. No list item but "- and N more" lacks a slash.
+ */
+const asCode = (line: string) =>
+  line.startsWith("- ") && !/^- and \d+ more$/.test(line) ? `- \`${line.slice(2).replaceAll("`", "'")}\`` : line;
+
+/** `run` is the Catalog run whose pictures the comment speaks for, with its page. */
+export function comment(
+  diff: Diff,
+  manifest: Manifest,
+  data: CommentData,
+  description: string,
+  run?: { id: number; url: string },
+) {
   return [
     commentHead(data, description),
-    ...details(diff, manifest),
+    ...details(diff, manifest).map(asCode),
     ...(diff.changed.length && !diff.listed ? ["", HINT] : []),
     "",
-    `For commit ${data.commit.slice(0, 7)}.`,
+    `For commit ${data.commit.slice(0, 7)}${run ? `, from [Catalog run ${run.id}](${run.url})` : ""}.`,
   ].join("\n");
 }
 
@@ -128,13 +150,15 @@ export function github(fetch: Fetch, env: Env) {
   };
   const req = (method: string, path: string, body?: unknown) =>
     call(fetch, `${api}${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  /** The bot's comment: anyone can post the marker, and a comment of theirs must never be edited or believed. */
   const findComment = async (repo: string, pr: number) => {
     for (let page = 1; ; page++) {
       const list = (await req("GET", `/repos/${repo}/issues/${pr}/comments?per_page=100&page=${page}`)) as {
         id: number;
         body: string;
+        user: { login: string } | null;
       }[];
-      const found = list.find((c) => c.body.includes(MARKER));
+      const found = list.find((c) => c.user?.login === BOT && c.body.includes(MARKER));
       if (found || list.length < 100) return found ?? null;
     }
   };
@@ -265,7 +289,14 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
   );
 }
 
-export type PullInput = { pr: PullRequest; manifest: Manifest; diff: Diff; kit: boolean };
+/** `run` is the Catalog run reported, named in the comment. */
+export type PullInput = {
+  pr: PullRequest;
+  manifest: Manifest;
+  diff: Diff;
+  kit: boolean;
+  run?: { id: number; url: string };
+};
 
 /**
  * A pull request's run, worked out by main's code: posted to the review service when it is configured (not a fork's,
@@ -274,7 +305,7 @@ export type PullInput = { pr: PullRequest; manifest: Manifest; diff: Diff; kit: 
  * Returns the status.
  */
 export async function reportPull(
-  { pr, manifest, diff, kit }: PullInput,
+  { pr, manifest, diff, kit, run }: PullInput,
   env: Env,
   fetch: Fetch,
   log: (line: string) => void,
@@ -284,7 +315,8 @@ export async function reportPull(
   const fork = isFork(pr);
   let state: Diff["state"] | ServerState = diff.state;
   let url: string | null = null;
-  if (env.PICTURES_URL && env.PICTURES_TOKEN && !fork) {
+  // A run that compared nothing is not one to review.
+  if (env.PICTURES_URL && env.PICTURES_TOKEN && !fork && diff.state !== "not_compared") {
     const answer = (await site(fetch, env).json("POST", "/api/ci/runs", {
       repo,
       pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
@@ -300,7 +332,7 @@ export async function reportPull(
 
   const changed = storyCount(diff.changed);
   const unlisted = storyCount(diff.unlisted);
-  const status = statusOf(state, changed, unlisted);
+  const status = statusOf(state, changed, unlisted, diff.not_compared);
   const gh = github(fetch, env);
   for (const context of contexts(env, pr.body)) await gh.status(repo, pr.head.sha, status, url ?? link, context);
   if (!optedIn(env, pr.body)) {
@@ -308,7 +340,7 @@ export async function reportPull(
     return status;
   }
   const data: CommentData = { commit: pr.head.sha, changed, unlisted, url, fork };
-  await gh.putComment(repo, pr.number, comment(diff, manifest, data, status.description), state !== "none");
+  await gh.putComment(repo, pr.number, comment(diff, manifest, data, status.description, run), state !== "none");
   log(`Pictures: "${status.description}" (${status.state}) on ${pr.head.sha.slice(0, 7)}, and the comment.`);
   return status;
 }

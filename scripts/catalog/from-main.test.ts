@@ -10,6 +10,8 @@ import {
   dryFetch,
   kitOf,
   mergeParent,
+  newerRun,
+  notCompared,
   pullsOfRun,
   readManifest,
   runsForEdit,
@@ -25,6 +27,8 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const HEAD = "a".repeat(40);
 const run: CatalogRun = {
   id: 1,
+  run_attempt: 1,
+  conclusion: "success",
   event: "pull_request",
   path: CATALOG,
   head_sha: HEAD,
@@ -190,19 +194,43 @@ describe("what an event asks to report", () => {
     throw new Error("not asked for");
   };
 
-  test("a Catalog run: its pull requests and its manifest", async () => {
+  test("a Catalog run: its pull requests and its manifest, the last attempt's", async () => {
     const { get, asked } = api({
       [pulls]: [pull(7), pull(8, { state: "closed" })],
+      [runs]: { workflow_runs: [run] },
       [artifacts(1)]: {
         artifacts: [
-          { id: 50, expired: true },
+          { id: 52, expired: true },
+          { id: 50, expired: false },
           { id: 51, expired: false },
         ],
       },
     });
     const found = await whatToReport("workflow_run", { repository, workflow_run: run }, get, none, "acme/app");
     expect(found).toEqual({ pulls: [pull(7)], run: 1, artifact: 51 });
-    expect(asked).toEqual([pulls, artifacts(1)]);
+    expect(asked).toEqual([pulls, runs, artifacts(1)]);
+  });
+
+  test("an older run re-run late reports nothing over the newer run of its commit", async () => {
+    const older = { ...run, id: 1, run_attempt: 2 };
+    const newer = { ...run, id: 2, run_attempt: 1 };
+    const { get, asked } = api({ [pulls]: [pull(7)], [runs]: { workflow_runs: [older, newer] } });
+    const said = await whatToReport("workflow_run", { repository, workflow_run: older }, get, none, "acme/app");
+    expect(said).toContain("Catalog run 2 (attempt 1) of this commit finished after run 1 (attempt 2)");
+    expect(asked).toEqual([pulls, runs]);
+  });
+
+  test("a newer run is a higher id or a later attempt of the same commit's runs, never a cancelled one", () => {
+    const listed = [
+      { ...run, id: 1, run_attempt: 2 },
+      { ...run, id: 2, run_attempt: 1 },
+    ];
+    expect(newerRun(listed, { ...run, id: 2 })).toBeUndefined();
+    expect(newerRun(listed, { ...run, id: 1, run_attempt: 1 })).toBeDefined();
+    expect(newerRun([{ ...run, id: 1, run_attempt: 2 }], { ...run, id: 1, run_attempt: 1 })?.run_attempt).toBe(2);
+    expect(newerRun([{ ...run, id: 3, conclusion: "cancelled" }], run)).toBeUndefined();
+    expect(newerRun([{ ...run, id: 3, head_sha: "b".repeat(40) }], run)).toBeUndefined();
+    expect(newerRun([{ ...run, id: 3, path: ".github/workflows/x.yml" }], run)).toBeUndefined();
   });
 
   test.each([
@@ -219,7 +247,7 @@ describe("what an event asks to report", () => {
     const event = { repository, workflow_run: run };
     expect(await whatToReport("workflow_run", event, empty.get, none, "acme/app")).toContain("No open pull request");
     expect(empty.asked).toEqual([pulls]);
-    const bare = api({ [pulls]: [pull(7)], [artifacts(1)]: { artifacts: [] } });
+    const bare = api({ [pulls]: [pull(7)], [runs]: { workflow_runs: [run] }, [artifacts(1)]: { artifacts: [] } });
     expect(await whatToReport("workflow_run", event, bare.get, none, "acme/app")).toContain("no pictures' list");
   });
 
@@ -252,11 +280,20 @@ describe("what an event asks to report", () => {
     expect(asked).toEqual([runs, artifacts(3), artifacts(2)]);
   });
 
-  test("an edit that changes no Pictures line reads nothing", async () => {
-    const { get, asked } = api({});
-    const said = await whatToReport("pull_request_target", edit("Typo", "Typo fixed"), get, none, "acme/app");
-    expect(said).toContain("Nothing to redo");
-    expect(asked).toEqual([]);
+  test("any edit is redone from the pull request as it is now, not from what the event says changed", async () => {
+    const { get } = api({
+      [runs]: { workflow_runs: [{ ...run, id: 3 }] },
+      [artifacts(3)]: { artifacts: [{ id: 61, expired: false }] },
+    });
+    const now = pull(7, { body: "Typo fixed\nPictures: Kit/*" });
+    const found = await whatToReport(
+      "pull_request_target",
+      edit("Typo", "Typo fixed"),
+      get,
+      async () => now,
+      "acme/app",
+    );
+    expect(found).toEqual({ pulls: [now], run: 3, artifact: 61 });
   });
 
   test.each([
@@ -290,6 +327,20 @@ describe("what an event asks to report", () => {
     await expect(whatToReport("pull_request", { repository }, api({}).get, none, "acme/app")).rejects.toThrow(
       "not pull_request",
     );
+  });
+});
+
+describe("not compared, when main's pictures could not be fetched", () => {
+  test.each([
+    ["Not compared: main's runs could not be listed.", "Not compared with main: main's runs could not be listed"],
+    ["", "Not compared with main: main's pictures could not be fetched"],
+  ])("%p", (line, description) => {
+    expect(notCompared(line)).toEqual({ state: "error", description });
+  });
+  test("within the 140 characters a status holds", () => {
+    const { description } = notCompared(`Not compared: ${"x".repeat(300)}`);
+    expect(description).toHaveLength(140);
+    expect(description).toEndWith("…");
   });
 });
 

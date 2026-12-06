@@ -92,3 +92,38 @@ test("GitHub refusing calls: no pictures from main, or with --strict a failure",
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test.each([
+  ["a commit GitHub did not compare", "exit 1", "exit 1", "Not compared: GitHub did not compare bbbbbbb with aaaaaaa."],
+  ["main's run not downloaded", "echo ahead", "exit 1", "Not compared: main's run 5 could not be downloaded."],
+])("with --strict, %s fails", (_, compare, download, said) => {
+  const dir = mkdtempSync(join(tmpdir(), "catalog-base-"));
+  try {
+    const listed = JSON.stringify([
+      { databaseId: 5, headSha: "b".repeat(40), status: "completed", conclusion: "success" },
+    ]);
+    writeFileSync(
+      join(dir, "gh"),
+      `#!/bin/sh\ncase "$1 $2" in\n  "run list") echo '${listed}' ;;\n  "run download") ${download} ;;\n  api*) ${compare} ;;\nesac\n`,
+    );
+    chmodSync(join(dir, "gh"), 0o755);
+    const got = spawnSync(
+      "bun",
+      [
+        join(import.meta.dir, "base.ts"),
+        "--target",
+        "a".repeat(40),
+        "--out",
+        join(dir, "out"),
+        "--wait",
+        "0",
+        "--strict",
+      ],
+      { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: "acme/app" } },
+    );
+    expect(got.status).toBe(1);
+    expect(got.stdout.trim().split("\n").at(-1)).toBe(said);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

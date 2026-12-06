@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { carry, type Decision } from "./decisions";
 import { fakeFetch } from "./fake-fetch";
-import { commentHead, OLD_CONTEXT, parseComment } from "./report";
+import { BOT, commentHead, OLD_CONTEXT, parseComment } from "./report";
 
 const ENV = {
   PICTURES_URL: "https://pictures.example.com",
@@ -27,7 +27,7 @@ function service(decisions: Decision[], body: string | null, comments: { id: num
     "GET /api/ci/decisions": () => ({ decisions }),
     "POST /api/ci/decisions/ack": () => ({}),
     "GET /repos/acme/app/pulls/\\d+": () => ({ body, head: { repo: { full_name: "acme/app" } } }),
-    "GET /repos/acme/app/issues/\\d+/comments": () => comments,
+    "GET /repos/acme/app/issues/\\d+/comments": () => comments.map((c) => ({ user: { login: BOT }, ...c })),
     "POST /repos/acme/app/statuses/\\w+": () => ({}),
     "PATCH /repos/acme/app/issues/comments/\\d+": () => ({}),
   });
