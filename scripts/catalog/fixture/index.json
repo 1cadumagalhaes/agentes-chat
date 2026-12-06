@@ -56,6 +56,30 @@
       "importPath": "./fixture/broken.stories.tsx",
       "tags": ["dev", "test"],
       "type": "story"
+    },
+    "fixture-part--small": {
+      "id": "fixture-part--small",
+      "title": "Fixture/Part",
+      "name": "Small",
+      "importPath": "./fixture/part.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-empty--nothing": {
+      "id": "fixture-empty--nothing",
+      "title": "Fixture/Empty",
+      "name": "Nothing",
+      "importPath": "./fixture/empty.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-shell--screen": {
+      "id": "fixture-shell--screen",
+      "title": "Fixture/Shell",
+      "name": "Screen",
+      "importPath": "./fixture/shell.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
     }
   }
 }

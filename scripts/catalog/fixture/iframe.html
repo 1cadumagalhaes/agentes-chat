@@ -65,6 +65,17 @@
           menu.textContent = "Rename";
           document.body.append(menu);
         },
+        "fixture-part--small": () => {
+          root.innerHTML = '<div style="width: 136px; height: 40px; margin: 40px; background: #36c"></div>';
+        },
+        "fixture-empty--nothing": () => {},
+        // An app shell: a sidebar and a main pane whose content scrolls inside it, far below the window.
+        "fixture-shell--screen": () => {
+          root.style.padding = "0";
+          root.innerHTML =
+            '<div style="display: flex; height: 100vh"><nav style="width: 240px; background: #223"></nav>' +
+            '<main style="flex: 1; overflow: auto"><div style="height: 2000px">Ada</div></main></div>';
+        },
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
         },

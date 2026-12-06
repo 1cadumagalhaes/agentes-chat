@@ -16,8 +16,13 @@ import { join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { findChrome, launch, parseShard, sliceOf } from "../geometry/check";
 import { type Mode, modesFor } from "./modes";
+import { contentBox, decode } from "./png";
 
-export type Shot = { hash: string; width: number; height: number } | { unstable: true } | { error: string };
+/** `flat`: the picture is one colour, the story draws nothing. */
+export type Shot =
+  | { hash: string; width: number; height: number; flat?: true }
+  | { unstable: true }
+  | { error: string };
 
 export type Manifest = {
   version: 1;
@@ -149,7 +154,8 @@ function prepare(fixedTime: string) {
 
 /**
  * The box to picture, in page pixels: every visible box (what a portal opened outside the root too) and the story
- * root, with a margin, inside the window's width and at most `MAX_HEIGHT` tall.
+ * root, with a margin, inside the page (a box clipped by an inner scroll container still reports its whole rect) and
+ * at most `MAX_HEIGHT` tall.
  */
 function paintedBox(margin: number, maxHeight: number) {
   const root = document.getElementById("storybook-root") ?? document.body;
@@ -171,6 +177,7 @@ function paintedBox(margin: number, maxHeight: number) {
     for (const r of el.getClientRects()) add(r);
   }
   const width = document.documentElement.clientWidth;
+  const height = Math.max(document.documentElement.scrollHeight, innerHeight);
   if (!Number.isFinite(left)) return { x: 0, y: 0, width, height: 1 };
   const x = Math.max(0, Math.floor(left - margin));
   const y = Math.max(0, Math.floor(top - margin));
@@ -178,7 +185,7 @@ function paintedBox(margin: number, maxHeight: number) {
     x,
     y,
     width: Math.max(1, Math.min(width, Math.ceil(right + margin)) - x),
-    height: Math.max(1, Math.min(y + maxHeight, Math.ceil(bottom + margin)) - y),
+    height: Math.max(1, Math.min(y + maxHeight, height, Math.ceil(bottom + margin)) - y),
   };
 }
 
@@ -230,30 +237,55 @@ async function settle(tab: Tab, url: string) {
   return null;
 }
 
-async function picture(tab: Tab, mode: Mode) {
-  const clip = await tab.run<{ x: number; y: number; width: number; height: number }>(`(async () => {
+type Clip = { x: number; y: number; width: number; height: number };
+
+/**
+ * `clip` narrowed to `box`, what its screenshot draws (in screenshot pixels, `scale` of them to a CSS px), with
+ * `margin` CSS px of page around and never past `clip`. Null when nothing is trimmed: a screen, a flat picture, or
+ * less than 8 CSS px saved on every side.
+ */
+export function trimmed(clip: Clip, box: ReturnType<typeof contentBox>, scale: number, margin = MARGIN): Clip | null {
+  if (!box || box === "flat") return null;
+  const left = Math.max(clip.x, clip.x + Math.floor(box.x / scale) - margin);
+  const top = Math.max(clip.y, clip.y + Math.floor(box.y / scale) - margin);
+  const right = Math.min(clip.x + clip.width, clip.x + Math.ceil((box.x + box.width) / scale) + margin);
+  const bottom = Math.min(clip.y + clip.height, clip.y + Math.ceil((box.y + box.height) / scale) + margin);
+  const saved = Math.max(left - clip.x, top - clip.y, clip.x + clip.width - right, clip.y + clip.height - bottom);
+  return saved >= 8 ? { x: left, y: top, width: right - left, height: bottom - top } : null;
+}
+
+/**
+ * The same picture twice (or after one retry) of what is painted, trimmed to what is drawn, and whether it is one flat
+ * colour. Null when the two never agree.
+ */
+async function stablePicture(tab: Tab, mode: Mode) {
+  const painted = await tab.run<Clip>(`(async () => {
     await document.fonts.ready;
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     return (${paintedBox})(${MARGIN}, ${MAX_HEIGHT});
   })()`);
-  const { data } = await tab.call<{ data: string }>("Page.captureScreenshot", {
-    format: "png",
-    clip: { ...clip, scale: 1 },
-    // Only when it must: it resizes the window for the shot, which a `100vh` screen would follow.
-    captureBeyondViewport: clip.y + clip.height > mode.height,
-  });
-  return data;
-}
-
-/** The same picture twice, or after one retry. */
-async function stablePicture(tab: Tab, mode: Mode) {
-  let a = await picture(tab, mode);
-  let b = await picture(tab, mode);
+  // Only when it must: it resizes the window for the shot, which a `100vh` screen would follow. Every shot of a story
+  // keeps the first one's choice, so the trimmed box is measured on the same layout.
+  const captureBeyondViewport = painted.y + painted.height > mode.height;
+  const shot = async (clip: Clip) =>
+    (
+      await tab.call<{ data: string }>("Page.captureScreenshot", {
+        format: "png",
+        clip: { ...clip, scale: 1 },
+        captureBeyondViewport,
+      })
+    ).data;
+  const first = await shot(painted);
+  const box = contentBox(decode(Buffer.from(first, "base64")));
+  const clip = trimmed(painted, box, mode.scale);
+  let a = clip ? await shot(clip) : first;
+  let b = await shot(clip ?? painted);
   if (a !== b) {
     a = b;
-    b = await picture(tab, mode);
+    b = await shot(clip ?? painted);
   }
-  return a === b ? Buffer.from(a, "base64") : null;
+  if (a !== b) return null;
+  return { png: Buffer.from(a, "base64"), flat: box === "flat" && a === first };
 }
 
 function environment(chrome: string) {
@@ -330,14 +362,15 @@ export async function capture(opts: { site: string; out: string; shard?: string;
               record[mode.id] = { error };
               continue;
             }
-            const png = await stablePicture(tab, mode);
-            if (!png) {
+            const taken = await stablePicture(tab, mode);
+            if (!taken) {
               record[mode.id] = { unstable: true };
               continue;
             }
+            const { png, flat } = taken;
             const hash = createHash("sha256").update(png).digest("hex");
             writeFileSync(join(opts.out, "pictures", `${hash}.png`), png);
-            record[mode.id] = { hash, ...pngSize(png) };
+            record[mode.id] = { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) };
           } catch (e) {
             record[mode.id] = { error: `Capture failed: ${(e as Error).message}` };
           }
