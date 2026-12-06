@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { coverage, newlyUncovered, unknownCovers } from "./coverage";
+import { coverage, desktopStates, newlyUncovered, unknownCovers } from "./coverage";
 
 const roots: string[] = [];
 function tree(files: Record<string, string>) {
@@ -129,6 +129,12 @@ export function headLine() {
 ): "starting" | "failing" | null {
   return "starting";
 }`,
+  "apps/desktop/src/control/notch.ts": `export interface NotchState {
+  kind: "idle" | "needs";
+  work: NotchWork[];
+}`,
+  "apps/desktop/src/control/essentials.ts": `export const ESSENTIAL_IDS: readonly EssentialId[] = [\n  "screen",\n  "awake",\n];`,
+  "apps/desktop/src/cover/stuck.ts": `export type CoverState = "loading" | "stuck";`,
 };
 
 test("the desktop app's windows and states, and what its stories name", () => {
@@ -142,11 +148,17 @@ export const AllSet = desktopWindow("window=popover", { covers: ["popover/allSet
   expect(c.desktop.covered).toEqual(["popover/allSet", "window/popover"]);
   expect(c.desktop.uncovered).toEqual([
     "cover/failing",
+    "cover/loading",
     "cover/starting",
+    "cover/stuck",
+    "essential/awake",
+    "essential/screen",
     "first-run/done",
     "first-run/welcome",
     "layer/firstRun",
     "layer/link",
+    "notch/idle",
+    "notch/needs",
     "popover/needs",
     "settings/overview",
     "settings/server",
@@ -158,4 +170,32 @@ export const AllSet = desktopWindow("window=popover", { covers: ["popover/allSet
   // A base from before the desktop was counted: nothing to compare with.
   const { desktop: _, ...older } = c;
   expect(newlyUncovered(c, older as typeof c)).toEqual([]);
+});
+
+test("the desktop's states as its code lists them today: every group finds its names", () => {
+  const states = desktopStates(join(import.meta.dir, "../.."));
+  for (const group of ["window", "layer", "settings", "first-run", "popover", "notch", "essential", "cover"])
+    expect(states.filter((s) => s.startsWith(`${group}/`)).length).toBeGreaterThan(1);
+  for (const known of [
+    "window/notch",
+    "layer/permissionAsk",
+    "settings/server",
+    "first-run/done",
+    "popover/allSet",
+    "notch/paused",
+    "essential/backup",
+    "cover/failing",
+    "cover/stuck",
+  ])
+    expect(states).toContain(known);
+});
+
+test("every desktop story is fixed-size: its window is the same at any width, pictured once", () => {
+  const dir = join(import.meta.dir, "../../apps/desktop/stories");
+  const files = [...new Bun.Glob("*.stories.tsx").scanSync(dir)];
+  expect(files.length).toBeGreaterThan(0);
+  for (const file of files) {
+    const meta = /const meta = \{([\s\S]*?)\} satisfies Meta/.exec(readFileSync(join(dir, file), "utf8"))?.[1] ?? "";
+    expect({ file, fixed: /tags:\s*\[[^\]]*"fixed-size"/.test(meta) }).toEqual({ file, fixed: true });
+  }
 });

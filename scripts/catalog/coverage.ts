@@ -79,8 +79,9 @@ function wordsIn(root: string, file: string, block: RegExp, word = /"([^"]+)"/g)
 /**
  * The desktop app's windows and their states, as its code lists them: its windows (`WINDOW_NAMES`, with the main
  * window's cover and the report panel, pages of their own), the app layer's screens (`LayerRoute`), This computer's
- * settings sections, the first run's states (`?first=`), the popover's head lines and the cover's states over the
- * server here.
+ * settings sections, the first run's states (`?first=`), the popover's head lines, the notch's states (`NotchState`),
+ * this computer's essentials, each shown off on a banner or a row (`ESSENTIAL_IDS`), and the cover's states, over the
+ * server here (`coverHere`) and any other (`CoverState`).
  */
 export function desktopStates(root: string) {
   if (!existsSync(join(root, DESKTOP))) return [];
@@ -101,9 +102,16 @@ export function desktopStates(root: string) {
       /type HeadLine =([\s\S]*?);\n(?!\s*\|)/,
       /kind: "(\w+)"/g,
     ).map((w) => `popover/${w}`),
+    ...wordsIn(root, `${DESKTOP}/control/notch.ts`, /interface NotchState\s*\{[^}]*?\bkind:([^;]*);/).map(
+      (w) => `notch/${w}`,
+    ),
+    ...wordsIn(root, `${DESKTOP}/control/essentials.ts`, new RegExp(`ESSENTIAL_IDS\\b[^=]*${list.source}`)).map(
+      (w) => `essential/${w}`,
+    ),
     ...wordsIn(root, `${DESKTOP}/control/local-server.ts`, /function coverHere\([^)]*\):([^{]*)\{/).map(
       (w) => `cover/${w}`,
     ),
+    ...wordsIn(root, `${DESKTOP}/cover/stuck.ts`, /type CoverState =([^;]*);/).map((w) => `cover/${w}`),
   ];
   return [...new Set(states)].sort();
 }
