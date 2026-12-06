@@ -58,9 +58,11 @@ export const AskYourAiDialog: StoryObj = screen(path, {
   },
 });
 
+/** The hello that names the workspace, with a name that does not fit a line. */
 export const LongNames: StoryObj = {
   ...screen(path, {
-    state: () => joined({ name: "Cooperative of Agricultural Producers of the Upper River Valley and Districts" }),
+    state: () =>
+      joined({ makes: false, name: "Cooperative of Agricultural Producers of the Upper River Valley and Districts" }),
   }),
   tags: ["long-text"],
 };

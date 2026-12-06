@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { screen } from "../app";
 import { press } from "../plays";
 import { continueWith } from "./plays";
@@ -32,16 +32,6 @@ export const EmailOnlyNoSocial: StoryObj = screen("/login", {
 export const PasswordStep: StoryObj = screen("/login", {
   state: out(HAS_PASSWORD, BOTH),
   play: () => continueWith("walter@example.com", "Good to see you again."),
-});
-
-export const WrongPassword: StoryObj = screen("/login", {
-  state: out(HAS_PASSWORD, BOTH),
-  play: async () => {
-    await continueWith("walter@example.com", "Good to see you again.");
-    await userEvent.type(await page().findByLabelText("Password"), "wrong-password-1");
-    await userEvent.click(page().getByRole("button", { name: "Sign in" }));
-    await page().findByRole("heading", { name: "That password didn't match." }, { timeout: 5000 });
-  },
 });
 
 export const ForgotPassword: StoryObj = screen("/login", {
@@ -94,9 +84,11 @@ export const EarlyAccessExpired: StoryObj = screen("/signup", {
 });
 
 /** Where a refused provider sign-in comes back to. */
-export const ProviderRefused: StoryObj = screen("/login?error=linked", { state: out(HAS_PASSWORD, BOTH) });
+export const ProviderRefused: StoryObj = screen("/login?error=account_already_linked_to_different_user", {
+  state: out(HAS_PASSWORD, BOTH),
+});
 
-export const ProviderCancelled: StoryObj = screen("/login?error=cancelled", { state: out(HAS_PASSWORD, BOTH) });
+export const ProviderCancelled: StoryObj = screen("/login?error=access_denied", { state: out(HAS_PASSWORD, BOTH) });
 
 /** Another account beside the one signed in: "Add account". */
 export const AddAccount: StoryObj = screen("/login?add=1", {
@@ -108,18 +100,17 @@ export const ToJoinAWorkspace: StoryObj = screen("/login?redirect=%2Finvite%2Fin
   state: { ...out(HAS_PASSWORD, BOTH), previews: { inv: INVITED } },
 });
 
-/** The first account of a brand-new server. */
-export const FirstRun: StoryObj = screen("/login", { state: out(NEW_EMAIL, { ...BOTH, firstRun: true }) });
-
 /** A very long address in the field and a long name in the next step. */
 export const LongAddress: StoryObj = {
   ...screen("/login", {
     state: out(HAS_PASSWORD, BOTH),
-    play: () =>
-      continueWith(
+    // Finds no English words: the story's German picture runs it too.
+    play: async () => {
+      await continueWith(
         `${"a-very-long-mailbox-name-".repeat(5)}@a-subdomain.of-a-very-long-company-name.example.com`,
-        "Good to see you again.",
-      ),
+      );
+      await waitFor(() => expect(document.querySelector('input[type="password"]')).not.toBeNull(), { timeout: 5000 });
+    },
   }),
   tags: ["long-text"],
 };

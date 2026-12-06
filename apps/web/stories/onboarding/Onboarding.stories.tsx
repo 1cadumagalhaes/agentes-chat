@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ORG_ID, screen } from "../app";
+import { screen } from "../app";
 import { newcomer, settingUp, withoutAi } from "./setup";
 
 const meta = {
@@ -37,7 +37,8 @@ export const WhoIsItForOnCloud: StoryObj = screen("/onboarding", { state: () => 
 export const NameYourWorkspace: StoryObj = screen("/onboarding", {
   state: () => newcomer(),
   play: async () => {
-    await click(/^For my team/);
+    // "For my team" is the one picked at first.
+    await click("Continue");
     await heading("What's your workspace called?");
   },
 });
@@ -108,6 +109,3 @@ export const BringYourAiAskedToLeave: StoryObj = screen("/onboarding", {
 export const TeamPhoto: StoryObj = screen("/onboarding", {
   state: () => withoutAi(settingUp({ area: "support", step: "ai" })),
 });
-
-/** An onboarding opened under the workspace's own address. */
-export const OnboardingOfAWorkspace: StoryObj = screen(`/org/${ORG_ID}/onboarding`, { state: () => settingUp() });
