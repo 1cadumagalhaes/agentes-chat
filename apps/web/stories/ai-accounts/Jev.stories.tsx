@@ -65,11 +65,11 @@ export const KeyRefused: StoryObj = screen(PATH, {
   },
 });
 
-/** Remove asks first. */
+/** Delete asks first. */
 export const RemoveKey: StoryObj = screen(PATH, {
   state: jev({}),
   play: async () => {
-    await userEvent.click(within(await card()).getByRole("button", { name: "Remove" }));
+    await userEvent.click(within(await card()).getByRole("button", { name: "Delete" }));
     await body().findByRole("dialog", { name: "Remove the Jev key?" }, { timeout: 5000 });
   },
 });

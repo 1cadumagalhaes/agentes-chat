@@ -1,4 +1,4 @@
-import type { AiAccounts, GitHubRepositories, Run } from "@agenteschat/client";
+import type { AiAccounts, ApiClient, GitHubRepositories, Run } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { type FakeState, fakeMachinesOf } from "../../test/fake-api";
@@ -21,6 +21,19 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
+/** Ada holds Acme's GitHub connection whole: merging, a sensitive action, asks for approval. */
+const withGitHub = (api: ApiClient) =>
+  api.access.set(ORG_ID, ADA_ID, {
+    all: false,
+    connectors: { "conn-gh": true },
+    scopes: [
+      { connectionId: null, scope: "context:read" },
+      { connectionId: null, scope: "memory:write" },
+      { connectionId: null, scope: "skills:read" },
+    ],
+    tools: { allow: [], deny: [] },
+  });
+
 const page = (query = "") => `/org/${ORG_ID}/agents/${ADA_ID}${query}`;
 const body = () => within(document.body);
 
@@ -33,6 +46,7 @@ const dialog = (name: string | RegExp) => body().findByRole("dialog", { name }, 
 
 /** "Can use" on the overview, then "See": what of it asks for approval, by connector. */
 export const WhatAsksForApproval: StoryObj = screen(page(), {
+  prepare: withGitHub,
   play: async () => {
     await click(/^Can use/);
     await dialog("Can use");
@@ -83,6 +97,7 @@ const repoBlock = async (n: 0 | 1) => {
 /** The repositories she may use, a gone one among them, and where she merges without asking. */
 export const Repositories: StoryObj = screen(page("?tab=access"), {
   state: withRepos,
+  prepare: withGitHub,
   play: async () => {
     const block = await repoBlock(0);
     block.getByRole("button", { name: /acme\/legacy/ }).scrollIntoView({ block: "center" });
@@ -92,6 +107,7 @@ export const Repositories: StoryObj = screen(page("?tab=access"), {
 /** A repository's chip: start here, or take it off the list. */
 export const RepositoryMenu: StoryObj = screen(page("?tab=access"), {
   state: withRepos,
+  prepare: withGitHub,
   play: async () => {
     const block = await repoBlock(0);
     await userEvent.click(block.getByRole("button", { name: /^acme\/web/ }));
@@ -101,6 +117,7 @@ export const RepositoryMenu: StoryObj = screen(page("?tab=access"), {
 
 export const RepositoriesDialog: StoryObj = screen(page("?tab=access"), {
   state: withRepos,
+  prepare: withGitHub,
   play: async () => {
     const block = await repoBlock(0);
     await userEvent.click(block.getByRole("button", { name: "Change" }));
@@ -110,6 +127,7 @@ export const RepositoriesDialog: StoryObj = screen(page("?tab=access"), {
 
 export const MergeWithoutAskingDialog: StoryObj = screen(page("?tab=access"), {
   state: withRepos,
+  prepare: withGitHub,
   play: async () => {
     const block = await repoBlock(1);
     await userEvent.click(block.getByRole("button", { name: "Change" }));
