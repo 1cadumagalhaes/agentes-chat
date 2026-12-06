@@ -557,6 +557,7 @@ export {
   holdSkies,
   prefersReducedMotion,
   redrawSkies,
+  SKY_FRAME_MS,
   type SkyBlob,
   type SkyFrame,
   type SkyOptions,

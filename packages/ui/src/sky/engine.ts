@@ -35,7 +35,7 @@ import {
   spriteTone,
 } from "./math";
 
-export { drawSprite, type SkyBlob, type SkyFrame, SPRITE } from "./math";
+export { drawSprite, SKY_FRAME_MS, type SkyBlob, type SkyFrame, SPRITE } from "./math";
 
 /** What a sky draws, read again on every frame (so it can change live). */
 export interface SkyOptions {
