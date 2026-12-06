@@ -192,7 +192,24 @@ jobs:
         run: bun test scripts/bundle-budget.test.ts
       - name: UI check's own test
         if: success() || failure()
-        run: bun test scripts/ui-check.test.ts
+        run: bun test scripts/ui-check.test.ts scripts/ui-counters.test.ts
+      # A pull request is counted against the commit it sits on: the checked-out merge commit's first parent, main as
+      # it was when this run started. A push only lists the totals, so main is never held to a number and cannot turn
+      # red from this. A commit line `ui-counters-accept: <counter id>` lets a deliberate rise through.
+      - name: UI counters (no new kit restyle, raw control, raw type size or off-scale breakpoint)
+        if: success() || failure()
+        run: |
+          base=()
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git rev-parse -q --verify HEAD^1 >/dev/null || git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+            base=(--base HEAD^1)
+          fi
+          set +e
+          bun scripts/ui-counters.ts "${base[@]}" > "$RUNNER_TEMP/ui-counters.txt"
+          status=$?
+          cat "$RUNNER_TEMP/ui-counters.txt"
+          { echo '```'; cat "$RUNNER_TEMP/ui-counters.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: Dependency licenses (no GPL, AGPL, source-available or unlicensed packages)
         if: success() || failure()
         run: |
