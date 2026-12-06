@@ -2,9 +2,9 @@ name: Pictures decisions
 
 # Carries the decisions people make on the review site (accepted, sent back) to the pull requests: the status
 # "Pictures" and the comment (scripts/catalog/decisions.ts). Does nothing until the variable PICTURES_URL is set.
+# Started on request only. It has no schedule: a check every few minutes would be hundreds of runs a day on main,
+# and a pull request's own next run learns its decision from the site anyway.
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
