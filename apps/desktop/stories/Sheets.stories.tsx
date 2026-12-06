@@ -1,6 +1,7 @@
+import type { ControlIphoneSetup } from "@agenteschat/adapters/runner-control";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { LayerRoute } from "../src/host/types";
-import { desktopWindow, routeAt, type WindowOptions } from "./window";
+import { desktopWindow, press, quiet, routeAt, type WindowOptions, words } from "./window";
 
 // The app layer's sheets (`src/layer/sheets`): a card over the site in the main window, on a Mac whose agents work for
 // two workspaces of a server on Tailscale.
@@ -41,3 +42,52 @@ export const Iphone: StoryObj = sheet({ screen: "iphone" }, "&mac=ready", { cove
 export const PermissionAsk: StoryObj = sheet({ screen: "permissionAsk" }, "&mac=ready&ask=disk", {
   covers: ["layer/permissionAsk"],
 });
+
+/** Prepare waits on Full Disk Access, asked in System Settings and still off. */
+export const PrepareWaitsInSystemSettings: StoryObj = sheet(
+  { screen: "prepare", org: "Acme", server: SERVER },
+  "&mac=notifications,screen&asked=disk",
+);
+
+/** The link's maker said no. */
+export const PairLinkDeclined: StoryObj = sheet(
+  { screen: "pairLink", server: SERVER, code: "HGFEDCBA" },
+  "&mac=ready",
+  {
+    play: async () => {
+      await press(words().link.connect);
+      await quiet(1500);
+    },
+  },
+);
+
+/** A link whose server doesn't answer: it can't be read. */
+export const PairLinkUnreadable: StoryObj = sheet(
+  { screen: "pairLink", server: "https://chat.example.com", code: "ABCDEFGH" },
+  "&mac=ready",
+);
+
+/** The iPhone setup with this Mac's side at `iphone` (the fake runner's, `src/dev/fake-runner.ts`). */
+const iphone = (setup: Partial<ControlIphoneSetup>) =>
+  sheet({ screen: "iphone" }, "&mac=ready", {
+    setup: (host) => {
+      for (const runner of host.runners.values()) runner.iphone = { ...runner.iphone, ...setup };
+    },
+  });
+
+export const IphoneNoXcode: StoryObj = iphone({ xcode: null });
+
+/** Xcode is there, its license not agreed to yet. */
+export const IphoneXcodeBlocked: StoryObj = iphone({ xcode: null, xcodeBlocked: "license" });
+
+export const IphonePlatformDownloading: StoryObj = iphone({
+  platform: { state: "downloading", percent: 40, done: "3.4 GB", total: "8.4 GB" },
+});
+
+export const IphoneNoAppleAccount: StoryObj = iphone({
+  platform: { state: "installed", version: "27.1" },
+  account: null,
+});
+
+/** The Mac's side done: the iPhone's own steps. */
+export const IphoneMacReady: StoryObj = iphone({ platform: { state: "installed", version: "27.1" } });

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { cover } from "./cover";
+import { instanceAt } from "./window";
 
 // The main window's cover (`cover.html`, `src/cover`): the boot sky while the site loads, and what the person can do
-// when it can't. The window may be any size: it is pictured as large as the catalog's desktop window.
+// when it can't, at the main window's default size.
 const meta = {
   title: "Desktop/Cover",
   // Its own sky in either theme.
@@ -10,6 +11,53 @@ const meta = {
   parameters: { layout: "fullscreen", covers: ["window/cover"] },
 } satisfies Meta;
 export default meta;
+
+const HERE = "http://127.0.0.1:4310";
+const PRIVATE = "https://agentes.tail1234.ts.net";
+/** The server here answers as itself: the cover waits for its page to paint. */
+const hereAnswers = { net: "notFound", answers: { "/api/instance": instanceAt(HERE) } } as const;
+
+/** What every launch shows while the page loads: the sky and the wordmark, nothing to do. */
+export const Loading: StoryObj = cover("server=here", {
+  ...hereAnswers,
+  waits: false,
+  // Past the sky's first seconds, short of the page's first reload.
+  play: () => new Promise((ok) => setTimeout(ok, 3000)),
+  covers: ["cover/loading"],
+});
+
+/** The server answers and its page never painted: loaded again twice, then said. */
+export const PageNeverPainted: StoryObj = {
+  ...cover("server=here", {
+    ...hereAnswers,
+    // Shown 40 s ago: each check from now takes the next step (`src/cover/stuck.ts`), one every 3 s.
+    start: () => {
+      const now = performance.now.bind(performance);
+      performance.now = () => now() + 40_000;
+    },
+    covers: ["cover/stuck"],
+  }),
+  tags: ["long-text"],
+};
+
+/** The server open now speaks an older app API than this app. */
+export const ServerTooOld: StoryObj = {
+  ...cover("server=private", {
+    answers: { "/api/instance": instanceAt(PRIVATE, { api: 0, minApi: 0 }) },
+    start: () => (window as { __coverShown?: () => void }).__coverShown?.(),
+    covers: ["cover/tooOld"],
+  }),
+  tags: ["long-text"],
+};
+
+/** The server open now needs a newer app. */
+export const AppTooOld: StoryObj = cover("server=private", {
+  answers: { "/api/instance": instanceAt(PRIVATE, { api: 3, minApi: 2 }) },
+  start: () => (window as { __coverShown?: () => void }).__coverShown?.(),
+});
+
+/** No internet on this computer. */
+export const Offline: StoryObj = cover("server=other", { net: "none", covers: ["cover/offline"] });
 
 export const ServerHereStarting: StoryObj = cover("server=here&phase=starting", { covers: ["cover/starting"] });
 
@@ -24,7 +72,7 @@ export const ServerHereFailing: StoryObj = {
 
 /** Acme on a Tailscale address while Tailscale is off on this Mac. */
 export const PrivateNetworkOff: StoryObj = {
-  ...cover("server=private"),
+  ...cover("server=private", { covers: ["cover/private"] }),
   tags: ["long-text"],
 };
 
@@ -39,7 +87,7 @@ export const PrivateNetworkSeveralWorkspaces: StoryObj = cover("server=private&o
 export const PrivateNetworkOnWindows: StoryObj = cover("server=private&platform=windows");
 
 /** A server on the internet that doesn't answer. */
-export const Unreachable: StoryObj = cover("server=other");
+export const Unreachable: StoryObj = cover("server=other", { covers: ["cover/unreachable"] });
 
 /** Something other than agentes.chat answers at the server's address. */
-export const SomethingElseAnswers: StoryObj = cover("server=other", { net: "notFound" });
+export const SomethingElseAnswers: StoryObj = cover("server=other", { net: "notFound", covers: ["cover/notApp"] });

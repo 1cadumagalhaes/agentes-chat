@@ -3,15 +3,18 @@ import { redrawSkies, seededRandom } from "@agenteschat/ui";
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { I18nextProvider } from "react-i18next";
 import "../src/styles.css";
+import { within } from "storybook/test";
 import { AppProvider } from "../src/app";
 import { DesktopStore } from "../src/control/store";
 import { fakeHostAt } from "../src/dev/address";
 import { DevFrame } from "../src/dev/DevFrame";
 import { writePref } from "../src/hooks";
+import type { FakeHost } from "../src/host/fake";
 import type { LayerRoute } from "../src/host/types";
-import { LOCALE_PREF, loadDesktopI18n } from "../src/i18n";
+import { desktopStrings, LOCALE_PREF, loadDesktopI18n, systemLocale } from "../src/i18n";
 import { KitText } from "../src/ui/kit-words";
 import { ToastProvider } from "../src/ui/Toast";
+import "./story.css";
 
 /** Storybook's own keys in the frame's address; every other one is the design address of the story before. */
 const STORYBOOK_PARAMS = ["id", "viewMode", "globals", "args"];
@@ -44,19 +47,72 @@ export function pickedLocale(globals: StoryContext["globals"]) {
   return locale;
 }
 
+/** The JSON a path answers past the catalog's own address, whatever the server (`/api/instance`, a release). */
+export type Answers = Record<string, unknown>;
+
+/** A newer version of the app than the fake host's 0.6.0, from the release the windows check (`/api/desktop/latest`). */
+export const NEW_RELEASE = {
+  version: "9.9.9",
+  url: "https://app.agentes.chat/api/desktop/download/9.9.9/agentes_9.9.9_universal.dmg",
+  notes: "- Agents pick up where they left off after a restart\n- Settings open faster",
+};
+
+/** A server's `GET /api/instance` answer, `over` what an agentes.chat this app speaks to says. */
+export const instanceAt = (url: string, over: Answers = {}) => ({
+  name: "agentes.chat",
+  version: "1.4.0",
+  api: 1,
+  minApi: 1,
+  url,
+  ...over,
+});
+
+const pageFetch = window.fetch;
 const realFetch = window.fetch.bind(window);
+const pageRandom = Math.random;
 /**
- * No network: anything past the catalog's own address answers as `answer` does. The windows look for a new version of
- * the app (no release: 404); the cover asks whether a server answers at all (`reject`: it doesn't).
+ * No network: anything past the catalog's own address answers as `answer` does, unless `answers` names its path. The
+ * windows look for a new version of the app (no release: 404); the cover asks whether a server answers at all
+ * (`reject`: it doesn't).
  */
-export function offline(answer: "notFound" | "reject") {
+export function offline(answer: "notFound" | "reject", answers: Answers = {}) {
   window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.href);
     if (url.origin === location.origin) return realFetch(input, init);
+    if (url.pathname in answers) return Promise.resolve(Response.json(answers[url.pathname]));
     return answer === "reject"
       ? Promise.reject(new TypeError("Failed to fetch"))
       : Promise.resolve(new Response(null, { status: 404 }));
   }) as typeof fetch;
+}
+
+/**
+ * What a desktop story changed on the page, put back: Storybook moves to the next story without loading the page again,
+ * and a web story after it must find the real `fetch`, `Math.random`, `performance.now` and `navigator.onLine`.
+ */
+export function putBack() {
+  window.fetch = pageFetch;
+  Math.random = pageRandom;
+  delete (performance as { now?: unknown }).now;
+  delete (navigator as { onLine?: unknown }).onLine;
+  delete document.documentElement.dataset.desktopStory;
+}
+
+/** Marks the page as a desktop window's (`story.css`). */
+export const markDesktop = () => {
+  document.documentElement.dataset.desktopStory = "";
+};
+
+/** The app's words in the language the catalog's toolbar picked. */
+export const words = () => desktopStrings(systemLocale());
+
+/** Presses the button named `name` (in the app's words, `words()`), once it shows. */
+export const press = async (name: string) => (await within(document.body).findByRole("button", { name })).click();
+
+/** Settings scrolled to the end of its section: what the 800-tall window shows below the fold. */
+export function scrollToEnd() {
+  const page = document.querySelector<HTMLElement>(".ac-dialog__page");
+  page?.scrollTo({ top: page.scrollHeight });
 }
 
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
@@ -95,15 +151,16 @@ export async function holdStill(at = Math.min(clock(), 1000)) {
   await frame();
 }
 
-async function startWindow(address: string, globals: StoryContext["globals"]) {
-  // The story before may have stopped it (`holdStill`); Storybook changes stories without reloading the page.
-  delete (performance as { now?: unknown }).now;
+async function startWindow(address: string, globals: StoryContext["globals"], options: WindowOptions) {
+  putBack();
+  markDesktop();
   freshStorage();
   const locale = pickedLocale(globals);
-  offline("notFound");
+  offline("notFound", options.answers);
   // Seeded for each story: a folder picked or a runner added draws from it.
   Math.random = seededRandom(address);
   const host = fakeHostAt(putAddress(`${address}&bare=1`));
+  options.setup?.(host);
   const store = new DesktopStore(host, {});
   store.start();
   const i18n = await loadDesktopI18n(locale, host.platform);
@@ -123,12 +180,17 @@ export type WindowOptions = {
   play?: StoryObj["play"];
   /** What the story shows of the app's windows and states, for the catalog's coverage (`scripts/catalog/coverage.ts`). */
   covers?: string[];
+  /** What the network answers by path, past the catalog's own address (`offline`). */
+  answers?: Answers;
+  /** Shapes the fake host before the window draws: what its address has no word for (a runner's iPhone setup). */
+  setup?: (host: FakeHost) => void;
 };
 
 export function desktopWindow(address: string, options: WindowOptions = {}): StoryObj {
   return {
     parameters: { layout: "fullscreen", covers: options.covers },
-    loaders: [async ({ globals }) => ({ window: await startWindow(address, globals) })],
+    loaders: [async ({ globals }) => ({ window: await startWindow(address, globals, options) })],
+    beforeEach: () => putBack,
     render: (_args, { loaded }) => {
       const { host, store, i18n } = loaded.window as Window;
       return (
