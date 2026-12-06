@@ -385,6 +385,7 @@ const QUIET_TOOLS = [
   "product_help",
   "notebook_write",
   "ask_user",
+  "ask_location",
   "react",
   // The line before slow work (ADR 0207) is in its conversation already.
   "say_now",

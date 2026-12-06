@@ -59,7 +59,7 @@ import {
   RefuseBox,
   useApprovalVia,
 } from "@/pages/ApprovalsPage";
-import { type RequestAnswer, RequestCard, useExpired } from "./RequestCard";
+import { type RequestAnswer, RequestCard, RequestResultMark, useExpired } from "./RequestCard";
 
 /** The warning line's icon, by what it warns of. */
 const WARNING_ICON: Record<ApprovalWarning, IconName> = {
@@ -208,8 +208,6 @@ export function ApprovalAsk({
           ? undefined
           : approvalAnswer(t, i18n.language, approval, me.user.id, members, approvalLine([approval], known))
       }
-      // No kind line: the title says what it asks.
-      kindless
       heading={{
         title: glance.title,
         where: glance.card.card ?? undefined,
@@ -422,8 +420,6 @@ export function ApprovalGroupAsk({
       label={t("approval.group")}
       mine={mine}
       ended={dated ? "dated" : waiting.length === 0}
-      // No kind line: each request's title says what it asks.
-      kindless
       waitingFor={waits ? t("ask.waitingFor", { name: waits }) : t("approval.waitingAdmin")}
       lead={why ?? approvalAskLine(t, mine, waiting.length || items.length)}
       object={one ? { title: runHead(t, one, agent), more: t("approval.run.show") } : undefined}
@@ -609,9 +605,7 @@ function GroupItem({
           data-tone={approval.status === "approved" ? "ok" : approval.status === "refused" ? "danger" : undefined}
         >
           <p className="rq__result-line">
-            <span className="rq-done__mark" data-done={approval.status === "approved" || undefined} aria-hidden="true">
-              <span />
-            </span>
+            <RequestResultMark done={approval.status === "approved"} refused={approval.status === "refused"} />
             <span>
               {decisionOutcome(t, approval, me.user.id, (id) => members.get(id)?.name)}
               {ended && (

@@ -85,7 +85,7 @@
   "src/features/chat/TeamStalledLine.tsx": 4,
   "src/features/chat/ToolCalls.tsx": 8,
   "src/features/chat/WorkLine.tsx": 11,
-  "src/features/chat/asks.tsx": 21,
+  "src/features/chat/asks.tsx": 16,
   "src/features/chat/cards.tsx": 9,
   "src/features/chat/issue-work.tsx": 4,
   "src/features/chat/look.ts": 2,

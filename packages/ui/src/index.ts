@@ -20,6 +20,7 @@ export {
   ACCESSORY_REACH,
   AGENT_GRADIENTS,
   accessoryTop,
+  actionTone,
   BODY_CUT,
   BODY_RADIUS,
   bodyPath,

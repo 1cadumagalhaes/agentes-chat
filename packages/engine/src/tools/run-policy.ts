@@ -171,6 +171,8 @@ const HERE = new Set([
   "send_gif",
   "send_sticker",
   "ask_user",
+  // A location request (ADR 0277): a card here only the person behind the run answers.
+  "ask_location",
   "show_block",
   "start_poll",
   "ask_choices",
@@ -420,6 +422,7 @@ export const REFUSALS = {
 /** Tools that speak here whose refusal in a routine says what it does instead, by name; any other: `routineHere`. */
 const ROUTINE_HERE_REFUSAL: Readonly<Record<string, string>> = {
   ask_user: REFUSALS.routineAskUser,
+  ask_location: REFUSALS.routineAskUser,
   react: REFUSALS.routineReact,
   say_now: REFUSALS.routineSayNow,
   send_gif: REFUSALS.routineMedia,
@@ -562,7 +565,7 @@ const WHY_PROPERTY: JsonSchema = {
   minLength: WHY_MIN_CHARS,
   maxLength: WHY_MAX_CHARS,
   description:
-    "Why you ask, for the people deciding (shown on the card): what you found and why this action, in their language.",
+    "Why you ask, written to the people deciding as you'd say it in the chat (it opens the card, as your message): what you found and why this action, in their language.",
 };
 
 /** Whether a tool's own schema already has a `why` (then it is the tool's, never stripped). */

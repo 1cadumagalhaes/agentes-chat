@@ -125,7 +125,9 @@ describe("the kit's press, not one of its own", () => {
     const cards = src("chat/cards.tsx");
     const question = fn(cards, "QuestionCard");
     expect(question).not.toContain("optPressed");
-    expect(question.match(/<PressScale/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(question.match(/<PressScale/g)?.length).toBe(1);
+    // "Another answer" and "Skip" are the kit's buttons, said as words under the choices.
+    expect(question).toContain('<Button variant="text" size="ask" muted label={t("ask.otherAnswer")}');
     expect(question).toContain("contentStyle={styles.opt}");
     // The press gives the one haptic: the answer adds none.
     expect(question).not.toContain("tapHaptic()");

@@ -2780,6 +2780,13 @@
       "when": 1796523522803,
       "tag": "0401_product_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 399,
+      "version": "7",
+      "when": 1796533522803,
+      "tag": "0402_ask_location",
+      "breakpoints": true
     }
   ]
 }
