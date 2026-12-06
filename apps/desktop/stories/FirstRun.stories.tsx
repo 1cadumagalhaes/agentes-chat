@@ -54,9 +54,12 @@ export const SettingUp: StoryObj = first("setup", "&hold=start", { covers: ["fir
 export const SetupFailed: StoryObj = first("setup", "&fail=database");
 
 /** The phone's code, once the server here is reached. */
-export const Done: StoryObj = desktopWindow("window=app&scenario=here&reach=1&first=done", {
-  covers: ["first-run/done"],
-});
+export const Done: StoryObj = desktopWindow(
+  `window=app&scenario=here&reach=1&first=done&${routeAt({ screen: "firstRun" })}`,
+  {
+    covers: ["first-run/done"],
+  },
+);
 
 /** agentes.chat runs here with no account left: the first run opens on Run here's form. */
 export const NoOwnerLeft: StoryObj = desktopWindow("window=app&scenario=here&owner=0");

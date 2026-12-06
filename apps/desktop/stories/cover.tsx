@@ -17,7 +17,8 @@ function prepare(address: string, net: "down" | "notFound", globals: StoryContex
   Math.random = seededRandom(address);
   const real = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (draw) => real(() => draw(1000));
-  putAddress(address);
+  // On a Mac unless the address names another system (the cover reads it from the browser's user agent).
+  putAddress(address.includes("platform=") ? address : `${address}&platform=mac`);
   return {};
 }
 
