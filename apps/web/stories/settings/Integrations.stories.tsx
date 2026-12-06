@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { settingsScreen } from "./page";
 
 const meta = {
   title: "Web/Settings/Integrations",
@@ -7,5 +8,13 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-/** Settings › Integrations, as the workspace's owner sees it. */
-export const Integrations: StoryObj = { ...screen(`/org/${ORG_ID}/settings/integrations`), tags: ["long-text"] };
+/**
+ * Settings › Integrations, as the workspace's owner sees it. The server's public address is set: the catalog is served
+ * on a random local port, which the addresses would show otherwise.
+ */
+export const Integrations: StoryObj = {
+  ...settingsScreen(`/org/${ORG_ID}/settings/integrations`, {
+    state: { authConfig: { publicUrl: "https://agentes.example.com" } },
+  }),
+  tags: ["long-text"],
+};
