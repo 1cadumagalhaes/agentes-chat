@@ -285,6 +285,8 @@ export const FormatBarOpen: Story = {
     const box = field(canvasElement);
     box.focus();
     box.setSelectionRange(0, 6);
+    // A bare setSelectionRange does not reach the box's onSelect in headless Chrome; React's key up check does.
+    await userEvent.keyboard("{Shift}");
     await expect(await within(canvasElement).findByRole("toolbar", { name: "Formatting" })).toBeVisible();
   },
 };

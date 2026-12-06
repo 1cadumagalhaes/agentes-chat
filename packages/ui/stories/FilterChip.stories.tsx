@@ -102,7 +102,10 @@ export const OpenWithAction: Story = {
 export const OnlyAction: Story = {
   name: "Open with no options, only the action",
   args: { options: [], action: { label: "New project", icon: "plus", onSelect: fn() } },
-  play: open,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getAllByRole("button")[0] as HTMLElement);
+    await expect(await within(document.body).findByRole("button", { name: "New project" })).toBeVisible();
+  },
 };
 export const LongLabel: Story = {
   name: "Long label",

@@ -19,12 +19,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// The field selects its name on mount with select(), which user-event does not track: typing would keep replacing
+// the range it believes is selected. Giving the selection explicitly replaces the name once, as a person's typing does.
+const selectedName = (field: HTMLElement) => ({
+  initialSelectionStart: 0,
+  initialSelectionEnd: (field as HTMLInputElement).value.length,
+});
+
 export const Default: Story = {};
 export const Fit: Story = { name: "Fit to the text", args: { fit: true, value: "Atlas" } };
 export const Typing: Story = {
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("textbox", { name: "Rename" });
-    await userEvent.keyboard("Roadmap for Acme");
+    await userEvent.type(field, "Roadmap for Acme", selectedName(field));
     await expect(field).toHaveValue("Roadmap for Acme");
   },
 };
@@ -32,7 +39,7 @@ export const Saving: Story = {
   args: { onSave: fn(() => new Promise(() => {})) },
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("textbox", { name: "Rename" });
-    await userEvent.keyboard("Roadmap for Acme{Enter}");
+    await userEvent.type(field, "Roadmap for Acme{Enter}", selectedName(field));
     await expect(field).toHaveAttribute("aria-busy", "true");
   },
 };
