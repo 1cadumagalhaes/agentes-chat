@@ -1,7 +1,6 @@
 import type { InvitationPreview, SignInOptions } from "@agenteschat/client";
 import { FIRST_AREAS, type FirstArea } from "@agenteschat/client/lib/first-areas";
 import type { OnboardingStepId } from "@agenteschat/client/lib/onboarding";
-import { welcomeSeenKey } from "@/lib/arrival";
 import { ADA_ID, type FakeState, GENERAL_ID, ORG_ID, seedState, withRightHand } from "../../test/fake-api";
 
 /** What the sign-in asks of the server once an email is typed. */
@@ -128,11 +127,5 @@ export const withoutAi = (state: FakeState) => {
     any: false,
     agents: state.agents.map((a) => ({ agentId: a.id, state: "no_ai" as const, reason: "no_key" })),
   };
-  return state;
-};
-
-/** The browser has not shown the welcome wizard to Walter in Acme yet. */
-export const unseeWelcome = (state: FakeState) => {
-  localStorage.removeItem(welcomeSeenKey("u-walter", ORG_ID));
   return state;
 };

@@ -1,6 +1,5 @@
 import type { ApiClient, SkillPatch } from "@agenteschat/client";
 import type { StoryObj } from "@storybook/react-vite";
-import { STORAGE_KEYS, storage } from "@/lib/storage";
 import type { FakeState } from "../../test/fake-api";
 import { ENG_ID, ORG_ID, screen } from "../app";
 
@@ -91,27 +90,13 @@ async function englishFakes(api: ApiClient) {
   }
 }
 
-/** What an earlier story left in this browser that changes how the team page and the sidebar look. */
-const VIEW_KEYS = [
-  STORAGE_KEYS.teamView,
-  STORAGE_KEYS.sidebarSections,
-  STORAGE_KEYS.sidebarCollapsed,
-  STORAGE_KEYS.sidebarWidth,
-  STORAGE_KEYS.membersColumn,
-  STORAGE_KEYS.dmSidebar,
-  STORAGE_KEYS.newAgentDraft,
-];
-
-/** `screen` on the fake workspace with its seeded words in English, in a browser with no view picked yet. */
+/** `screen` on the fake workspace with its seeded words in English. */
 export function englishScreen(path: string, options: Options = {}): StoryObj {
   const { state, prepare } = options;
   return screen(path, {
     ...options,
-    state: (seeded) => {
-      for (const key of VIEW_KEYS) storage.remove(key);
-      const changed = typeof state === "function" ? (state(seeded) ?? seeded) : Object.assign(seeded, state);
-      return inEnglish(changed);
-    },
+    state: (seeded) =>
+      inEnglish(typeof state === "function" ? (state(seeded) ?? seeded) : Object.assign(seeded, state)),
     prepare: async (api) => {
       await englishFakes(api);
       await prepare?.(api);

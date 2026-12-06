@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type FakeState, seedState, withRightHand } from "../../test/fake-api";
 import { ORG_ID, screen } from "../app";
 import { holdClock } from "./plays";
-import { unseeWelcome, withoutAi } from "./setup";
+import { withoutAi } from "./setup";
 
 const meta = {
   title: "Web/Onboarding/Welcome tour",
@@ -26,7 +26,7 @@ export default meta;
 
 const path = `/org/${ORG_ID}?arrival=1`;
 const page = () => within(document.body);
-const state = () => unseeWelcome(withoutAi(withRightHand(seedState(), { setup: { role: null, done: [] } })));
+const state = () => withoutAi(withRightHand(seedState(), { setup: { role: null, done: [] } }));
 
 /** Presses Next `times` times, each time until the next step shows. */
 async function next(wizard: HTMLElement, times: number) {

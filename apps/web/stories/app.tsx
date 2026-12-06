@@ -7,9 +7,8 @@ import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { AppProviders, type AppServices } from "@/app/providers";
 import { createQueryClient } from "@/app/query-client";
-import { forgetComposerDrafts } from "@/hooks/useComposerDraft";
 import { type LocaleCode, loadI18n, rememberLocale } from "@/i18n";
-import { STORAGE_KEYS, sessionStore, storage } from "@/lib/storage";
+import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { createToastStore } from "@/lib/toast";
 import { routeTree } from "@/routeTree.gen";
 import { createFakeApi, type FakeState, fakeLiveOf, NOW, seedState } from "../test/fake-api";
@@ -66,9 +65,11 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
   const locale: LocaleCode =
     isAppLocale(globals.locale) && globals.locale !== "en" ? globals.locale : (options.locale ?? "en");
   const theme = globals.theme === "dark" ? "dark" : "light";
-  // What a browser keeps between visits is the app's start here: each story starts like a fresh browser.
-  forgetComposerDrafts();
-  sessionStore.remove(STORAGE_KEYS.flowReturn);
+  // What a browser keeps between visits is the app's start here: each story starts like a fresh browser, or one
+  // story's saved view (a sidebar section folded, a list picked over cards) is the next one's picture. Storybook's own
+  // keys share the origin and stay.
+  for (const area of [localStorage, sessionStorage])
+    for (const key of Object.keys(area)) if (!/storybook/i.test(key)) area.removeItem(key);
   shownWhole.clear();
   // The app follows the person's picks (this browser's and the server's) over the catalog's toolbar: they are the
   // toolbar's here. The fake server's Walter picked Portuguese otherwise.
@@ -113,6 +114,8 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
 type App = Awaited<ReturnType<typeof startApp>>;
 
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
+// Taken before any story runs: a story may stop `performance.now` to hold its skies still.
+const clock = performance.now.bind(performance);
 
 /** A picture on screen still downloading (an `<img loading="lazy">` below the fold never starts). */
 const imageLoading = () =>
@@ -127,9 +130,9 @@ const imageLoading = () =>
  * page's code split off or a dialog loaded on demand leaves a gap between one read and the next.
  */
 async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_000) {
-  const until = performance.now() + timeoutMs;
-  let quietSince = performance.now();
-  while (performance.now() < until) {
+  const until = clock() + timeoutMs;
+  let quietSince = clock();
+  while (clock() < until) {
     const { status, isLoading, location, resolvedLocation } = router.state;
     const idle =
       status === "idle" &&
@@ -138,8 +141,8 @@ async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_
       services.queryClient.isFetching() === 0 &&
       services.queryClient.isMutating() === 0 &&
       !imageLoading();
-    if (!idle) quietSince = performance.now();
-    else if (performance.now() - quietSince >= quietMs) return;
+    if (!idle) quietSince = clock();
+    else if (clock() - quietSince >= quietMs) return;
     await frame();
   }
   const { status, location, resolvedLocation } = router.state;
@@ -168,8 +171,11 @@ export function screen(path: string, options: ScreenOptions = {}): StoryObj {
       );
     },
     play: async (context) => {
-      await settled(context.loaded.app as App);
+      const app = context.loaded.app as App;
+      await settled(app);
       await options.play?.(context);
+      // What the play opened may load its data late: it is pictured loaded.
+      await settled(app);
     },
   };
 }
