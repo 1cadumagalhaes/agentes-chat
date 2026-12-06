@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Overflowing: Story = {};
+export const MoreThanFits: Story = { name: "More than fits" };
 export const Fits: Story = { name: "Fits, no arrows active", args: { children: names.slice(0, 3).map(item) } };
 export const OneItem: Story = { name: "One item", args: { children: item("Round") } };
 export const Narrow: Story = {
