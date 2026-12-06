@@ -3407,7 +3407,7 @@ export const en = {
     reactions: "Reactions",
     reactionCount: "{{name}}, {{count}}",
     loadingOlder: "Loading earlier messages…",
-    routineTag: "Routine «{{name}}»",
+    routineTag: "Routine “{{name}}”",
     routineTagTip: "Open the routine",
     routineReport: "See the report",
     routineReportHide: "Hide the report",
@@ -6217,11 +6217,11 @@ export const en = {
     waitingAdmin: "Waiting for an admin",
     reasonLine: "Reason: {{reason}}",
     origin: {
-      routine: "Asked by the routine «{{name}}» while nobody was watching",
+      routine: "Asked by the routine “{{name}}” while nobody was watching",
       unattended: "Asked while nobody was watching",
     },
     originShort: {
-      routine: "routine «{{name}}»",
+      routine: "routine “{{name}}”",
       unattended: "nobody watching",
     },
     said: "<b>{{name}}:</b> “{{text}}”",
@@ -21249,7 +21249,7 @@ export const en = {
     unshownPart: "Part of this message couldn't be shown",
     /** Automatic lines: what reached an agent's conversation (`meta.notice`), a routine's background start. */
     notice: {
-      routineHandoff: "Routine «{{routine}}» delivered a report",
+      routineHandoff: "Routine “{{routine}}” delivered a report",
       routineHandoffAnon: "A routine delivered a report",
       consultReply: "{{from}} answered",
       consultReplyAnon: "Another agent answered",
@@ -21296,9 +21296,9 @@ export const en = {
          * In a code session: a check (an automatic test or build GitHub runs, named `check`) didn't pass on the
          * session's pull request. "Show" opens what the check said and its page.
          */
-        checkFailed: "Check «{{check}}» didn't pass on PR #{{number}} ({{repo}}) on GitHub",
+        checkFailed: "Check “{{check}}” didn't pass on PR #{{number}} ({{repo}}) on GitHub",
         /** The same before there is a pull request: on the commit (`commit`, its short id) the agent pushed. */
-        checkFailedCommit: "Check «{{check}}» didn't pass on commit {{commit}} ({{repo}}) on GitHub",
+        checkFailedCommit: "Check “{{check}}” didn't pass on commit {{commit}} ({{repo}}) on GitHub",
         /** On the line of someone the agent doesn't answer: a person here asks the agent to answer them there. */
         ask: "Ask for a reply",
         /** The line once someone asked (`asker`), in place of the button. */
@@ -23604,7 +23604,7 @@ export const en = {
     /** A task asked in the conversation the list is read from ("here"), on its line. */
     where: {
       dm: "Direct conversation",
-      routine: "Routine «{{name}}»",
+      routine: "Routine “{{name}}”",
       background: "In the background",
       here: "This conversation",
     },
@@ -23653,7 +23653,6 @@ export const en = {
       returnCanceled: "Follow-up canceled",
       returnCanceledYou: "You canceled the follow-up",
       returnCanceledBy: "Follow-up canceled by {{name}}",
-      none: "Nothing ended today yet.",
     },
     empty: {
       title: "No agent is working now",
@@ -23672,7 +23671,7 @@ export const en = {
     stopped: {
       line: "You stopped {{agent}}",
       lineBy: "{{name}} stopped {{agent}}",
-      reason: "Reason: «{{reason}}»",
+      reason: "Reason: “{{reason}}”",
       sayWhy: "Add a reason",
       whyPlaceholder: "Want to say why? (optional)",
       send: "Send",

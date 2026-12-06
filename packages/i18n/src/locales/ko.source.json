@@ -7661,7 +7661,7 @@
     "value": "Loading earlier messages…"
   },
   "channel.routineTag": {
-    "value": "Routine «{{name}}»"
+    "value": "Routine “{{name}}”"
   },
   "channel.routineTagTip": {
     "value": "Open the routine"
@@ -13684,13 +13684,13 @@
     "value": "Reason: {{reason}}"
   },
   "approval.origin.routine": {
-    "value": "Asked by the routine «{{name}}» while nobody was watching"
+    "value": "Asked by the routine “{{name}}” while nobody was watching"
   },
   "approval.origin.unattended": {
     "value": "Asked while nobody was watching"
   },
   "approval.originShort.routine": {
-    "value": "routine «{{name}}»"
+    "value": "routine “{{name}}”"
   },
   "approval.originShort.unattended": {
     "value": "nobody watching"
@@ -49436,7 +49436,7 @@
     "value": "Part of this message couldn't be shown"
   },
   "chat.notice.routineHandoff": {
-    "value": "Routine «{{routine}}» delivered a report"
+    "value": "Routine “{{routine}}” delivered a report"
   },
   "chat.notice.routineHandoffAnon": {
     "value": "A routine delivered a report"
@@ -49523,10 +49523,10 @@
     "value": "{{who}} closed issue #{{number}} ({{repo}}) on GitHub"
   },
   "chat.notice.github.checkFailed": {
-    "value": "Check «{{check}}» didn't pass on PR #{{number}} ({{repo}}) on GitHub"
+    "value": "Check “{{check}}” didn't pass on PR #{{number}} ({{repo}}) on GitHub"
   },
   "chat.notice.github.checkFailedCommit": {
-    "value": "Check «{{check}}» didn't pass on commit {{commit}} ({{repo}}) on GitHub"
+    "value": "Check “{{check}}” didn't pass on commit {{commit}} ({{repo}}) on GitHub"
   },
   "chat.notice.github.ask": {
     "value": "Ask for a reply"
@@ -54324,7 +54324,7 @@
     "value": "Direct conversation"
   },
   "taskManager.where.routine": {
-    "value": "Routine «{{name}}»"
+    "value": "Routine “{{name}}”"
   },
   "taskManager.where.background": {
     "value": "In the background"
@@ -54437,9 +54437,6 @@
   "taskManager.ended.returnCanceledBy": {
     "value": "Follow-up canceled by {{name}}"
   },
-  "taskManager.ended.none": {
-    "value": "Nothing ended today yet."
-  },
   "taskManager.empty.title": {
     "value": "No agent is working now"
   },
@@ -54477,7 +54474,7 @@
     "value": "{{name}} stopped {{agent}}"
   },
   "taskManager.stopped.reason": {
-    "value": "Reason: «{{reason}}»"
+    "value": "Reason: “{{reason}}”"
   },
   "taskManager.stopped.sayWhy": {
     "value": "Add a reason"

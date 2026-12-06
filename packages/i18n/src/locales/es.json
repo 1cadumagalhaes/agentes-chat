@@ -22875,8 +22875,7 @@
       "failed": "No pudo terminar",
       "returnCanceled": "Seguimiento cancelado",
       "returnCanceledYou": "Cancelaste el seguimiento",
-      "returnCanceledBy": "Seguimiento cancelado por {{name}}",
-      "none": "Todavía no terminó nada hoy."
+      "returnCanceledBy": "Seguimiento cancelado por {{name}}"
     },
     "empty": {
       "title": "Ningún agente está trabajando ahora",

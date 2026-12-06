@@ -23380,7 +23380,6 @@ export const ptBR = {
       returnCanceled: "Retorno cancelado",
       returnCanceledYou: "Você cancelou o retorno",
       returnCanceledBy: "Retorno cancelado por {{name}}",
-      none: "Nada terminou hoje ainda.",
     },
     empty: {
       title: "Nenhum agente trabalhando agora",

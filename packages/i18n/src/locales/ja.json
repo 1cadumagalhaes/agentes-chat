@@ -21517,8 +21517,7 @@
       "failed": "完了できませんでした",
       "returnCanceled": "フォローアップを取り消し済み",
       "returnCanceledYou": "あなたがフォローアップを取り消しました",
-      "returnCanceledBy": "{{name}}がフォローアップを取り消しました",
-      "none": "今日終了したものはまだありません。"
+      "returnCanceledBy": "{{name}}がフォローアップを取り消しました"
     },
     "empty": {
       "title": "今作業中のエージェントはいません",

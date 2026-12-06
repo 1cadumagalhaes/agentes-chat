@@ -21700,8 +21700,7 @@
       "failed": "未能完成",
       "returnCanceled": "跟进已取消",
       "returnCanceledYou": "你取消了跟进",
-      "returnCanceledBy": "{{name}} 取消了跟进",
-      "none": "今天还没有结束的任务。"
+      "returnCanceledBy": "{{name}} 取消了跟进"
     },
     "empty": {
       "title": "现在没有智能体在工作",

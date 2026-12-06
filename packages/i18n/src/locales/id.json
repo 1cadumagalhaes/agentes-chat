@@ -2970,7 +2970,7 @@
     "reactions": "Reaksi",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Memuat pesan sebelumnya…",
-    "routineTag": "Rutinitas «{{name}}»",
+    "routineTag": "Rutinitas “{{name}}”",
     "routineTagTip": "Buka rutinitas",
     "routineReport": "Lihat laporan",
     "routineReportHide": "Sembunyikan laporan",
@@ -5374,11 +5374,11 @@
     "waitingAdmin": "Menunggu admin",
     "reasonLine": "Alasan: {{reason}}",
     "origin": {
-      "routine": "Diminta oleh rutinitas «{{name}}» saat tidak ada yang memantau",
+      "routine": "Diminta oleh rutinitas “{{name}}” saat tidak ada yang memantau",
       "unattended": "Diminta saat tidak ada yang memantau"
     },
     "originShort": {
-      "routine": "rutinitas «{{name}}»",
+      "routine": "rutinitas “{{name}}”",
       "unattended": "tidak ada yang memantau"
     },
     "said": "<b>{{name}}:</b> “{{text}}”",
@@ -19492,7 +19492,7 @@
     "unshown": "Pesan ini tidak bisa ditampilkan",
     "unshownPart": "Sebagian pesan ini tidak bisa ditampilkan",
     "notice": {
-      "routineHandoff": "Rutinitas «{{routine}}» mengirim laporan",
+      "routineHandoff": "Rutinitas “{{routine}}” mengirim laporan",
       "routineHandoffAnon": "Sebuah rutinitas mengirim laporan",
       "consultReply": "{{from}} sudah menjawab",
       "consultReplyAnon": "Agen lain sudah menjawab",
@@ -19520,8 +19520,8 @@
         "merged": "{{who}} menggabungkan PR #{{number}} ({{repo}}) di GitHub",
         "closed": "{{who}} menutup PR #{{number}} ({{repo}}) di GitHub",
         "closedIssue": "{{who}} menutup issue #{{number}} ({{repo}}) di GitHub",
-        "checkFailed": "Pemeriksaan «{{check}}» tidak lolos di PR #{{number}} ({{repo}}) di GitHub",
-        "checkFailedCommit": "Pemeriksaan «{{check}}» tidak lolos di commit {{commit}} ({{repo}}) di GitHub",
+        "checkFailed": "Pemeriksaan “{{check}}” tidak lolos di PR #{{number}} ({{repo}}) di GitHub",
+        "checkFailedCommit": "Pemeriksaan “{{check}}” tidak lolos di commit {{commit}} ({{repo}}) di GitHub",
         "ask": "Minta balasan",
         "asked": "{{asker}} meminta {{name}} membalas {{who}} di GitHub"
       },
@@ -21581,7 +21581,7 @@
     },
     "where": {
       "dm": "Pesan langsung",
-      "routine": "Rutinitas «{{name}}»",
+      "routine": "Rutinitas “{{name}}”",
       "background": "Di latar belakang",
       "here": "Percakapan ini"
     },
@@ -21623,8 +21623,7 @@
       "failed": "Tidak bisa selesai",
       "returnCanceled": "Tindak lanjut dibatalkan",
       "returnCanceledYou": "Kamu membatalkan tindak lanjut",
-      "returnCanceledBy": "Tindak lanjut dibatalkan oleh {{name}}",
-      "none": "Belum ada yang selesai hari ini."
+      "returnCanceledBy": "Tindak lanjut dibatalkan oleh {{name}}"
     },
     "empty": {
       "title": "Tidak ada agen yang bekerja sekarang",
@@ -21641,7 +21640,7 @@
     "stopped": {
       "line": "Kamu menghentikan {{agent}}",
       "lineBy": "{{name}} menghentikan {{agent}}",
-      "reason": "Alasan: «{{reason}}»",
+      "reason": "Alasan: “{{reason}}”",
       "sayWhy": "Beri alasan",
       "whyPlaceholder": "Mau kasih alasan? (opsional)",
       "send": "Kirim"

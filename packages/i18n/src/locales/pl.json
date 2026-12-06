@@ -3330,7 +3330,7 @@
     "reactions": "Reakcje",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Wczytywanie wcześniejszych wiadomości…",
-    "routineTag": "Rutyna «{{name}}»",
+    "routineTag": "Rutyna „{{name}}”",
     "routineTagTip": "Otwórz rutynę",
     "routineReport": "Zobacz raport",
     "routineReportHide": "Ukryj raport",
@@ -5987,11 +5987,11 @@
     "waitingAdmin": "Czeka na administratora",
     "reasonLine": "Powód: {{reason}}",
     "origin": {
-      "routine": "Prośba od rutyny «{{name}}», gdy nikt nie patrzył",
+      "routine": "Prośba od rutyny „{{name}}”, gdy nikt nie patrzył",
       "unattended": "Prośba, gdy nikt nie patrzył"
     },
     "originShort": {
-      "routine": "rutyna «{{name}}»",
+      "routine": "rutyna „{{name}}”",
       "unattended": "nikt nie patrzył"
     },
     "said": "<b>{{name}}:</b> „{{text}}”",
@@ -21407,7 +21407,7 @@
     "unshown": "Nie udało się wyświetlić tej wiadomości",
     "unshownPart": "Nie udało się wyświetlić części tej wiadomości",
     "notice": {
-      "routineHandoff": "Rutyna «{{routine}}» dostarczyła raport",
+      "routineHandoff": "Rutyna „{{routine}}” dostarczyła raport",
       "routineHandoffAnon": "Rutyna dostarczyła raport",
       "consultReply": "Odpowiedź od: {{from}}",
       "consultReplyAnon": "Odpowiedź od innego agenta",
@@ -21441,8 +21441,8 @@
         "merged": "PR #{{number}} ({{repo}}) scalony w GitHub przez {{who}}",
         "closed": "PR #{{number}} ({{repo}}) zamknięty w GitHub przez {{who}}",
         "closedIssue": "Issue #{{number}} ({{repo}}) zamknięte w GitHub przez {{who}}",
-        "checkFailed": "Kontrola «{{check}}» nie przeszła dla PR #{{number}} ({{repo}}) w GitHub",
-        "checkFailedCommit": "Kontrola «{{check}}» nie przeszła dla commita {{commit}} ({{repo}}) w GitHub",
+        "checkFailed": "Kontrola „{{check}}” nie przeszła dla PR #{{number}} ({{repo}}) w GitHub",
+        "checkFailedCommit": "Kontrola „{{check}}” nie przeszła dla commita {{commit}} ({{repo}}) w GitHub",
         "ask": "Poproś o odpowiedź",
         "asked": "{{asker}} poprosił(a) {{name}} o odpowiedź dla {{who}} w GitHub"
       },
@@ -23620,7 +23620,7 @@
     },
     "where": {
       "dm": "Wiadomość bezpośrednia",
-      "routine": "Rutyna «{{name}}»",
+      "routine": "Rutyna „{{name}}”",
       "background": "W tle",
       "here": "Ta rozmowa"
     },
@@ -23671,8 +23671,7 @@
       "failed": "Nie udało się skończyć",
       "returnCanceled": "Follow-up anulowany",
       "returnCanceledYou": "Anulowano follow-up",
-      "returnCanceledBy": "Follow-up anulowany przez: {{name}}",
-      "none": "Dzisiaj nic się jeszcze nie zakończyło."
+      "returnCanceledBy": "Follow-up anulowany przez: {{name}}"
     },
     "empty": {
       "title": "Żaden agent teraz nie pracuje",
@@ -23695,7 +23694,7 @@
     "stopped": {
       "line": "Zatrzymałeś(-aś) agenta {{agent}}",
       "lineBy": "{{name}} zatrzymał(a) agenta {{agent}}",
-      "reason": "Powód: «{{reason}}»",
+      "reason": "Powód: „{{reason}}”",
       "sayWhy": "Podaj powód",
       "whyPlaceholder": "Chcesz podać powód? (opcjonalnie)",
       "send": "Wyślij"

@@ -23043,8 +23043,7 @@
       "failed": "Non completata",
       "returnCanceled": "Follow-up annullato",
       "returnCanceledYou": "Hai annullato il follow-up",
-      "returnCanceledBy": "Follow-up annullato da {{name}}",
-      "none": "Ancora nulla di concluso oggi."
+      "returnCanceledBy": "Follow-up annullato da {{name}}"
     },
     "empty": {
       "title": "Nessun agente sta lavorando ora",

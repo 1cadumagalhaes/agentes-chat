@@ -23028,8 +23028,7 @@
       "failed": "N'a pas abouti",
       "returnCanceled": "Suivi annulé",
       "returnCanceledYou": "Vous avez annulé le suivi",
-      "returnCanceledBy": "Suivi annulé par {{name}}",
-      "none": "Rien n'est encore terminé aujourd'hui."
+      "returnCanceledBy": "Suivi annulé par {{name}}"
     },
     "empty": {
       "title": "Aucun agent ne travaille en ce moment",

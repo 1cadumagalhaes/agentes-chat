@@ -3088,7 +3088,7 @@
     "reactions": "Tepkiler",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Önceki mesajlar yükleniyor…",
-    "routineTag": "«{{name}}» rutini",
+    "routineTag": "“{{name}}” rutini",
     "routineTagTip": "Rutini aç",
     "routineReport": "Raporu gör",
     "routineReportHide": "Raporu gizle",
@@ -5558,11 +5558,11 @@
     "waitingAdmin": "Bir yönetici bekleniyor",
     "reasonLine": "Gerekçe: {{reason}}",
     "origin": {
-      "routine": "Kimse izlemiyorken «{{name}}» rutini tarafından istendi",
+      "routine": "Kimse izlemiyorken “{{name}}” rutini tarafından istendi",
       "unattended": "Kimse izlemiyorken istendi"
     },
     "originShort": {
-      "routine": "«{{name}}» rutini",
+      "routine": "“{{name}}” rutini",
       "unattended": "kimse izlemiyordu"
     },
     "said": "<b>{{name}}:</b> “{{text}}”",
@@ -20036,7 +20036,7 @@
     "unshown": "Bu mesaj gösterilemedi",
     "unshownPart": "Bu mesajın bir kısmı gösterilemedi",
     "notice": {
-      "routineHandoff": "«{{routine}}» rutini bir rapor teslim etti",
+      "routineHandoff": "“{{routine}}” rutini bir rapor teslim etti",
       "routineHandoffAnon": "Bir rutin bir rapor teslim etti",
       "consultReply": "{{from}} yanıtladı",
       "consultReplyAnon": "Başka bir ajan yanıtladı",
@@ -20066,8 +20066,8 @@
         "merged": "{{who}}, GitHub'da bir PR'ı birleştirdi: #{{number}} ({{repo}})",
         "closed": "{{who}}, GitHub'da bir PR'ı kapattı: #{{number}} ({{repo}})",
         "closedIssue": "{{who}}, GitHub'da bir sorun kaydını kapattı: #{{number}} ({{repo}})",
-        "checkFailed": "GitHub'da «{{check}}» kontrolü geçmedi: PR #{{number}} ({{repo}})",
-        "checkFailedCommit": "GitHub'da «{{check}}» kontrolü geçmedi: commit {{commit}} ({{repo}})",
+        "checkFailed": "GitHub'da “{{check}}” kontrolü geçmedi: PR #{{number}} ({{repo}})",
+        "checkFailedCommit": "GitHub'da “{{check}}” kontrolü geçmedi: commit {{commit}} ({{repo}})",
         "ask": "Yanıt iste",
         "asked": "{{asker}}, {{name}} ajanından GitHub'da {{who}} adlı kişiye yanıt vermesini istedi"
       },
@@ -22113,7 +22113,7 @@
     },
     "where": {
       "dm": "Doğrudan mesaj",
-      "routine": "«{{name}}» rutini",
+      "routine": "“{{name}}” rutini",
       "background": "Arka planda",
       "here": "Bu konuşma"
     },
@@ -22158,8 +22158,7 @@
       "failed": "Bitirilemedi",
       "returnCanceled": "Takip iptal edildi",
       "returnCanceledYou": "Takibi iptal ettiniz",
-      "returnCanceledBy": "Takibi {{name}} iptal etti",
-      "none": "Bugün henüz biten bir şey yok."
+      "returnCanceledBy": "Takibi {{name}} iptal etti"
     },
     "empty": {
       "title": "Şu anda çalışan ajan yok",
@@ -22178,7 +22177,7 @@
     "stopped": {
       "line": "{{agent}} sizin tarafınızdan durduruldu",
       "lineBy": "{{agent}}, {{name}} tarafından durduruldu",
-      "reason": "Neden: «{{reason}}»",
+      "reason": "Neden: “{{reason}}”",
       "sayWhy": "Nedenini söyle",
       "whyPlaceholder": "Nedenini söylemek ister misiniz? (isteğe bağlı)",
       "send": "Gönder"

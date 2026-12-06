@@ -22244,8 +22244,7 @@
       "failed": "Nicht geschafft",
       "returnCanceled": "Rückmeldung abgesagt",
       "returnCanceledYou": "Du hast die Rückmeldung abgesagt",
-      "returnCanceledBy": "Rückmeldung abgesagt von {{name}}",
-      "none": "Heute ist noch nichts beendet."
+      "returnCanceledBy": "Rückmeldung abgesagt von {{name}}"
     },
     "empty": {
       "title": "Gerade arbeitet kein Agent",
