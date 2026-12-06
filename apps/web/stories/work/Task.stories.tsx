@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { meWithRole } from "../../test/fake-api";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { screen } from "./screen";
 
 const meta = {
   title: "Web/Work/Task page",
@@ -28,6 +29,7 @@ export const Done: StoryObj = screen(task(126));
 
 export const NotFound: StoryObj = screen(task(9999));
 
+/** A member whose roles give no extra rights: no way to delete the task. */
 export const MemberWithoutExtraRights: StoryObj = screen(task(131), {
   state: (s) => {
     meWithRole(s, []);

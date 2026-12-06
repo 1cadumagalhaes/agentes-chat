@@ -1,8 +1,8 @@
 import { ISSUES_VIEW_DEFAULT } from "@agenteschat/client/lib/issues-view";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { meWithRole } from "../../test/fake-api";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { screen } from "./screen";
 
 const meta = {
   title: "Web/Work/Tasks",
@@ -33,14 +33,6 @@ export const List: StoryObj = screen(path, {
 
 export const GroupedByPriority: StoryObj = screen(path, {
   state: { issuesView: { ...ISSUES_VIEW_DEFAULT, layout: "list", group: "priority", showCanceled: true } },
-});
-
-/** A member whose roles give no right to assign work. */
-export const MemberWithoutExtraRights: StoryObj = screen(path, {
-  state: (s) => {
-    meWithRole(s, []);
-    return s;
-  },
 });
 
 export const DisplayMenuOpen: StoryObj = screen(path, {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { meWithRole } from "../../test/fake-api";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { screen } from "./screen";
 
 const meta = {
   title: "Web/Work/Calendar",
@@ -14,16 +14,18 @@ export default meta;
 const path = `/org/${ORG_ID}/calendar`;
 const page = () => within(document.body);
 
-/** The week, with an agent's proposal in range. */
+/** The week: events, and the due dates of tasks. */
 export const Week: StoryObj = screen(path);
 
 /** A day with nothing on it. */
 export const QuietDay: StoryObj = screen(`${path}?day=2027-03-03`);
 
-export const MemberWithoutExtraRights: StoryObj = screen(path, {
-  state: (s) => {
-    meWithRole(s, []);
-    return s;
+/** The side panel opened: an agent's event proposal above the month, on its day (a phone shows one day). */
+export const PanelWithProposal: StoryObj = screen(`${path}?day=2026-10-15`, {
+  play: async () => {
+    const [toggle] = await page().findAllByRole("button", { name: "Show panel" }, { timeout: 5000 });
+    await userEvent.click(toggle as HTMLElement);
+    await expect(await page().findByLabelText("Event proposal", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 
@@ -35,9 +37,10 @@ export const NewEventDialog: StoryObj = screen(path, {
   },
 });
 
-export const EventDialog: StoryObj = screen(path, {
+/** Monday's standup opened (`?day=` puts a phone's day view on Monday). */
+export const EventDialog: StoryObj = screen(`${path}?day=2026-10-12`, {
   play: async () => {
-    const [event] = await page().findAllByText("Daily de produto", {}, { timeout: 5000 });
+    const [event] = await page().findAllByText("Product standup", {}, { timeout: 5000 });
     await userEvent.click(event as HTMLElement);
     await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
   },

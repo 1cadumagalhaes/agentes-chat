@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ADA_ID, ORG_ID, screen } from "../app";
+import { ADA_ID, ORG_ID } from "../app";
+import { screen } from "./screen";
 
 const meta = {
   title: "Web/Work/Proposals",
@@ -11,6 +12,7 @@ const path = `/org/${ORG_ID}/proposals`;
 
 export const List: StoryObj = screen(path);
 
-export const OneAgent: StoryObj = screen(`${path}?agent=${ADA_ID}`);
+/** Opened from an agent's page (`?agent=`): a way back to it above the list. */
+export const FromAnAgent: StoryObj = screen(`${path}?agent=${ADA_ID}`);
 
 export const Empty: StoryObj = screen(path, { state: { proposals: [] } });
