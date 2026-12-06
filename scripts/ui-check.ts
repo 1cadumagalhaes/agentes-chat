@@ -32,11 +32,11 @@ export type Tokens = ReturnType<typeof tokensByPx>;
  * a `*` is inside a string (`accept="image/*"`), not a comment.
  */
 const blank = (s: string) => s.replace(/[^\n]/g, " ");
-const withoutComments = (text: string, tsx: boolean) => {
+export const withoutComments = (text: string, tsx: boolean) => {
   const css = text.replace(/(?<![\w"'`*])\/\*[\s\S]*?\*\//g, blank);
   return tsx ? css.replace(/(?<![:"'`\\])\/\/[^\n]*/g, blank) : css;
 };
-const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
+export const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
 const pxValues = (value: string) => [...value.matchAll(/(-?\d*\.?\d+)px\b/g)].map((m) => Math.abs(Number(m[1])));
 
 function cssFindings(css: string, tokens: Tokens): Finding[] {
