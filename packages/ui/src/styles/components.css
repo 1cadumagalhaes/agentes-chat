@@ -13730,8 +13730,9 @@ html:not([data-pointer]) .ac-carousel__arrow:focus-visible {
 /*
  * ── Props strip: a thing's properties as one row of controls (a task's Coluna, Responsável, Prioridade, Prazo, Quem
  * vê; a routine's) ── Each control 32 high in the field look and as wide as its value, 8 apart. A value nobody here
- * may change and a switch with its word wear the same look. A hairline sets the links and labels after them apart; on
- * a phone it is a line break, so they start a line of their own instead of hanging after a divider at a line's end.
+ * may change and a switch with its word wear the same look. The links and labels after them start a line of their own
+ * (`.ac-props__sep`, a line break at every width): a divider between the two would hang alone at a line's end whenever
+ * the controls fill their line.
  */
 .ac-props {
   display: flex;
@@ -13842,18 +13843,8 @@ html:not([data-pointer]) .ac-carousel__arrow:focus-visible {
   translate: none;
 }
 .ac-props__sep {
-  flex: none;
-  width: 1px;
-  height: 18px;
-  background: var(--line2);
-}
-@media (max-width: 640px) {
-  .ac-props__sep {
-    flex-basis: 100%;
-    width: auto;
-    height: 0;
-    background: none;
-  }
+  flex-basis: 100%;
+  height: 0;
 }
 
 /* ── Step track: a run's steps in one row of nodes joined by a line, and one line under it that tells one step whole ── */
