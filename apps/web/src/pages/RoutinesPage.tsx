@@ -87,6 +87,7 @@ import {
   isRefusedHookCall,
   onceParts,
   routineHookUrl,
+  routineZoneNote,
   timezoneName,
 } from "@agenteschat/client/lib/routines";
 import { formatDuration } from "@agenteschat/client/lib/work";
@@ -282,19 +283,17 @@ function useLook() {
   };
 }
 
-/** "Quando" in words, in the routine's zone (the zone shows only when it isn't mine). */
+/** "Quando" in words, in the routine's zone (named when it isn't the device's, the zone next runs are drawn in). */
 export function useWhen() {
   const { t, i18n } = useTranslation();
-  const { me, org } = useOrg();
-  const actors = useActors();
+  const { org } = useOrg();
   const mailboxes = useMailAccounts(org.id);
-  const myZone = actors.dir.memberById.get(me.user.id)?.timezone || browserTimezone() || "UTC";
   return (r: Routine) => {
     if (r.trigger.type === "email") return emailWhen(t, r, mailboxes.data);
     if (r.trigger.type === "connector") return connectorWhen(t, r);
     if (r.trigger.type === "webhook") return t("routines.webhook.when");
     const zone = r.trigger.type === "event" ? "" : r.trigger.timezone || "UTC";
-    const zoneNote = zone && zone !== myZone ? ` (${timezoneName(zone, i18n.language)})` : "";
+    const zoneNote = routineZoneNote(zone, i18n.language);
     if (r.trigger.type === "schedule")
       return `${
         r.trigger.rule
