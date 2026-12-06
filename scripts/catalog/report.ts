@@ -5,10 +5,11 @@
  * GitHub: no picture ever goes there.
  *
  *   bun scripts/catalog/report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]...
- *     [--coverage <file>] [--catalog <built catalog .tar.gz>]
+ *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run]
  *
  * With `--diff` it reports a pull request (from GITHUB_EVENT_PATH); without, main's run with every picture and the
- * coverage. Changed pictures never fail it.
+ * coverage. Changed pictures never fail it. `--part` does one half where the run is reported from several jobs: `blobs`
+ * sends the pictures the service lacks (and the catalog, when given) and nothing else; `run` all the rest, no picture.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -216,15 +217,29 @@ export type ReportInput = {
   pictures: string[];
   coverage: unknown;
   catalog: Uint8Array | null;
+  /** One half of the report; both when absent. */
+  part?: "blobs" | "run";
 };
 
 export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (line: string) => void) {
   const hasSite = !!(env.PICTURES_URL && env.PICTURES_TOKEN);
   const service = hasSite ? site(fetch, env) : null;
 
+  if (input.part === "blobs") {
+    if (!service) return log("Pictures: PICTURES_URL is not set, so the pictures stay in CI.");
+    const blobs = await sendBlobs(service, hashesToSend(input.manifest, input.diff), input.pictures);
+    if (input.catalog)
+      await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
+    return log(
+      `Pictures: ${blobs.sent} new pictures sent${input.catalog ? " and the catalog" : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`,
+    );
+  }
+  const send = (hashes: string[]) =>
+    input.part === "run" || !service ? null : sendBlobs(service, hashes, input.pictures);
+
   if (!input.diff) {
     if (!service) return log("Pictures: PICTURES_URL is not set, so main's pictures stay in CI.");
-    const blobs = await sendBlobs(service, hashesToSend(input.manifest, null), input.pictures);
+    const blobs = await send(hashesToSend(input.manifest, null));
     await service.json("POST", "/api/ci/main", {
       commit: input.manifest.commit,
       manifest: input.manifest,
@@ -233,7 +248,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     if (input.catalog)
       await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
     return log(
-      `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent, ${blobs.sent} new pictures${input.catalog ? " and the catalog" : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`,
+      `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent${blobs ? `, ${blobs.sent} new pictures` : ""}${input.catalog ? " and the catalog" : ""}${blobs?.absent ? `, ${blobs.absent} not found here` : ""}.`,
     );
   }
 
@@ -247,7 +262,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
   let state: Diff["state"] | ServerState = diff.state;
   let url: string | null = null;
   if (service) {
-    const blobs = await sendBlobs(service, hashesToSend(input.manifest, diff), input.pictures);
+    const blobs = await send(hashesToSend(input.manifest, diff));
     const answer = (await service.json("POST", "/api/ci/runs", {
       repo,
       pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
@@ -259,7 +274,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     state = answer.state;
     url = answer.url;
     log(
-      `Pictures: ${state}, ${url} (${blobs.sent} pictures sent${blobs.absent ? `, ${blobs.absent} not found here` : ""})`,
+      `Pictures: ${state}, ${url}${blobs ? ` (${blobs.sent} pictures sent${blobs.absent ? `, ${blobs.absent} not found here` : ""})` : ""}`,
     );
   }
 
@@ -297,11 +312,15 @@ if (import.meta.main) {
       pictures: { type: "string", multiple: true },
       coverage: { type: "string" },
       catalog: { type: "string" },
+      part: { type: "string" },
     },
   });
+  if (values.part !== undefined && values.part !== "blobs" && values.part !== "run") {
+    throw new Error(`--part ${values.part}: write blobs or run`);
+  }
   if (!values.manifest) {
     throw new Error(
-      "Usage: report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]... [--coverage <file>] [--catalog <tar.gz>]",
+      "Usage: report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]... [--coverage <file>] [--catalog <tar.gz>] [--part blobs|run]",
     );
   }
   const json = (file?: string) => (file ? JSON.parse(readFileSync(file, "utf8")) : null);
@@ -313,6 +332,7 @@ if (import.meta.main) {
       pictures: values.pictures ?? [],
       coverage: json(values.coverage),
       catalog: values.catalog ? readFileSync(values.catalog) : null,
+      part: values.part,
     },
     process.env,
     fetch,
