@@ -56,9 +56,13 @@ export const Colored: Story = {
 const TONES: IconTone[] = ["faint", "muted", "ink", "ink2", "ok", "warn", "danger"];
 export const Tones: Story = {
   render: (args) => (
-    <div style={row}>
+    <div style={{ display: "grid", gap: 8 }}>
       {TONES.map((tone) => (
-        <Icon key={tone} {...args} tone={tone} />
+        <div key={tone} style={{ ...row, gap: 8 }}>
+          <Icon {...args} tone={tone} />
+          <Icon name="spinner" size={16} tone={tone} />
+          <span>{tone}</span>
+        </div>
       ))}
     </div>
   ),
