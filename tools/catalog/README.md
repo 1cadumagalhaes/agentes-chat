@@ -79,8 +79,9 @@ export const Messages: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`);
 ```
 
 `screen(path, { state, prepare, play, locale, notice })` mounts the real router at `path` on the tests' fake server
-(`apps/web/test/fake-api.ts`), signed in as the made-up workspace's owner, with a fresh fake server and clean browser
-storage for every story. The clock is frozen and randomness is seeded, so the same story gives the same picture.
+(`apps/web/test/fake-api.ts`), signed in as the made-up workspace's owner, with a fresh fake server for every story
+and the browser's local and session storage cleared (Storybook's own keys stay). The clock is frozen and randomness is
+seeded, so the same story gives the same picture.
 
 - `state` changes the fake workspace before the app starts (an empty channel, a member without a permission, a failed
   run). `prepare` talks to the fake server once it exists. `play` runs once the app has settled: click to open a
@@ -124,12 +125,13 @@ they did not. With that line (or the repository variable `PICTURES_COMMENTS` set
 this repository's own branches also gets the status `Pictures` and one comment, edited in place on each push. Editing
 the line in the description is read without a new push.
 
-Nothing here blocks a merge. The Catalog check fails only when an install does not match its lockfile, the catalog
-does not build or type-check, a story file is missing from its index, a picture script crashes or its tests fail, a
-quarter of the stories could not be pictured, or the pull request has a broken story: in a story file it touched, or a
-story that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for). When a
-part's props or a screen's words change, fix their stories in the same pull request: the check's log names the story
-and the error.
+Nothing here blocks a merge. The Catalog check fails when an install does not match its lockfile, the catalog does
+not build or type-check, a story file is missing from its index, a story's `covers` names a route or a file that does
+not exist, a picture script crashes or its tests fail, a quarter of the stories could not be pictured, main's pictures
+to compare with could not be fetched, or the pull request has a broken story: in a story file it touched, or a story
+that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for). A changed picture
+never fails it. When a part's props or a screen's words change, fix their stories in the same pull request: the
+check's log names the story and the error.
 
 ## Pictures stay private
 
