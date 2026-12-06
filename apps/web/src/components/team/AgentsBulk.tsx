@@ -240,7 +240,7 @@ function SectorDialog({
   const run = useRun(onClose);
   const toast = useUndoToast();
   const { can, cannot } = splitByRight(picked, managesAgent);
-  // Starts where the picked agents already are, as Mudar responsável does: Apply waits for a change.
+  // Starts where the picked agents already are: Apply waits for a change.
   const [group, setGroup] = useState(() =>
     sectorToStart(
       groups,
