@@ -1034,7 +1034,7 @@
       "title": "Wie heißt dein Workspace?",
       "lead": "Hier reden das Team und die Agenten miteinander.",
       "zone": "Zeitzone: {{zone}}",
-      "zoneChange": "ändern",
+      "zoneChange": "Ändern",
       "logoHelp": "Ein PNG mit transparentem Hintergrund sieht am besten aus. Es erscheint für alle in der Seitenleiste.",
       "logoPick": "Logo auswählen",
       "logoChange": "Logo ändern",

@@ -2545,7 +2545,7 @@
     "value": "Time zone: {{zone}}"
   },
   "onboarding.workspace.zoneChange": {
-    "value": "change"
+    "value": "Change"
   },
   "onboarding.workspace.logoHelp": {
     "value": "A PNG with a transparent background looks best. It shows in the sidebar for everyone."

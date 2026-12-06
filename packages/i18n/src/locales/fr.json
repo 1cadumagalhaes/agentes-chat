@@ -1057,7 +1057,7 @@
       "title": "Comment s'appelle votre espace de travail ?",
       "lead": "C'est là que l'équipe et les agents se parlent.",
       "zone": "Fuseau horaire : {{zone}}",
-      "zoneChange": "changer",
+      "zoneChange": "Changer",
       "logoHelp": "Un PNG à fond transparent rend le mieux. Il s'affiche dans la barre latérale pour tout le monde.",
       "logoPick": "Choisir le logo",
       "logoChange": "Changer le logo",
