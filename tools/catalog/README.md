@@ -129,9 +129,10 @@ Nothing here blocks a merge. The Catalog check fails when an install does not ma
 not build or type-check, a story file is missing from its index, a story's `covers` names a route or a file that does
 not exist, a picture script crashes or its tests fail, a quarter of the stories could not be pictured, main's pictures
 to compare with could not be fetched, the pull request has a broken story: in a story file it touched, or a story
-that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for), or more than 1% of
-the run's pictures are unstable (the run then compared too few: the log names them). A changed picture never fails it. When a part's props or a screen's words change, fix their stories in the same pull request: the
-check's log names the story and the error.
+that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for), or more than 1%
+of the run's pictures are unstable (the run then compared too few: the log names them). A changed picture never fails
+it. When a part's props or a screen's words change, fix their stories in the same pull request: the check's log names
+the story and the error.
 
 ## Pictures stay private
 
@@ -160,8 +161,9 @@ is still compared. Forks get the summary and the sealed pictures only.
 A picture that differs from main's is taken a second time on a CPU slowed four times. It counts as changed when the
 second take repeats the first, and as unchanged when the second take draws main's picture. A second take that does
 neither is taken again, twice at most. A picture is unstable when two takes of it still differ: two pictures in a row,
-or the first take and the last second take. Both takes are kept, sealed with the run's pictures in `takes/`, named by story and mode and never by a
-hash, so neither can pass for a picture: `takes/<story id>.<mode>.1.png` is the earlier take, `.2.png` the later.
+or the first take and the last second take. Both takes are kept, sealed with the run's pictures in `takes/`, named by
+story and mode and never by a hash, so neither can pass for a picture: `takes/<story id>.<mode>.1.png` is the earlier
+take, `.2.png` the later.
 The manifest records where they differ (`differs`: the box around the differing pixels, in the picture's own pixels
 from its top left, and how many differ), and the summary's "Unstable" list says it:
 
@@ -170,7 +172,15 @@ from its top left, and how many differ), and the summary's "Unstable" list says 
 ```
 
 Open the two files of that story and mode side by side at that box: what differs there is what the story does not
-hold still.
+hold still. What it has been so far:
+
+- A 4×4 box in a sky (a star, a cloud's edge): the sky draws it from `performance.now()`. A screen's picture is held at
+  one instant (`holdStill` in `apps/web/stories/app.tsx`, which also asks every sky to draw again there): a sky that
+  ignores that redraw keeps an older frame.
+- A whole sky a shade apart behind a full-screen menu: the same, a sky that did not draw again under the menu.
+- One to a few pixels a level or two apart on a rounded corner or an icon's edge: the renderer's anti-aliasing. The
+  capture's Chrome runs with switches that make it raster every frame the same way (`launch` in
+  `scripts/geometry/check.ts`).
 
 ## Coverage and twins
 
