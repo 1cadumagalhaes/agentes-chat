@@ -257,7 +257,7 @@ export async function launch(bin: string, profile: string) {
   /** A DevTools event, from any tab (`shifts.ts` counts the requests in flight). */
   const on = (method: string, fn: (params: Record<string, unknown>) => void) =>
     listeners.set(method, [...(listeners.get(method) ?? []), fn]);
-  return { send, on, close: () => chrome.kill() };
+  return { send, on, close: (signal?: number) => chrome.kill(signal) };
 }
 
 type Send = Awaited<ReturnType<typeof launch>>["send"];

@@ -112,6 +112,22 @@
       "importPath": "./fixture/field.stories.tsx",
       "tags": ["dev", "test"],
       "type": "story"
+    },
+    "fixture-where--host": {
+      "id": "fixture-where--host",
+      "title": "Fixture/Where",
+      "name": "Host",
+      "importPath": "./fixture/where.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-hang--forever": {
+      "id": "fixture-hang--forever",
+      "title": "Fixture/Hang",
+      "name": "Forever",
+      "importPath": "./fixture/hang.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
     }
   }
 }
