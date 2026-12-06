@@ -15,6 +15,9 @@ export * from "./ids";
 export * from "./issues";
 export * from "./limits";
 export * from "./manifest";
+export * from "./returns";
+/** What a screen's `agent.run` hands the app (its runtime is `@agenteschat/ato/runtime`): types only. */
+export type { AgentRunApplied, AgentRunRequest } from "./runtime";
 export * from "./schema";
 export * from "./text";
 export * from "./tools";

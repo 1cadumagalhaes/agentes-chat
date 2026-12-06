@@ -4,7 +4,7 @@ import { caches } from "./cache";
 import { sha256 } from "./crypto";
 import { createAgentRuns } from "./dispatch";
 import { insertMessageWithRuns, type Message } from "./messages";
-import { type RoutineBrief, routineRoomKey } from "./routine-brief";
+import { type RoutineBrief, routineRoomKey, screenRoomKey } from "./routine-brief";
 
 const { channels, channelMembers, routineRuns } = schema;
 
@@ -13,10 +13,23 @@ const { channels, channelMembers, routineRuns } = schema;
  * where the routine's brief is written and its background run works. No person is a member, so
  * nobody reads it and it never shows in anyone's lists; other runs' searches never reach it
  * (`agentSearchChannels` keeps only a run's own channel, public ones and, for a routine's run, where it reports).
- * Created the first time.
+ * Created the first time, and unarchived when found archived (archiving it never stops the routine).
  */
 export async function openRoutineRoom(tx: Executor, orgId: string, agentId: string, routineId: string) {
-  const dmKey = routineRoomKey(agentId, routineId);
+  return openHiddenRoom(tx, orgId, agentId, routineRoomKey(agentId, routineId), "routine");
+}
+
+/**
+ * The screen room (ADR 0275): an agent-only private conversation per agent and person (`screenRoomKey`), where the
+ * person's requests from extensions' screens are written and the agent's background runs work. The person is never a
+ * member, so it shows in nobody's lists and no access check lets anyone read it; they follow their own runs there only
+ * through the realtime exception (`ownScreenRoom`). Created the first time, and unarchived when found archived.
+ */
+export async function openScreenRoom(tx: Executor, orgId: string, agentId: string, userId: string) {
+  return openHiddenRoom(tx, orgId, agentId, screenRoomKey(agentId, userId), "screen");
+}
+
+async function openHiddenRoom(tx: Executor, orgId: string, agentId: string, dmKey: string, kind: "routine" | "screen") {
   const existing = async () =>
     (
       await tx
@@ -26,14 +39,21 @@ export async function openRoutineRoom(tx: Executor, orgId: string, agentId: stri
     )[0];
   const found = await existing();
   if (found) {
-    if (found.archivedAt) await tx.update(channels).set({ archivedAt: null }).where(eq(channels.id, found.id));
+    // Archived (with its agent's other conversations, or from a routine's run list), it opens again: its run works
+    // there, its own searches reach it, and a screen's person follows the run there.
+    if (found.archivedAt) {
+      await tx.update(channels).set({ archivedAt: null }).where(eq(channels.id, found.id));
+      caches.channels.delete(`${orgId}:${found.id}`);
+      caches.scopes.deletePrefix(`${orgId}:${agentId}:visible`);
+      return { ...found, archivedAt: null };
+    }
     return found;
   }
   const [channel] = await tx
     .insert(channels)
     .values({
       orgId,
-      name: `routine-${sha256(`${orgId}|${dmKey}`).slice(0, 20)}`,
+      name: `${kind}-${sha256(`${orgId}|${dmKey}`).slice(0, 20)}`,
       visibility: "private",
       kind: "dm",
       dmKey,
@@ -45,8 +65,8 @@ export async function openRoutineRoom(tx: Executor, orgId: string, agentId: stri
     caches.scopes.deletePrefix(`${orgId}:${agentId}:visible`);
     return channel;
   }
-  const raced = await existing(); // a concurrent firing opened it first
-  if (!raced) throw new Error("could not open the routine's room");
+  const raced = await existing(); // a concurrent firing or request opened it first
+  if (!raced) throw new Error(`could not open the ${kind}'s room`);
   return raced;
 }
 

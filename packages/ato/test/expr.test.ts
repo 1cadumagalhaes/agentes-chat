@@ -158,4 +158,23 @@ describe("formulas", () => {
     expect(evaluate(f, { data: { rows } }, fx, (e) => (caught = e))).toBeNull();
     expect(caught).toBeInstanceOf(BudgetError);
   });
+
+  test("a formula says what it reads of each root: the member when it is written", () => {
+    const reads = (source: string) =>
+      compile(source, { functions: FUNCTIONS }).reads.map(
+        (r) => `${r.root}${r.computed ? "[?]" : r.member ? `.${r.member}` : ""}`,
+      );
+    expect(reads("answer")).toEqual(["answer"]);
+    expect(reads("answer.title + ' (' + answer['stage'] + ')'")).toEqual(["answer.title", "answer.stage"]);
+    expect(reads("answer.title.length")).toEqual(["answer.title"]);
+    expect(reads("answer[state.key]")).toEqual(["answer[?]", "state.key"]);
+    expect(reads("answer[0]")).toEqual(["answer[?]"]);
+    // `it` is a list function's own, never a root.
+    expect(reads("count(data.rows, it.done) > 0 ? first(data.rows, it.id == params.id).title : null")).toEqual([
+      "data.rows",
+      "data.rows",
+      "params.id",
+    ]);
+    expect(reads("{ a: [user.name, -answer.n, !state.on] }")).toEqual(["user.name", "answer.n", "state.on"]);
+  });
 });

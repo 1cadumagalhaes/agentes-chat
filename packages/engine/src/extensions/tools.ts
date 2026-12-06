@@ -15,9 +15,9 @@ import {
   toolSpecs,
 } from "@agenteschat/ato";
 import { and, type Database, eq, inArray, schema } from "@agenteschat/db";
-import { runAuthorityById } from "../authority";
+import { isScreenRun, runAuthorityById } from "../authority";
 import { ForbiddenError, NotFoundError, TooManyError, ValidationError } from "../errors";
-import { requirePermission } from "../organizations";
+import { getMembership, requirePermission } from "../organizations";
 import { bodyRefusal, outboundRefusal } from "../outbound";
 import { routineCreatorOf } from "../requester";
 import { soleReader } from "../right-hand";
@@ -26,8 +26,9 @@ import { EXTENSION_READ, EXTENSION_WRITE } from "./access";
 import { type CallRun, type ConnectionDeps, declaredCall, runCall } from "./connections";
 import { credentialAllowed, currentHost } from "./credential-use";
 import { workspaceCurrency } from "./currency";
+import { type PersonAccessReader, type PersonExtensionAccess, personExtensionAccess } from "./person-access";
 import { queryRecords, type RecordDeps, type RecordQuery, tableOf, writeRecord } from "./records";
-import { activeExtension, lightExtensions, loadBundle, textsOf } from "./store";
+import { activeExtension, type LoadedExtension, lightExtensions, loadBundle, textsOf } from "./store";
 
 const { agentScopes, agents, users } = schema;
 
@@ -99,6 +100,56 @@ async function namesOf(db: Database, records: readonly AtoRecord[], bundle: Bund
 
 const recordText = (r: AtoRecord) => JSON.stringify(r).slice(0, RECORD_CHARS);
 
+/** A person who reaches nothing of the extension (no longer a member). */
+const NOTHING: PersonExtensionAccess = { readsTable: () => false, seesField: () => false };
+
+/**
+ * What a screen's run may read (ADR 0275 §6.2): never more of the extension than the person who asked, as
+ * `personExtensionAccess` (the one place a person's access is decided) says. Who is behind the run is the one gate's
+ * (`authority.ts`); only a background run can be a screen's, and not one the executor read as no screen's
+ * (`ToolContext.screen`). Null for any other run, which reads as its agent.
+ */
+async function screenReader(
+  deps: ExtensionToolDeps,
+  ctx: ToolContext,
+  ext: LoadedExtension,
+): Promise<PersonExtensionAccess | null> {
+  if (!ctx.background || !ctx.runId || ctx.screen === null) return null;
+  const authority = await runAuthorityById(ctx.db, ctx.orgId, ctx.runId);
+  if (!isScreenRun(authority)) return null;
+  const membership = await getMembership(ctx.db, authority.personId, ctx.orgId);
+  if (!membership) return NOTHING;
+  return (deps.personAccess ?? personExtensionAccess)(ctx.db, membership, ext);
+}
+
+/**
+ * Why a screen's run can't make this find for its person, or null: a table they don't read, or a filter or a search
+ * through a field they don't see (it would tell its values all the same).
+ */
+function findRefusal(ext: LoadedExtension, query: RecordQuery, access: PersonExtensionAccess, item: string) {
+  if (!access.readsTable(query.table))
+    return `The person you work for can't read ${item} records, so you can't either.`;
+  const table = tableOf(ext.bundle, query.table);
+  const hidden = (field: string) => Object.hasOwn(table.fields, field) && !access.seesField(query.table, field);
+  const filtered = (query.where ?? []).find((c) => hidden(c.field));
+  if (filtered) return `The person you work for can't see "${filtered.field}", so you can't filter by it.`;
+  // A search looks through the title and every text field (`searchTextOf`).
+  const searched = Object.entries(table.fields).filter(
+    ([key, f]) => key === table.title || ["text", "email", "url", "phone"].includes(f.type),
+  );
+  if (query.search !== undefined && searched.some(([key]) => hidden(key))) {
+    return "The person you work for can't see some of the fields a search looks through: filter by the fields they see instead.";
+  }
+  return null;
+}
+
+/** A record with only the fields its person sees (the record's own id, times and authors stay). */
+function seenBy(r: AtoRecord, table: string, fields: Record<string, unknown>, access: PersonExtensionAccess) {
+  return Object.fromEntries(
+    Object.entries(r).filter(([key]) => !Object.hasOwn(fields, key) || access.seesField(table, key)),
+  ) as AtoRecord;
+}
+
 function problemsText(problems: readonly { field: string; message: string }[]) {
   return problems.map((p) => (p.field ? `${p.field}: ${p.message}` : p.message)).join("\n");
 }
@@ -119,7 +170,7 @@ function findQuery(spec: AtoToolSpec, input: Record<string, unknown>): RecordQue
 }
 
 async function runTool(
-  deps: RecordDeps,
+  deps: ExtensionToolDeps,
   extensionId: string,
   spec: AtoToolSpec,
   item: string,
@@ -129,8 +180,15 @@ async function runTool(
   try {
     const ext = await activeExtension(ctx.db, ctx.orgId, extensionId);
     if (spec.op === "find") {
-      const result = await queryRecords(ctx.db, ext, findQuery(spec, input));
-      const records = "rows" in result ? result.rows : "record" in result && result.record ? [result.record] : [];
+      const query = findQuery(spec, input);
+      // A screen's run reads for its person: what they can't read never reaches it (and so never its answer).
+      const person = await screenReader(deps, ctx, ext);
+      const refused = person ? findRefusal(ext, query, person, item) : null;
+      if (refused) return { content: refused, isError: true };
+      const result = await queryRecords(ctx.db, ext, query);
+      const found = "rows" in result ? result.rows : "record" in result && result.record ? [result.record] : [];
+      const fields = tableOf(ext.bundle, spec.table).fields;
+      const records = person ? found.map((r) => seenBy(r, spec.table, fields, person)) : found;
       if (records.length === 0) {
         return { content: "id" in input ? `No ${item} with that id.` : `No ${item} found.`, data: { count: 0 } };
       }
@@ -187,8 +245,11 @@ function describeCall(name: string, spec: AtoToolSpec, item: string, input: Reco
 
 // ── Calls of outside services (ADR 0276 §6.7) ─────────────────────────────────────────────────────────────────────
 
-/** What a call tool needs besides the records': the Vault's keys, the secret, our address. Without them, no call tools. */
-export type ExtensionToolDeps = RecordDeps & Partial<ConnectionDeps>;
+/**
+ * What a call tool needs besides the records': the Vault's keys, the secret, our address. Without them, no call tools.
+ * `personAccess`: what a screen's person reaches (`personExtensionAccess` when absent).
+ */
+export type ExtensionToolDeps = RecordDeps & Partial<ConnectionDeps> & { personAccess?: PersonAccessReader };
 
 const callDepsOf = (deps: ExtensionToolDeps): ConnectionDeps | null =>
   deps.secret && deps.issuer && deps.keyWrapper && deps.keyWrappers && deps.sources ? (deps as ConnectionDeps) : null;

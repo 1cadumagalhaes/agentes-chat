@@ -1,5 +1,5 @@
 import type { Agent, Message } from "@agenteschat/client";
-import { keys, useSurfaceLinks } from "@agenteschat/client";
+import { keys, useExtensions, useSurfaceLinks } from "@agenteschat/client";
 import { APP_BRANDS } from "@agenteschat/client/lib/apps";
 import { seesDetails } from "@agenteschat/client/lib/audience";
 import { handOffOf, pairItemOf } from "@agenteschat/client/lib/consult-group";
@@ -55,6 +55,8 @@ const NOTICE_ICON: Record<string, IconName> = {
   agent_note: "message",
   wait_result: "check",
   wake_skipped: "alert",
+  // An agent's answer on an extension's screen, moved here to go on (ADR 0275): the extensions' own mark.
+  screen_run: "puzzle",
 };
 
 /**
@@ -137,7 +139,6 @@ export function UnshownLine({ part = false }: { part?: boolean }) {
  * The agent's own reply (if it has something to say) follows as a normal message.
  */
 export function NoticeLine({ message }: { message: Message }) {
-  const { t } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const notice = noticeOf(message.meta);
@@ -164,19 +165,44 @@ export function NoticeLine({ message }: { message: Message }) {
         <ConsultPairRow askerId={consulted.askerId} items={[pairItemOf(consulted.consultation)]} />
       </div>
     );
+  // An agent's work on an extension's screen: its own line, the only one that reads the list of extensions.
+  if (notice.kind === "screen_run") return <ScreenRunNotice message={message} />;
   const view = noticeView(message, {
     author: dir.authorName(message.author, message.meta),
     agentByHandle: (handle) => dir.agentByHandle.get(handle.toLowerCase())?.name ?? null,
   });
-  if (!view) return null;
+  return view ? <NoticePill message={message} kind={notice.kind} view={view} /> : null;
+}
+
+/**
+ * An agent's work on an extension's screen, gone on in its DM (ADR 0275). It names the extension as the app does (the
+ * sidebar's list, in the reader's language), not in the package's own language it was sent in; the conversation's
+ * other lines don't ask for that list.
+ */
+function ScreenRunNotice({ message }: { message: Message }) {
+  const { i18n } = useTranslation();
+  const { org } = useOrg();
+  const dir = useDirectory(org.id);
+  const extensions = useExtensions(org.id, i18n.language);
+  const view = noticeView(message, {
+    author: dir.authorName(message.author, message.meta),
+    agentByHandle: (handle) => dir.agentByHandle.get(handle.toLowerCase())?.name ?? null,
+    extensionName: (id) => extensions.data?.find((e) => e.id === id)?.name ?? null,
+  });
+  return view ? <NoticePill message={message} kind="screen_run" view={view} /> : null;
+}
+
+/** A notice's pill: its mark, its words, its text under "Show" and, on someone's words on GitHub, the way to answer. */
+function NoticePill({ message, kind, view }: { message: Message; kind: string; view: NoticeView }) {
+  const { t } = useTranslation();
   return (
     <EventLine
       message={message}
       mark={
-        notice.kind === "github_event" || notice.kind === "github_check" ? (
+        kind === "github_event" || kind === "github_check" ? (
           <ProviderLogo id="github" size="xs" />
         ) : (
-          <Icon name={NOTICE_ICON[notice.kind] ?? "info"} size={14} />
+          <Icon name={NOTICE_ICON[kind] ?? "info"} size={14} />
         )
       }
       label={t(view.key as "chat.notice.other", view.values as { name: string })}

@@ -349,7 +349,14 @@ export interface RComposer extends Base {
   placeholder: string | null;
   submitLabel: string | null;
   busy: boolean;
-  /** Sends `text`; true once its actions ran (the renderer clears the field then). */
+  /**
+   * The bound state's text (`bind`, ADR 0275), null when the box keeps its own. The renderer types locally and
+   * takes this only when it changes from outside (a `set` putting a draft there), never the echo of its own typing.
+   */
+  value: string | null;
+  /** Typing into a bound box: each change goes to its state. Null when unbound. */
+  change: ((text: string) => void) | null;
+  /** Sends `text`; true once its actions ran (the renderer clears the field then; a bound one is cleared for it). */
   submit: (text: string) => Promise<boolean>;
 }
 

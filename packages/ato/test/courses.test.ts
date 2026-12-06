@@ -124,6 +124,7 @@ describe("the courses example", () => {
       pages: ["courses", "team"],
       links: false,
       ask: false,
+      agentRuns: false,
       videos: true,
       embeds: true,
       sensitive: [],

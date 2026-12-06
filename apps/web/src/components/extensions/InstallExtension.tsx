@@ -504,11 +504,16 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
           t("extensions.review.noAgents")
         )}
       </Part>
-      {(p.capabilities.links || p.capabilities.ask || p.capabilities.videos || p.capabilities.embeds) && (
+      {(p.capabilities.links ||
+        p.capabilities.ask ||
+        p.capabilities.agentRuns ||
+        p.capabilities.videos ||
+        p.capabilities.embeds) && (
         <Part icon="external" title={t("extensions.review.outside")}>
           <ul className="ext-review__lines">
             {p.capabilities.links && <li>{t("extensions.review.links")}</li>}
             {p.capabilities.ask && <li>{t("extensions.review.ask")}</li>}
+            {p.capabilities.agentRuns && <li>{t("extensions.review.agentRuns")}</li>}
             {p.capabilities.videos && <li>{t("extensions.review.videos")}</li>}
             {p.capabilities.embeds && <li>{t("extensions.review.embeds")}</li>}
           </ul>

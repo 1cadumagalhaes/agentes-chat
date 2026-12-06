@@ -12,7 +12,7 @@ import type { Judge } from "./judge";
 import { queueLiveActivityRun } from "./live-activity-queue";
 import { getMessage, insertMessage, messageView } from "./messages";
 import { enqueue, jobsOfRun } from "./outbox";
-import { closeRoutineRun } from "./routine-ledger";
+import { closeBackgroundRun } from "./routine-ledger";
 import { releaseInbox, returnInFlight } from "./run-inbox";
 import { runState } from "./run-state";
 import { revokeRunToolTokens } from "./run-tool-tokens";
@@ -347,7 +347,7 @@ async function failInterrupted(deps: RecoveryDeps, run: AgentRun, at: SweepTime)
   // One whose card was up leaves the inbox of whoever it waited on.
   for (const row of result.closedApprovals) await publishApproval(deps, row, "approval.decided").catch(() => {});
   if (run.background) {
-    await closeRoutineRun(deps, run, { status: "failed", code: "interrupted" }).catch(() => null);
+    await closeBackgroundRun(deps, run, { status: "failed", code: "interrupted" }).catch(() => null);
   }
   const where = { channelId: run.channelId, threadId, agentId: run.agentId, runId: run.id };
   const bg = run.background ? { background: true as const } : {};

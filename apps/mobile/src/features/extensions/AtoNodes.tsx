@@ -369,10 +369,22 @@ function ToneWords({ tone, text, variant = "body" }: { tone: Tone; text: string;
   );
 }
 
-/** A field's value as words: a status in its tone, a person with their face, a link through the host. */
-function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextVariant }) {
+/**
+ * A field's value as words: a status in its tone, a person with their face, a link through the host. `lines`: at most
+ * that many lines of text (what a record holds now, under the value an agent suggests: ADR 0275).
+ */
+export function ValueLine({
+  value,
+  variant = "body",
+  lines,
+}: {
+  value: RValue;
+  variant?: TextVariant;
+  lines?: number;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const fit = lines ? { numberOfLines: lines } : {};
   switch (value.kind) {
     case "empty":
       return (
@@ -382,14 +394,18 @@ function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextV
       );
     case "text":
       return (
-        <Text variant={variant} selectable>
+        <Text variant={variant} selectable {...fit}>
           {value.text}
         </Text>
       );
     case "status":
       // A choice at the other values' weight, colored only by a tone of its own (a stage's): never semibold.
       return (
-        <Text variant={variant} style={value.tone === "neutral" ? null : { color: toneColor(colors, value.tone) }}>
+        <Text
+          variant={variant}
+          style={value.tone === "neutral" ? null : { color: toneColor(colors, value.tone) }}
+          {...fit}
+        >
           {value.text}
         </Text>
       );
@@ -403,6 +419,7 @@ function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextV
           accessibilityHint={hostOf(value.href)}
           onPress={value.open}
           style={{ color: colors.agent }}
+          {...fit}
         >
           {value.text}
         </Text>
@@ -981,22 +998,27 @@ function SelectRow({ node }: { node: RSelect }) {
 
 /**
  * A screen's text box (a note, a reply): the chat's capsule (`FieldComposer`) on the cards' edges, send in it at the
- * end. While the screen saves, the key shows it and the words stay, gone only once the save succeeds.
+ * end. While the screen saves, the key shows it and the words stay, gone only once the save succeeds. Bound to the
+ * screen's state (`bind`, ADR 0275), it types here and hands each change to that state, taking the state's text only
+ * when it changes from outside (an agent's draft put there by `set`), never the echo of its own typing (`useTyped`);
+ * the screen clears it after a send. Unbound, it keeps its own text and clears it itself.
  */
 function ComposerNode({ node }: { node: RComposer }) {
   const { t } = useTranslation();
-  const [text, setText] = useState("");
+  const [own, setOwn] = useState("");
+  const bound = node.value !== null && node.change !== null;
+  const [typed, setTyped] = useTyped(node.value ?? "", (v) => node.change?.(v));
   return (
     <FieldComposer
-      value={text}
-      onChangeText={setText}
+      value={bound ? typed : own}
+      onChangeText={bound ? setTyped : setOwn}
       placeholder={node.placeholder ?? t("extensions.screen.write")}
       sendLabel={node.submitLabel ?? t("extensions.screen.send")}
       sending={node.busy}
       onSend={(words) => {
         if (!words || node.busy) return;
         void node.submit(words).then((ok) => {
-          if (ok) setText("");
+          if (ok && !bound) setOwn("");
         });
       }}
     />

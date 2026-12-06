@@ -1,4 +1,5 @@
 import { type SheetDetent, TrueSheet } from "@lodev09/react-native-true-sheet";
+import { useTrueSheetNavigation } from "@lodev09/react-native-true-sheet/navigation/expo-router";
 import { useNavigation } from "expo-router";
 import { type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -177,6 +178,22 @@ export function useRouteSheetScrollable(ref: RefObject<ScrollViewInstance | null
   useLayoutEffect(() => {
     navigation.setOptions({ scrollableRef: ref } as never);
   }, [navigation, ref]);
+}
+
+/**
+ * A route sheet that shouldn't go on a stray pull (work under way, words typed): while `ask` is given, a pull down, a
+ * tap outside it or Android's back keeps it there and calls `ask`, which asks the person first (TrueSheet's
+ * `dismissible` and its dismiss attempt); the app's own close (`goBack`) still closes it.
+ */
+export function useRouteSheetGuard(ask: (() => void) | null) {
+  const navigation = useTrueSheetNavigation();
+  const latest = useRef(ask);
+  latest.current = ask;
+  const guarded = ask !== null;
+  useLayoutEffect(() => {
+    navigation.setOptions({ dismissible: !guarded });
+  }, [navigation, guarded]);
+  useEffect(() => navigation.addListener("sheetDismissAttempt", () => latest.current?.()), [navigation]);
 }
 
 /**

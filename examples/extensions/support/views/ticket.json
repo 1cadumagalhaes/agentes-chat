@@ -1,6 +1,7 @@
 {
   "ato": "2026-12",
   "params": ["id"],
+  "state": { "reply": "" },
   "data": {
     "ticket": { "from": "tickets", "id": "=params.id" },
     "messages": { "from": "messages", "where": { "ticket": "=params.id" }, "order": "createdAt", "limit": 500 }
@@ -44,7 +45,34 @@
           {
             "label": { "t": "ticket.draft" },
             "icon": "sparkle",
-            "on": { "press": { "ask": { "t": "ticket.draftText", "subject": "=data.ticket.subject" } } }
+            "on": {
+              "press": {
+                "agent.run": { "t": "ticket.draftText", "subject": "=data.ticket.subject" },
+                "table": "tickets",
+                "id": "=params.id",
+                "returns": "messages.body",
+                "apply": { "set": { "reply": "=answer" } },
+                "applyLabel": { "t": "ticket.useDraft" }
+              }
+            }
+          },
+          {
+            "label": { "t": "ticket.triage" },
+            "icon": "sparkle",
+            "visible": "=data.ticket.status != 'solved'",
+            "on": {
+              "press": {
+                "agent.run": { "t": "ticket.triageText", "subject": "=data.ticket.subject" },
+                "table": "tickets",
+                "id": "=params.id",
+                "returns": { "priority": "tickets.priority" },
+                "apply": [
+                  { "data.update": "tickets", "id": "=params.id", "values": { "priority": "=answer.priority" } },
+                  { "toast": { "t": "ticket.triaged" }, "tone": "success" }
+                ],
+                "applyLabel": { "t": "ticket.useTriage" }
+              }
+            }
           },
           {
             "label": { "t": "ticket.delete" },
@@ -78,6 +106,7 @@
             },
             {
               "type": "Composer",
+              "bind": "reply",
               "placeholder": { "t": "ticket.reply" },
               "submit": { "t": "ticket.send" },
               "on": {

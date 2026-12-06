@@ -5,6 +5,7 @@ import { catalogModelOf } from "@agenteschat/providers";
 import { agentPlanUsage, createAgent, orgPlanUsage, recordPlanUsage, sourceKeyOf } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
+import { installScreen, runRow, startOn } from "./screen-run-fixtures";
 
 /**
  * The usage views (ADR 0063): plan tokens say which account they spent; an
@@ -430,6 +431,23 @@ test("an account's use splits by kind: handoffs, people (calls with no run too),
   expect((pessoal?.kinds ?? []).reduce((s, k) => s + (k.percent ?? 0), 0)).toBeCloseTo(80, 5);
   // Handoffs lead with 32 points: Ada took most of that work.
   expect(pessoal?.hint).toEqual({ kind: "handoffs", agentId: ada.id });
+});
+
+test("a screen's run (ADR 0275) is a person's use, never a routine's, though it runs in the background", async () => {
+  const { atlas, run, spend } = await kindsScene();
+  const { ext, ticket } = await installScreen(f);
+  const view = await startOn(f, ext.id, ticket.id);
+  expect((await runRow(f, view.runId))?.background).toBe(true);
+  await spend(f.agent.id, view.runId, 20_000);
+  await spend(atlas.id, await run(atlas.id, true), 30_000);
+  const kinds = async () => {
+    const pessoal = (await orgPlanUsage(f.db, f.owner.id, f.org.id)).accounts.find((a) => a.accountId === PESSOAL);
+    return Object.fromEntries((pessoal?.kinds ?? []).map((k) => [k.kind, k.tokens]));
+  };
+  expect(await kinds()).toEqual({ routines: 30_000, people: 20_000 });
+  // Its ledger goes a week after it ends, while the month still shows its use: still a person's.
+  await f.db.delete(schema.extensionAgentRuns).where(eq(schema.extensionAgentRuns.id, view.id));
+  expect(await kinds()).toEqual({ routines: 30_000, people: 20_000 });
 });
 
 test("no hint under 30 points of handoffs, or when they don't lead", async () => {

@@ -1,4 +1,4 @@
-import { type Message, useApi } from "@agenteschat/client";
+import { type Message, useApi, useExtensions } from "@agenteschat/client";
 import { type ConsultNoticeFold, handOffOf, pairItemOf } from "@agenteschat/client/lib/consult-group";
 import { agentsByAnyHandle } from "@agenteschat/client/lib/directory";
 import { errorText } from "@agenteschat/client/lib/errors";
@@ -32,15 +32,39 @@ import { StoppedLine } from "./StoppedLine";
  * Drawn again only when what it shows changes (the conversation redraws its rows when a receipt or a thread changes),
  * and opened, it comes back open when its row comes back into view (`keptOpen`).
  */
-export const EventLine = memo(function EventLine({
-  message,
-  fold,
-  gap,
-}: {
+export const EventLine = memo(function EventLine({ message, fold, gap }: LineProps) {
+  // An agent's work on an extension's screen: its own line, the only one that asks for the list of extensions.
+  return noticeOf(message.meta)?.kind === "screen_run" ? (
+    <ScreenRunLine message={message} fold={fold} gap={gap} />
+  ) : (
+    <Line message={message} fold={fold} gap={gap} />
+  );
+});
+
+interface LineProps {
   message: Message;
   fold?: ConsultNoticeFold;
   gap: number;
-}) {
+}
+
+/**
+ * An agent's work on an extension's screen, gone on in its DM (ADR 0275). It names the extension as the app does
+ * (Settings › Extensions, in the reader's language), not in the package's own language it was sent in; the
+ * conversation's other lines don't ask for that list.
+ */
+function ScreenRunLine(props: LineProps) {
+  const { i18n } = useTranslation();
+  const orgId = useOrgId();
+  const extensions = useExtensions(orgId, i18n.language);
+  return <Line {...props} extensionName={(id) => extensions.data?.find((e) => e.id === id)?.name ?? null} />;
+}
+
+function Line({
+  message,
+  fold,
+  gap,
+  extensionName,
+}: LineProps & { extensionName?: (extensionId: string) => string | null }) {
   const { t } = useTranslation();
   const dir = useRowDirectory();
   const when = useWhen();
@@ -81,6 +105,7 @@ export const EventLine = memo(function EventLine({
     agentByHandle: (handle) => agentsByAnyHandle([...dir.agentById.values()]).get(handle.toLowerCase())?.name ?? null,
     nameOf: (m) => (m.type === "agent" ? (dir.anyAgent(m.id)?.name ?? null) : (dir.memberById.get(m.id)?.name ?? null)),
     list: (names) => joinNames(names, t),
+    extensionName,
   });
   if (consulted)
     return (
@@ -144,7 +169,7 @@ export const EventLine = memo(function EventLine({
       </EventPill>
     </View>
   );
-});
+}
 
 /** How long after a join its line still arrives with the newcomer waving. */
 const JUST_JOINED_MS = 15_000;

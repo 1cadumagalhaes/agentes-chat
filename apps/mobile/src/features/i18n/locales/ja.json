@@ -3231,6 +3231,14 @@
     "missionAi": "AI",
     "missionLocked": "作業する人は開始前に選びます。モデルはいつでも変更できます。"
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}}はまだ作業中です",
+      "leaveText": "閉じると作業が停止します。何も変更されていません。",
+      "keepOpen": "開いたままにする",
+      "stopAndClose": "停止して閉じる"
+    }
+  },
   "surface": {
     "on": "オン",
     "codeText": "そこで開くメッセージを送信して、ここに戻ってください。",

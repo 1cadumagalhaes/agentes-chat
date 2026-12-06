@@ -3488,6 +3488,14 @@ export const featureKeysPtBR = {
     missionAi: "IA",
     missionLocked: "Quem faz o trabalho é escolhido antes de Iniciar. O modelo muda a qualquer hora.",
   },
+  extensions: {
+    agentRun: {
+      leaveTitle: "{{agent}} ainda está trabalhando",
+      leaveText: "Fechar interrompe o trabalho. Nada foi alterado.",
+      keepOpen: "Manter aberto",
+      stopAndClose: "Parar e fechar",
+    },
+  },
   surface: {
     on: "Ligado",
     codeText: "Envie a mensagem que abre lá e depois volte aqui.",

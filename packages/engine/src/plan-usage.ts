@@ -13,10 +13,11 @@ import { sha256 } from "./crypto";
 import { NotFoundError } from "./errors";
 import { isDefaultAccountLabel, LISTED_ACCOUNT_STATUSES, type PlanServes, servesOf } from "./machine-accounts";
 import { requirePermission } from "./organizations";
+import { SCREEN_ROOM_PREFIX } from "./routine-brief";
 import { agentBudgetsThisMonth, budgetPercent, canViewCost, monthStartUtc } from "./usage";
 import { WEB_USAGE_PROVIDER } from "./web-tools";
 
-const { usageRecords, agents, agentRuns, agentConsultations, machines, machineAccounts, users } = schema;
+const { usageRecords, agents, agentRuns, agentConsultations, channels, machines, machineAccounts, users } = schema;
 
 /*
  * The usage views (ADR 0063): Configurações › Uso (every plan account by
@@ -172,9 +173,13 @@ async function readUsage(
   const fmt = sql.raw(opts.hourly ? `'YYYY-MM-DD"T"HH24'` : `'YYYY-MM-DD'`);
   const bucket = sql<string>`to_char(${usageRecords.createdAt} at time zone 'UTC', ${fmt})`;
   // Literals inline for the same reason as `fmt`. The join is on the runs' primary key, within the org, so only its runs are read.
+  // A screen's run (ADR 0275) is its person's use though it runs in the background: told by its room, which lasts as
+  // long as the run (its ledger goes after a week, while these views read back a month).
+  const screenRoom = sql.raw(`'${SCREEN_ROOM_PREFIX}'`);
   const use = sql<UseKind>`case
     when ${usageRecords.runId} is null then 'people'
     when exists (select 1 from ${agentConsultations} where ${agentConsultations.targetRunId} = ${usageRecords.runId}) then 'handoffs'
+    when exists (select 1 from ${channels} where ${channels.id} = ${agentRuns.channelId} and starts_with(${channels.dmKey}, ${screenRoom})) then 'people'
     when ${agentRuns.background} and ${agentRuns.workId} is null then 'routines'
     else 'people' end`;
   const rows = await db

@@ -191,12 +191,12 @@
 .ext-status[data-tone="neutral"] {
   color: var(--muted);
 }
-/* A choice as a record's value (a detail row, a table cell) reads as the values beside it: regular weight, and in the
-   ink unless the choice gives it a tone (a stage). */
-:is(.ext-detail, .ext-table) .ext-status {
+/* A choice as a record's value (a detail row, a table cell, what a record holds now under an agent's suggestion) reads
+   as the values beside it: regular weight, and in their color unless the choice gives it a tone (a stage). */
+:is(.ext-detail, .ext-table, .ext-run__now) .ext-status {
   font-weight: inherit;
 }
-:is(.ext-detail, .ext-table) .ext-status[data-tone="neutral"] {
+:is(.ext-detail, .ext-table, .ext-run__now) .ext-status[data-tone="neutral"] {
   color: inherit;
 }
 .ext-value {
@@ -1055,6 +1055,137 @@ body:has(.ext-panel) .ac-menu {
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+}
+
+/* ── An agent working in place (ADR 0275) ───────────────────────────────────────────────────────────────────────── */
+
+/* What the screen asked, the body's first line: quiet text cut by its ellipsis, then "See request". */
+.ext-run__ask {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 18px;
+  color: var(--muted);
+}
+.ext-run__ask-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ext-run__ask > .ac-link {
+  flex: none;
+}
+/* Opened, all of it, with "Hide request" under its lines rather than beside them: the kit's place for a toggle that
+   opens more of the words (`.ac-actline`), and on a phone the words keep the width. */
+.ext-run__ask--open {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+/* The whole request, as the screen wrote it: its lines kept. */
+.ext-run__request {
+  max-width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Its values the body's own rhythm apart, as a form's fields. */
+.ext-run__answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+/* A draft is named only for screen readers: the dialog's title says what it is. */
+.ext-run__field--bare > .ac-field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* What the record holds now, under the agent's value in the field's own line: in the screen's words, two lines at most. */
+.ext-run__now {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ext-run__now .ext-value--multiline {
+  margin-top: 0;
+}
+/* The agent's steps in plain words: quiet lines, the one under way in the text's own color, after the app's fold line
+   (`Disclosure`) that opens the ones it holds. */
+.ext-run__steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ext-run__steps > .ac-disclosure {
+  align-self: stretch;
+}
+.ext-run__step-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ext-run__step {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-run__step[data-state="running"] {
+  color: var(--ink);
+}
+/* What the answer says of itself and where it stands: quiet lines, a state in its tone after its icon. */
+.ext-run__line {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-run__line[data-tone="danger"] {
+  color: var(--danger);
+}
+.ext-run__line-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The agent's own words when it couldn't: its text, as it wrote it. */
+.ext-run__said {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* "What should change?" and its own Try again, on one line: the button level with the field's control. */
+.ext-run__note {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.ext-run__note > .ac-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* "Continue in conversation", the footer's note: the action alone in the note's middle, as the buttons sit in their
+   row, so its words share their line. Inline, it rode the note's line of text, its words 2px over the buttons'. */
+.ext-run-dialog .ac-dialog__foot-note {
+  display: flex;
+  align-items: center;
 }
 
 /* ── Settings › Connectors › Extensions ─────────────────────────────────────────────────────────────────────────── */

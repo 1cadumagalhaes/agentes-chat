@@ -43,6 +43,8 @@ export function changeText(
       return t("extensions.change.links");
     case "ask":
       return t("extensions.change.ask");
+    case "agentRuns":
+      return t("extensions.change.agentRuns");
     case "videos":
       return t("extensions.change.videos");
     case "embeds":

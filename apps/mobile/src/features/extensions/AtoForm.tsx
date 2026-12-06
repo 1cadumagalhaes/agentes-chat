@@ -1,7 +1,7 @@
 import type { FieldType } from "@agenteschat/ato";
 import type { RForm, RFormField } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useReducer } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, TextInput, type TextInputProps, View } from "react-native";
 import { Button, GroupedField, GroupedList, GroupedRow, Locked, Text, useFieldText, useTheme } from "@/ui";
@@ -9,7 +9,7 @@ import { NEXT_FIELD } from "../settings/parts";
 import { Face } from "../shared/Face";
 import { useDirectory } from "../shared/hooks";
 import { type PickOption, pickOne } from "../shared/PickerSheet";
-import { dayChoicesOf, dayOf, momentOf, monthChoices, optionKey, partsOf, timeChoices } from "./logic";
+import { dayChoicesOf, dayOf, momentOf, monthChoices, optionKey, partsOf, timeChoices, typedStep } from "./logic";
 
 /**
  * An extension's form on the phone (ADR 0275 §8), as the app's own forms are: one group of fields, a text field's label
@@ -19,23 +19,16 @@ import { dayChoicesOf, dayOf, momentOf, monthChoices, optionKey, partsOf, timeCh
  */
 
 /**
- * Typed text kept here while it is typed: the runtime answers in the next moment, and a field fed only by it would jump
- * its caret. A new value from the screen (a form reset, a cleared search) replaces it.
+ * Typed text kept here while it is typed (`typedStep`): the runtime answers in the next moment, and a field fed only by
+ * it would jump its caret. A new value from the screen (a form reset, a cleared search) replaces it.
  */
 export function useTyped(value: string, change: (v: string) => void) {
-  const [text, setText] = useState(value);
-  const sent = useRef(value);
-  useEffect(() => {
-    if (value !== sent.current) {
-      sent.current = value;
-      setText(value);
-    }
-  }, [value]);
+  const [state, step] = useReducer(typedStep, { text: value, sent: value });
+  useEffect(() => step({ value }), [value]);
   return [
-    text,
+    state.text,
     (v: string) => {
-      sent.current = v;
-      setText(v);
+      step({ typed: v });
       change(v);
     },
   ] as const;
@@ -47,18 +40,14 @@ export function AtoForm({ node }: { node: RForm }) {
     <View>
       <Locked when={node.busy}>
         <GroupedList>
-          {node.fields.flatMap((field) => {
-            const value = node.values[field.key];
-            const error = node.errors[field.key];
-            const set = (v: unknown) => node.set(field.key, v);
-            // A date and a time are two rows of the group: each its own line, with the line between them.
-            if (field.type === "datetime")
-              return [
-                <MomentDay key={field.key} field={field} value={value} error={error} set={set} />,
-                <MomentTime key={`${field.key}:time`} value={value} set={set} />,
-              ];
-            return [<FormField key={field.key} field={field} value={value} error={error} set={set} />];
-          })}
+          {node.fields.flatMap((field) =>
+            formFieldRows({
+              field,
+              value: node.values[field.key],
+              error: node.errors[field.key],
+              set: (v) => node.set(field.key, v),
+            }),
+          )}
         </GroupedList>
       </Locked>
       <View style={styles.submit}>
@@ -78,11 +67,26 @@ export function AtoForm({ node }: { node: RForm }) {
   );
 }
 
-interface FieldProps {
+export interface FormFieldProps {
   field: RFormField;
   value: unknown;
   error: string | undefined;
   set: (v: unknown) => void;
+  /** More under it, before its problem: what a record holds now, beside the value an agent suggests (ADR 0275). */
+  note?: ReactNode;
+}
+
+/**
+ * A field's rows in a form's group: one, or a date and a time as two (each its own line, with the line between them).
+ * The form draws its fields with it, and an agent's sheet the values it suggests (ADR 0275).
+ */
+export function formFieldRows(props: FormFieldProps): ReactNode[] {
+  if (props.field.type === "datetime")
+    return [
+      <MomentDay key={props.field.key} {...props} />,
+      <MomentTime key={`${props.field.key}:time`} value={props.value} set={props.set} />,
+    ];
+  return [<FormField key={props.field.key} {...props} />];
 }
 
 /** A required field's label says so, as the web's does. */
@@ -97,10 +101,20 @@ function Problem({ text }: { text: string }) {
   );
 }
 
-const problemBelow = (error: string | undefined): { below?: ReactNode } =>
-  error ? { below: <Problem text={error} /> } : {};
+const problemBelow = (error: string | undefined, note: ReactNode): { below?: ReactNode } =>
+  error || note
+    ? {
+        below: (
+          <>
+            {note}
+            {error ? <Problem text={error} /> : null}
+          </>
+        ),
+      }
+    : {};
 
-function FormField({ field, value, error, set }: FieldProps) {
+function FormField(props: FormFieldProps) {
+  const { field, value, error, set, note } = props;
   if (field.type === "boolean")
     return (
       <GroupedRow
@@ -108,12 +122,11 @@ function FormField({ field, value, error, set }: FieldProps) {
         labelLines={2}
         toggle={value === true}
         onPress={() => set(value !== true)}
-        {...problemBelow(error)}
+        {...problemBelow(error, note)}
       />
     );
-  if (field.options) return <ChoiceField field={field} value={value} error={error} set={set} />;
-  if (field.type === "person" || field.type === "agent")
-    return <WhoField field={field} value={value} error={error} set={set} />;
+  if (field.options) return <ChoiceField {...props} />;
+  if (field.type === "person" || field.type === "agent") return <WhoField {...props} />;
   if (field.type === "date")
     return (
       <DayRow
@@ -121,13 +134,14 @@ function FormField({ field, value, error, set }: FieldProps) {
         title={field.label}
         day={typeof value === "string" && dayOf(value) ? value : null}
         error={error}
+        note={note}
         onDay={set}
       />
     );
-  return <TextField field={field} value={value} error={error} set={set} />;
+  return <TextField {...props} />;
 }
 
-function ChoiceField({ field, value, error, set }: FieldProps) {
+function ChoiceField({ field, value, error, set, note }: FormFieldProps) {
   const { t } = useTranslation();
   const options = field.options ?? [];
   const key = optionKey(options, value);
@@ -146,7 +160,7 @@ function ChoiceField({ field, value, error, set }: FieldProps) {
       value={chosen?.label ?? field.placeholder ?? t("extensions.screen.choose")}
       menu
       onPress={() => void pick()}
-      {...problemBelow(error)}
+      {...problemBelow(error, note)}
     />
   );
 }
@@ -154,7 +168,7 @@ function ChoiceField({ field, value, error, set }: FieldProps) {
 /** A face beside the person or agent a field holds. */
 const PICKED_FACE = 20;
 
-function WhoField({ field, value, error, set }: FieldProps) {
+function WhoField({ field, value, error, set, note }: FormFieldProps) {
   const { t } = useTranslation();
   const dir = useDirectory();
   const type = field.type === "agent" ? "agent" : "person";
@@ -183,7 +197,7 @@ function WhoField({ field, value, error, set }: FieldProps) {
       {...(id ? { valueLeading: <Face who={{ type, id }} size={PICKED_FACE} live={false} /> } : {})}
       menu
       onPress={() => void pick()}
-      {...problemBelow(error)}
+      {...problemBelow(error, note)}
     />
   );
 }
@@ -217,12 +231,14 @@ function DayRow({
   title,
   day,
   error,
+  note,
   onDay,
 }: {
   label: string;
   title: string;
   day: string | null;
   error: string | undefined;
+  note?: ReactNode;
   onDay: (day: string | null) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -241,7 +257,7 @@ function DayRow({
       }
       menu
       onPress={() => void pick()}
-      {...problemBelow(error)}
+      {...problemBelow(error, note)}
     />
   );
 }
@@ -249,7 +265,7 @@ function DayRow({
 /** The time a moment gets when only its day is chosen, as the web's. */
 const FIRST_TIME = "09:00";
 
-function MomentDay({ field, value, error, set }: FieldProps) {
+function MomentDay({ field, value, error, set, note }: FormFieldProps) {
   const parts = partsOf(value);
   return (
     <DayRow
@@ -257,6 +273,7 @@ function MomentDay({ field, value, error, set }: FieldProps) {
       title={field.label}
       day={parts?.day ?? null}
       error={error}
+      note={note}
       onDay={(day) => set(day ? momentOf(day, parts?.time ?? FIRST_TIME) : null)}
     />
   );
@@ -304,7 +321,7 @@ const KEYBOARDS: Partial<
 
 const asText = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
-function TextField({ field, value, error, set }: FieldProps) {
+function TextField({ field, value, error, set, note }: FormFieldProps) {
   const { colors } = useTheme();
   const words = useFieldText("body");
   const numeric = field.type === "number" || field.type === "money";
@@ -322,6 +339,7 @@ function TextField({ field, value, error, set }: FieldProps) {
         {...(field.multiline ? {} : NEXT_FIELD)}
         style={[words, styles.input, field.multiline ? styles.lines : null, { color: colors.ink }]}
       />
+      {note}
       {error ? <Problem text={error} /> : null}
     </GroupedField>
   );

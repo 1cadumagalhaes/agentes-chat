@@ -2724,6 +2724,20 @@
       "when": 1796429384726,
       "tag": "0393_extension_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 391,
+      "version": "7",
+      "when": 1796439384726,
+      "tag": "0394_extension_agent_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 392,
+      "version": "7",
+      "when": 1796449384726,
+      "tag": "0395_extension_bundle_json",
+      "breakpoints": true
     }
   ]
 }

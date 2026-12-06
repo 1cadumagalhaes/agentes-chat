@@ -1,5 +1,31 @@
 export * from "./access";
 export {
+  AGENT_RUN_CODES,
+  AGENT_RUN_DEADLINE_JOB,
+  type AgentRunCode,
+  agentRunCodeOf,
+  closeExtensionAgentRun,
+  type ExtensionAgentRunStatus,
+  SCREEN_STOPS,
+} from "./agent-run-ledger";
+export {
+  AGENT_RUN_KEEP_MS,
+  answerText,
+  continueExtensionAgentRun,
+  type ExtensionAgentRunDeps,
+  type ExtensionAgentRunView,
+  extensionAgentRunDeadline,
+  getExtensionAgentRun,
+  ownScreenRoom,
+  pruneExtensionAgentRuns,
+  type StartAgentRunInput,
+  startExtensionAgentRun,
+  stopExtensionAgentRun,
+  stopExtensionAgentRuns,
+} from "./agent-runs";
+export { buildScreenRunContext, SCREEN_HOW_YOU_WORK } from "./agent-runs-context";
+export { createScreenAnswerToolSource, type ScreenAnswerToolDeps } from "./answer-tool";
+export {
   type CallContext,
   type CallResult,
   forgetBlocked,
@@ -45,6 +71,16 @@ export {
 } from "./identity";
 export * from "./install";
 export * from "./package";
+export { type PersonAccessReader, type PersonExtensionAccess, personExtensionAccess } from "./person-access";
 export * from "./records";
+export {
+  SCREEN_ANSWER_TOOL,
+  type ScreenRunMeta,
+  type ScreenRunRecord,
+  type ScreenRunRef,
+  screenRunOf,
+  storedReturns,
+  writtenReturns,
+} from "./screen-run";
 export * from "./store";
 export * from "./tools";

@@ -17971,6 +17971,7 @@
       "ask": "为你给智能体写一条消息，由你阅读后再发送。",
       "videos": "播放来自网址的视频文件，并显示每个文件的来源，只在你按下播放后才开始。",
       "embeds": "显示 YouTube、Vimeo 或 Loom 的视频，只在你按下播放后才加载。",
+      "agentRuns": "请你的智能体直接在它的页面上处理它的记录。在你使用它们的回答之前，什么都不会改变。",
       "sensitive": "始终需要审批",
       "changes": "此版本新增的、已安装版本无法做到的事项",
       "noChanges": "没有需要新允许的内容",
@@ -18019,6 +18020,7 @@
       "ask": "为你写好给智能体的消息，由你发送",
       "videos": "播放来自网址的视频文件",
       "embeds": "显示 YouTube、Vimeo 或 Loom 的视频",
+      "agentRuns": "请智能体直接在它的页面上处理它的记录",
       "op": {
         "insert": "创建{{item}}",
         "update": "编辑{{item}}",
@@ -18261,6 +18263,60 @@
       "adminOnWeb": "需要密钥：管理凭据的人会在网页上添加",
       "connectNow": "添加 {{service}} 的密钥即可开始使用。",
       "askManager": "管理凭据的人会添加 {{service}} 的密钥。"
+    },
+    "agentRun": {
+      "working": "{{agent}}正在处理",
+      "answered": "{{agent}}的回答",
+      "starting": "正在开始…",
+      "waitingComputer": "正在等待{{agent}}的电脑…",
+      "seeRequest": "查看请求",
+      "hideRequest": "隐藏请求",
+      "why": "原因：{{text}}",
+      "now": "当前：",
+      "apply": "使用此回答",
+      "retryNote": "需要改什么？（可选）",
+      "continue": "在对话中继续",
+      "stop": "停止",
+      "stopped": "已停止。没有做任何更改。",
+      "applyFailed": "无法保存。你的回答仍然保留在这里。",
+      "cantApply": "你无法在这里进行此更改。",
+      "retryKept": "之前的回答仍然保留在这里。",
+      "step": {
+        "searching": "正在搜索{{what}}…",
+        "searched": "已搜索{{what}}",
+        "searchFailed": "无法搜索{{what}}",
+        "refused": "尝试了此处无法执行的操作"
+      },
+      "steps_other": "{{count}} 个步骤",
+      "earlierSteps_other": "之前的 {{count}} 个步骤",
+      "failed": {
+        "generic": "{{agent}}未能完成。",
+        "no_answer": "{{agent}}结束了，但没有给出回答。",
+        "bad_answer": "{{agent}}的回答不符合此页面的需要。",
+        "too_long": "耗时太久，已停止。",
+        "agent_away": "{{agent}}的电脑已离线。",
+        "person_limit": "你已达到本月的 AI 使用上限。",
+        "agent": "{{agent}}无法完成这件事："
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "还没有智能体可以访问{{name}}",
+          "text": "请给一个智能体授予访问权限，让它在这里工作。"
+        },
+        "budget": {
+          "title": "{{agent}}已达到支出上限",
+          "text": "管理{{agent}}的人可以提高上限。"
+        },
+        "plan": {
+          "title": "{{agent}}的 AI 套餐暂时用完了",
+          "text": "很快就会恢复。请稍后再试。"
+        },
+        "agent_off": "{{agent}}现在无法工作。",
+        "agentOffAnon": "这个智能体现在无法工作。",
+        "busy": "这里已经有两个智能体在为你工作。请等其中一个完成。",
+        "tooMany": "过去一小时你向智能体提出了很多请求。请稍后再试。",
+        "hidden_field": "此页面需要你无法查看的内容。"
+      }
     }
   },
   "integrations": {
@@ -19756,6 +19812,7 @@
       "agentNoteAnon": "来自另一个智能体的备注",
       "handOff": "{{from}} 向 {{to}} 提出了请求",
       "waitResult": "{{name}} 等待的结果到了",
+      "screenRun": "来自{{extension}}：{{request}}",
       "other": "给 {{name}} 的通知",
       "joined_other": "{{who}} 加入了频道",
       "joinedBy_other": "{{who}} 加入了频道 · 由 {{by}} 添加",

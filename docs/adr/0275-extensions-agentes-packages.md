@@ -12,17 +12,21 @@
   record checks, `content.ts` the records a package comes with, `view.ts` views and actions, `catalog.ts` components and
   icons, `expr.ts` and `functions.ts` formulas, `resolve.ts` and `nodes.ts` what the apps draw, `runtime.ts` a screen's
   state, queries and actions, `tools.ts` agents' tools, `video.ts` videos' addresses and the players' messages,
-  `limits.ts`, `version.ts`); engine `packages/engine/src/extensions/*` (`package.ts` a file or an address,
-  `install.ts`, `records.ts`, `content.ts` the package's records read in memory, `access.ts`, `tools.ts`, `store.ts`,
-  `events.ts`); tables `packages/db/src/schema/extensions.ts` (migration 0392); routes
+  `returns.ts` an answer's shape and its check, `limits.ts`, `version.ts`); engine `packages/engine/src/extensions/*`
+  (`package.ts` a file or an address, `install.ts`, `records.ts`, `content.ts` the package's records read in memory,
+  `access.ts`, `tools.ts`, `store.ts`, `events.ts`; agents working in place: `agent-runs.ts`, `agent-run-ledger.ts`,
+  `agent-runs-context.ts`, `answer-tool.ts`, `screen-run.ts`, `person-access.ts`); tables
+  `packages/db/src/schema/extensions.ts` (migrations 0392, 0394 and 0395); routes
   `apps/server/src/routes/app/extensions.ts`; the video player page `apps/server/src/video-page.ts` (`/embed/video`);
-  client `packages/client/src/extensions/*`; web `components/extensions/*` (videos in `AtoVideo.tsx`),
-  `pages/ExtensionPage.tsx`, routes `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; phone videos
-  `apps/mobile/src/features/extensions/AtoVideo.tsx`; author tools `scripts/ato.ts` (`bun run ato`); examples
-  `examples/extensions/crm`, `examples/extensions/support`, `examples/extensions/hiring`,
-  `examples/extensions/courses`, `examples/extensions/expenses`, `examples/extensions/projects` and
-  `examples/extensions/knowledge`; the authors' guide `docs/extensions.md`; outside services `connections.json`,
-  ADR 0276
+  client `packages/client/src/extensions/*`
+  (`agent-run.ts` and `agent-run-words.ts` for §13); web `components/extensions/*` (videos in `AtoVideo.tsx`, §13's
+  dialog in `AgentRunDialog.tsx`), `pages/ExtensionPage.tsx`, routes `org.$orgId.extensions.*`,
+  `pages/agent/ExtensionAccess.tsx`; phone `apps/mobile/src/features/extensions/*` (videos in `AtoVideo.tsx`, §13's
+  sheet in `AgentRunSheet.tsx` and `agent-run-store.ts`, route `app/(app)/extension-agent/[run].tsx`); author tools
+  `scripts/ato.ts` (`bun run ato`); examples `examples/extensions/crm`, `examples/extensions/support`,
+  `examples/extensions/hiring`, `examples/extensions/courses`, `examples/extensions/expenses`,
+  `examples/extensions/projects` and `examples/extensions/knowledge`; the authors' guide `docs/extensions.md`;
+  outside services `connections.json`, ADR 0276
 
 ## Context
 
@@ -83,13 +87,13 @@ runtime for others' code nor the publisher's server.
    either moved (`extension.package_changed`, `extension.consent_needed`). What it may do is never declared: it is
    computed from its content (`capabilitiesOf`): its tables and what agents may do in each, what people may write from
    its screens (`deals.update`, with the fields its actions set), its pages, whether it opens web addresses, plays
-   video files or a video site's player, or writes to agents, its sensitive operations, and the outside services it
-   reaches, what it asks for, what it reads and changes there, who learns who is asking, and what agents may use
-   (ADR 0276). An update is the same id at a newer version; it keeps the install's data, whether it is on and the
-   agents' access, and asks only for what is new (`capabilityChanges`: a table, agents reading, writing or deleting in
-   one, a write from a screen, links, writing to agents, playing video files, a video site's player, an operation no
-   longer sensitive, a new service, a new change there, a service told who is asking, a call agents may now use, or a
-   credential sent differently). Turned off, an extension
+   video files or a video site's player, writes to agents or asks them to work in place (§13), its sensitive operations,
+   and the outside services it reaches, what it asks for, what it reads and changes there, who learns who is asking, and
+   what agents may use (ADR 0276). An update is the same id at a newer version; it keeps the install's data, whether it
+   is on and the agents' access, and asks only for what is new (`capabilityChanges`: a table, agents reading, writing or
+   deleting in one, a write from a screen, links, writing to agents, asking them to work in place, playing video files,
+   a video site's player, an operation no longer sensitive, a new service, a new change there, a service told who is
+   asking, a call agents may now use, or a credential sent differently). Turned off, an extension
    has no pages and no tools and keeps its data; removed, its records and the agents' grants go with it. A workspace
    has at most 50, one per package id. Installing, updating, turning off or on and removing go in the audit log with
    the version and the SHA-256.
@@ -103,8 +107,10 @@ runtime for others' code nor the publisher's server.
    list of 46 that each app draws as its own; there is no markup, style, image or font (videos are §11's). The
    manifest's pages (up to 12, views without params) are the extension's entries in the sidebar. Events (`press`,
    `submit`, `change`, `move`, a video's `progress` and `end`) run up to 20 actions: `set` state, `open` a view (as a
-   page, sheet or dialog), `close`, `toast`, `data.insert`, `data.update`, `data.delete`, `ask` (an agent), `link`,
-   `copy`, `refresh` and `if`/`then`/`else`. Any action may carry `confirm`, a question asked before it runs, and with
+   page, sheet or dialog), `close`, `toast`, `data.insert`, `data.update`, `data.delete`, `ask` (an agent),
+   `agent.run` (an agent working in place, §13), `link`, `copy`, `refresh` and `if`/`then`/`else`; a Composer may
+   hold a key of the view's state (`bind`), so an action can put a draft in it. Any action may carry `confirm`, a
+   question asked before it runs, and with
    it `confirmText` (what happens), `confirmLabel` (the button's verb) and `confirmTone` (`danger` or `neutral`; a
    delete is `danger` unless it says otherwise), refused without it (`ato.bad_action`); a delete, or an operation the
    extension marked sensitive, asks in our words when it carries none, naming the record by its table's `title` field
@@ -117,8 +123,9 @@ runtime for others' code nor the publisher's server.
    package is read.
 
 5. **Formulas.** A text that starts with `=` is a formula (`'=` starts a literal one): names (`state`, `data`,
-   `params`, `user`, and where an event or a collection gives them, `item`, `index`, `form`, `value`, `to`, `column`
-   and `result`), members, arithmetic, comparisons, `&&`, `||`, `??`, `!`, `? :`, lists and objects, and 48 functions
+   `params`, `user`, and where an event or a collection gives them, `item`, `index`, `form`, `value`, `to`, `column`,
+   `result` and, in an `agent.run`'s `apply`, `answer`), members, arithmetic, comparisons, `&&`, `||`, `??`, `!`,
+   `? :`, lists and objects, and 48 functions
    (lists, text, numbers, formatting in the person's language and time zone, dates, a choice's label and tone, a
    person's name, the package's texts). List functions take `it` (`filter(data.deals, it.value > 1000)`) or a quoted
    field (`sum(data.deals, 'value')`). Our own parser and evaluator run them: nothing reaches JavaScript (no `eval`, no
@@ -180,7 +187,8 @@ runtime for others' code nor the publisher's server.
    over the page, up to six deep. Its texts follow the person's language through the package's languages, then its
    default one. Queries are live: when a table's records change, the screens that read it read again
    (`extension.records`, at most every 200 ms). A link shows its whole address before it opens in a new tab; `ask`
-   puts the text in the agent's message field for the person to send, never sending it by itself. With no agent
+   puts the text in the agent's message field for the person to send, never sending it by itself (`agent.run` opens
+   the platform's dialog instead, §13). With no agent
    named it goes to one that can read the extension (`askTarget`: the conversation's agent, the right hand, then the
    first by name), and to an agent that can't, only after the person hears so and chooses to give it access (who may
    grant) or to ask anyway. A confirmation shows the package's question, sentence and button words, or ours, with the
@@ -207,7 +215,8 @@ runtime for others' code nor the publisher's server.
    an agent's page sets its level beside its apps; installing and updating open the website's Settings › Extensions in
    the app's browser, where the review of §3 has room for the tables, the capabilities and the key.
 
-9. **Limits and live updates.** Every bound is in one place (`LIMITS`), checked when a package is read, on every
+9. **Limits and live updates.** Every bound is in one place (`LIMITS`, §13's answers and runs among them), checked
+   when a package is read, on every
    write and while the apps draw; past one, the package or the write is refused with the limit named, never cut
    short. Changes go out to the workspace with ids only (`extension.changed` for an install, `extension.records` for a
    table's records), and the apps read again through the API with the reader's own permissions (ADR 0010).
@@ -304,6 +313,74 @@ runtime for others' code nor the publisher's server.
     or removes its records asks nothing new, a new content table asks as a new table does, and a table that becomes
     content asks nothing (agents can do less), its stored records kept, unread while it stays content.
 
+13. **Agents working in place.** A screen can ask an agent for something and get the answer back on the same screen,
+    without the person leaving it: the action `agent.run`, with the request (a text of the package's languages),
+    `agent` (an id or a handle; without one, the agent `ask` would pick, §8), `table` and `id` (the record it works
+    on), `returns`, `apply` and `applyLabel`. It starts only on a person's press or send (`press`, `submit`), never on
+    a video's events, a selection or a card's move, so no model is called without a click.
+
+    The answer's shape is `returns`: free text (`"text"`, up to 8,000 characters), one value typed like a table's field
+    (`"tickets.priority"`), or up to 8 named values, each a table's field or a text of its own (`{ "type": "text",
+    "label", "max", "multiline" }`, its label fixed or a text of the package's languages, never a formula). A field
+    brings its type, label, bounds and options; nothing in an answer is required and no default is filled in. The
+    agent answers through one tool, `answer_screen`, whose schema comes from `returns` (`answerSchema`), with a line on
+    why, or a few words on what stopped it when it can't. The answer is taken as the person will see it (trimmed,
+    without hidden characters) and checked as a record write is (`checkAnswer`); a bad answer goes back to the agent
+    once, and a second ends the run (`bad_answer`). Where the shape is text, a reply written instead of the tool is the
+    answer once checked. Named values keep the order the screen writes them in, wherever they show (the dialog, the
+    sheet, the tool's schema, the agent's list of what to answer, the notice in the DM): the installed package is kept
+    as written (`extensions.bundle` is `json`, migration 0395, as jsonb sorts an object's keys) and a request's
+    `returns` as `[name, value]` pairs (`storedReturns`).
+
+    The platform draws the request: a dialog on the web (loaded apart from the extension's page), the system's sheet on
+    the phone. It shows who works, the request, the steps as they happen and the answer once it is whole (replies never
+    stream, ADR 0010). A step is one line in the reader's words: a search of one of the extension's tables by that
+    table's own name ("Searched Messages"), a refused call as one; no tool, table id or operation, and nothing else of
+    the work. Stop is there from the first moment. The person may change the answer, each value in its field's own
+    control with what the record holds now under it, then:
+
+    - apply it: `apply` runs with `answer` in scope, as the person's own writes through the screen, checked as any of
+      theirs, and a refusal keeps the answer with why;
+    - try again with a note, the answer staying until the new one comes;
+    - continue in the conversation with the agent;
+    - close, which stops a run still working, as leaving the screen, a view change, a package update and a language
+      change do: nobody would see its answer.
+
+    `apply` runs only `set`, `data.insert`, `data.update`, `toast`, `refresh`, `open`, `close` and `if`, never with a
+    `confirm`, a delete or a write the package marks sensitive (refused when the package is read, `ato.bad_apply`, and
+    again while it runs): applying is the person's yes, and nothing else asks while the dialog is open. A Composer can
+    hold the answer as a draft (`bind`, §4); a send clears it only if it still holds what was sent.
+
+    The run is a short background run of that agent with the person behind it (a person's run, relayed: `authority.ts`,
+    ADR 0053), in a hidden room of that agent and person (`screen|a:<agent>|p:<person>`, in no list, search or DM). Its
+    context is its own, not a conversation's: the workspace's context, the agent's, the extension's notes on its tools,
+    the record in an outside-data block (`untrustedBlock`) with only the fields the person sees
+    (`personExtensionAccess`: every member reads every table until a workspace gives roles in a package), on a try
+    again its earlier answer and the person's note, and the request. Its tools are only that install's finds and the
+    answer, all in hand from the start (`screenRunPolicy`): it writes nothing, reaches nobody, and uses neither the
+    web, connections, messages nor the computer's own tools, the owner's local servers included. Its finds read as the
+    person, through the same `personExtensionAccess`: a table they can't read, or a filter or search through a field
+    hidden from them, is refused, and such fields are left out of the records a find returns. Acting through the
+    agent's tools and approvals stays with `ask`, in a conversation. Its steps go only to that person, who may watch
+    their own room although no access check would let them read it (`ownScreenRoom`, ADR 0010). Budget, plan and the
+    workspace's standing are checked before it starts and on every call. It waits on none of them, nor on a provider's
+    outage or a computer that drops: it ends with why (`budget`, `plan`, `person_limit`, `paused`, `agent_away`).
+    Continuing in the conversation goes once, as a notice in the person's DM with the agent that wakes nobody, with the
+    screen's request and the agent's answer in it as outside data, never as the person's words (the screen builds the
+    request from the records): the agent reads what it did there when the person writes. To plan usage it is a
+    person's use, told by its room, which lasts as long as the run (the ledger's row goes after 7 days).
+
+    The agent must read the extension (a level on that install, §7) and the record's table must be open to agents; a
+    person who can ask none is told so before anything goes out, and offered to give access where they may, after
+    which the same request starts. 2 run at once per person and extension and 30 an hour per person (counted under a
+    lock per person), for 180 seconds (a deadline job stops one) and 16 model calls, with a request of up to 2,000
+    characters and a note of 500. The requests' ledger (`extension_agent_runs`, with `org_id`, migration 0394) keeps a
+    row 7 days after it ends. Installing a package with `agent.run` shows that it asks agents to work in place
+    (`agentRuns`), and an update that adds it asks again.
+
+    Not built: an agent field's working sign, a line of what agents did on a record, and starting work by dragging a
+    card to an agent. A screen run never acts on its own, and an extension never builds an agent loop of its own.
+
 ## Consequences
 
 - Installing an extension can't run anything: the most a package can do is show screens and keep records within its
@@ -315,6 +392,8 @@ runtime for others' code nor the publisher's server.
   and kept by no workspace: changing them is shipping a new version.
 - Agents work with the same records under the same rules as people, through the gateways that already check grants,
   approvals and outside text; nothing new holds a key.
+- An agent can work on a screen's record while the person stays on it, and nothing changes until they apply its
+  answer: the run writes nothing and reads only that extension, with the person's access.
 - What can be built is what the components can do: CRMs, support desks, trackers, boards, reports and video courses,
   but not a video editor or a canvas of its own. Those wait for the computer's part (§10) or for new components,
   which ship with the platform as a new version of Ato.

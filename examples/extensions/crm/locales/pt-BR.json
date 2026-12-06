@@ -58,8 +58,11 @@
   "deal.markWon": "Marcar como ganho",
   "deal.wonToast": "{company} ganho",
   "deal.markLost": "Marcar como perdido",
-  "deal.askAgent": "Perguntar a um agente",
-  "deal.askText": "Olhe o negócio da {company} no CRM e me diga qual deve ser o próximo passo.",
+  "deal.askAgent": "Sugerir o próximo passo",
+  "deal.askText": "Olhe o negócio da {company} e os contatos dele e sugira o próximo passo e quando ele pode fechar.",
+  "deal.useNext": "Usar este passo",
+  "deal.talk": "Conversar com um agente sobre ele",
+  "deal.talkText": "Vamos conversar sobre o negócio da {company} no CRM.",
   "deal.gone": "Este negócio não existe mais",
 
   "contacts.title": "Contatos",

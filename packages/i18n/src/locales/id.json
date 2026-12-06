@@ -17962,6 +17962,7 @@
       "ask": "Menulis pesan ke agen untuk Anda baca dan kirim.",
       "videos": "Memutar file video dari alamat web, dengan menunjukkan asal masing-masing, hanya setelah Anda menekan putar.",
       "embeds": "Menampilkan video dari YouTube, Vimeo, atau Loom, yang baru dimuat setelah Anda menekan putar.",
+      "agentRuns": "Meminta agen Anda mengerjakan catatannya langsung di layarnya. Tidak ada yang berubah sampai Anda memakai jawaban mereka.",
       "sensitive": "Selalu meminta persetujuan",
       "changes": "Yang diminta versi ini dan tidak bisa dilakukan versi terpasang",
       "noChanges": "Tidak ada yang baru untuk diizinkan",
@@ -18010,6 +18011,7 @@
       "ask": "Menulis pesan ke agen untuk Anda kirim",
       "videos": "Memutar file video dari alamat web",
       "embeds": "Menampilkan video dari YouTube, Vimeo, atau Loom",
+      "agentRuns": "Meminta agen mengerjakan catatannya langsung di layarnya",
       "op": {
         "insert": "Membuat {{item}}",
         "update": "Mengedit {{item}}",
@@ -18252,6 +18254,60 @@
       "adminOnWeb": "Perlu kunci: orang yang mengelola kredensial menambahkannya di web",
       "connectNow": "Tambahkan kunci untuk {{service}} agar bisa mulai memakainya.",
       "askManager": "Orang yang mengelola kredensial menambahkan kunci untuk {{service}}."
+    },
+    "agentRun": {
+      "working": "{{agent}} sedang mengerjakannya",
+      "answered": "Jawaban {{agent}}",
+      "starting": "Memulai…",
+      "waitingComputer": "Menunggu komputer {{agent}}…",
+      "seeRequest": "Lihat permintaan",
+      "hideRequest": "Sembunyikan permintaan",
+      "why": "Alasan: {{text}}",
+      "now": "Sekarang:",
+      "apply": "Gunakan",
+      "retryNote": "Apa yang perlu diubah? (opsional)",
+      "continue": "Lanjutkan di percakapan",
+      "stop": "Hentikan",
+      "stopped": "Dihentikan. Tidak ada yang diubah.",
+      "applyFailed": "Gagal menyimpan. Jawaban Anda masih ada di sini.",
+      "cantApply": "Anda tidak bisa membuat perubahan ini di sini.",
+      "retryKept": "Jawaban sebelumnya masih ada di sini.",
+      "step": {
+        "searching": "Mencari di {{what}}…",
+        "searched": "Selesai mencari di {{what}}",
+        "searchFailed": "Tidak bisa mencari di {{what}}",
+        "refused": "Mencoba sesuatu yang tidak bisa dilakukan di sini"
+      },
+      "steps_other": "{{count}} langkah",
+      "earlierSteps_other": "{{count}} langkah sebelumnya",
+      "failed": {
+        "generic": "{{agent}} tidak bisa menyelesaikannya.",
+        "no_answer": "{{agent}} selesai tanpa jawaban.",
+        "bad_answer": "Jawaban {{agent}} tidak sesuai dengan yang dibutuhkan layar ini.",
+        "too_long": "Ini terlalu lama, jadi dihentikan.",
+        "agent_away": "Komputer {{agent}} sedang offline.",
+        "person_limit": "Anda sudah mencapai batas penggunaan AI bulan ini.",
+        "agent": "{{agent}} tidak bisa melakukannya:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Belum ada agen yang punya akses ke {{name}}",
+          "text": "Beri akses ke satu agen agar bisa bekerja di sini."
+        },
+        "budget": {
+          "title": "{{agent}} sudah mencapai batas pengeluaran",
+          "text": "Pengelola {{agent}} bisa menaikkannya."
+        },
+        "plan": {
+          "title": "Paket AI {{agent}} habis untuk sementara",
+          "text": "Sebentar lagi tersedia lagi. Coba nanti."
+        },
+        "agent_off": "{{agent}} tidak bisa bekerja sekarang.",
+        "agentOffAnon": "Agen ini tidak bisa bekerja sekarang.",
+        "busy": "Sudah ada dua agen yang bekerja di sini untuk Anda. Tunggu salah satunya selesai.",
+        "tooMany": "Anda sudah banyak meminta ke agen dalam satu jam terakhir. Coba lagi sebentar lagi.",
+        "hidden_field": "Layar ini meminta sesuatu yang tidak bisa Anda lihat."
+      }
     }
   },
   "integrations": {
@@ -19741,6 +19797,7 @@
       "agentNoteAnon": "Catatan dari agen lain",
       "handOff": "{{from}} meminta sesuatu kepada {{to}}",
       "waitResult": "Yang ditunggu {{name}} sudah masuk",
+      "screenRun": "Dari {{extension}}: {{request}}",
       "other": "Pemberitahuan untuk {{name}}",
       "joined_other": "{{who}} bergabung ke kanal",
       "joinedBy_other": "{{who}} bergabung ke kanal · ditambahkan oleh {{by}}",

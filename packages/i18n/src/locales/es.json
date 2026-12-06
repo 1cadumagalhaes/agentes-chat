@@ -19074,6 +19074,7 @@
       "ask": "Escribe un mensaje a un agente para que lo leas y lo envíes.",
       "videos": "Reproduce archivos de video de direcciones web, mostrándote de dónde viene cada uno, solo después de que presiones reproducir.",
       "embeds": "Muestra videos de YouTube, Vimeo o Loom, que solo se cargan después de que presiones reproducir.",
+      "agentRuns": "Pide a tus agentes que trabajen en sus registros directamente en sus pantallas. Nada cambia hasta que uses su respuesta.",
       "sensitive": "Siempre pide aprobación",
       "changes": "Lo que pide esta versión y la instalada no podía hacer",
       "noChanges": "Nada nuevo que permitir",
@@ -19122,6 +19123,7 @@
       "ask": "Escribir mensajes a agentes para que los envíes",
       "videos": "Reproducir archivos de video de direcciones web",
       "embeds": "Mostrar videos de YouTube, Vimeo o Loom",
+      "agentRuns": "Pedir a los agentes que trabajen en sus registros directamente en sus pantallas",
       "op": {
         "insert": "Crear: {{item}}",
         "update": "Editar: {{item}}",
@@ -19368,6 +19370,64 @@
       "adminOnWeb": "Necesita una clave: alguien que gestiona las credenciales la agrega en la web",
       "connectNow": "Agrega la clave de {{service}} para empezar a usarlo.",
       "askManager": "Alguien que gestiona las credenciales agrega la clave de {{service}}."
+    },
+    "agentRun": {
+      "working": "{{agent}} está trabajando en esto",
+      "answered": "Respuesta de {{agent}}",
+      "starting": "Empezando…",
+      "waitingComputer": "Esperando la computadora de {{agent}}…",
+      "seeRequest": "Ver solicitud",
+      "hideRequest": "Ocultar solicitud",
+      "why": "Por qué: {{text}}",
+      "now": "Ahora:",
+      "apply": "Usar esto",
+      "retryNote": "¿Qué debería cambiar? (opcional)",
+      "continue": "Seguir en la conversación",
+      "stop": "Detener",
+      "stopped": "Detenido. No se cambió nada.",
+      "applyFailed": "No se pudo guardar. Tu respuesta sigue aquí.",
+      "cantApply": "No puedes hacer este cambio aquí.",
+      "retryKept": "La respuesta anterior sigue aquí.",
+      "step": {
+        "searching": "Buscando en {{what}}…",
+        "searched": "Buscó en {{what}}",
+        "searchFailed": "No pudo buscar en {{what}}",
+        "refused": "Intentó algo que no puede hacer aquí"
+      },
+      "steps_one": "{{count}} paso",
+      "steps_many": "{{count}} pasos",
+      "steps_other": "{{count}} pasos",
+      "earlierSteps_one": "{{count}} paso anterior",
+      "earlierSteps_many": "{{count}} pasos anteriores",
+      "earlierSteps_other": "{{count}} pasos anteriores",
+      "failed": {
+        "generic": "{{agent}} no pudo terminar.",
+        "no_answer": "{{agent}} terminó sin responder.",
+        "bad_answer": "La respuesta de {{agent}} no sirve para lo que necesita esta pantalla.",
+        "too_long": "Tardó demasiado y se detuvo.",
+        "agent_away": "La computadora de {{agent}} está desconectada.",
+        "person_limit": "Llegaste a tu límite de uso de IA de este mes.",
+        "agent": "{{agent}} no pudo hacerlo:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Ningún agente tiene acceso a {{name}} todavía",
+          "text": "Da acceso a un agente para que pueda trabajar aquí."
+        },
+        "budget": {
+          "title": "{{agent}} llegó a su límite de gastos",
+          "text": "Quien gestiona a {{agent}} puede aumentarlo."
+        },
+        "plan": {
+          "title": "El plan de IA de {{agent}} se agotó por ahora",
+          "text": "Pronto vuelve a estar disponible. Inténtalo más tarde."
+        },
+        "agent_off": "{{agent}} no puede trabajar ahora.",
+        "agentOffAnon": "Este agente no puede trabajar ahora.",
+        "busy": "Ya tienes dos agentes trabajando aquí. Espera a que uno termine.",
+        "tooMany": "Pediste mucho a los agentes en la última hora. Vuelve a intentarlo en un rato.",
+        "hidden_field": "Esta pantalla pide algo que no puedes ver."
+      }
     }
   },
   "integrations": {
@@ -20917,6 +20977,7 @@
       "agentNoteAnon": "Nota de otro agente",
       "handOff": "{{from}} hizo un pedido a {{to}}",
       "waitResult": "Llegó lo que {{name}} estaba esperando",
+      "screenRun": "Desde {{extension}}: {{request}}",
       "other": "Aviso para {{name}}",
       "joined_one": "{{who}} entró al canal",
       "joined_many": "{{who}} entraron al canal",

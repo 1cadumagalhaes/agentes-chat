@@ -37,7 +37,7 @@ import { isQuietNotice } from "./notices";
 import { can, requirePermission } from "./organizations";
 import { enqueue } from "./outbox";
 import { rightHandId } from "./right-hand";
-import { isRoutineRoomKey } from "./routine-brief";
+import { isHiddenRoomKey, isRoutineRoomKey } from "./routine-brief";
 import { openOrg } from "./standing";
 import { adminChannelSql, fileSeenSql, fileSharedSql, taskSeenSql } from "./task-access";
 import { visibleWikiPageIds } from "./wiki-links";
@@ -287,6 +287,7 @@ export async function agentSearchChannels(
       .innerJoin(channels, eq(channels.id, channelMembers.channelId))
       .where(and(eq(channelMembers.orgId, orgId), eq(channelMembers.agentId, agentId), isNull(channels.archivedAt))),
   )) as { id: string; visibility: string; kind: string; dmKey: string | null }[];
+  // Only a routine's room reports somewhere; a screen's (ADR 0275) reads nothing past its own room.
   const room = rows.find((r) => r.id === currentChannelId && isRoutineRoomKey(r.dmKey));
   const reports = room?.dmKey && !files ? await routineReportChannel(db, orgId, agentId, room.dmKey) : null;
   return rows
@@ -294,7 +295,7 @@ export async function agentSearchChannels(
       (r) =>
         r.id === currentChannelId ||
         r.id === reports ||
-        (r.visibility === "public" && r.kind === "channel" && !isRoutineRoomKey(r.dmKey)),
+        (r.visibility === "public" && r.kind === "channel" && !isHiddenRoomKey(r.dmKey)),
     )
     .map((r) => r.id);
 }

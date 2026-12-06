@@ -1,5 +1,6 @@
 import { and, type Executor, eq, schema } from "@agenteschat/db";
 import { fedByRoutine, fedByWebhook, fromApp, type RunAuthority } from "../authority";
+import type { ScreenRunRef } from "../extensions/screen-run";
 import { gitVerbOf } from "../git/hosts/refs";
 import { directoryRole } from "./directory";
 import type { JsonSchema } from "./json-schema";
@@ -39,6 +40,11 @@ import type { ToolDefinition } from "./types";
  *   reads, the web, the browser) and answers through `update_widget`; everything else is refused with why,
  *   `hand_off` included: a widget's refresh never posts. `update_widget` is no other run's. What it starts with in
  *   hand, where a brain's harness would hold tools back behind a search: `widgetUpFront`.
+ * - `person` asking from an extension's screen (`screen`, ADR 0275): its run reads only that extension's records,
+ *   with the extension's own find tools (`isExtensionFind`: that install's, and its finds alone), and answers through
+ *   `answer_screen`; everything else is refused with why: no other read, no web, no posting, no other agent, no
+ *   directory and no search for more tools. `answer_screen` is no other run's. It starts with all of it in hand
+ *   (`screenUpFront`).
  *
  * The agent's own approvals level (ADR 0173, amended 2026-11-12) moves every run. At `always` every call that changes
  * something answers `approve` (`asksAtAlways`): a connected app's write, an internal change, what speaks elsewhere, a
@@ -83,6 +89,8 @@ export type ToolKind =
   | { kind: "mission" }
   /** `update_widget`: a widget's refresh run reports its data (ADR 0135 §5); no other run's. */
   | { kind: "widget" }
+  /** `answer_screen`: a screen's run gives the person its answer (ADR 0275); no other run's. */
+  | { kind: "screen" }
   /** A tool this table doesn't know (no scope it reads): never a routine's. */
   | { kind: "unknown" };
 
@@ -363,6 +371,7 @@ export function toolKind(tool: PolicyTool): ToolKind {
   if (tool.connectionId) return isReadScope(tool.scope) && !tool.sensitive ? { kind: "read" } : { kind: "external" };
   if (tool.name === "hand_off") return { kind: "hand_off" };
   if (tool.name === "update_widget" && tool.scope === "") return { kind: "widget" };
+  if (tool.name === "answer_screen" && tool.scope === "") return { kind: "screen" };
   if (tool.name === "pass") return { kind: "pass" };
   if (
     tool.name === "set_status" ||
@@ -417,6 +426,9 @@ export const REFUSALS = {
   widgetOnly:
     "This run keeps a widget up to date: it only reads (your tools' reads, the web, your browser) and answers with update_widget. Nothing else here: no posting, handing off, changing or asking anyone. If you can't get the data, call update_widget with `failed` and why.",
   widgetToolOnly: "update_widget belongs to a widget's update run; in a conversation, use create_widget instead.",
+  screenOnly:
+    "This run answers a person working on an extension's screen: it only reads that extension's records and answers with answer_screen. Nothing else here: no posting, no other tools, no asking anyone. If you can't do it, call answer_screen with `failed` and why.",
+  screenToolOnly: "answer_screen belongs to a screen's run; in a conversation, just reply.",
 } as const;
 
 /** Tools that speak here whose refusal in a routine says what it does instead, by name; any other: `routineHere`. */
@@ -454,6 +466,9 @@ export function toolPolicy(
 ): PolicyDecision {
   const what = toolKind(tool);
   const asks = level === "always" && asksAtAlways(what, tool);
+  // A person's request from an extension's screen (ADR 0275): that extension's finds and `answer_screen`, nothing else.
+  if (authority.kind === "person" && authority.screen) return screenRunPolicy(what, tool, authority.screen);
+  if (what.kind === "screen") return refuse(REFUSALS.screenToolOnly);
   // A widget's refresh (ADR 0135 §5): reads and `update_widget`, nothing else.
   if (authority.kind === "routine" && authority.brief?.widget) return widgetRunPolicy(what, asks);
   if (what.kind === "widget") return refuse(REFUSALS.widgetToolOnly);
@@ -519,6 +534,30 @@ function widgetRunPolicy(what: ToolKind, asks: boolean): PolicyDecision {
     default:
       return refuse(REFUSALS.widgetOnly);
   }
+}
+
+/**
+ * Whether `tool` is one of the extension's own record finds (ADR 0275 §7): of that install (its connection), from the
+ * extension's tool source, and a find. Its other tools (writes, its outside services' calls) and every other install's
+ * are not.
+ */
+export const isExtensionFind = (tool: PolicyTool, extensionId: string) =>
+  tool.connector?.key === "extension" && tool.connector.tool === "find" && tool.connectionId === extensionId;
+
+/**
+ * A screen's run (ADR 0275): `answer_screen` and the extension's finds. Anything else is refused with why, the
+ * directory, `pass`, the computer's prompt and every read but those included: it ends by calling `answer_screen`.
+ */
+function screenRunPolicy(what: ToolKind, tool: PolicyTool, screen: ScreenRunRef): PolicyDecision {
+  if (what.kind === "screen") return ALLOW;
+  if (what.kind === "read" && isExtensionFind(tool, screen.extensionId)) return ALLOW;
+  return refuse(REFUSALS.screenOnly);
+}
+
+/** Whether a screen's run starts with `tool` in hand: every tool it may use, so none is a search away. */
+export function screenUpFront(tool: PolicyTool, screen: ScreenRunRef): boolean {
+  const what = toolKind(tool);
+  return what.kind === "screen" || (what.kind === "read" && isExtensionFind(tool, screen.extensionId));
 }
 
 /** Most tools a widget's refresh run starts with in hand (`widgetUpFront`): past it, a search away as before. */

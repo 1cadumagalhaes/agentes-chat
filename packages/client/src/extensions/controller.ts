@@ -10,6 +10,7 @@ import {
   type ViewParams,
 } from "@agenteschat/ato";
 import {
+  type AgentRunRequest,
   AtoController,
   type AtoHost,
   AtoWriteError,
@@ -191,6 +192,10 @@ function hostOf(platform: { current: AtoPlatform }, data: Pick<AtoHost, "query" 
     openLink: (href) => p().openLink(href),
     copy: (text) => p().copy(text),
     ask: (request) => p().ask(request),
+    get agentRun() {
+      const agentRun = p().agentRun;
+      return agentRun ? (request: AgentRunRequest) => agentRun(request) : undefined;
+    },
     get navigate() {
       const navigate = p().navigate;
       return navigate ? (view: string, params: ViewParams) => navigate(view, params) : undefined;

@@ -5,6 +5,7 @@ import { confidentialThreadSql } from "./confidential";
 import { widgetRoutineEnded } from "./dashboards/refresh-ledger";
 import { publishDelivery } from "./delivery";
 import { publishRoutineRuns } from "./events";
+import { closeExtensionAgentRun } from "./extensions/agent-run-ledger";
 import { deliverRoutineReport, routineDeliveryBlock } from "./hand-off";
 import { releaseRoutineEmails } from "./mail/inbound";
 import { notifyRoutineFailed, notifyRoutineFinished, resolveRoutineTrouble } from "./notification-producers";
@@ -240,6 +241,21 @@ export async function closeRoutineRun(
     return null;
   }
   return { routineId: ref.routineId, routineRunId: ref.routineRunId, status: row.status as RoutineRunEndStatus };
+}
+
+/**
+ * A background run ended (ADR 0053 §5, ADR 0275), on any path: its routine's ledger closes, or, when it was a person's
+ * request from an extension's screen, its screen run's (`closeExtensionAgentRun`). Every caller that closes a
+ * background run comes here, so neither ledger is ever left open by an ending.
+ */
+export async function closeBackgroundRun(
+  deps: LedgerDeps,
+  run: Pick<AgentRun, "id" | "orgId" | "triggerMessageId" | "background">,
+  end: RoutineRunEnd,
+) {
+  const routine = await closeRoutineRun(deps, run, end);
+  if (!routine && run.background) await closeExtensionAgentRun(deps, run, end);
+  return routine;
 }
 
 /**

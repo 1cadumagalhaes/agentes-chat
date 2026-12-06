@@ -3371,6 +3371,14 @@
     "missionAi": "Yapay zeka",
     "missionLocked": "İşi kimin yapacağı Başlat'tan önce seçilir. Model her zaman değiştirilebilir."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}} hâlâ çalışıyor",
+      "leaveText": "Kapatmak çalışmayı durdurur. Hiçbir şey değişmedi.",
+      "keepOpen": "Açık kalsın",
+      "stopAndClose": "Durdur ve kapat"
+    }
+  },
   "surface": {
     "on": "Açık",
     "codeText": "Orada açılan mesajı gönderin, sonra buraya dönün.",

@@ -38,7 +38,26 @@
           {
             "label": { "t": "deal.askAgent" },
             "icon": "sparkle",
-            "on": { "press": { "ask": { "t": "deal.askText", "company": "=data.deal.company" } } }
+            "visible": "=data.deal.stage != 'won' && data.deal.stage != 'lost'",
+            "on": {
+              "press": {
+                "agent.run": { "t": "deal.askText", "company": "=data.deal.company" },
+                "table": "deals",
+                "id": "=params.id",
+                "returns": { "nextStep": "deals.nextStep", "closeDate": "deals.closeDate" },
+                "apply": {
+                  "data.update": "deals",
+                  "id": "=params.id",
+                  "values": { "nextStep": "=answer.nextStep", "closeDate": "=answer.closeDate" }
+                },
+                "applyLabel": { "t": "deal.useNext" }
+              }
+            }
+          },
+          {
+            "label": { "t": "deal.talk" },
+            "icon": "message",
+            "on": { "press": { "ask": { "t": "deal.talkText", "company": "=data.deal.company" } } }
           },
           {
             "label": { "t": "common.delete" },

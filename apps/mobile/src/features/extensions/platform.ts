@@ -1,6 +1,15 @@
 import type { ViewParams } from "@agenteschat/ato";
 import type { ConfirmRequest } from "@agenteschat/ato/runtime";
-import { type AtoPlatform, type ExtensionDetail, useExtensionAgents, useMe } from "@agenteschat/client";
+import {
+  type AgentRunPick,
+  type AtoPlatform,
+  agentRunPick,
+  createAgentRun,
+  type ExtensionDetail,
+  useApi,
+  useExtensionAgents,
+  useMe,
+} from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { errorText } from "@agenteschat/client/lib/errors";
 import {
@@ -15,6 +24,7 @@ import {
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import type { TFunction } from "i18next";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, type AlertButton, Linking } from "react-native";
 import { useOrg } from "@/providers/org";
@@ -22,10 +32,11 @@ import { useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { openPage } from "../ai/parts";
 import { useOpenDm } from "../new/useOpenDm";
-import { useDirectory } from "../shared/hooks";
+import { useConnection, useDirectory } from "../shared/hooks";
 import { copyText } from "../shared/parts";
+import { holdRun } from "./agent-run-store";
 import { holdAsk } from "./held-ask";
-import { askCandidates, grantHref } from "./logic";
+import { agentRunHref, askCandidates, grantHref } from "./logic";
 
 /**
  * What an extension's screen gets from the phone (ADR 0275 §8), as the web's `AtoScreen` gives it: the person and their
@@ -33,20 +44,58 @@ import { askCandidates, grantHref } from "./logic";
  * its whole address before it opens in the app's browser; `ask` opens the conversation of an agent that can read the
  * extension's records (`askTarget`) with the words in its field, for the person to send or not. An agent that can't
  * read them yet is said first, and "Give access" opens the extension's agents screen with it on the list, whose Save
- * goes on to that conversation with the same words.
+ * goes on to that conversation with the same words. `agentRun` opens the agent's sheet over the screen
+ * (`AgentRunSheet`), its work held in memory by a key (`agent-run-store.ts`) and closed with the screen (`owner`, the
+ * running screen's session).
  */
 export function useExtensionPlatform(
   extension: ExtensionDetail,
   go: { navigate: (view: string, params: ViewParams) => void; back: () => void },
+  owner: string,
 ): AtoPlatform {
   const { t, i18n } = useTranslation();
   const { org, orgId } = useOrg();
+  const api = useApi();
+  const connection = useConnection();
   const me = useMe().data?.user;
   const dir = useDirectory();
   const toast = useToast();
   const openDm = useOpenDm();
   // Which agents can read its records: only asked for when its screens ask agents anything.
-  const access = useExtensionAgents(orgId, extension.capabilities.ask ? extension.id : null);
+  const access = useExtensionAgents(
+    orgId,
+    extension.capabilities.ask || extension.capabilities.agentRuns ? extension.id : null,
+  );
+  /**
+   * Who an agent's work in place goes to, as the web picks it (`agentRunPick`, by the "ask" rules): the agent the screen
+   * names, else one that reads the extension, only among agents the person may ask. Before anything starts the person
+   * learns that nobody can take it, or not the agent named, with a way to give access. Null when who reads it isn't
+   * known (the list didn't load). The server checks it all again.
+   */
+  const pickRun = async (agent: string | null, fresh = false): Promise<AgentRunPick | null> => {
+    const wanted = agent?.toLowerCase();
+    const input = {
+      wanted: agent,
+      named: agent
+        ? (dir.agentById.get(agent) ?? dir.agents.find((a) => a.handle?.toLowerCase() === wanted))
+        : undefined,
+      talks: can(org, "talk_to_agents"),
+      asks: (id: string) => {
+        const a = dir.agentById.get(id);
+        return Boolean(a && mayAsk(org, a));
+      },
+      rightHand: rightHandOf(dir.agents)?.id ?? null,
+    };
+    // Who can't ask, or not the agent named, hears it before who reads the extension is even read.
+    const early = agentRunPick({ ...input, levels: null });
+    if (early) return early;
+    const loaded = access.data && !fresh ? access : await access.refetch();
+    if (!loaded.data) return null;
+    return agentRunPick({ ...input, levels: askCandidates(loaded.data, dir.agentById, () => true) });
+  };
+  // Read again once access was given, with what the app knows then.
+  const latestPick = useRef(pickRun);
+  latestPick.current = pickRun;
   return {
     locales: [i18n.language],
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -121,6 +170,32 @@ export function useExtensionPlatform(
       }
       openDm({ agentId: who.id }, { compose: true, text, push: true });
       return true;
+    },
+    // The agent works in place in its sheet over the screen (ADR 0275): true once the person applied its answer. With
+    // nobody to take it the sheet still opens, saying why, with a way to give access.
+    agentRun: async (request) => {
+      const pick = await pickRun(request.agent);
+      // Only a failed read of who reads the extension leaves no pick: nothing was refused, it can be tried again.
+      if (!pick) {
+        toast({ title: t("common.loadFailed"), icon: "x" });
+        return false;
+      }
+      const handle = createAgentRun(
+        { api: api.extensions, connection, orgId, extensionId: extension.id },
+        request,
+        pick,
+      );
+      return new Promise<boolean>((settle) => {
+        const key = holdRun({
+          owner,
+          extension: { id: extension.id, name: extension.name, agentLevels: extension.agentLevels },
+          handle,
+          request,
+          repick: () => latestPick.current(request.agent, true),
+          settle,
+        });
+        router.push(agentRunHref(key));
+      });
     },
     navigate: go.navigate,
     back: go.back,

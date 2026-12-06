@@ -366,7 +366,16 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   const quiet = new Map<string, string>();
   const videoTexts = new Map<string, { key: string; type: "Video" | "Embed" }>();
   for (const [name, raw] of rawViews) {
-    const checked = checkView({ name, raw, schema, views: params, messages: keys, issues, connections });
+    const checked = checkView({
+      name,
+      raw,
+      schema,
+      views: params,
+      messages: keys,
+      issues,
+      connections,
+      sensitive: manifest?.sensitive ?? [],
+    });
     if (!checked) continue;
     views[name] = checked.view;
     for (const [op, fields] of checked.info.ops) {
@@ -496,6 +505,11 @@ export interface Capabilities {
   links: boolean;
   /** Sends messages to agents for the person (always after the person confirms the text). */
   ask: boolean;
+  /**
+   * Asks the workspace's agents to work on its records in place (`agent.run`, ADR 0275): nothing changes until the
+   * person applies their answer. Capabilities stored before it read it as missing: none.
+   */
+  agentRuns: boolean;
   /** Plays video files from web addresses (`Video`), only after the person presses play (ADR 0275 §11). */
   videos: boolean;
   /** Shows YouTube, Vimeo or Loom players (`Embed`), only after the person presses play. */
@@ -517,9 +531,12 @@ function walkActions(v: unknown, found: Set<string>) {
   const o = v as Record<string, unknown>;
   if (Object.hasOwn(o, "link")) found.add("link");
   if (Object.hasOwn(o, "ask")) found.add("ask");
+  const agentRun = Object.hasOwn(o, "agent.run");
+  if (agentRun) found.add("agentRuns");
   if (o.type === "Video") found.add("video");
   if (o.type === "Embed") found.add("embed");
-  for (const x of Object.values(o)) walkActions(x, found);
+  // Into everything, an `apply` included; an answer's shape holds names, never actions (a value named `link`).
+  for (const [k, x] of Object.entries(o)) if (!(agentRun && k === "returns")) walkActions(x, found);
 }
 
 export function capabilitiesOf(bundle: Bundle): Capabilities {
@@ -533,6 +550,7 @@ export function capabilitiesOf(bundle: Bundle): Capabilities {
     pages: bundle.manifest.pages.map((p) => p.view),
     links: found.has("link"),
     ask: found.has("ask"),
+    agentRuns: found.has("agentRuns"),
     videos: found.has("video"),
     embeds: found.has("embed"),
     sensitive: [...bundle.manifest.sensitive].sort(),
@@ -555,6 +573,7 @@ export function capabilityChanges(before: Capabilities | null, after: Capabiliti
   for (const w of after.writes) if (!writes.has(w)) out.push(`writes:${w}`);
   if (after.links && !before?.links) out.push("links");
   if (after.ask && !before?.ask) out.push("ask");
+  if (after.agentRuns && !before?.agentRuns) out.push("agentRuns");
   if (after.videos && !before?.videos) out.push("videos");
   if (after.embeds && !before?.embeds) out.push("embeds");
   const sensitive = new Set(after.sensitive);

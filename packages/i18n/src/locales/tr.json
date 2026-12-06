@@ -18478,6 +18478,7 @@
       "ask": "Bir ajana senin okuyup göndereceğin bir mesaj yazar.",
       "videos": "Web adreslerindeki video dosyalarını yalnızca sen oynata bastıktan sonra oynatır ve her birinin nereden geldiğini gösterir.",
       "embeds": "YouTube, Vimeo veya Loom videolarını gösterir. Videolar yalnızca sen oynata bastıktan sonra yüklenir.",
+      "agentRuns": "Ajanlarından kayıtları üzerinde doğrudan ekranlarında çalışmalarını ister. Yanıtlarını kullanana kadar hiçbir şey değişmez.",
       "sensitive": "Her zaman onay ister",
       "changes": "Bu sürümün, yüklü sürümün yapamadığı ve istediği şeyler",
       "noChanges": "İzin verilecek yeni bir şey yok",
@@ -18526,6 +18527,7 @@
       "ask": "Ajanlara senin göndereceğin mesajlar yaz",
       "videos": "Web adreslerindeki video dosyalarını oynat",
       "embeds": "YouTube, Vimeo veya Loom videolarını göster",
+      "agentRuns": "Ajanlardan kayıtları üzerinde doğrudan ekranlarında çalışmalarını iste",
       "op": {
         "insert": "Oluşturma: {{item}}",
         "update": "Düzenleme: {{item}}",
@@ -18770,6 +18772,62 @@
       "adminOnWeb": "Anahtar gerekiyor: kimlik bilgilerini yöneten biri web'de ekler",
       "connectNow": "Kullanmaya başlamak için {{service}} anahtarını ekleyin.",
       "askManager": "Kimlik bilgilerini yöneten biri {{service}} anahtarını ekler."
+    },
+    "agentRun": {
+      "working": "{{agent}} üzerinde çalışıyor",
+      "answered": "{{agent}} yanıtladı",
+      "starting": "Başlatılıyor…",
+      "waitingComputer": "{{agent}} ajanının bilgisayarı bekleniyor…",
+      "seeRequest": "İsteği gör",
+      "hideRequest": "İsteği gizle",
+      "why": "Neden: {{text}}",
+      "now": "Şu an:",
+      "apply": "Bunu kullan",
+      "retryNote": "Ne değişmeli? (isteğe bağlı)",
+      "continue": "Sohbette devam et",
+      "stop": "Durdur",
+      "stopped": "Durduruldu. Hiçbir şey değişmedi.",
+      "applyFailed": "Kaydedilemedi. Yanıtın hâlâ burada.",
+      "cantApply": "Bu değişikliği burada yapamazsın.",
+      "retryKept": "Önceki yanıt hâlâ burada.",
+      "step": {
+        "searching": "{{what}} içinde aranıyor…",
+        "searched": "{{what}} içinde arandı",
+        "searchFailed": "{{what}} içinde aranamadı",
+        "refused": "Burada yapamayacağı bir şeyi denedi"
+      },
+      "steps_one": "{{count}} adım",
+      "steps_other": "{{count}} adım",
+      "earlierSteps_one": "{{count}} önceki adım",
+      "earlierSteps_other": "{{count}} önceki adım",
+      "failed": {
+        "generic": "{{agent}} bitiremedi.",
+        "no_answer": "{{agent}} yanıt vermeden bitirdi.",
+        "bad_answer": "{{agent}} ajanının yanıtı bu ekranın ihtiyacına uymadı.",
+        "too_long": "Çok uzun sürdüğü için durduruldu.",
+        "agent_away": "{{agent}} ajanının bilgisayarı çevrimdışı.",
+        "person_limit": "Bu ayki yapay zeka kullanım sınırına ulaştın.",
+        "agent": "{{agent}} bunu yapamadı:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Henüz hiçbir ajanın {{name}} erişimi yok",
+          "text": "Burada çalışabilmesi için bir ajana erişim ver."
+        },
+        "budget": {
+          "title": "{{agent}} harcama sınırına ulaştı",
+          "text": "{{agent}} ajanını yöneten kişi sınırı yükseltebilir."
+        },
+        "plan": {
+          "title": "{{agent}} ajanının yapay zeka planı şimdilik doldu",
+          "text": "Yakında yeniden açılır. Daha sonra dene."
+        },
+        "agent_off": "{{agent}} şu an çalışamıyor.",
+        "agentOffAnon": "Bu ajan şu an çalışamıyor.",
+        "busy": "Burada senin için zaten iki ajan çalışıyor. Birinin bitirmesini bekle.",
+        "tooMany": "Son bir saatte ajanlardan çok şey istedin. Biraz sonra tekrar dene.",
+        "hidden_field": "Bu ekran göremediğin bir şey istiyor."
+      }
     }
   },
   "integrations": {
@@ -20284,6 +20342,7 @@
       "agentNoteAnon": "Başka bir ajandan not",
       "handOff": "{{from}} → {{to}} isteği",
       "waitResult": "{{name}} ajanının beklediği şey geldi",
+      "screenRun": "{{extension}} üzerinden: {{request}}",
       "other": "{{name}} için bildirim",
       "joined_one": "{{who}} kanala katıldı",
       "joined_other": "{{who}} kanala katıldı",

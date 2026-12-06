@@ -2,7 +2,7 @@ import { and, type Executor, eq, inArray, schema } from "@agenteschat/db";
 import { feedingBrief, messageRoot, type RunAuthority, runAuthorityById } from "./authority";
 import { isAgentOnlyDm } from "./dms";
 import { routineCreatorOf } from "./requester";
-import { isRoutineRoomKey } from "./routine-brief";
+import { isHiddenRoomKey } from "./routine-brief";
 
 const { channels, messages } = schema;
 
@@ -50,7 +50,7 @@ export async function agentsDmReads(
     .select({ kind: channels.kind, dmKey: channels.dmKey })
     .from(channels)
     .where(and(eq(channels.orgId, orgId), eq(channels.id, channelId)));
-  if (!channel || !isAgentOnlyDm(channel) || isRoutineRoomKey(channel.dmKey)) return null;
+  if (!channel || !isAgentOnlyDm(channel) || isHiddenRoomKey(channel.dmKey)) return null;
   const reader = await readerOfCaller().catch(() => null);
   const people = new Map<string, Promise<string | null>>();
   const personOf = (messageId: string) => {

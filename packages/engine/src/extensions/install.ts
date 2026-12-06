@@ -19,6 +19,7 @@ import { caches } from "../cache";
 import { ConflictError, isUniqueViolation, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { can, requirePermission } from "../organizations";
 import type { VaultDeps } from "../vault/service";
+import { stopExtensionAgentRuns } from "./agent-runs";
 import { hostIsUs } from "./connections";
 import { cleanBindingsAfterUpdate, cleanBindingsBeforeRemoval } from "./credentials";
 import { workspaceCurrency } from "./currency";
@@ -614,6 +615,8 @@ export async function setExtensionStatus(
   await requirePermission(db, actorId, orgId, "manage_connectors");
   const row = await extensionRow(db, orgId, extensionId);
   if (row.status === status) return extensionSummary(row, locale);
+  // Agents working in place on its screens stop first (ADR 0275): nobody could use their answers.
+  if (status === "disabled") await stopExtensionAgentRuns({ db, pubsub: deps.pubsub }, orgId, row.id);
   const updated = await db.transaction(async (tx) => {
     const [next] = await tx
       .update(extensions)
@@ -644,6 +647,8 @@ export async function uninstallExtension(
 ): Promise<void> {
   await requirePermission(db, actorId, orgId, "manage_connectors");
   const row = await extensionRow(db, orgId, extensionId);
+  // Agents working in place on its screens stop first (ADR 0275): the removal takes their ledgers with it.
+  await stopExtensionAgentRuns({ db, pubsub: deps.pubsub }, orgId, row.id);
   const agentIds = await db.transaction(async (tx) => {
     // Keys made for its services go with it; keys picked from the Vault stay there, sealed plain (ADR 0276 §6.8).
     await cleanBindingsBeforeRemoval(tx, () => vaultKeys(deps), { row, bundle: bundleOf(row) }, actorId);

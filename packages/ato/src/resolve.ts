@@ -26,6 +26,8 @@ export interface FrameApi {
   /** Runs an event's actions; `busyKey` marks the control that started them until they end. */
   run(actions: unknown, scope: Scope, busyKey: string | null): Promise<boolean>;
   busy(key: string): boolean;
+  /** A state key's value now (the scope a node was drawn with may be older). */
+  state(key: string): Value;
   setState(key: string, value: Value): void;
   /** The frame's own memory for controls without a state key (the open tab). */
   ui(key: string): Value | undefined;
@@ -761,15 +763,24 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
     }
     case "Composer": {
       const actions = on(n, "submit");
+      // Bound, the box shows its state's text and types into it, so an action can put a draft there (ADR 0275).
+      const bind = typeof n.bind === "string" ? n.bind : null;
       return {
         type: "Composer",
         key,
         placeholder: evalTextOrNull(n.placeholder, scope, ctx),
         submitLabel: evalTextOrNull(n.submit, scope, ctx),
         busy: ctx.frame.busy(key),
+        value: bind === null ? null : text(stateValue(scope, bind)),
+        change: bind === null ? null : (v: string) => ctx.frame.setState(bind, v),
         submit: async (value: string) => {
           if (actions === undefined || !value.trim() || ctx.frame.busy(key)) return false;
-          return ctx.frame.run(actions, { ...scope, value }, key);
+          const sent = await ctx.frame.run(actions, { ...scope, value }, key);
+          // Sent, the words go; refused, they stay. Words that changed meanwhile (its actions put new ones there, the
+          // person typed on) are no longer what was sent, and stay too.
+          if (sent && bind !== null && text(ctx.frame.state(bind)).trim() === value.trim())
+            ctx.frame.setState(bind, "");
+          return sent;
         },
       };
     }

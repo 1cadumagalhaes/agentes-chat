@@ -1,0 +1,2 @@
+-- deploy-safe: every version writes and reads "bundle" as JSON text through drizzle, which a json column takes and gives back the same; json keeps the package's keys in the order written (ADR 0275 §13)
+ALTER TABLE "extensions" ALTER COLUMN "bundle" SET DATA TYPE json;

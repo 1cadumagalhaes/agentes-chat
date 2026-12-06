@@ -1,13 +1,19 @@
 import type { AtoIcon, Tone, ViewParams } from "@agenteschat/ato";
 import type { RButton, RFrame, RMenu, RNode, ROption, RStack, RTable, RValue } from "@agenteschat/ato/runtime";
-import type { ExtensionLevel } from "@agenteschat/client";
+import {
+  type AgentRunActions,
+  type AgentRunState,
+  agentRunOpen,
+  agentRunPrimary,
+  type ExtensionLevel,
+} from "@agenteschat/client";
 import type { AskCandidate } from "@agenteschat/client/lib/extensions";
 import type { IconName } from "@/ui/icons.data";
 
 /**
  * An extension's screens on the phone (ADR 0275 §8), the parts that decide without drawing: which of our icons a
  * package's names are, a tone's color, a table as rows a phone can hold, the page's buttons in the bar, how each frame
- * over the page shows, and the days a date field offers.
+ * over the page shows, the days a date field offers, and an agent's sheet's buttons when it works in place.
  */
 
 // ── Addresses ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -335,10 +341,15 @@ export function installActions(
 
 /**
  * The extension's agents screen opened for one agent: "Give access", when a screen's words were for an agent that
- * can't read the extension yet, as the web opens its agents dialog with that agent on the list.
+ * can't read the extension yet, as the web opens its agents dialog with that agent on the list. `agentId` null: no
+ * agent to suggest (nobody reads it), the list as it is. `run`: an agent's work in place waiting on it (its key in
+ * memory, `agent-run-store.ts`, never its words), which goes on once the screen goes.
  */
-export function grantHref(extensionId: string, agentId: string) {
-  return { pathname: "/settings/extensions/[id]", params: { id: extensionId, agent: agentId } } as const;
+export function grantHref(extensionId: string, agentId: string | null, run?: string) {
+  return {
+    pathname: "/settings/extensions/[id]",
+    params: { id: extensionId, ...(agentId ? { agent: agentId } : {}), ...(run ? { run } : {}) },
+  } as const;
 }
 
 /**
@@ -359,6 +370,75 @@ export function grantDraft(input: {
   if (!input.mayGrant || !reads) return null;
   const level = input.picked ?? (input.saved === "none" ? reads : input.saved);
   return { level, saves: level !== input.saved || (input.hasWords && level !== "none") };
+}
+
+// ── Typing ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** A typed field's text, and the last text it and the screen agreed on (`useTyped`). */
+export interface Typed {
+  text: string;
+  sent: string;
+}
+
+/**
+ * A typed field as the person types and the screen's value comes back: what is typed shows at once and is what was
+ * sent; the screen's value replaces it only when it differs from what was sent (a form reset, a cleared search, an
+ * agent's draft put in a bound box, ADR 0275), never when it is the echo of the typing.
+ */
+export function typedStep(state: Typed, event: { typed: string } | { value: string }): Typed {
+  if ("typed" in event) return { text: event.typed, sent: event.typed };
+  return event.value === state.sent ? state : { text: event.value, sent: event.value };
+}
+
+// ── An agent working in place ───────────────────────────────────────────────────────────────────────────────────────
+
+/** An agent's work in place on a screen, in its sheet (ADR 0275): its key in memory, never its words. */
+export const agentRunHref = (key: string) => ({ pathname: "/extension-agent/[run]", params: { run: key } }) as const;
+
+/** A button of an agent's sheet on a screen. */
+export type AgentRunButton = "apply" | "grant" | "copy" | "retry" | "continue" | "stop" | "close";
+
+const SHEET_BUTTONS: readonly AgentRunButton[] = ["apply", "grant", "copy", "retry", "continue", "stop", "close"];
+
+/**
+ * The sheet's buttons one under the other, as wide as it (ADR 0275), from the same `agentRunActions` as the web's
+ * dialog: the main one first (`agentRunPrimary`: the screen's Apply, else Copy, else Give access, else Try again), then
+ * Copy, Try again, Continue in conversation, Stop, and Close once it ended. `copyable`: there is a text to copy. While
+ * it works nothing is main: Stop alone.
+ */
+export function agentRunSheetButtons(
+  actions: AgentRunActions,
+  options: { ended: boolean; copyable: boolean },
+): { key: AgentRunButton; primary: boolean }[] {
+  const shown: Record<AgentRunButton, boolean> = {
+    apply: actions.apply,
+    grant: actions.grant,
+    copy: actions.copy && options.copyable,
+    retry: actions.retry,
+    continue: actions.continue,
+    stop: actions.stop,
+    close: options.ended,
+  };
+  const main = agentRunPrimary(actions);
+  const first = shown[main] ? [main] : [];
+  return [...first, ...SHEET_BUTTONS.filter((key) => key !== main && shown[key])].map((key) => ({
+    key,
+    primary: key === main,
+  }));
+}
+
+/**
+ * What a pull down on an agent's sheet does (a tap outside it, Android's back): null closes it; `busy` keeps it (the
+ * answer is being applied, done in a moment); `working` asks first, as closing stops the work; `edited` asks first, as
+ * an edited answer or a typed note would be lost. Its × and its buttons do what they say.
+ */
+export function agentRunGuard(
+  state: Pick<AgentRunState, "phase" | "edited">,
+  noted: boolean,
+): "busy" | "working" | "edited" | null {
+  if (state.phase === "applying") return "busy";
+  if (agentRunOpen(state)) return "working";
+  return state.edited || noted ? "edited" : null;
 }
 
 // ── Frames over the page ────────────────────────────────────────────────────────────────────────────────────────────

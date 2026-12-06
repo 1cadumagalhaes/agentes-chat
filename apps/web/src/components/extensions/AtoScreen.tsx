@@ -1,7 +1,11 @@
 import type { FieldProblem, ViewParams } from "@agenteschat/ato";
-import type { ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
+import type { AgentRunRequest, ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
 import {
+  type AgentRunHandle,
+  type AgentRunPick,
   type AtoPlatform,
+  agentRunPick,
+  createAgentRun,
   type ExtensionDetail,
   type OnAppAway,
   useApi,
@@ -24,7 +28,7 @@ import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, PageHeader, Skeleton, SkeletonGroup } from "@agenteschat/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
@@ -32,12 +36,20 @@ import { SidePanel } from "@/components/SidePanel";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useEscClose } from "@/hooks/useEscClose";
 import { useToast } from "@/lib/toast";
+import { useRealtimeConnection } from "@/realtime/context";
 import { CoverUrl } from "./AtoVideo";
 import { AtoNode, AtoNodes, PageEmpty } from "./AtoView";
 import { ExtensionAgentsDialog } from "./ExtensionAgents";
 import { extensionErrorText, fieldProblemText } from "./words";
 import "@/components/threads/threads.css";
 import "./extensions.css";
+
+/**
+ * The dialog of an agent's work in place (ADR 0275), loaded apart: its code stays out of the pages of extensions that
+ * never ask an agent.
+ */
+const loadAgentRunDialog = () => import("./AgentRunDialog");
+const AgentRunDialog = lazy(() => loadAgentRunDialog().then((m) => ({ default: m.AgentRunDialog })));
 
 /**
  * One view of an installed extension, running (ADR 0275 §8): the page in the main column under the app's own header,
@@ -49,13 +61,34 @@ import "./extensions.css";
 /** What the person chose before asking an agent that can't read the extension yet. */
 type AccessChoice = "grant" | "anyway" | "cancel";
 
+/** An agent working in place on the screen (ADR 0275): its handle, the screen's request, and whether it was applied. */
+type AgentRunAsking = {
+  kind: "agentRun";
+  /** Each request its own dialog: nothing typed in one carries to the next. */
+  id: number;
+  handle: AgentRunHandle;
+  request: AgentRunRequest;
+  resolve: (applied: boolean) => void;
+};
+
 type Asking =
   | { kind: "confirm"; request: ConfirmRequest; resolve: (ok: boolean) => void }
   | { kind: "link"; href: string; resolve: (ok: boolean) => void }
-  | { kind: "access"; agent: string; mayGrant: boolean; resolve: (choice: AccessChoice) => void };
+  | { kind: "access"; agent: string; mayGrant: boolean; resolve: (choice: AccessChoice) => void }
+  | AgentRunAsking;
+
+/**
+ * A question answered: yes or no, a way on for the access question. An agent's dialog closes for good: its work stops
+ * if it was still under way (nobody would see the answer), and the screen hears whether the answer was applied.
+ */
+function reply(a: Asking, ok: boolean) {
+  if (a.kind === "access") return a.resolve(ok ? "anyway" : "cancel");
+  if (a.kind === "agentRun") a.handle.dispose();
+  a.resolve(ok);
+}
 
 /** A question answered no: nothing waits on it. */
-const answerNo = (a: Asking) => (a.kind === "access" ? a.resolve("cancel") : a.resolve(false));
+const answerNo = (a: Asking) => reply(a, false);
 
 /**
  * The page going out of sight (another tab, the window minimized) or away (a reload, the tab closing, another site):
@@ -108,15 +141,67 @@ export function AtoScreen({
     (source: string, width: 480 | 960) => api.extensions.coverUrl(org.id, extension.id, source, width),
     [api, org.id, extension.id],
   );
-  // Which agents can read its records: an "ask" goes to one of them, or says first that the agent can't (ADR 0275 §8).
-  // Only read when its screens ask agents anything.
-  const readers = useExtensionAgents(org.id, extension.capabilities.ask ? extension.id : null);
+  // Which agents can read its records: an "ask" or an agent's work in place goes to one of them, or says first that
+  // the agent can't (ADR 0275 §8). Only read when its screens ask agents anything.
+  const readers = useExtensionAgents(
+    org.id,
+    extension.capabilities.ask || extension.capabilities.agentRuns ? extension.id : null,
+  );
+  const connection = useRealtimeConnection();
+  // "Give access" from an agent's dialog that nobody, or not the agent named, could take: the dialog it was for.
+  const [grantingRun, setGrantingRun] = useState<{ asking: AgentRunAsking; agentId: string | null } | null>(null);
   // "Give access" from that question: the agent it was for, and the words that go to it once it can read.
   const [granting, setGranting] = useState<{ agentId: string; text: string } | null>(null);
   const openAsk = async (agentId: string, text: string) => {
     setDraftFor(`agent:${agentId}`, text);
     await navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
   };
+  /**
+   * Who an agent's work in place goes to, as for an "ask" (ADR 0275): the agent the screen names, else one that reads
+   * the extension (`askTarget`), only among agents the person may ask. The server checks it all again; here the person
+   * learns before anything starts that nobody can take it, or not the agent named, with a way to give access. Null
+   * when who reads it isn't known (the list didn't load).
+   */
+  const pickRun = async (agent: string | null, fresh = false): Promise<AgentRunPick | null> => {
+    const input = {
+      wanted: agent,
+      named: agent ? (dir.agentById.get(agent) ?? dir.agentByHandle.get(agent.toLowerCase())) : undefined,
+      talks: can(org, "talk_to_agents"),
+      asks: (id: string) => {
+        const a = dir.agentById.get(id);
+        return Boolean(a && mayAsk(org, a));
+      },
+      rightHand: rightHandOf(dir.agents)?.id ?? null,
+    };
+    // Who can't ask, or not the agent named, hears it before who reads the extension is even read.
+    const early = agentRunPick({ ...input, levels: null });
+    if (early) return early;
+    const loaded = readers.data && !fresh ? readers : await readers.refetch();
+    if (!loaded.data) return null;
+    const levels = loaded.data.map((l) => ({ ...l, name: dir.agentById.get(l.agentId)?.name ?? "" }));
+    return agentRunPick({ ...input, levels });
+  };
+  /**
+   * Access given from an agent's dialog: the request starts with the agent suggested if it reads the extension now,
+   * else with whichever does (read again: the list changed).
+   */
+  const startGranted = async (
+    shown: AgentRunAsking,
+    suggested: string | null,
+    levelOf: (agentId: string) => string,
+  ) => {
+    if (suggested && levelOf(suggested) !== "none") {
+      shown.handle.begin(suggested);
+      return;
+    }
+    const pick = await pickRun(shown.request.agent, true);
+    if (pick?.agentId && !pick.blocked) shown.handle.begin(pick.agentId);
+  };
+  // A screen of an extension that asks agents to work in place fetches the dialog once it is up: a press opens it at once.
+  useEffect(() => {
+    if (extension.capabilities.agentRuns) void loadAgentRunDialog();
+  }, [extension.capabilities.agentRuns]);
+  const runs = useRef(0);
   const [asking, setAsking] = useState<Asking | null>(null);
   // The question shown first, then the ones that came while it was open, in turn: a video's `end` can ask while the
   // person answers a press's question, and never takes its place (ADR 0275 §11).
@@ -126,22 +211,28 @@ export function AtoScreen({
     if (queue.current.length === 1) setAsking(next);
   };
   /** Answers `shown`, the question on screen: a late close of one already answered answers nothing else. */
-  const settle = (shown: Asking, reply: (a: Asking) => void) => {
+  const settle = (shown: Asking, respond: (a: Asking) => void) => {
     if (queue.current[0] !== shown) return;
     queue.current.shift();
-    reply(shown);
+    respond(shown);
     setAsking(queue.current[0] ?? null);
   };
-  const answer = (shown: Asking, ok: boolean) =>
-    settle(shown, (a) => (a.kind === "access" ? a.resolve(ok ? "anyway" : "cancel") : a.resolve(ok)));
+  const answer = (shown: Asking, ok: boolean) => settle(shown, (a) => reply(a, ok));
   const choose = (shown: Asking, choice: AccessChoice) =>
-    settle(shown, (a) => (a.kind === "access" ? a.resolve(choice) : a.resolve(choice === "anyway")));
-  // Questions still open when the screen goes: answered no, so nothing waits on them.
+    settle(shown, (a) => (a.kind === "access" ? a.resolve(choice) : reply(a, choice === "anyway")));
+  // Questions still open when the screen goes or starts over (another view or its params, as Back or a link does; the
+  // package updated; another language): answered no, so nothing waits on them, and an agent's work for the screen that
+  // was stops (ADR 0275). The same moments restart the screen itself (`useAtoController`).
+  const byName = Object.entries(params).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const screenKey = [extension.id, extension.updatedAt, view, JSON.stringify(byName), i18n.language].join("\n");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: what it answers is whatever is queued then; it runs when the screen that asked goes.
   useEffect(
     () => () => {
       for (const open of queue.current.splice(0)) answerNo(open);
+      setAsking(null);
+      setGrantingRun(null);
     },
-    [],
+    [screenKey],
   );
 
   const platform: AtoPlatform = {
@@ -219,6 +310,22 @@ export function AtoScreen({
       await openAsk(who.id, text);
       return true;
     },
+    // The agent works in place in our dialog (ADR 0275): true once the person applied its answer. Without anyone to
+    // take it the dialog still opens, saying why, with a way to give access.
+    agentRun: async (request) => {
+      const pick = await pickRun(request.agent);
+      // Only a failed read of who reads the extension leaves no pick: nothing was refused, it can be tried again.
+      if (!pick) {
+        toast.show(t("common.loadFailed"), "error");
+        return false;
+      }
+      const handle = createAgentRun(
+        { api: api.extensions, connection, orgId: org.id, extensionId: extension.id },
+        request,
+        pick,
+      );
+      return new Promise<boolean>((resolve) => ask({ kind: "agentRun", id: ++runs.current, handle, request, resolve }));
+    },
     navigate: onNavigate,
     back: onBack,
     fieldError: (problem: FieldProblem) => fieldProblemText(t, problem),
@@ -240,8 +347,38 @@ export function AtoScreen({
       )}
       {asking?.kind === "access" ? (
         <NoAccessDialog asking={asking} extension={extension.name} onChoose={(choice) => choose(asking, choice)} />
+      ) : asking?.kind === "agentRun" ? (
+        <Suspense fallback={null}>
+          <AgentRunDialog
+            key={asking.id}
+            handle={asking.handle}
+            request={asking.request}
+            extension={extension}
+            onClose={() => answer(asking, false)}
+            onApplied={(gone) => answer(asking, !gone)}
+            onCopy={(text) => void platform.copy(text)}
+            onGrant={(agentId) => setGrantingRun({ asking, agentId })}
+            onContinued={(agentId, draft) => {
+              answer(asking, false);
+              if (draft) setDraftFor(`agent:${agentId}`, draft);
+              void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
+            }}
+          />
+        </Suspense>
       ) : (
         <AskDialog asking={asking} onAnswer={(ok) => asking && answer(asking, ok)} />
+      )}
+      {grantingRun && (
+        <ExtensionAgentsDialog
+          ext={extension}
+          suggest={grantingRun.agentId ?? undefined}
+          onClose={() => setGrantingRun(null)}
+          // Access given: the same request starts, in the dialog under this one.
+          onSaved={(levelOf) => {
+            setGrantingRun(null);
+            void startGranted(grantingRun.asking, grantingRun.agentId, levelOf);
+          }}
+        />
       )}
       {granting && (
         <ExtensionAgentsDialog
@@ -380,7 +517,7 @@ function DialogFrame({ frame }: { frame: RFrame }) {
  */
 function AskDialog({ asking, onAnswer }: { asking: Asking | null; onAnswer: (ok: boolean) => void }) {
   const { t, i18n } = useTranslation();
-  if (!asking || asking.kind === "access") return null;
+  if (!asking || asking.kind === "access" || asking.kind === "agentRun") return null;
   if (asking.kind === "link") {
     const host = hostOf(asking.href);
     return (

@@ -482,3 +482,41 @@ describe("who joined or left a channel", () => {
     expect(noticeView({ body: "", meta: meta("left", { members: "agent:a1" }) }, names)?.key).toBe("chat.notice.left");
   });
 });
+
+describe("an agent's work on a screen, gone on in its DM (screen_run)", () => {
+  const names = { author: "Ada", agentByHandle: () => null };
+  const text = "In Support, Ana asked you to work on it in place: «Draft a reply». Your answer there: …";
+  const notice = (body: string, from = "Support") => ({
+    body,
+    meta: {
+      notice: {
+        kind: "screen_run",
+        text,
+        from,
+        refs: { extensionId: "e1", ledgerId: "l1", request: " Draft a reply " },
+      },
+    },
+  });
+
+  test("its line is the person's own request; Show opens what the agent answered there", () => {
+    expect(noticeView(notice("Hi Marta, thanks for the screenshot."), names)).toEqual({
+      key: "chat.notice.screenRun",
+      values: { extension: "Support", request: "Draft a reply" },
+      detail: { content: "Hi Marta, thanks for the screenshot." },
+      answer: false,
+    });
+  });
+
+  test("the words written for the agent, or none, open nothing; with no extension named, its author", () => {
+    expect(noticeView(notice(text), names)?.detail).toBeNull();
+    expect(noticeView(notice("  "), names)?.detail).toBeNull();
+    expect(noticeView(notice("x", " "), names)?.values.extension).toBe("Ada");
+  });
+
+  test("the extension as the app names it in the reader's language; uninstalled since, the name it came with", () => {
+    const installed = { ...names, extensionName: (id: string) => (id === "e1" ? "Suporte" : null) };
+    expect(noticeView(notice("x"), installed)?.values.extension).toBe("Suporte");
+    const gone = { ...names, extensionName: () => null };
+    expect(noticeView(notice("x"), gone)?.values.extension).toBe("Support");
+  });
+});

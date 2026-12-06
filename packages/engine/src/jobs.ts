@@ -68,6 +68,8 @@ import {
 import { forgetCodeEmail } from "./email-codes";
 import { type DecidedBy, publishAgentsChanged, publishListChanged, publishRouted } from "./events";
 import { executeRun, type RunExecutorDeps } from "./executor";
+import { AGENT_RUN_DEADLINE_JOB } from "./extensions/agent-run-ledger";
+import { extensionAgentRunDeadline } from "./extensions/agent-runs";
 import {
   FEEDBACK_FILE_PURGE_JOB,
   FEEDBACK_JOB,
@@ -1015,6 +1017,13 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
         messageId: String(job.payload.messageId),
         reaction: String(job.payload.reaction),
       });
+    },
+    // A screen's run still going at its deadline (ADR 0275): stopped, row or no row.
+    [AGENT_RUN_DEADLINE_JOB]: async (job) => {
+      await extensionAgentRunDeadline(
+        { db: deps.db, pubsub: deps.pubsub },
+        { orgId: orgOf(job), id: String(job.payload.id ?? ""), runId: String(job.payload.runId ?? "") },
+      );
     },
     "routine.run": async (job) => {
       await executeRoutineRun(

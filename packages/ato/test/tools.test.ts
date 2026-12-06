@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { readPackage } from "../src/bundle";
-import { callToolSpecs, cleanLabel, toolPrefixes, toolSpecs } from "../src/tools";
+import { callToolSpecs, cleanLabel, findToolTable, toolPrefixes, toolSpecs } from "../src/tools";
 import { EXAMPLES, files, readFolder } from "./helpers";
 
 const crm = () => {
@@ -44,6 +44,30 @@ describe("agent tools", () => {
       "support",
     ]);
     expect(toolPrefixes(["a.crm", "b.crm", "x.b.crm"]).get("x.b.crm")).toBe("bcrm2");
+  });
+
+  test("a find tool's call names the table it looks through, whatever the prefix; any other tool none", () => {
+    const tables = ["deals", "contacts", "follow-ups"];
+    // Every find the extension offers, under any prefix the workspace gave it.
+    for (const prefix of ["crm", "acmecrm2"])
+      for (const spec of toolSpecs(crm(), { prefix }).filter((s) => s.op === "find"))
+        expect(findToolTable(spec.name, tables)).toBe(spec.table);
+    // A table with a hyphen is named with an underscore; a computer brain names it behind our bridge.
+    expect(findToolTable("crm_follow_ups_find", tables)).toBe("follow-ups");
+    expect(findToolTable("mcp__agentes__crm_deals_find", tables)).toBe("deals");
+    // Its writes, another extension's table, a connection's call, another server's tool and our own tools: none.
+    for (const tool of [
+      "crm_deals_create",
+      "crm_deals_update",
+      "crm_tickets_find",
+      "crm_service_items",
+      "mcp__other__crm_deals_find",
+      "answer_screen",
+      "web_fetch",
+      "deals_find",
+      "",
+    ])
+      expect({ tool, table: findToolTable(tool, tables) }).toEqual({ tool, table: null });
   });
 });
 

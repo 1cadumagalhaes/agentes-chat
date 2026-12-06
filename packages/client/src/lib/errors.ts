@@ -790,6 +790,21 @@ const KNOWN = {
   "extension.host_is_us": "extensions.errors.hostIsUs",
   "extension.item_bound": "extensions.errors.itemBound",
   "extension.no_key": "extensions.errors.noKey",
+  // An agent asked to work in place on a screen (ADR 0275). The dialog says these with the agent's name
+  // (`agentRunBlockText`); these lines name nobody, for anywhere else.
+  "extension.agent_run.cant_talk": "extensions.screen.cantAsk",
+  "extension.agent_run.not_offered": "extensions.errors.opNotAllowed",
+  "extension.agent_run.bad_returns": "extensions.errors.badData",
+  "extension.agent_run.bad_request": "extensions.errors.badData",
+  "extension.agent_run.agent_off": "extensions.agentRun.blocked.agentOffAnon",
+  "extension.agent_run.budget": "agentPage.activity.errors.budget_exceeded",
+  "extension.agent_run.plan": "teamWeek.stuck.why.plan",
+  "extension.agent_run.agent_no_access": "errors.said.agentCantRead",
+  "extension.agent_run.hidden_field": "extensions.agentRun.blocked.hidden_field",
+  "extension.agent_run.busy": "extensions.agentRun.blocked.busy",
+  "extension.agent_run.too_many": "extensions.agentRun.blocked.tooMany",
+  "extension.agent_run.nothing_to_continue": "errors.said.changed",
+  "extension.agent_run.not_found": "errors.said.gone",
 } as const;
 
 /** Better Auth's code when a blocked account tries to sign in (the server's `session.create.before` hook). */

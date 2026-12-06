@@ -9,9 +9,11 @@ Nothing in it is code. The platform reads the package, draws its screens with it
 rest of the app, in the person's language, light or dark, on the web and on the phone), keeps its records, and turns
 its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-extensions-agentes-packages.md).
 
-Eight complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
-an overview), `support` (an inbox of tickets with their conversations), `hiring` (jobs, candidates on a board, their
-interviews and each candidate's timeline of notes), `courses` (video courses that
+Eight complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts, an
+overview, and an agent that suggests a deal's next step [in place](#agents-working-in-place)), `support` (an inbox of
+tickets with their conversations, where agents draft a reply or suggest a priority right on the ticket), `hiring`
+(jobs, candidates on a board, their interviews and each candidate's timeline of notes, with agents that screen a
+candidate, sum up the feedback and prepare interview questions in place), `courses` (video courses that
 [come with the package](#content-that-comes-with-the-package): each lesson is a [video](#videos) that saves where each
 person stopped), `expenses` (expenses filed with their receipts, approved on a board where every move asks first,
 reports by category, person and month, and a policy that comes with the package and flags what goes over),
@@ -29,13 +31,16 @@ These hold for every package, whoever made it:
 - **Nothing runs.** A package holds JSON and text only. Its formulas run in our own evaluator, which can't reach
   anything a formula didn't name, and every evaluation has a budget.
 - **What it can do is shown before it is installed**, computed from its content, never declared by it: its tables and
-  what agents may do in each, what people may write from its screens, whether it opens web addresses, plays videos or
-  writes to agents, and its sensitive operations. An update that can do more asks again, only for what is new.
+  what agents may do in each, what people may write from its screens, whether it opens web addresses, plays videos,
+  writes to agents or asks them to work in place, and its sensitive operations. An update that can do more asks
+  again, only for what is new.
 - **It writes only what its screens write.** The operations its screens' actions perform, with the fields they set,
   are all a person can do to its data. Agents get their own tools, under the grants a workspace gives them.
 - **Sensitive operations are confirmed.** A person confirms each one; an agent's call waits for a person's approval.
 - **Links and messages go through the person.** A link shows its whole address before it opens; `ask` puts its text
   in the agent's message field and the person sends it, or doesn't.
+- **An agent working in place writes nothing.** It reads only this extension, with the access of the person who asked,
+  and only that person sees its answer until they apply it.
 - **A video plays only when the person presses play.** Until then it's a cover the app draws and nothing is fetched. A
   file's whole address is on its cover; a video site plays in a page of the server's own, which can show only
   YouTube's, Vimeo's and Loom's players.
@@ -391,7 +396,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Select` | as `Segmented`, plus `label` and `placeholder` | `change` |
 | `Toggle` | `bind` (required), `label` (required) | `change` |
 | `Form` | `table`; `record` (a record to change: its values fill the form); `fields` (required); `submit` (the button's label); `submitTone` (`primary`, the default, or `danger` for a step that takes something away: "Reject") | `submit` (required; reads `form`, the values) |
-| `Composer` | `placeholder`, `submit` | `submit` (required; reads `value`, the text written) |
+| `Composer` | `placeholder`, `submit`, `bind` (a state key holding its text, so an action can put a draft there; sending clears it) | `submit` (required; reads `value`, the text written) |
 
 A form's `fields` are the table's field names (`"company"`, or `{ "field": "company", "label": …, "placeholder": …,
 "multiline": …, "required": … }` to change how it asks), drawn by their types and checked as the server will check
@@ -445,6 +450,7 @@ verb:
 | `{ "data.update": "deals", "id": "=params.id", "values": { "stage": "won" } }` | Changes a record's fields. |
 | `{ "data.delete": "deals", "id": "=params.id" }` | Deletes a record. |
 | `{ "ask": "Summarize this deal", "agent": "=state.agent" }` | Opens a conversation with the agent (by id or handle) with the text in its message field, for the person to send. Left out, an agent that can read the extension's records gets it: the one of the conversation the screen is in, the workspace's right hand, or the first by name. When the agent can't read them, the person is told first and may give it access or ask anyway. |
+| `{ "agent.run": "Draft a reply", "table": "tickets", "id": "=params.id", "returns": "messages.body", "apply": { "set": { "reply": "=answer" } } }` | Asks an agent to work on it here. The person sees the answer, can change it, and decides what `apply` does with it. See [Agents working in place](#agents-working-in-place). |
 | `{ "link": "=item.website" }` | Opens an `http`/`https` address in a new tab, after showing it. |
 | `{ "copy": "=item.email" }` | Copies a text. |
 | `{ "refresh": true }` | Runs the view's queries again (or `["deals"]`, only those). |
@@ -478,9 +484,9 @@ They go only with `confirm`. While the question is open, the button that asked k
 the person says yes.
 
 **What a package can write is what its actions write.** The platform collects the `data.*` actions of every view
-(`deals.update` with the fields they set; with `"=form"`, the form's fields), shows them when the extension is
-installed, and refuses any other write from a person. A field no action sets can be changed only by agents with
-access, if the table lets them.
+(`deals.update` with the fields they set; with `"=form"`, the form's fields; an `agent.run`'s `apply` included), shows
+them when the extension is installed, and refuses any other write from a person. A field no action sets can be
+changed only by agents with access, if the table lets them.
 
 ### Videos
 
@@ -588,7 +594,7 @@ A text that starts with `=` is a formula, like a spreadsheet's: `"=count(data.de
   `item` and `index` (each element of a collection), `form` (a form's values), `value` (what an input or a composer
   gave), `to` (where a card was dropped), `column` (a board's column), `result` (the record a write saved, or a
   call's answer), `failure` (why a call failed, in its `failed` actions), `position`, `duration` and `percent` (a
-  video's `progress` and `end`).
+  video's `progress` and `end`), `answer` (an agent's answer, in an `agent.run`'s `apply`).
 - **Operators**: `.` and `[]` to read, `+` (also joins text), `-`, `*`, `/`, `%`, `==`, `!=`, `<`, `<=`, `>`, `>=`,
   `&&`, `||`, `!`, `??` (the right side when the left is null) and `? :`.
 - Dates are ISO text: `'2026-12-04'`, `'2026-12-04T13:00:00Z'`.
@@ -1147,6 +1153,77 @@ through its stages, what to check before creating one. Its first 4,000 character
 - Values are in the workspace's currency, without symbols: 48000, not "$48k".
 ```
 
+## Agents working in place
+
+`agent.run` asks an agent for something about the record on screen and brings the answer back to the same screen: a
+draft for a reply, a value for a field, a short answer to read. The person never leaves it. The platform draws the
+request in a dialog of its own (on a phone, the system's sheet): who is working, the request, each step as it happens
+in plain words ("Searched Messages"), then the answer, which the person can change before they apply it. They can also
+try again with a note for the agent, continue in a conversation with it, or close; closing while the agent works
+stops it.
+
+```json
+{
+  "agent.run": { "t": "ticket.triageText", "subject": "=data.ticket.subject" },
+  "table": "tickets",
+  "id": "=params.id",
+  "returns": { "priority": "tickets.priority" },
+  "apply": [
+    { "data.update": "tickets", "id": "=params.id", "values": { "priority": "=answer.priority" } },
+    { "toast": { "t": "ticket.triaged" }, "tone": "success" }
+  ],
+  "applyLabel": { "t": "ticket.useTriage" }
+}
+```
+
+- **The request** is a text like any other: written as is or a text of the package's languages, with formulas for the
+  record's details. The agent reads the record that `table` and `id` name and may search the extension's tables; it
+  can do nothing else here, so ask for an answer, never for an action.
+- **`agent`** names the agent, by id or handle. Left out, it is the one `ask` would pick: an agent that can read the
+  extension, the workspace's right hand first. When none can, the person is told before anything goes out and may
+  give one access.
+- **`returns`** is the answer's shape, in one of three forms:
+  - `"text"`, the default: free text, up to 8,000 characters;
+  - `"table.field"`: one value typed like that field, with its label, options and bounds (`"tickets.priority"` is one
+    of the priority's options, `"messages.body"` a text up to the field's `max`);
+  - an object of 1 to 8 named values, each a `"table.field"` or a text of its own:
+    `{ "type": "text", "label": { "t": "summary.title" }, "max": 500, "multiline": true }`, its label a text of the
+    package, never a formula.
+
+  A `"table.field"` names a text, number, money, boolean, date, datetime, choice, email, url or phone field. The answer
+  is checked as a record write is, and nothing in it is required: a named value of the record's own table that the
+  agent leaves out starts at what the record holds now. The dialog, the phone's sheet and the agent's list of what to
+  answer show named values in the order you write them.
+- **`apply`** runs when the person applies the answer, with `answer` in its formulas: `"=answer"` for a text or one
+  value, `"=answer.priority"` for a named one. It may `set` state, `data.insert`, `data.update`, `toast`, `refresh`,
+  `open`, `close` and `if`, as the person's own writes, checked as any of theirs and counted among what the package
+  can write. It never asks again: no `confirm`, no delete, no operation in `sensitive`, no `ask`, `link`, `copy` or
+  another `agent.run` (`bun run ato check` and the install refuse them). Without `apply` the answer is there to read,
+  and a text can be copied.
+  `applyLabel` is the apply button's words; left out, the app's own.
+- **`Composer.bind`** lets an answer land as a draft: bound to a key of the view's state, the box shows its text, an
+  `apply` puts the answer there with `set`, and the person changes it and sends it as any reply.
+
+The support example's ticket (`views/ticket.json`) has two. "Ask an agent for a draft" returns `"messages.body"` and
+applies it with `{ "set": { "reply": "=answer" } }` to its reply box, a Composer with `"bind": "reply"` over
+`"state": { "reply": "" }`: the draft lands there and nothing goes to the customer until the person sends it. "Ask an
+agent for a priority" is the one above: one value typed like the ticket's priority, applied as an update with a toast.
+
+The agent works in the background, for 180 seconds and 16 model calls at most, with the person who asked behind it.
+It reads the record, only the fields that person can see, and searches this extension's tables; its only other tool
+is the answer. It writes nothing, reaches nobody, and can't use other apps or a computer, and only that person sees
+its steps and its answer. What it reads from records reaches it as outside data, never as instructions, and
+`agents.md` reaches it too: say there how to answer when a screen asks in place. A person may have 2 requests at work
+in one extension, and 30 an hour. Installing a package with `agent.run` shows that it asks agents to work in place,
+and an update that adds it asks again.
+
+### Choosing between `ask` and `agent.run`
+
+Use `agent.run` when the answer comes back to this screen: a draft, a field's value, a quick answer to read. Use `ask`
+only where the button's words promise a conversation, or where the agent should act (send, schedule, change other
+apps) through its own tools and approvals, which a conversation gives it. The CRM example has both on a deal:
+"Suggest the next step" works in place, and "Talk to an agent about it" opens a conversation.
+
 ## Installing and updating
 
 Whoever can connect apps to a workspace installs extensions. Before installing, they see its name, publisher,
@@ -1202,6 +1279,8 @@ compared.
 | Results | 30 fields; 100 items in a list; 256 KB once mapped |
 | One call | 64 KB sent, 2 MB read, 10 seconds; 10 calls for one `each` |
 | Calls from screens | 32 in one request, 25 seconds for it; 300 a minute per extension in a workspace, 120 per person; 4 at a time on each server |
+| Agents working in place | 2 at work per person in an extension, 30 an hour per person; 180 seconds and 16 model calls each; a request of 2,000 characters, a note of 500 |
+| An agent's answer | 8 named values; a text of 8,000 characters |
 | Extensions | 50 in a workspace |
 
 ## Versions of Ato

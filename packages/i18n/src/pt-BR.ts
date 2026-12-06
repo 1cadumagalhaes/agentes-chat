@@ -19240,6 +19240,8 @@ export const ptBR = {
       ask: "Deixa uma mensagem pronta para um agente: você lê e envia.",
       videos: "Toca arquivos de vídeo da internet, mostrando de onde cada um vem, só depois que você aperta o play.",
       embeds: "Mostra vídeos do YouTube, do Vimeo ou do Loom, que só carregam depois que você aperta o play.",
+      agentRuns:
+        "Pede aos seus agentes que trabalhem nos registros dela sem sair da tela. Nada muda até você usar a resposta.",
       sensitive: "Sempre pede aprovação",
       changes: "O que esta versão pede e a instalada não fazia",
       noChanges: "Nada novo para liberar",
@@ -19290,6 +19292,7 @@ export const ptBR = {
       ask: "Deixar mensagens prontas para agentes, que você envia",
       videos: "Tocar arquivos de vídeo da internet",
       embeds: "Mostrar vídeos do YouTube, do Vimeo ou do Loom",
+      agentRuns: "Pedir aos agentes que trabalhem nos registros dela sem sair da tela",
       op: { insert: "Criar {{item}}", update: "Editar {{item}}", delete: "Excluir {{item}}" },
       connection: "Passa a acessar um serviço de fora: {{host}}",
       connectionIdentity: "Passa a informar a {{host}} quem está pedindo",
@@ -19551,6 +19554,77 @@ export const ptBR = {
       adminOnWeb: "Precisa de chave: quem gerencia credenciais adiciona na web",
       connectNow: "Adicione a chave de {{service}} para começar a usar.",
       askManager: "Quem gerencia credenciais adiciona a chave de {{service}}.",
+    },
+    /** An agent working in place on a screen (ADR 0275): its dialog on the web, its sheet on the phone. */
+    agentRun: {
+      /** The title while the agent works, and once it answered. */
+      working: "{{agent}} está trabalhando nisso",
+      answered: "Resposta de {{agent}}",
+      starting: "Começando…",
+      waitingComputer: "Esperando o computador de {{agent}}…",
+      seeRequest: "Ver pedido",
+      hideRequest: "Ocultar pedido",
+      /** The agent's reason for its answer, under it. */
+      why: "Motivo: {{text}}",
+      /** Under a proposed value, before the record's value now. */
+      now: "Agora:",
+      apply: "Usar esta resposta",
+      retryNote: "O que deve mudar? (opcional)",
+      continue: "Continuar na conversa",
+      stop: "Parar",
+      stopped: "Parado. Nada foi alterado.",
+      applyFailed: "Não deu para salvar. Sua resposta continua aqui.",
+      /** The person can't make the writes that would apply the answer. */
+      cantApply: "Você não pode fazer essa alteração aqui.",
+      /** A try again ended without an answer, after its reason: the answer before it stays. */
+      retryKept: "A resposta anterior continua aqui.",
+      /**
+       * The agent's steps in plain words: what it looked through, by the extension's own name for it ({{what}}, the
+       * table's name in the reader's language, "Mensagens"). Never a tool's name.
+       */
+      step: {
+        searching: "Buscando em {{what}}…",
+        searched: "Buscou em {{what}}",
+        searchFailed: "Não conseguiu buscar em {{what}}",
+        /** It called something the work on a screen can't use: refused, nothing was done. */
+        refused: "Tentou algo que não pode fazer aqui",
+      },
+      /** Once it answered, its steps folded behind this line, which opens them (the same words open or closed). */
+      steps_one: "{{count}} passo",
+      steps_other: "{{count}} passos",
+      /** While it works, the steps before the last few, behind a line that opens them. */
+      earlierSteps_one: "{{count}} passo anterior",
+      earlierSteps_other: "{{count}} passos anteriores",
+      failed: {
+        generic: "{{agent}} não conseguiu terminar.",
+        no_answer: "{{agent}} terminou sem responder.",
+        bad_answer: "A resposta de {{agent}} não serve para esta tela.",
+        too_long: "Demorou demais e parou.",
+        agent_away: "O computador de {{agent}} está desligado.",
+        person_limit: "Você chegou ao seu limite de uso de IA deste mês.",
+        /** The agent said why: its words follow. */
+        agent: "{{agent}} não conseguiu:",
+      },
+      blocked: {
+        no_agent: {
+          title: "Nenhum agente tem acesso a {{name}} ainda",
+          text: "Dê acesso a um agente para ele trabalhar aqui.",
+        },
+        budget: {
+          title: "{{agent}} chegou ao limite de gastos",
+          text: "Quem cuida de {{agent}} pode aumentar o limite.",
+        },
+        plan: {
+          title: "O plano de IA de {{agent}} acabou por enquanto",
+          text: "Ele libera de novo em breve. Tente mais tarde.",
+        },
+        agent_off: "{{agent}} não pode trabalhar agora.",
+        /** The same, where the agent can't be named. */
+        agentOffAnon: "Este agente não pode trabalhar agora.",
+        busy: "Você já tem dois agentes trabalhando aqui. Espere um terminar.",
+        tooMany: "Você pediu muita coisa aos agentes na última hora. Tente de novo daqui a pouco.",
+        hidden_field: "Esta tela pede algo que você não pode ver.",
+      },
     },
   },
   integrations: {
@@ -21160,6 +21234,8 @@ export const ptBR = {
       /** Another agent asked this agent something for you, in its private conversation with it. */
       handOff: "{{from}} fez um pedido para {{to}}",
       waitResult: "Chegou o resultado que {{name}} esperava",
+      /** What an agent answered on an extension's screen, moved to the person's conversation with it to go on there. */
+      screenRun: "De {{extension}}: {{request}}",
       other: "Aviso para {{name}}",
       /** Who joined the channel (`who`: their names as one list), and who added them. */
       joined_one: "{{who}} entrou no canal",

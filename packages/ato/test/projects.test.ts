@@ -99,6 +99,7 @@ describe("the projects example", () => {
       pages: ["projects"],
       links: false,
       ask: true,
+      agentRuns: false,
       videos: false,
       embeds: false,
       sensitive: ["projects.delete", "tasks.delete"],

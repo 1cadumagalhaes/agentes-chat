@@ -17902,6 +17902,7 @@
       "ask": "エージェント宛てのメッセージを作成します。内容を確認して送信するのはあなたです。",
       "videos": "ウェブアドレスの動画ファイルを、あなたが再生を押したときだけ再生します。それぞれの取得元も表示します。",
       "embeds": "YouTube、Vimeo、Loomの動画を表示します。あなたが再生を押すまで読み込みません。",
+      "agentRuns": "エージェントに、画面上で直接レコードの作業を依頼します。回答を使うまで何も変わりません。",
       "sensitive": "必ず承認を求めます",
       "changes": "インストール済みのバージョンにはできなかった、このバージョンが求める内容",
       "noChanges": "新たに許可する内容はありません",
@@ -17950,6 +17951,7 @@
       "ask": "あなたが送信するエージェント宛てのメッセージを作成する",
       "videos": "ウェブアドレスの動画ファイルを再生する",
       "embeds": "YouTube、Vimeo、Loomの動画を表示する",
+      "agentRuns": "画面上で直接レコードの作業をエージェントに依頼する",
       "op": {
         "insert": "{{item}}を作成",
         "update": "{{item}}を編集",
@@ -18192,6 +18194,60 @@
       "adminOnWeb": "キーが必要：認証情報を管理する人がWebで追加します",
       "connectNow": "使い始めるには{{service}}のキーを追加してください。",
       "askManager": "認証情報を管理する人が{{service}}のキーを追加します。"
+    },
+    "agentRun": {
+      "working": "{{agent}}が作業中です",
+      "answered": "{{agent}}の回答",
+      "starting": "開始しています…",
+      "waitingComputer": "{{agent}}のコンピューターを待っています…",
+      "seeRequest": "依頼を表示",
+      "hideRequest": "依頼を隠す",
+      "why": "理由: {{text}}",
+      "now": "現在：",
+      "apply": "これを使う",
+      "retryNote": "何を変えますか？（任意）",
+      "continue": "会話で続ける",
+      "stop": "停止",
+      "stopped": "停止しました。何も変更されていません。",
+      "applyFailed": "保存できませんでした。回答はそのまま残っています。",
+      "cantApply": "ここではこの変更はできません。",
+      "retryKept": "前の回答はそのまま残っています。",
+      "step": {
+        "searching": "{{what}}を検索中…",
+        "searched": "{{what}}を検索しました",
+        "searchFailed": "{{what}}を検索できませんでした",
+        "refused": "ここではできない操作を試みました"
+      },
+      "steps_other": "{{count}}ステップ",
+      "earlierSteps_other": "前の{{count}}ステップ",
+      "failed": {
+        "generic": "{{agent}}は作業を完了できませんでした。",
+        "no_answer": "{{agent}}は回答せずに終了しました。",
+        "bad_answer": "{{agent}}の回答は、この画面に必要な形に合いませんでした。",
+        "too_long": "時間がかかりすぎたため停止しました。",
+        "agent_away": "{{agent}}のコンピューターはオフラインです。",
+        "person_limit": "今月のAI利用上限に達しました。",
+        "agent": "{{agent}}はこれを行えませんでした:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "{{name}}にアクセスできるエージェントはまだいません",
+          "text": "ここで作業できるよう、エージェントにアクセスを許可してください。"
+        },
+        "budget": {
+          "title": "{{agent}}は支出の上限に達しました",
+          "text": "{{agent}}の管理者が上限を引き上げられます。"
+        },
+        "plan": {
+          "title": "{{agent}}のAIプランは現在上限に達しています",
+          "text": "まもなく再び使えるようになります。後でもう一度お試しください。"
+        },
+        "agent_off": "{{agent}}は今は作業できません。",
+        "agentOffAnon": "このエージェントは今は作業できません。",
+        "busy": "ここではすでに2つのエージェントが作業中です。どちらかが終わるまでお待ちください。",
+        "tooMany": "この1時間にエージェントへの依頼が多すぎます。しばらくしてからもう一度お試しください。",
+        "hidden_field": "この画面は、あなたが見られない情報を求めています。"
+      }
     }
   },
   "integrations": {
@@ -19681,6 +19737,7 @@
       "agentNoteAnon": "別のエージェントからのメモ",
       "handOff": "{{from}} から {{to}} への依頼",
       "waitResult": "{{name}}が待っていたものが届きました",
+      "screenRun": "{{extension}}から：{{request}}",
       "other": "{{name}}へのお知らせ",
       "joined_other": "{{who}}がチャンネルに参加しました",
       "joinedBy_other": "{{who}}がチャンネルに参加しました · {{by}}が追加",

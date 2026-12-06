@@ -1,10 +1,11 @@
 import { ATO_ICONS, COMMON_PROPS, COMPONENTS, FORM_LOCAL_TYPES, type Prop, type Shape } from "./catalog";
 import { type Connections, PROBLEM_CODES, paramValue } from "./connections";
-import { compile, FormulaError } from "./expr";
+import { compile, FormulaError, type FormulaRead } from "./expr";
 import { FUNCTIONS } from "./functions";
 import { isKey, isName } from "./ids";
 import { type IssueList, pathOf } from "./issues";
 import { LIMITS } from "./limits";
+import { type AnswerShape, resolveReturns } from "./returns";
 import {
   checkText,
   checkValue,
@@ -113,6 +114,7 @@ export const ACTION_VERBS = [
   "data.update",
   "data.delete",
   "ask",
+  "agent.run",
   "link",
   "copy",
   "refresh",
@@ -120,6 +122,22 @@ export const ACTION_VERBS = [
   "call",
 ] as const;
 export type ActionVerb = (typeof ACTION_VERBS)[number];
+
+/**
+ * What an `agent.run`'s `apply` may do with the answer (ADR 0275): change the screen and write records as the
+ * person, never stop to ask again (a confirmation, a delete, a sensitive write, another agent), go outside or leave
+ * the person's own screen. The dialog that shows the answer is the one question.
+ */
+export const APPLY_VERBS: readonly ActionVerb[] = [
+  "set",
+  "data.insert",
+  "data.update",
+  "toast",
+  "refresh",
+  "open",
+  "close",
+  "if",
+];
 
 const ACTION_OPTIONS: Record<ActionVerb, readonly string[]> = {
   set: [],
@@ -130,6 +148,7 @@ const ACTION_OPTIONS: Record<ActionVerb, readonly string[]> = {
   "data.update": ["id", "values"],
   "data.delete": ["id"],
   ask: ["agent"],
+  "agent.run": ["agent", "table", "id", "returns", "apply", "applyLabel"],
   link: [],
   copy: [],
   refresh: [],
@@ -188,6 +207,12 @@ interface Ctx {
   /** The view's queries as written, while they are checked (`each` reads its source's). */
   rawData?: Record<string, unknown>;
   currentQuery?: string;
+  /** `table.insert|update|delete` the manifest marks sensitive: never inside an `apply`. */
+  sensitive: ReadonlySet<string>;
+  /** The event whose actions are being checked (`press`, `submit`, `change`…). */
+  event?: string;
+  /** Set while an `agent.run`'s `apply` is checked: the answer's shape (null when its `returns` doesn't hold). */
+  apply?: { shape: AnswerShape | null };
 }
 
 interface FormInfo {
@@ -205,11 +230,29 @@ function formula(ctx: Ctx, source: string, roots: Roots, path: string) {
     for (const call of compiled.calls) {
       if (call.fn === "problem" || call.fn === "loading") queryArgs(ctx, call.fn, call.args, path);
     }
+    if (ctx.apply?.shape) answerReads(ctx, ctx.apply.shape, compiled.reads, path);
   } catch (error) {
     if (error instanceof FormulaError) {
       ctx.issues.add(ctx.file, path, "ato.bad_formula", `${error.message} (at ${error.at + 1}): ${source}`);
     } else {
       ctx.issues.add(ctx.file, path, "ato.bad_formula", `can't read the formula: ${source}`);
+    }
+  }
+}
+
+/**
+ * What an `apply` reads of the answer names a value it has (ADR 0275): a text or a single value is `answer` itself;
+ * named values are `answer.<name>` for the names `returns` declares (an index the formula computes can't be known).
+ */
+function answerReads(ctx: Ctx, shape: AnswerShape, reads: readonly FormulaRead[], path: string) {
+  for (const r of reads) {
+    if (r.root !== "answer" || (r.member === null && !r.computed)) continue;
+    if (shape.kind !== "keys") {
+      const read = r.member === null ? "an index of it" : `answer.${r.member}`;
+      ctx.issues.add(ctx.file, path, "ato.unknown_answer_key", `the answer is one value: read answer, not ${read}`);
+    } else if (r.member !== null && !shape.fields.some((f) => f.key === r.member)) {
+      const names = shape.fields.map((f) => f.key).join(", ");
+      ctx.issues.add(ctx.file, path, "ato.unknown_answer_key", `the answer has no "${r.member}" (it has ${names})`);
     }
   }
 }
@@ -242,15 +285,20 @@ function queryArgs(ctx: Ctx, fn: "problem" | "loading", args: readonly ({ litera
   ctx.info.handled.add(`${connection}:${code}`);
 }
 
+/** A text by key names one of the default language's. */
+function messageKey(ctx: Ctx, v: { t: string }, path: string) {
+  if (!ctx.messages) {
+    ctx.issues.add(ctx.file, path, "ato.no_locales", "texts by key need the package's languages (locales/)");
+  } else if (!ctx.messages.has(v.t)) {
+    ctx.issues.add(ctx.file, pathOf(path, "t"), "ato.unknown_message", `no text "${v.t}" in the default language`);
+  }
+}
+
 function text(ctx: Ctx, v: unknown, roots: Roots, path: string, required = false) {
   if (!checkText(v, ctx.issues, ctx.file, path, required)) return;
   if (isFormula(v)) formula(ctx, v, roots, path);
   else if (isMessage(v)) {
-    if (!ctx.messages) {
-      ctx.issues.add(ctx.file, path, "ato.no_locales", "texts by key need the package's languages (locales/)");
-    } else if (!ctx.messages.has(v.t)) {
-      ctx.issues.add(ctx.file, pathOf(path, "t"), "ato.unknown_message", `no text "${v.t}" in the default language`);
-    }
+    messageKey(ctx, v, path);
     for (const [k, p] of Object.entries(v)) {
       if (k === "t") continue;
       if (!isKey(k)) ctx.issues.add(ctx.file, pathOf(path, k), "ato.bad_name", `bad parameter name "${k}"`);
@@ -397,7 +445,10 @@ function shape(
           continue;
         }
         const formHere = event === "submit" && owner.type === "Form" ? formInfo(ctx, owner) : undefined;
+        const outer = ctx.event;
+        ctx.event = event;
         actionsOf(ctx, actions, plus(roots, ...ev.roots), pathOf(pathOf(path, "on"), event), formHere ?? form);
+        ctx.event = outer;
       }
     }
   }
@@ -847,6 +898,58 @@ function actionsOf(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: Fo
   });
 }
 
+/** The events a person starts by pressing: a button, a menu item, a row, a card, a form's or a box's send. */
+const PRESSES = new Set(["press", "submit"]);
+
+/**
+ * `agent.run` (ADR 0275): an agent works on the request in place and answers in a dialog; `apply` runs with
+ * `answer` in scope only when the person applies it. It starts only on a person's press.
+ */
+function agentRun(ctx: Ctx, a: Record<string, unknown>, roots: Roots, path: string, form?: FormInfo) {
+  const at = pathOf(path, "agent.run");
+  const request = a["agent.run"];
+  if (!PRESSES.has(ctx.event ?? "")) {
+    ctx.issues.add(ctx.file, at, "ato.bad_action", "agent.run starts on a person's press");
+  }
+  text(ctx, request, roots, at, true);
+  if (typeof request === "string" && !isFormula(request) && literalText(request).trim() === "") {
+    ctx.issues.add(ctx.file, at, "ato.required", "agent.run says what the agent should do");
+  }
+  if (a.agent !== undefined) value(ctx, a.agent, roots, pathOf(path, "agent"));
+  // The record the agent works on; a content table too, since the agent only reads it.
+  if (a.table !== undefined) {
+    tableOf(ctx, a.table, pathOf(path, "table"), true);
+    value(ctx, a.id, roots, pathOf(path, "id"), true);
+  } else if (a.id !== undefined) {
+    ctx.issues.add(ctx.file, pathOf(path, "id"), "ato.bad_action", "id goes with table: the record the agent works on");
+  }
+  const shape = returnsOf(ctx, a.returns ?? "text", pathOf(path, "returns"));
+  if (a.apply !== undefined) {
+    const outer = ctx.apply;
+    ctx.apply = { shape };
+    actionsOf(ctx, a.apply, plus(roots, "answer"), pathOf(path, "apply"), form);
+    ctx.apply = outer;
+  } else if (a.applyLabel !== undefined) {
+    ctx.issues.add(ctx.file, pathOf(path, "applyLabel"), "ato.bad_action", "applyLabel goes with apply");
+  }
+  text(ctx, a.applyLabel, roots, pathOf(path, "applyLabel"));
+}
+
+/** An answer's shape (`returns`), each problem as `ato.bad_returns` under its path. */
+function returnsOf(ctx: Ctx, raw: unknown, path: string): AnswerShape | null {
+  const shape = resolveReturns(raw, ctx.schema.tables, (p, message) => {
+    ctx.issues.add(ctx.file, p ? pathOf(path, p) : path, "ato.bad_returns", message);
+  });
+  // A value of the answer's own labeled by key: a text of the default language, as any other.
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    for (const [k, own] of Object.entries(raw as Record<string, unknown>)) {
+      const label = own && typeof own === "object" ? (own as { label?: unknown }).label : undefined;
+      if (isMessage(label)) messageKey(ctx, label, pathOf(pathOf(path, k), "label"));
+    }
+  }
+  return shape;
+}
+
 const QUIET_ACTIONS = "progress only saves records: data.insert, data.update and if, never confirm";
 
 /**
@@ -892,6 +995,18 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
   confirmOf(ctx, a, roots, path);
   const at = pathOf(path, verb);
   const v = a[verb];
+  if (ctx.apply) {
+    // Applying is the person's yes to what the dialog shows: nothing in it may ask again (ADR 0275).
+    if (!APPLY_VERBS.includes(verb)) {
+      ctx.issues.add(ctx.file, at, "ato.bad_apply", `apply runs only ${APPLY_VERBS.join(", ")}: never ${verb}`);
+      return verb;
+    }
+    for (const k of CONFIRM_KEYS) {
+      if (a[k] !== undefined) {
+        ctx.issues.add(ctx.file, pathOf(path, k), "ato.bad_apply", "apply never asks again: applying is the yes");
+      }
+    }
+  }
   switch (verb) {
     case "set": {
       if (!v || typeof v !== "object" || Array.isArray(v) || Object.keys(v).length === 0) {
@@ -961,6 +1076,14 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
       }
       const table = found?.content === true ? undefined : found;
       const op = verb.slice(5) as "insert" | "update" | "delete";
+      if (ctx.apply && ctx.sensitive.has(`${String(v)}.${op}`)) {
+        ctx.issues.add(
+          ctx.file,
+          at,
+          "ato.bad_apply",
+          `"${String(v)}.${op}" is sensitive, so it asks the person first: it can't be in apply`,
+        );
+      }
       if (op !== "insert") value(ctx, a.id, roots, pathOf(path, "id"), true);
       if (op === "delete") {
         if (table) addOp(ctx, v as string, "delete", []);
@@ -1015,6 +1138,9 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
     case "ask":
       text(ctx, v, roots, at, true);
       value(ctx, a.agent, roots, pathOf(path, "agent"));
+      break;
+    case "agent.run":
+      agentRun(ctx, a, roots, path, form);
       break;
     case "link":
       if (typeof v === "string" && !isFormula(v) && !safeUrl(v)) {
@@ -1223,6 +1349,8 @@ export interface ViewCheckInput {
   issues: IssueList;
   /** The package's outside services (ADR 0276); none when it declares none. */
   connections?: Connections;
+  /** The manifest's sensitive operations (`deals.delete`): never inside an `agent.run`'s `apply`. */
+  sensitive?: readonly string[];
 }
 
 /** The params a view declares (read before the views are checked, so `open` can check what it passes). */
@@ -1245,6 +1373,7 @@ export function checkView(input: ViewCheckInput): { view: ViewSpec; info: ViewIn
     connections: input.connections ?? {},
     queries: new Set(),
     callQueries: new Map(),
+    sensitive: new Set(input.sensitive ?? []),
   };
   if (!isName(input.name)) {
     input.issues.add(file, "", "ato.bad_name", "a view's file name is lowercase letters, digits and dashes");

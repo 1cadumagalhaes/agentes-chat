@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { listenResumedTopic, orgTopic } from "@agenteschat/adapters";
-import { schema } from "@agenteschat/db";
+import { eq, schema } from "@agenteschat/db";
+import { issuedBy } from "@agenteschat/db/testing";
+import { requireChannelAccess, screenRoomKey } from "@agenteschat/engine";
 import { createLogger } from "../src/logger";
 import {
   authorizeSubscription,
@@ -169,6 +171,70 @@ test("subscriptions are limited to channels the person belongs to, in the connec
   e.ws.close();
 
   expect(await authorizeSubscription(t.db, (await meId(eve)) ?? "", orgId, channelId)).toBe("forbidden");
+});
+
+test("a person follows their own screen room (ADR 0275, ADR 0010): nobody else, nowhere else, only while it's theirs", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, agentId, channelId } = await seedOrg(owner);
+  const ownerId = (await meId(owner)) ?? "";
+  const ana = await joinByInvitation(t, owner, orgId, "ana@example.com");
+  const anaId = (await meId(ana)) ?? "";
+  const eve = browser(t);
+  await signUp(eve, "eve@example.com");
+  const eveOrg = (await (await eve("/api/app/organizations", { json: { name: "Eve Inc" } })).json()) as {
+    organization: { id: string };
+  };
+  const eveId = (await meId(eve)) ?? "";
+  const roomOf = async (userId: string) => {
+    const [room] = await t.db
+      .insert(schema.channels)
+      .values({
+        orgId,
+        name: `screen-${userId}`,
+        visibility: "private",
+        kind: "dm",
+        dmKey: screenRoomKey(agentId, userId),
+      })
+      .returning();
+    if (!room) throw new Error("no room");
+    return room.id;
+  };
+  const mine = await roomOf(ownerId);
+  const anas = await roomOf(anaId);
+
+  expect(await authorizeSubscription(t.db, ownerId, orgId, mine)).toBeNull();
+  expect(await authorizeSubscription(t.db, anaId, orgId, mine)).toBe("forbidden");
+  expect(await authorizeSubscription(t.db, ownerId, orgId, anas)).toBe("forbidden");
+  // Another workspace's person, and the room asked for from another workspace.
+  expect(await authorizeSubscription(t.db, eveId, eveOrg.organization.id, mine)).not.toBeNull();
+  expect(await authorizeSubscription(t.db, ownerId, eveOrg.organization.id, mine)).not.toBeNull();
+  expect((await currentSubscriptions(t.db, ownerId, orgId, [mine, anas]))?.has(mine)).toBe(true);
+  expect((await currentSubscriptions(t.db, ownerId, orgId, [mine, anas]))?.has(anas)).toBe(false);
+  expect((await currentSubscriptions(t.db, anaId, orgId, [mine]))?.has(mine)).toBe(false);
+
+  // Through the socket: their steps stream to them; HTTP still refuses its messages.
+  const a = connect(wsUrl(orgId), { origin: ORIGIN, cookie: owner.cookie() });
+  await a.opened;
+  await a.next((f) => f.type === "ready");
+  a.send({ type: "subscribe", channelId: mine });
+  expect(await a.next((f) => f.channelId === mine)).toEqual({ type: "subscribed", channelId: mine });
+  a.ws.close();
+  expect((await owner(`/api/app/organizations/${orgId}/channels/${mine}/messages`)).status).toBeGreaterThanOrEqual(403);
+
+  // A normal subscription pays nothing for the exception: the same statements as the access check alone.
+  await requireChannelAccess(t.db, ownerId, orgId, channelId);
+  const alone = await issuedBy(() => requireChannelAccess(t.db, ownerId, orgId, channelId));
+  expect(await issuedBy(() => authorizeSubscription(t.db, ownerId, orgId, channelId))).toEqual(alone);
+
+  // Archived, or its person blocked: refused, and a socket's reconcile drops it.
+  await t.db.update(schema.channels).set({ archivedAt: new Date() }).where(eq(schema.channels.id, mine));
+  expect(await authorizeSubscription(t.db, ownerId, orgId, mine)).toBe("not_found");
+  expect((await currentSubscriptions(t.db, ownerId, orgId, [mine]))?.has(mine)).toBe(false);
+  expect(await authorizeSubscription(t.db, anaId, orgId, anas)).toBeNull();
+  await t.db.update(schema.users).set({ blockedAt: new Date() }).where(eq(schema.users.id, anaId));
+  expect(await authorizeSubscription(t.db, anaId, orgId, anas)).not.toBeNull();
+  expect(await currentSubscriptions(t.db, anaId, orgId, [anas])).toBeNull();
 });
 
 async function meId(b: ReturnType<typeof browser>) {

@@ -1,5 +1,6 @@
 import { and, type Executor, eq, gte, inArray, schema, sql } from "@agenteschat/db";
 import { caches, cachesEnabled } from "./cache";
+import { type ScreenRunRef, screenRunOf } from "./extensions/screen-run";
 import { ownTyped } from "./message-origin";
 import { getMembership } from "./organizations";
 import { type RoutineBrief, routineBriefOf } from "./routine-brief";
@@ -19,6 +20,8 @@ const { agentRuns, agentWorks, messages, routineRuns } = schema;
  *   they passed on to it, or they asked for an agent's first delivery on the onboarding (a `github_event`,
  *   `work_follow_up` or `first_delivery` notice's server-set `refs.personId`). Tools act on
  *   their behalf, within their permissions and the agent's scopes.
+ *   A person's request from an extension's screen (ADR 0275) is theirs too (`screen`), `relayed` since they typed it
+ *   on a screen, not to the agent: its background run works only on that screen, under its own policy (`run-policy.ts`).
  * - `routine`: a routine's background run. Nobody is behind it: its creator set it up and stays
  *   accountable (notifications, approvals), but the run never acts as them. What it may do comes only
  *   from the agent's own permissions, like any run (ADR 0109), within a routine's bounds (`run-policy.ts`).
@@ -33,8 +36,12 @@ const { agentRuns, agentWorks, messages, routineRuns } = schema;
  * notice's run, the run on a task's or a folder request's line) are followed, within the workspace.
  */
 export type RunAuthority =
-  /** `relayed`: the person's message it roots in wasn't typed in our apps (`ownTyped`): theirs to answer, not to teach. */
-  | { kind: "person"; personId: string; relayed?: true }
+  /**
+   * `relayed`: the person's message it roots in wasn't typed in our apps (`ownTyped`): theirs to answer, not to teach.
+   * `screen`: their request from an extension's screen (ADR 0275), whose background run answers only through
+   * `answer_screen` and reads only that extension's records.
+   */
+  | { kind: "person"; personId: string; relayed?: true; screen?: ScreenRunRef }
   | { kind: "routine"; personId: null; brief: RoutineBrief | null }
   /**
    * `brief`: the routine whose report or work woke it (reasons `routine_report` and `routine`), whose bounds it keeps.
@@ -379,9 +386,15 @@ async function steeredAuthority(
 export async function runAuthority(db: Executor, run: AuthorityRun): Promise<RunAuthority> {
   if (run.background) {
     const [trigger] = await db
-      .select({ meta: messages.meta })
+      .select({ meta: messages.meta, authorType: messages.authorType, authorUserId: messages.authorUserId })
       .from(messages)
       .where(and(eq(messages.orgId, run.orgId), eq(messages.id, run.triggerMessageId)));
+    // A person's request from an extension's screen (ADR 0275): only the server starts a background run on one.
+    const screen = screenRunOf(trigger?.meta);
+    if (screen && trigger?.authorType === "person" && trigger.authorUserId) {
+      const ref = { id: screen.id, extensionId: screen.extensionId };
+      return { kind: "person", personId: trigger.authorUserId, relayed: true, screen: ref };
+    }
     return { kind: "routine", personId: null, brief: routineBriefOf(trigger?.meta) };
   }
   const root = await messageRoot(db, run.orgId, run.triggerMessageId);
@@ -441,6 +454,12 @@ export const fedByWebhook = (authority: RunAuthority | null): boolean =>
  */
 export const fromApp = (authority: RunAuthority | null): authority is Extract<RunAuthority, { kind: "unattended" }> =>
   authority?.kind === "unattended" && authority.reason === "app";
+
+/** A person's request from an extension's screen (ADR 0275): its run answers there, and only there. */
+export const isScreenRun = (
+  authority: RunAuthority | null,
+): authority is Extract<RunAuthority, { kind: "person" }> & { screen: ScreenRunRef } =>
+  authority?.kind === "person" && Boolean(authority.screen);
 
 /** Who is behind a run, by its id (the tool context's `runId`); unattended when the run is gone. */
 export async function runAuthorityById(db: Executor, orgId: string, runId: string): Promise<RunAuthority> {

@@ -109,7 +109,9 @@ describe("example packages", () => {
       writes: ["contacts.delete", "contacts.insert", "contacts.update", "deals.delete", "deals.insert", "deals.update"],
       pages: ["pipeline", "contacts", "overview"],
       links: false,
+      // "Talk to an agent about it" opens a conversation; "Suggest the next step" works in place (ADR 0275).
       ask: true,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["contacts.delete", "deals.delete"],
@@ -121,6 +123,10 @@ describe("example packages", () => {
     const { bundle } = ok(readPackage(readFolder(join(EXAMPLES, "support"))));
     expect(bundle.ops["messages.insert"]).toEqual(["body", "direction", "ticket"]);
     expect(bundle.ops["tickets.insert"]).toEqual(["channel", "customer", "email", "priority", "subject"]);
+    // A priority an agent suggests is the person's own edit once applied (ADR 0275).
+    expect(bundle.ops["tickets.update"]).toEqual(["assignee", "priority", "status"]);
+    // Its agents work in place: a draft for the reply box and a priority, never a message left for a conversation.
+    expect(capabilitiesOf(bundle)).toMatchObject({ agentRuns: true, ask: false, links: false });
     // An internal note is marked as one in the conversation, next to who wrote it (ADR 0275).
     const [thread] = objectsIn(bundle.views.ticket?.root).filter((o) => o.type === "Thread");
     expect(thread?.tag).toBe("=item.direction == 'note' ? label('messages', 'direction', 'note') : ''");
@@ -153,7 +159,9 @@ describe("example packages", () => {
       ],
       pages: ["pipeline", "candidates", "jobs", "interviews", "overview"],
       links: true,
-      ask: true,
+      // Every agent button works in place: the person saves what it answers (ADR 0275).
+      ask: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["candidates.delete", "interviews.delete", "jobs.delete", "notes.delete"],
@@ -165,6 +173,7 @@ describe("example packages", () => {
     // An interview keeps its candidate; what changes is when, who, how it went.
     expect(bundle.ops["interviews.update"]).toEqual(["feedback", "interviewer", "kind", "result", "when"]);
     expect(bundle.ops["candidates.update"]).not.toContain("job");
+    expect(bundle.ops["candidates.update"]).toContain("summary");
     // Hiring, taking someone out of Hired, bringing someone back, closing a job and deleting an interview ask first:
     // each says what happens and puts the verb on its button. What loses something is red: a delete is by default,
     // the rest say so (ADR 0275).
@@ -720,5 +729,64 @@ describe("outside services (ADR 0276)", () => {
     const base = caps(connection());
     const { connections: _, ...old } = base;
     expect(capabilityChanges(old as typeof base, base)).toEqual(["connection:api", "connection.agents:api.items"]);
+  });
+});
+
+describe("agents working in place (ADR 0275)", () => {
+  const ask = (press: unknown) => ({
+    type: "Page",
+    title: "x",
+    children: [{ type: "Button", label: "Ask", on: { press } }],
+  });
+  const caps = (root: unknown) => capabilitiesOf(ok(readPackage(notes(root))).bundle);
+  const RUN = {
+    "agent.run": "Suggest a better title",
+    table: "notes",
+    id: "n1",
+    returns: "notes.title",
+    apply: { "data.update": "notes", id: "n1", values: { title: "=answer" } },
+  };
+
+  test("asking an agent in place is a capability of its own, and an update that starts asks again", () => {
+    const before = caps({ type: "Page", title: "x" });
+    expect(before.agentRuns).toBe(false);
+    const after = caps(ask(RUN));
+    expect(after).toMatchObject({ agentRuns: true, ask: false, links: false, writes: ["notes.update"] });
+    expect(capabilityChanges(before, after)).toEqual(["writes:notes.update", "agentRuns"]);
+    expect(capabilityChanges(after, before)).toEqual([]);
+    // Capabilities stored before it read it as missing.
+    const { agentRuns: _, ...old } = before;
+    expect(capabilityChanges(old as typeof before, after)).toContain("agentRuns");
+    expect(capabilityChanges(old as typeof after, { ...after, agentRuns: false })).not.toContain("agentRuns");
+  });
+
+  test("an answer's names are never actions: a value named link opens nothing", () => {
+    const named = caps(ask({ "agent.run": "Find their site", returns: { link: "notes.title", ask: "notes.title" } }));
+    expect(named).toMatchObject({ agentRuns: true, links: false, ask: false });
+  });
+
+  test("what an apply holds is found, whatever the checker allows there", () => {
+    // Hand-built: the checker refuses these inside apply, but what an extension may do never depends on that.
+    const bundle = ok(readPackage(notes({ type: "Page", title: "x" }))).bundle;
+    const inside = {
+      ...bundle,
+      views: {
+        home: {
+          ato: "2026-12",
+          root: ask({
+            ...RUN,
+            apply: [
+              {
+                if: "=answer",
+                // biome-ignore lint/suspicious/noThenProperty: an Ato `if` action names its branches `then` and `else`.
+                then: { link: "https://acme.example" },
+              },
+              { ask: "=answer" },
+            ],
+          }),
+        },
+      },
+    };
+    expect(capabilitiesOf(inside as typeof bundle)).toMatchObject({ agentRuns: true, links: true, ask: true });
   });
 });

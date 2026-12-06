@@ -425,11 +425,35 @@ describe("an extension's pages", () => {
     ext.levels.set("ext-1", new Map([[ADA_ID, "read"]]));
     const { router } = await renderApp(dealAt, { api });
     await settle(10);
-    await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Conversar com um agente sobre ele" }));
     await settle(10);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${ADA_ID}`);
     const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
-    expect(box.value).toBe("Olhe o negócio da Initech no CRM e me diga qual deve ser o próximo passo.");
+    expect(box.value).toBe("Vamos conversar sobre o negócio da Initech no CRM.");
+  });
+
+  test("suggesting the next step works in place: the agent that reads it is asked over the deal, no conversation", async () => {
+    const { api, ext, state } = withDeal();
+    ext.levels.set("ext-1", new Map([[ADA_ID, "read"]]));
+    const { router } = await renderApp(dealAt, { api });
+    await settle(10);
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Sugerir o próximo passo" }));
+    await settle(10);
+    expect(calls(state, "extensions.startAgentRun")).toEqual([
+      [
+        "ext-1",
+        {
+          agentId: ADA_ID,
+          request: "Olhe o negócio da Initech e os contatos dele e sugira o próximo passo e quando ele pode fechar.",
+          returns: { nextStep: "deals.nextStep", closeDate: "deals.closeDate" },
+          record: { table: "deals", id: "d1" },
+        },
+      ],
+    ]);
+    expect(document.querySelector(".ext-run-dialog")).not.toBeNull();
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/extensions/ext-1/deal`);
+    // Nothing is written until the person applies the answer.
+    expect(calls(state, "extensions.write")).toHaveLength(0);
   });
 
   test("an agent that can't read it yet is said first: give it access, ask anyway or cancel", async () => {
@@ -439,7 +463,7 @@ describe("an extension's pages", () => {
     const { router } = await renderApp(dealAt, { api });
     await settle(10);
     const askLodi = async () => {
-      await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+      await click(within(await dealMenu()).getByRole("menuitem", { name: "Conversar com um agente sobre ele" }));
       await settle(6);
       return screen().getByRole("dialog", { name: "Lodi ainda não tem acesso a CRM" });
     };
@@ -467,7 +491,7 @@ describe("an extension's pages", () => {
     withRightHand(state);
     const { router } = await renderApp(dealAt, { api });
     await settle(10);
-    await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Conversar com um agente sobre ele" }));
     await settle(6);
     const ask = screen().getByRole("dialog", { name: "Lodi ainda não tem acesso a CRM" });
     await click(within(ask).getByRole("button", { name: "Dar acesso" }));
@@ -479,7 +503,7 @@ describe("an extension's pages", () => {
     expect(calls(state, "extensions.setAgentLevel")).toEqual([[LODI_ID, "ext-1", "read"]]);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${LODI_ID}`);
     const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
-    expect(box.value).toBe("Olhe o negócio da Initech no CRM e me diga qual deve ser o próximo passo.");
+    expect(box.value).toBe("Vamos conversar sobre o negócio da Initech no CRM.");
   });
 
   test("someone who can't give access is offered to ask anyway or cancel, nothing more", async () => {
@@ -488,7 +512,7 @@ describe("an extension's pages", () => {
     meWithRole(state, []);
     await renderApp(dealAt, { api });
     await settle(10);
-    await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Conversar com um agente sobre ele" }));
     await settle(6);
     const d = screen().getByRole("dialog", { name: "Lodi ainda não tem acesso a CRM" });
     expect(within(d).queryByRole("button", { name: "Dar acesso" })).toBeNull();

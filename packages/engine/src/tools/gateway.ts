@@ -1641,6 +1641,11 @@ export function createToolGateway(deps: {
       }
       const problems = validateJson(tool.inputSchema, call.input);
       if (problems.length > 0) {
+        // A tool that counts its refused calls hears of this one and answers instead (ADR 0275); nothing runs.
+        const counted = tool.refusedInput ? await tool.refusedInput(problems, ctx).catch(() => null) : null;
+        if (counted) {
+          return finish({ ...counted, isError: true, data: { ...counted.data, code: "tool.invalid_input" } });
+        }
         // Through a directory the model never saw the schema up front: show it, so the next call can be right.
         const listed = asListed(tool, decision, never);
         const schemaHint = viaDirectory ? `\nInput schema of ${tool.name}: ${compactSchema(listed.inputSchema)}` : "";

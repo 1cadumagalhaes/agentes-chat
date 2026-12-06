@@ -18558,6 +18558,7 @@
       "ask": "Schreibt eine Nachricht an einen Agent, die du liest und abschickst.",
       "videos": "Spielt Videodateien von Webadressen ab, zeigt dir, woher jede kommt, und erst, wenn du auf Abspielen drückst.",
       "embeds": "Zeigt Videos von YouTube, Vimeo oder Loom, die erst laden, wenn du auf Abspielen drückst.",
+      "agentRuns": "Bittet deine Agenten, an ihren Datensätzen direkt auf ihren Bildschirmen zu arbeiten. Nichts ändert sich, bis du die Antwort verwendest.",
       "sensitive": "Fragt immer nach Freigabe",
       "changes": "Was diese Version verlangt, das die installierte nicht konnte",
       "noChanges": "Nichts Neues zu erlauben",
@@ -18606,6 +18607,7 @@
       "ask": "Nachrichten an Agenten schreiben, die du abschickst",
       "videos": "Videodateien von Webadressen abspielen",
       "embeds": "Videos von YouTube, Vimeo oder Loom zeigen",
+      "agentRuns": "Agenten bitten, an ihren Datensätzen direkt auf ihren Bildschirmen zu arbeiten",
       "op": {
         "insert": "Erstellen: {{item}}",
         "update": "Bearbeiten: {{item}}",
@@ -18850,6 +18852,62 @@
       "adminOnWeb": "Braucht einen Schlüssel: Jemand, der Zugangsdaten verwaltet, fügt ihn im Web hinzu",
       "connectNow": "Füge den Schlüssel für {{service}} hinzu, um loszulegen.",
       "askManager": "Jemand, der Zugangsdaten verwaltet, fügt den Schlüssel für {{service}} hinzu."
+    },
+    "agentRun": {
+      "working": "{{agent}} arbeitet daran",
+      "answered": "Antwort von {{agent}}",
+      "starting": "Wird gestartet…",
+      "waitingComputer": "Warte auf den Computer von {{agent}}…",
+      "seeRequest": "Anfrage ansehen",
+      "hideRequest": "Anfrage ausblenden",
+      "why": "Warum: {{text}}",
+      "now": "Jetzt:",
+      "apply": "Übernehmen",
+      "retryNote": "Was soll sich ändern? (optional)",
+      "continue": "Im Gespräch weitermachen",
+      "stop": "Stoppen",
+      "stopped": "Gestoppt. Nichts wurde geändert.",
+      "applyFailed": "Speichern hat nicht geklappt. Deine Antwort ist noch da.",
+      "cantApply": "Du kannst diese Änderung hier nicht vornehmen.",
+      "retryKept": "Die vorherige Antwort ist noch da.",
+      "step": {
+        "searching": "{{what}} wird durchsucht…",
+        "searched": "{{what}} durchsucht",
+        "searchFailed": "{{what}} konnte nicht durchsucht werden",
+        "refused": "Hat etwas versucht, das hier nicht geht"
+      },
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte",
+      "earlierSteps_one": "{{count}} früherer Schritt",
+      "earlierSteps_other": "{{count}} frühere Schritte",
+      "failed": {
+        "generic": "{{agent}} konnte nicht fertig werden.",
+        "no_answer": "{{agent}} ist ohne Antwort fertig geworden.",
+        "bad_answer": "Die Antwort von {{agent}} passt nicht zu dem, was dieser Bildschirm braucht.",
+        "too_long": "Das hat zu lange gedauert und wurde gestoppt.",
+        "agent_away": "Der Computer von {{agent}} ist offline.",
+        "person_limit": "Du hast dein KI-Nutzungslimit für diesen Monat erreicht.",
+        "agent": "{{agent}} konnte es nicht tun:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Noch kein Agent hat Zugriff auf {{name}}",
+          "text": "Gib einem Agenten Zugriff, damit er hier arbeiten kann."
+        },
+        "budget": {
+          "title": "{{agent}} hat das Ausgabenlimit erreicht",
+          "text": "Wer {{agent}} verwaltet, kann es erhöhen."
+        },
+        "plan": {
+          "title": "Das KI-Abo von {{agent}} ist vorerst aufgebraucht",
+          "text": "Es wird bald wieder frei. Versuch es später."
+        },
+        "agent_off": "{{agent}} kann gerade nicht arbeiten.",
+        "agentOffAnon": "Dieser Agent kann gerade nicht arbeiten.",
+        "busy": "Hier arbeiten schon zwei Agenten für dich. Warte, bis einer fertig ist.",
+        "tooMany": "Du hast die Agenten in der letzten Stunde um sehr viel gebeten. Versuch es gleich noch einmal.",
+        "hidden_field": "Dieser Bildschirm fragt nach etwas, das du nicht sehen kannst."
+      }
     }
   },
   "integrations": {
@@ -20370,6 +20428,7 @@
       "agentNoteAnon": "Notiz von einem anderen Agenten",
       "handOff": "{{from}} hat {{to}} um etwas gebeten",
       "waitResult": "Worauf {{name}} gewartet hat, ist da",
+      "screenRun": "Aus {{extension}}: {{request}}",
       "other": "Hinweis für {{name}}",
       "joined_one": "{{who}} ist dem Kanal beigetreten",
       "joined_other": "{{who}} sind dem Kanal beigetreten",
