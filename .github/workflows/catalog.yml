@@ -156,6 +156,8 @@ jobs:
           fi
       - name: Picture every story
         run: |
+          # Only a pull request's steps made this folder before: a push to main has none of them.
+          mkdir -p catalog-out
           start=$SECONDS
           bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/head --browsers "$(nproc)" \
             | tee catalog-out/capture.txt

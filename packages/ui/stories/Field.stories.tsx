@@ -1,11 +1,23 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../src/components/Button";
-import { Field, Input, Textarea, type TextLimit } from "../src/components/Field";
+import {
+  AffixInput,
+  Field,
+  FormActions,
+  FormStack,
+  Input,
+  LimitLine,
+  Locked,
+  PickerHeading,
+  SearchInput,
+  Textarea,
+  type TextLimit,
+} from "../src/components/Field";
 
 const meta = {
   title: "Kit/Forms/Field",
   component: Field,
-  subcomponents: { Input, Textarea },
+  subcomponents: { Input, Textarea, LimitLine, AffixInput, SearchInput, FormStack, FormActions, Locked, PickerHeading },
   args: { label: "Workspace name", children: <Input defaultValue="Acme" /> },
   decorators: [
     (Story) => (
@@ -67,4 +79,74 @@ export const OverLimit: Story = {
 export const LongValue: Story = {
   name: "Long value",
   args: { children: <Input defaultValue="averyveryverylongworkspacenamewithnospacesatallthatneverbreaksanywhere" /> },
+};
+export const Affix: Story = {
+  args: {
+    label: "Address",
+    children: <AffixInput prefix="agentes.chat/" defaultValue="acme" />,
+  },
+};
+export const AffixAction: Story = {
+  name: "Affix with action",
+  args: {
+    label: "Invite by email",
+    children: (
+      <AffixInput
+        placeholder="walter@example.com"
+        action={
+          <Button size="sm" variant="ghost">
+            Add
+          </Button>
+        }
+      />
+    ),
+  },
+};
+export const AffixInvalid: Story = {
+  name: "Affix invalid",
+  args: {
+    label: "Address",
+    error: "Taken: try another.",
+    children: <AffixInput prefix="agentes.chat/" defaultValue="acme" invalid />,
+  },
+};
+export const Search: Story = {
+  args: { label: "Find a person", children: <SearchInput aria-label="Find a person" placeholder="Search" /> },
+};
+export const Form: Story = {
+  render: () => (
+    <FormStack>
+      <Field label="Name">
+        <Input defaultValue="Ada" />
+      </Field>
+      <Field label="Role">
+        <Input defaultValue="Support" />
+      </Field>
+      <FormActions note="Unsaved changes">
+        <Button>Cancel</Button>
+        <Button variant="primary">Save</Button>
+      </FormActions>
+    </FormStack>
+  ),
+};
+export const FormLocked: Story = {
+  name: "Form locked",
+  render: () => (
+    <Locked when>
+      <FormStack>
+        <Field label="Name">
+          <Input defaultValue="Ada" />
+        </Field>
+        <FormActions>
+          <Button variant="primary" loading>
+            Saving
+          </Button>
+        </FormActions>
+      </FormStack>
+    </Locked>
+  ),
+};
+export const PickerHeadings: Story = {
+  name: "Picker heading",
+  render: () => <PickerHeading label="Roles" description="People with a role can approve what Atlas asks to do." />,
 };

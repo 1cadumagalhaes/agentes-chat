@@ -190,6 +190,9 @@ jobs:
       - name: Bundle budget's own test
         if: success() || failure()
         run: bun test scripts/bundle-budget.test.ts
+      - name: UI check's own test
+        if: success() || failure()
+        run: bun test scripts/ui-check.test.ts
       - name: Dependency licenses (no GPL, AGPL, source-available or unlicensed packages)
         if: success() || failure()
         run: |

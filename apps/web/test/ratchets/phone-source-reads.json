@@ -8,7 +8,7 @@
   "apps/mobile/test/android-lists.test.ts": 1,
   "apps/mobile/test/android-snackbar-sheets.test.ts": 1,
   "apps/mobile/test/bar-subtitle.test.ts": 1,
-  "apps/mobile/test/clock.test.ts": 6,
+  "apps/mobile/test/clock.test.ts": 8,
   "apps/mobile/test/conversation-bar.test.ts": 1,
   "apps/mobile/test/features/activity-agents-search.test.ts": 5,
   "apps/mobile/test/features/activity-clear-all.test.ts": 1,

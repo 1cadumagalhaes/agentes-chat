@@ -1267,10 +1267,11 @@ html:not([data-pointer]) .arrival-have__link:focus-visible {
 }
 /*
  * The AI's choices as flat rows (ConnectChoices, ADR 0264): one mark column on every row, as wide as the other plans'
- * stack of three makers' tiles; each maker's own mark bare at a line icon's size, in ink where it is one color.
+ * deck of makers (kept when the row opens into the plans, so no word moves); each maker's own mark bare at a line
+ * icon's size, in ink where it is one color.
  */
 .arrival-opts.ac-optlinks--flat {
-  --optlinks-lead: 56px;
+  --optlinks-lead: var(--optlinks-deck);
 }
 .arrival-opts.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead {
   color: var(--ink);
