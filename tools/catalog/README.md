@@ -155,6 +155,34 @@ pictures there (`scripts/catalog/report.ts`), and what a reviewer decides comes 
 (`scripts/catalog/decisions.ts`). A quarter whose pictures did not reach the site says so in the summary, and the run
 is still compared. Forks get the summary and the sealed pictures only.
 
+## The result from main's code
+
+The status `Pictures` and the comment come from the pull request's own run, which runs the workflow and the scripts
+as the pull request has them: a pull request that edits them can make them say anything. So a second workflow,
+`.github/workflows/catalog-report.yml`, works the result out again with main's code. GitHub starts it after every
+Catalog run (`workflow_run`) and when a pull request's description is edited (`pull_request_target`), and always runs
+it from the default branch, which is all it checks out. `scripts/catalog/from-main.ts` then:
+
+- finds the open pull requests whose head is the run's commit (by branch, so forks are found too);
+- reads only `manifest.json` from the run's `picture-manifest`, refuses it when it is not a plain file, is larger than
+  32 MB or is out of shape, and keeps only the fields `compare.ts` reads. The run's own `diff.json` and `summary.md`
+  are never read;
+- reads the description and the changed files through the API (the kit flag: a path under `packages/ui/src/` or
+  `packages/tokens/`);
+- finds main's pictures with `base.ts` for the commit the run's test merge sits on (the merge base when the manifest
+  names no test merge of this head), and compares with `compare.ts`;
+- writes the commit status `Pictures (from main)`, linked to its job summary, and says in that summary whether the
+  status `Pictures` agrees, printing both.
+
+An edit that changes the `Pictures:` line is recomputed from the last finished Catalog run of the head commit, with no
+new pictures. Forks get the status too, with names only.
+
+What a pull request can still fake: the hashes in its own manifest, because its own run takes the pictures. A change
+can be hidden by writing main's hashes, but not by editing the comparison, the wording or the kit flag. That is
+accepted: taking the pictures means running the pull request's code, and running it in a job that holds a token able
+to write is exactly what `workflow_run` and `pull_request_target` must never do. Faking the hashes takes an edit to
+the workflow or the picture scripts, which the diff shows to whoever reviews it.
+
 ## Coverage and twins
 
 `scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, and its
