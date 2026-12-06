@@ -12035,8 +12035,8 @@ html[data-menu-overlay] .shell {
   filter: blur(22px) saturate(1.15);
   transform: scale(0.96);
 }
-/* A phone: the drawer is fixed inside the shell, and a transformed or filtered shell would carry it along. Only the
-   page and its bar blur, the shell stays put. */
+/* A phone: the drawer is fixed inside the shell, and a transformed or filtered shell would carry it along. The page,
+   its bar and the open drawer blur each on its own, the shell stays put. */
 @media (max-width: 760px) {
   html[data-menu-overlay] .shell {
     filter: none;
@@ -12046,7 +12046,7 @@ html[data-menu-overlay] .shell {
   .shell__bar {
     transition: filter 0.5s var(--out);
   }
-  html[data-menu-overlay] :is(.shell__work, .shell__bar) {
+  html[data-menu-overlay] :is(.shell__work, .shell__bar, .sidebar) {
     filter: blur(22px) saturate(1.15);
   }
 }

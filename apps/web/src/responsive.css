@@ -136,7 +136,9 @@
   .shell .sidebar[data-open="true"] {
     transform: none;
     visibility: visible;
-    transition: transform 0.24s var(--out);
+    transition:
+      transform 0.24s var(--out),
+      filter 0.5s var(--out);
   }
   .shell__scrim {
     display: block;
