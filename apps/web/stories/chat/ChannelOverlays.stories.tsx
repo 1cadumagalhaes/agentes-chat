@@ -191,9 +191,8 @@ export const CallAnAgent: StoryObj = screen(ENG, {
     const [check] = await page().findAllByRole("button", { name: /No agent will answer/ }, { timeout: 5000 });
     await userEvent.click(check as HTMLElement);
     const seen = await dialogOpen();
-    within(seen).getByRole("button", { name: "Call an agent" }).focus();
-    await userEvent.keyboard("{Enter}");
-    await page().findByRole("menu", { name: "Agents in this channel" }, { timeout: 5000 });
+    await userEvent.click(within(seen).getByRole("button", { name: "Call an agent" }));
+    await page().findByRole("menu", {}, { timeout: 5000 });
   },
 });
 

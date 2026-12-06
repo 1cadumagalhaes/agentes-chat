@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent, waitFor, within } from "storybook/test";
+import { userEvent, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
 import { dialogOpen } from "../plays";
 
@@ -14,20 +14,11 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const APPROVALS = `/org/${ORG_ID}/approvals`;
+const APPROVALS = `/org/${ORG_ID}/approvals?open=ap-merge`;
 const page = () => within(document.body);
 
-/** The first waiting request opened from the list, then the ⋯ beside its Refuse and Approve. */
+/** The request's details (the old approvals address opens them in the inbox), then the ⋯ beside Refuse and Approve. */
 const openMore = async () => {
-  const first = await waitFor(
-    () => {
-      const row = document.querySelector<HTMLElement>("button.ap-li");
-      if (!row) throw new Error("no request listed yet");
-      return row;
-    },
-    { timeout: 5000 },
-  );
-  await userEvent.click(first);
   const details = await dialogOpen();
   await userEvent.click(await within(details).findByRole("button", { name: "More options" }, { timeout: 5000 }));
   return page().findByRole("menu", {}, { timeout: 5000 });
