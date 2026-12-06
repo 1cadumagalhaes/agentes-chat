@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 
 const repo = resolve(import.meta.dirname, "../../..");
 
-// A stories folder no lane has written yet is skipped: Storybook refuses a pattern whose folder is missing.
+// A stories folder that does not exist yet is skipped: Storybook refuses a pattern whose folder is missing.
 const stories = ["packages/ui/stories", "apps/web/stories"]
   .filter((dir) => existsSync(resolve(repo, dir)))
   .map((dir) => ({ directory: resolve(repo, dir), files: "**/*.stories.tsx" }));

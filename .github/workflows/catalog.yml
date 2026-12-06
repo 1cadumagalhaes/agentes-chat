@@ -16,11 +16,17 @@ on:
     paths: &paths
       - "packages/ui/**"
       - "apps/web/**"
+      # The phone side of a web and phone twin.
+      - "apps/mobile/**"
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"
       - "scripts/catalog/**"
       - ".github/workflows/catalog.yml"
+      # A dependency bump changes pictures; capture.ts starts Chrome with scripts/geometry/check.ts.
+      - "bun.lock"
+      - "package.json"
+      - "scripts/geometry/check.ts"
   push:
     branches: [main]
     paths: *paths
@@ -226,7 +232,7 @@ jobs:
             (github.event_name != 'pull_request' && github.ref == 'refs/heads/main'))
         env:
           PICTURES_URL: ${{ vars.PICTURES_URL }}
-          PICTURES_TOKEN: ${{ github.event_name == 'pull_request' && secrets.PICTURES_TOKEN || secrets.PICTURES_MAIN_TOKEN }}
+          PICTURES_TOKEN: ${{ github.event_name == 'pull_request' && secrets.PICTURES_TOKEN || github.event_name != 'pull_request' && secrets.PICTURES_MAIN_TOKEN || '' }}
           KIT: ${{ steps.changes.outputs.kit }}
         run: |
           r=catalog-out/result
