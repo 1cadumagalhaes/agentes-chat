@@ -129,7 +129,7 @@ const vaultOf = (data: VaultOverview) => (api: ApiClient) => {
     overview: async () => structuredClone(data),
     item: async (_org: string, id: string): Promise<VaultItemDetail> => ({
       ...structuredClone(find(id)),
-      contact: id === CONTACT.id ? { fullName: "Ana Souza", city: "Recife" } : null,
+      contact: id === CONTACT.id ? { fullName: "João", city: "Springfield" } : null,
       uses: [],
       unreadable: false,
     }),

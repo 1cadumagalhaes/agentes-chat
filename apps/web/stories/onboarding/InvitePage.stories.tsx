@@ -48,7 +48,7 @@ export const WithRolesAndYourAgents: StoryObj = signedOut({
   moreAgents: 2,
 });
 export const NoAgentsYet: StoryObj = signedOut({ agents: [], invitedBy: null });
-export const PersonalWorkspace: StoryObj = signedOut({ mode: "personal", orgName: "Ana's space" });
+export const PersonalWorkspace: StoryObj = signedOut({ mode: "personal", orgName: "João's space" });
 export const SeatsFull: StoryObj = signedOut({ full: true });
 export const Closed: StoryObj = signedOut({ closed: true });
 
@@ -60,7 +60,7 @@ export const Expired: StoryObj = signedOut(
   {},
   {
     invitationStates: {
-      inv: { state: "expired", orgName: "Acme", invitedBy: "Ana Souza", at: "2026-10-10T12:00:00.000Z" },
+      inv: { state: "expired", orgName: "Acme", invitedBy: "João", at: "2026-10-10T12:00:00.000Z" },
     },
   },
 );
@@ -78,7 +78,7 @@ export const FailedToLoad: StoryObj = signedOut({}, { previewFails: [new Error("
 /** A workspace's invitation link, asking to join. */
 export const LinkAskToJoin: StoryObj = signedOut({ ...LINK, agents: INVITED.agents, moreAgents: 3 }, {});
 export const LinkEmailStepTyped: StoryObj = screen("/invite/inv", {
-  state: { ...out(undefined, GOOD), previews: { inv: { ...LINK, invitedBy: "Ana Souza", agents: INVITED.agents } } },
+  state: { ...out(undefined, GOOD), previews: { inv: { ...LINK, invitedBy: "João", agents: INVITED.agents } } },
   play: async () => {
     const field = await page().findByLabelText("Your email", {}, { timeout: 5000 });
     await userEvent.type(field, "rafael@example.com");

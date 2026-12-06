@@ -77,7 +77,7 @@ export const NewAccountPassword: StoryObj = screen("/signup", {
   state: out(NEW_EMAIL, BOTH),
   play: async () => {
     await continueWith("ana@example.com", "Nice to meet you. This email is new here.");
-    await userEvent.type(await page().findByLabelText("Your name"), "Ana Souza");
+    await userEvent.type(await page().findByLabelText("Your name"), "João");
     await userEvent.click(page().getByRole("button", { name: "Continue" }));
     await expect(await page().findByRole("heading", { name: /Now a password/ }, { timeout: 5000 })).toBeVisible();
   },

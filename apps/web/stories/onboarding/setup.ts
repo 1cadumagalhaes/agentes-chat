@@ -21,7 +21,7 @@ export const INVITED: InvitationPreview = {
   email: "rafael@example.com",
   role: "member",
   kind: "email",
-  invitedBy: "Ana Souza",
+  invitedBy: "João",
   agents: [
     { id: ADA_ID, name: "Ada", appearance: { color: "amber", eyes: "dots", accessory: "beanie" } },
     { id: "agent-theo", name: "Theo", appearance: null },
