@@ -173,8 +173,9 @@ const unstableOf = (retake: Shot | undefined): Shot =>
   retake && "differs" in retake && retake.differs ? { unstable: true, differs: retake.differs } : { unstable: true };
 
 /**
- * The head as main keeps it: a picture the second take did not repeat has no hash, but for a blank one, which stays
- * listed as blank.
+ * The head as main keeps it: a picture the second take did not repeat is unstable, with no hash. A blank one keeps its
+ * `flat`, so that it stays listed as blank. Comparing this without a second take gives what comparing the head with it
+ * gave.
  */
 export function kept(
   head: Manifest,
@@ -203,8 +204,9 @@ export function kept(
             const { differs: _, ...same } = retake;
             return [mode, same];
           }
-          // One unstable in the first take already says so.
-          return [mode, "hash" in shot && !shot.flat && shaky.has(key) ? unstableOf(retake) : shot];
+          // One unstable in the first take already says so, and where.
+          if (!shaky.has(key) || !("hash" in shot)) return [mode, shot];
+          return [mode, { ...unstableOf(retake), ...(shot.flat ? { flat: true as const } : {}) }];
         }),
       ),
     })),

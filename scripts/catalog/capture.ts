@@ -33,12 +33,13 @@ import { type Mode, modesFor } from "./modes";
 import { contentBox, type Difference, decode, difference } from "./png";
 
 /**
- * `flat`: the picture is one colour, the story draws nothing. `differs`: where two takes differ, in picture pixels: the
- * two pictures in a row of an unstable one, or this take and the first take (`--first`).
+ * `flat`: the picture is one colour, the story draws nothing (on an unstable one: it was, in the first take). `differs`:
+ * where two takes differ, in picture pixels: the two pictures in a row of an unstable one, or this take and the first
+ * take (`--first`).
  */
 export type Shot =
   | { hash: string; width: number; height: number; flat?: true; differs?: Difference }
-  | { unstable: true; differs?: Difference }
+  | { unstable: true; flat?: true; differs?: Difference }
   | { error: string };
 
 export type Manifest = {
