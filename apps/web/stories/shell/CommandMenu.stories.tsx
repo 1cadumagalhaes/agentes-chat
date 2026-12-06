@@ -27,11 +27,11 @@ export const Open: StoryObj = screen(path, {
   },
 });
 
-/** A query that matches a channel and a person. */
+/** A query that narrows the list to an agent and the ways to ask her. */
 export const Results: StoryObj = screen(path, {
   state: english(),
   play: async () => {
-    await userEvent.type(await openPalette(), "a");
+    await userEvent.type(await openPalette(), "ada");
     const [ada] = await page().findAllByRole("option", { name: /Ada/ }, { timeout: 5000 });
     await expect(ada).toBeVisible();
   },
@@ -68,7 +68,7 @@ export const HeaderSearchResults: StoryObj = screen(path, {
   state: english(),
   play: async () => {
     await userEvent.type(await openHeaderSearch(), "login{Enter}");
-    const [sort] = await page().findAllByRole("button", { name: "Sort" }, { timeout: 5000 });
+    const [sort] = await page().findAllByLabelText("Sort", {}, { timeout: 5000 });
     await expect(sort).toBeVisible();
   },
 });
