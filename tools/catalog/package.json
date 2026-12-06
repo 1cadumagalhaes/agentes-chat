@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "storybook build --config-dir .storybook --output-dir dist --quiet --disable-telemetry",
-    "typecheck": "tsc -p tsconfig.kit.json && tsc -p tsconfig.web.json"
+    "typecheck:stories": "tsc -p tsconfig.kit.json && tsc -p tsconfig.web.json"
   },
   "license": "AGPL-3.0-only",
   "devDependencies": {

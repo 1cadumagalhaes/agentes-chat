@@ -56,9 +56,10 @@ jobs:
       - name: Install the catalog
         working-directory: tools/catalog
         run: bun install --frozen-lockfile
+      # Not "typecheck": the root's `bun run --filter '*' typecheck` would find it, where this package is not installed.
       - name: Type-check the stories
         working-directory: tools/catalog
-        run: bun run typecheck
+        run: bun run typecheck:stories
       - name: Build the catalog
         run: |
           start=$SECONDS
