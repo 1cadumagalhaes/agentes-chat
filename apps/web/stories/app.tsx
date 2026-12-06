@@ -1,6 +1,7 @@
 import { errorText } from "@agenteschat/client/lib/errors";
 import { shownWhole } from "@agenteschat/client/lib/message-length";
 import { isAppLocale } from "@agenteschat/i18n/locale";
+import { seededRandom } from "@agenteschat/ui";
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { AppProviders, type AppServices } from "@/app/providers";
@@ -53,6 +54,9 @@ const seeded = (option: ScreenOptions["state"]) => {
 
 async function startApp(path: string, options: ScreenOptions, globals: StoryContext["globals"]) {
   fixClock();
+  // Seeded again for each story, after the catalog's own start drew a varying count: the skies place their pixel
+  // agents with it, so they stand in the same places on every opening.
+  Math.random = seededRandom(path);
   const locale: LocaleCode =
     isAppLocale(globals.locale) && globals.locale !== "en" ? globals.locale : (options.locale ?? "en");
   const theme = globals.theme === "dark" ? "dark" : "light";
