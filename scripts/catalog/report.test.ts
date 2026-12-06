@@ -204,6 +204,51 @@ describe("report", () => {
     expect(lines).toEqual(["Pictures: main at merge00 sent, 1 new pictures and the catalog."]);
   });
 
+  test("in two halves: the pictures (and main's catalog) alone, then the run with no picture", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": (b) => ({ missing: (b as { hashes: string[] }).hashes }),
+      "PUT /api/ci/blobs/\\w+": () => new Response("", { status: 201 }),
+      "PUT /api/ci/catalog/merge0000": () => new Response("", { status: 201 }),
+      "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
+      "POST /api/ci/main": () => ({}),
+    });
+    const lines: string[] = [];
+    const log = (l: string) => lines.push(l);
+    const env = { ...SITE, GITHUB_EVENT_PATH: event("Rounder.") };
+    const catalog = new Uint8Array([31, 139]);
+
+    await report({ ...input, part: "blobs" }, env, fetch, log);
+    await report({ ...input, diff: null, catalog, part: "blobs" }, SITE, fetch, log);
+    expect(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`)).toEqual([
+      "POST /api/ci/blobs/missing",
+      "PUT /api/ci/blobs/aa",
+      "PUT /api/ci/blobs/cc",
+      "POST /api/ci/blobs/missing",
+      "PUT /api/ci/blobs/aa",
+      "PUT /api/ci/blobs/bb",
+      "PUT /api/ci/blobs/cc",
+      "PUT /api/ci/catalog/merge0000",
+    ]);
+    expect(lines).toEqual([
+      "Pictures: 2 new pictures sent, 1 not found here.",
+      "Pictures: 3 new pictures sent and the catalog.",
+    ]);
+
+    calls.length = 0;
+    lines.length = 0;
+    await report({ ...input, part: "run" }, env, fetch, log);
+    await report({ ...input, diff: null, coverage: { kit: 1 }, part: "run" }, SITE, fetch, log);
+    expect(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`)).toEqual([
+      "POST /api/ci/runs",
+      "POST /api/ci/main",
+    ]);
+    expect(lines).toEqual([
+      "Pictures: waiting, https://pictures.example.com/pr/7",
+      "Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.",
+      "Pictures: main at merge00 sent.",
+    ]);
+  });
+
   test("a service that fails fails the report", async () => {
     const { fetch } = fakeFetch({ "POST /api/ci/blobs/missing": () => new Response("down", { status: 502 }) });
     await expect(report({ ...input, diff: null }, SITE, fetch, () => {})).rejects.toThrow("502");
