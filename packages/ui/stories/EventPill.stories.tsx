@@ -38,7 +38,6 @@ export const Waiting: Story = {
   args: {
     waiting: true,
     children: "Ada asks to connect Acme's calendar",
-    state: { label: "Waiting for you", tone: "waiting" },
     actions: (
       <>
         <EventPillAction primary onClick={fn()}>
@@ -49,28 +48,15 @@ export const Waiting: Story = {
     ),
   },
 };
-export const Working: Story = {
-  args: { children: "Atlas is writing the report", state: { label: "Working", tone: "working" } },
-};
 export const Failed: Story = {
   args: {
     children: "Lodi could not reach the server",
-    state: { label: "Failed", tone: "failed" },
     actions: <EventPillAction onClick={fn()}>Try again</EventPillAction>,
   },
 };
-export const Talk: Story = {
-  name: "One agent asking another",
-  args: {
-    variant: "talk",
-    mark: (
-      <span style={{ display: "inline-flex", gap: 4 }}>
-        <Icon name="check" size={14} />
-        <Icon name="check" size={14} />
-      </span>
-    ),
-    children: "Lodi ⇄ Atlas",
-  },
+export const NoMark: Story = {
+  name: "No mark",
+  args: { mark: undefined, children: "Lodi ⇄ Atlas" },
 };
 export const MoreClosed: Story = {
   name: "Show more, closed",
@@ -99,7 +85,6 @@ export const LongText: Story = {
     waiting: true,
     children:
       "Routine «Weekly Acme report for the whole leadership team» delivered a report that Ada and Atlas wrote together with João's notes",
-    state: { label: "Waiting for you on a long review", tone: "waiting" },
     actions: (
       <>
         <EventPillAction primary onClick={fn()}>
