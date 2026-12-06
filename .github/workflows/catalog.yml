@@ -68,8 +68,9 @@ jobs:
         run: |
           index=tools/catalog/dist/index.json
           test -s "$index"
-          files=$(find packages/ui/stories apps/web/stories -name '*.stories.tsx' 2>/dev/null | sort)
+          files=$(git ls-files 'packages/ui/stories/*.stories.tsx' 'apps/web/stories/*.stories.tsx')
           test -n "$files"
+          jq -c '[.entries[] | select(.type == "story")][0]' "$index"
           missing=0
           for f in $files; do
             if ! jq -e --arg f "$f" 'any(.entries[]; .type == "story" and (.importPath | endswith($f)))' "$index" >/dev/null; then
