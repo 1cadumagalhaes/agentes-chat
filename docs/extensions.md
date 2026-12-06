@@ -690,9 +690,11 @@ agent for a priority" is the one above: one value typed like the ticket's priori
 
 A question can be part of the screen. The knowledge example's article and the expenses example's policy page each
 have a form with one field of its own, `{ "key": "question", "type": "text", "label": …, "required": true }` ("Your
-question"), whose send is an `agent.run` with `"=form.question"` in the request and a text to read as the answer. The
-article names its record (`"table": "articles"`, a table that comes with the package); the policy page names none, so
-the agent works on no record and searches the policy.
+question"), whose `submit` runs an `agent.run` with `"=form.question"` in the request and a text to read as the
+answer. The article names its record (`"table": "articles"`, a table that comes with the package); the policy page
+names none, so the agent works on no record and searches the policy. A form's button has no icon, so let its words
+say who answers: "Ask an agent", while the article's box that posts a question for everyone says "Ask the team about
+this article".
 
 The agent works in the background, for 180 seconds and 16 model calls at most, with the person who asked behind it.
 It reads the record, only the fields that person can see, and searches this extension's tables; its only other tool

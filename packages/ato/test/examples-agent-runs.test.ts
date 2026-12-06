@@ -595,9 +595,15 @@ describe("knowledge: a question about the article, answered under it", () => {
     );
     const form = () => one(s.c, "Form");
     expect(form().fields.map((f) => [f.key, f.type, f.label, f.placeholder, f.multiline, f.required])).toEqual([
-      ["question", "text", "Your question", "Ask anything about what you just read", true, true],
+      ["question", "text", "Your question", "Anything the article didn't make clear", true, true],
     ]);
-    expect(form().submitLabel).toBe("Ask about this article");
+    // Right under it, the team's questions take one too, posted for everyone: each box says who answers, as a
+    // form's button has words and no icon.
+    expect(form().submitLabel).toBe("Ask an agent");
+    expect([one(s.c, "Composer").placeholder, one(s.c, "Composer").submitLabel]).toEqual([
+      "Ask the team about this article",
+      "Send question",
+    ]);
 
     form().submit();
     await settle();
@@ -634,9 +640,10 @@ describe("knowledge: a question about the article, answered under it", () => {
     const form = () => one(s.c, "Form");
     expect([form().fields[0]?.label, form().fields[0]?.placeholder, form().submitLabel]).toEqual([
       "Sua pergunta",
-      "Pergunte qualquer coisa sobre o que você leu",
-      "Perguntar sobre este artigo",
+      "Algo que o artigo não deixou claro",
+      "Perguntar a um agente",
     ]);
+    expect(one(s.c, "Composer").placeholder).toBe("Pergunte ao time sobre este artigo");
     form().set("question", "Posso levar dias de folga para o ano que vem?");
     await press(() => form().submit());
     expect(s.request().text).toBe("Sobre o artigo “Folgas e feriados”: Posso levar dias de folga para o ano que vem?");
