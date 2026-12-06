@@ -65,7 +65,7 @@ export const Loading: Story = { args: { loading: true } };
 
 `scripts/catalog/capture.ts` opens every story in a pinned Chrome in four modes: light and dark, 1280 wide and 390
 wide (plus German at 390 for `long-text`). Each is pictured twice. Two equal pictures give the story's hash for that
-mode. Two that differ, twice, mark it `unstable`. A story that throws is `broken`. A picture of one flat colour is
+mode. Two that still differ after one retry mark it `unstable`. A story that throws is `broken`. A picture of one flat colour is
 `blank`. None of these fails the run on its own: the run's summary lists them.
 
 A picture on a plain page is trimmed to what is drawn, with 24 px of page around it. A story that shows a whole
@@ -81,13 +81,14 @@ Pictures: Kit/Actions/Button, Kit/Forms/*
 
 Patterns go over story titles and ids, separated by commas. A `*` stands for anything, slashes included.
 `Pictures: none` says no picture should change. The summary then lists what changed, what the author listed and what
-they did not. With that line (or the repository variable `PICTURES_COMMENTS` set to `on`) the pull request also gets
-the status `Pictures` and one comment, edited in place on each push. Editing the line in the description is read
-without a new push.
+they did not. With that line (or the repository variable `PICTURES_COMMENTS` set to `on`) a pull request from one of
+this repository's own branches also gets the status `Pictures` and one comment, edited in place on each push. Editing
+the line in the description is read without a new push.
 
-Nothing here blocks a merge. The Catalog check fails only when the catalog does not build or type-check, a story file
-is missing from its index, a script crashes, or a story file the pull request touched has a broken story. When a part's
-props change, fix its stories in the same pull request: the check's log names the story and the error.
+Nothing here blocks a merge. The Catalog check fails only when an install does not match its lockfile, the catalog
+does not build or type-check, a story file is missing from its index, a picture script crashes or its tests fail, or a
+story file the pull request touched has a broken story. When a part's props change, fix its stories in the same pull
+request: the check's log names the story and the error.
 
 ## Pictures stay private
 
