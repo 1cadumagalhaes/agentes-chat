@@ -1,7 +1,7 @@
 import type { EndedTask, ManagedTask, TaskManagerView, TaskSteps } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID, screen } from "../app";
-import { dialogOpen, openMenu, press } from "../plays";
+import { dialogOpen, openMenu, openMenuInView, press } from "../plays";
 
 const meta = {
   title: "Web/Work/Task manager",
@@ -185,7 +185,7 @@ export const TaskMenu: StoryObj = {
   ...screen(`${path}?agent=${ADA_ID}`, {
     state: { taskManager: busy() },
     play: async () => {
-      await openMenu("More actions: Fix the cancel link");
+      await openMenuInView("More actions: Fix the cancel link");
     },
   }),
   parameters: menus,

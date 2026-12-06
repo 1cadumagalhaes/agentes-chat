@@ -18,3 +18,10 @@ export async function dialogOpen(name?: string | RegExp) {
   await expect(dialog).toBeVisible();
   return dialog;
 }
+
+/** `openMenu` for a trigger a phone's window may not reach: brought to the window's middle first, so the menu shows. */
+export async function openMenuInView(name: string | RegExp) {
+  const [trigger] = await within(document.body).findAllByRole("button", { name }, { timeout: 5000 });
+  (trigger as HTMLElement).scrollIntoView({ block: "center" });
+  return openMenu(name);
+}

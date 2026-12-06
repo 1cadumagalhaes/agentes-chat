@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { within } from "storybook/test";
 import { ORG_ID } from "../app";
-import { dialogOpen, openMenu, press } from "../plays";
+import { dialogOpen, openMenuInView, press } from "../plays";
 import { asMember, settingsScreen } from "./page";
 
 const meta = {
@@ -30,7 +30,7 @@ const members = `/org/${ORG_ID}/settings/members`;
 
 /** A person's ⋯: message them, their roles, remove them. */
 export const PersonMenu: StoryObj = {
-  ...settingsScreen(members, { play: () => openMenu("More for João").then(() => undefined) }),
+  ...settingsScreen(members, { play: () => openMenuInView("More for João").then(() => undefined) }),
   parameters: people,
 };
 
@@ -38,7 +38,7 @@ export const PersonMenu: StoryObj = {
 export const PersonRoles: StoryObj = {
   ...settingsScreen(members, {
     play: async () => {
-      await openMenu("More for João");
+      await openMenuInView("More for João");
       await press("Roles", "menuitem");
       await within(document.body).findAllByRole("menuitemcheckbox", {}, { timeout: 5000 });
     },
@@ -51,7 +51,7 @@ export const NewPasswordLink: StoryObj = {
   ...settingsScreen(members, {
     state: { authConfig: { passwordReset: false } },
     play: async () => {
-      await openMenu("More for João");
+      await openMenuInView("More for João");
       await press(/^Make a new-password link/, "menuitem");
       await dialogOpen("New-password link for João");
     },

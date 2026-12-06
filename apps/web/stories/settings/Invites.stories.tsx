@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, NOW, ORG_ID } from "../app";
-import { dialogOpen, openMenu, press } from "../plays";
+import { dialogOpen, openMenu, openMenuInView, press } from "../plays";
 import { settingsScreen } from "./page";
 
 const meta = {
@@ -93,7 +93,7 @@ export const LinkToCopy: StoryObj = {
 export const LinkMenu: StoryObj = {
   ...settingsScreen(invites, {
     state: filled,
-    play: () => openMenu("More actions for the Member link").then(() => undefined),
+    play: () => openMenuInView("More actions for the Member link").then(() => undefined),
   }),
   parameters: opens,
 };
@@ -103,7 +103,7 @@ export const TurnOffLink: StoryObj = {
   ...settingsScreen(invites, {
     state: filled,
     play: async () => {
-      await openMenu("More actions for the Member link");
+      await openMenuInView("More actions for the Member link");
       await press("Turn off link", "menuitem");
       await dialogOpen("Turn off the link?");
     },
@@ -115,7 +115,7 @@ export const TurnOffLink: StoryObj = {
 export const InvitationMenu: StoryObj = {
   ...settingsScreen(invites, {
     state: filled,
-    play: () => openMenu("More for kim@example.com").then(() => undefined),
+    play: () => openMenuInView("More for kim@example.com").then(() => undefined),
   }),
   parameters: opens,
 };

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
 import { ORG_ID, screen } from "../app";
-import { openMenu, press } from "../plays";
+import { openMenuInView, press } from "../plays";
 import { account, CHATGPT, KEY, noPlans, openDialog, thinking, WORK, withAccounts } from "./shared";
 
 const meta = {
@@ -199,7 +199,7 @@ export const AddApiKey: StoryObj = list({
   },
 });
 
-const openKeyMenu = () => openMenu("Actions for Acme's Claude key");
+const openKeyMenu = () => openMenuInView("Actions for Acme's Claude key");
 
 const keys = {
   layout: "fullscreen",
