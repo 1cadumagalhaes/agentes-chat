@@ -14,6 +14,7 @@ import {
   ToolLevelSwatch,
   toolLevelTones,
 } from "../src";
+import * as agentEngine from "../src/agent/engine.js";
 import { useCanvas } from "../src/components/RunPixels";
 
 describe("tool review pixels", () => {
@@ -77,14 +78,7 @@ describe("the pixel art's clock", () => {
   /** The times a moving art's draw function was handed: on mount, on a render, on a theme change. */
   async function paintedTimes(reduce: boolean) {
     const times: number[] = [];
-    let clock = 5000;
-    const context = spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
-      (() => ({})) as unknown as HTMLCanvasElement["getContext"],
-    );
-    const media = spyOn(globalThis, "matchMedia").mockImplementation(((query: string) => ({
-      matches: reduce && query.includes("reduce"),
-    })) as unknown as typeof matchMedia);
-    const now = spyOn(performance, "now").mockImplementation(() => (clock += 250));
+    const restore = stubPage(reduce);
     function Art({ n }: { n: number }) {
       const ref = useCanvas((_ctx, _canvas, t) => {
         times.push(t);
@@ -101,9 +95,41 @@ describe("the pixel art's clock", () => {
       return times;
     } finally {
       delete document.documentElement.dataset.theme;
+      restore();
+    }
+  }
+
+  /** A canvas that draws nothing, the reduced-motion setting, and a clock that is well past the page's start. */
+  function stubPage(reduce: boolean) {
+    let clock = 5000;
+    const context = spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => ({
+      clearRect() {},
+    })) as unknown as HTMLCanvasElement["getContext"]);
+    const media = spyOn(globalThis, "matchMedia").mockImplementation(((query: string) => ({
+      matches: reduce && query.includes("reduce"),
+    })) as unknown as typeof matchMedia);
+    const now = spyOn(performance, "now").mockImplementation(() => (clock += 250));
+    return () => {
       context.mockRestore();
       media.mockRestore();
       now.mockRestore();
+    };
+  }
+
+  /** The pose times the done card's agent was drawn at. */
+  function agentPoseTimes(reduce: boolean) {
+    const restore = stubPage(reduce);
+    const poses = spyOn(agentEngine, "idlePose");
+    const draw = spyOn(agentEngine, "drawAgent").mockImplementation(() => {});
+    try {
+      const view = render(<HappyAgent />);
+      view.rerender(<HappyAgent className="again" />);
+      view.unmount();
+      return poses.mock.calls.map((c) => c[0]);
+    } finally {
+      poses.mockRestore();
+      draw.mockRestore();
+      restore();
     }
   }
 
@@ -117,6 +143,19 @@ describe("the pixel art's clock", () => {
     const times = await paintedTimes(false);
     expect(times.length).toBeGreaterThanOrEqual(3);
     expect(times[0]).toBeGreaterThan(5);
+    for (let i = 1; i < times.length; i++) expect(times[i]).toBeGreaterThan(times[i - 1] as number);
+  });
+
+  test("with reduced motion the done card's agent is drawn in its first pose (time 0), whenever the page got there", () => {
+    const times = agentPoseTimes(true);
+    expect(times.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(times)).toEqual(new Set([0]));
+  });
+
+  test("with motion allowed the done card's agent counts its pose on from when it appeared", () => {
+    const times = agentPoseTimes(false);
+    expect(times.length).toBeGreaterThanOrEqual(2);
+    expect(times[0]).toBeGreaterThan(0);
     for (let i = 1; i < times.length; i++) expect(times[i]).toBeGreaterThan(times[i - 1] as number);
   });
 });

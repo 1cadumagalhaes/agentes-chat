@@ -268,7 +268,7 @@ export function HappyAgent({
   size?: number;
   className?: string;
 }) {
-  const t0 = useRef(typeof performance !== "undefined" ? artTime() : 0);
+  const [t0] = useState(() => (typeof performance !== "undefined" ? artTime() : 0));
   const ref = useCanvas((ctx, canvas, t) => {
     const dpr = Math.min(2, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1);
     const s = Math.round((canvas.clientWidth || size) * dpr);
@@ -277,7 +277,7 @@ export function HappyAgent({
       canvas.height = s;
     }
     ctx.clearRect(0, 0, s, s);
-    const pose = idlePose(t - t0.current, 3, { expressions: [] });
+    const pose = idlePose(t - t0, 3, { expressions: [] });
     pose.expression = "happy";
     pose.blink = false;
     const inner = s * 0.82;

@@ -476,9 +476,11 @@ describe("pixel agents and what stands on the sky", () => {
       expect(random).not.toHaveBeenCalled();
       still.done();
       random.mockClear();
+      random.mockImplementation(seeded(7));
       const moving = await faceSky(false, drift);
       try {
-        expect(random).toHaveBeenCalled();
+        // Moving, every number comes from Math.random: a change in this count is a change in what a moving sky shows.
+        expect(random).toHaveBeenCalledTimes(904);
         const before = moving.image()?.pixels;
         moving.frames(500);
         expect(moving.image()?.pixels).not.toEqual(before);

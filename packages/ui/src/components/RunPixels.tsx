@@ -28,7 +28,7 @@ export const reduced = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches === true;
 
 /** The pixel art's clock in seconds: 0 with reduced motion, so a still art shows its first frame on every load. */
-export const artTime = () => (reduced() ? 0 : performance.now() / 1000);
+export const artTime = (still = reduced()) => (still ? 0 : performance.now() / 1000);
 
 /** A color token as "#rrggbb" (the mixer reads six digits: "#fff" would come out blue). */
 export function token(el: Element, name: string, fallback: string) {
@@ -120,9 +120,10 @@ export function useCanvas(
     const canvas = ref.current;
     const ctx = canvas?.getContext?.("2d");
     if (!canvas || !ctx) return;
-    const paint = () => fn.current(ctx, canvas, artTime());
+    const still = reduced();
+    const paint = () => fn.current(ctx, canvas, artTime(still));
     paint();
-    if (!moving || reduced()) return;
+    if (!moving || still) return;
     const timer = setInterval(() => {
       if (!document.hidden && canvas.isConnected) paint();
     }, 80);
