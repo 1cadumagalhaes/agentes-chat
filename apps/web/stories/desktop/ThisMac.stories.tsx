@@ -124,10 +124,14 @@ AgentOnThisMacOffline.name = "Agent on this Mac, offline";
 export const ComputerSettingsOffline: StoryObj = screen(`${agent}?tab=advanced`, {
   prepare: adaOnThisMac({ online: false }),
   desktop: here(THIS_MAC, "offline"),
-  // As the page's own way to a section (`AgentPage.tsx`) scrolls, but at once: a picture could catch a smooth scroll.
+  // The section brought to the top of the page's own scroller, at once: the page's way to it scrolls smoothly, which a
+  // picture could catch moving, and `scrollIntoView` would scroll the catalog's page too.
   play: async () => {
     await within(document.body).findByRole("button", { name: "Reconnect" }, { timeout: 5000 });
-    document.getElementById("agp-sec-computer")?.scrollIntoView({ block: "start" });
+    const section = document.getElementById("agp-sec-computer");
+    let box = section?.parentElement;
+    while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+    if (section && box) box.scrollTop += section.getBoundingClientRect().top - box.getBoundingClientRect().top - 16;
   },
 });
 ComputerSettingsOffline.name = "The agent's computer settings, this Mac offline";
