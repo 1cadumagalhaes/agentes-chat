@@ -412,9 +412,6 @@ html:not([data-pointer]) .brw-key:focus-visible {
   color: var(--ink);
   font-weight: 600;
 }
-.brw-log li.is-now > .ac-icon {
-  color: var(--ink);
-}
 
 /* ---------- the agent's browser in its card ---------- */
 .brw-ac {

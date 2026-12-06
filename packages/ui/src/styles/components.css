@@ -251,6 +251,27 @@ html[data-pointer] :focus-visible {
 .ac-icon--inline {
   vertical-align: calc(var(--cap-top) - var(--cap-mid) - var(--glyph, 20px) / 2);
 }
+.ac-icon--faint {
+  color: var(--faint);
+}
+.ac-icon--muted {
+  color: var(--muted);
+}
+.ac-icon--ink {
+  color: var(--ink);
+}
+.ac-icon--ink2 {
+  color: var(--ink2);
+}
+.ac-icon--ok {
+  color: var(--ok);
+}
+.ac-icon--warn {
+  color: var(--warn);
+}
+.ac-icon--danger {
+  color: var(--danger);
+}
 
 /*
  * A line of text led by an icon (or a mark, a spinner, a stack of logos): the lead's middle sits on the first line's
