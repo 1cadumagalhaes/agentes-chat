@@ -3,8 +3,10 @@ name: Phone pictures
 # Pictures of the phone app's screens on an Android emulator, on a made-up workspace and no server (apps/mobile/pictures,
 # switched in by EXPO_PUBLIC_PICTURES when the JavaScript is bundled), compared with main's by hash. Advisory, like the
 # catalog: a changed picture never fails it. The native app is built only when its fingerprint or its images change; each
-# run puts this commit's JavaScript into it. No secret is needed, so a fork's pull request runs the same. Pictures leave
-# the runner only sealed (scripts/catalog/pictures-public.pem). It fails when a shot is broken that main pictures whole.
+# run puts this commit's JavaScript into it. A pull request's run needs no secret, so a fork's runs the same. Pictures
+# leave the runner only sealed (scripts/catalog/pictures-public.pem), or, from main's own runs, to the review site when
+# the variable PICTURES_URL is set. It fails when a shot is broken that main pictures whole, and when GitHub does not
+# say which of main's runs to compare with: a run never says that nothing changed without comparing.
 # That a store build holds none of the made-up workspace is checked in ci.yml, whose result is required.
 on:
   pull_request:
@@ -86,11 +88,17 @@ jobs:
     # Every event but an edit, and an edit that matters (or that could not be read).
     if: ${{ !cancelled() && (needs.edit.result != 'success' || needs.edit.outputs.matters == 'true') }}
     runs-on: ubuntu-latest
+    # A pull request may wait for main's run still picturing (20 minutes at most), and any run for GitHub's limit (10).
     timeout-minutes: 75
     permissions:
       contents: read
       # Main's "phone-picture-manifest" to compare with.
       actions: read
+    # Main's token lives in an environment only main may use; no pull request's run names it. Its secret only: no
+    # deployment is filed.
+    environment:
+      name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PICTURES_URL != '' && 'catalog-main' || '' }}
+      deployment: false
     outputs:
       compared: ${{ steps.compare.outputs.compared }}
     steps:
@@ -203,11 +211,35 @@ jobs:
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" --ks-pass pass:android --key-pass pass:android \
             --ks-key-alias androiddebugkey --out "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/aligned.apk"
           echo "APK=$RUNNER_TEMP/app.apk" >> "$GITHUB_ENV"
+      - name: Main's lists from earlier runs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: phone-out/main-runs
+          key: phone-main-runs-${{ github.run_id }}
+          restore-keys: phone-main-runs-
+      # As the catalog's: a pull request waits for main's run of the commit it sits on while that run still pictures;
+      # main's own runs never wait for the one before. When GitHub does not answer, no picture is taken.
       - name: Main's pictures to compare with
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before || 'HEAD' }}
-        run: bun scripts/catalog/base.ts --suite phone --target "$TARGET" --out phone-out/base
+          WAIT: ${{ github.event_name == 'pull_request' && 1200 || 0 }}
+        run: |
+          mkdir -p phone-out
+          if ! bun scripts/catalog/base.ts --suite phone --target "$TARGET" --out phone-out/base \
+            --cache phone-out/main-runs --wait "$WAIT" | tee phone-out/base.txt; then
+            line=$(tail -n 1 phone-out/base.txt)
+            printf '## Phone pictures\n\nNot compared: %s\n' "$line" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::$line"
+            exit 1
+          fi
+          { echo "## Main's phone pictures"; echo; sed 's/$/  /' phone-out/base.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep main's lists for the next runs
+        if: github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: phone-out/main-runs
+          key: phone-main-runs-${{ github.run_id }}
       - name: Picture every shot
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -273,6 +305,26 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ github.event_name == 'pull_request' && 14 || 90 }}
 
+      # Main's pictures and manifest, under the suite's name. Pull requests' phone runs are not reported yet. A site
+      # that is down or refuses leaves the run as it is, with a note.
+      - name: Report main's run to the review site
+        id: send
+        continue-on-error: true
+        if: >-
+          steps.compare.outputs.compared == 'true' && vars.PICTURES_URL != '' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PICTURES_URL: ${{ vars.PICTURES_URL }}
+          PICTURES_TOKEN: ${{ secrets.PICTURES_MAIN_TOKEN }}
+        run: |
+          bun scripts/catalog/report.ts --suite phone --manifest phone-out/result/manifest.json \
+            --pictures phone-out/head/pictures
+      - name: The pictures did not reach the review site
+        if: steps.send.outcome == 'failure'
+        run: |
+          echo "::warning::Main's phone pictures did not reach the review site."
+          { echo; echo "Main's phone pictures did not reach the review site."; } >> "$GITHUB_STEP_SUMMARY"
+
       # An app that no longer starts breaks every shot and changes no picture. Other broken shots are listed in the
       # summary and fail nothing.
       - name: No broken shot that main pictures whole
@@ -319,7 +371,7 @@ jobs:
         with:
           name: phone-picture-manifest
           path: phone-out
-      # No review site here: it does not tell suites apart yet, so a phone run would be taken for the catalog's.
+      # No review site here: pull requests' phone runs are not reported to it yet.
       - name: Status and comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
