@@ -17,11 +17,11 @@ export default meta;
 const path = `/org/${ORG_ID}/task-manager`;
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
 
-const using = (tool: string, detail: string, connector: string | null = null) => ({
+const using = (tool: string, detail: string, connector: string | null = null, service: string | null = null) => ({
   tool,
   detail,
   connector,
-  service: connector,
+  service,
   serviceIcon: null,
   at: ago(0),
 });
@@ -81,7 +81,7 @@ const busy = (): TaskManagerView => ({
       status: "waiting_approval",
       label: "Review PR #231",
       requester: { userId: "u-joao", name: "João" },
-      now: using("github_merge_pull_request", "PR #231", "github"),
+      now: using("github_merge_pull_request", "PR #231", "github", "GitHub"),
       startedAt: ago(18),
       createdAt: ago(18),
     }),
