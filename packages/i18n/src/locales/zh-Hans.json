@@ -18253,7 +18253,7 @@
       "savedNoAccount": "密钥已保存。{{service}} 已接受。",
       "savedUnchecked": "密钥已保存。{{service}} 没有回应，因此未检查。",
       "identityTitle": "{{host}} 会知道哪些关于请求者的信息",
-      "identityText": "每个请求都会以本服务器签名的代码说明是哪个工作区以及哪个人或智能体发出的。{{host}} 会用此工作区的公钥进行验证。",
+      "identityText": "每个请求都会以此工作区自己的密钥签名的代码说明是哪个工作区以及哪个人或智能体发出的。{{host}} 会用对应的公钥进行验证。",
       "copyIdentity": "复制密钥信息",
       "identityCopied": "已复制。粘贴到 {{host}} 要求的位置。",
       "rotate": "生成新密钥",

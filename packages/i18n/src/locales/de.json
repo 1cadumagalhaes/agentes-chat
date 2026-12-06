@@ -18842,7 +18842,7 @@
       "savedNoAccount": "Schlüssel gespeichert. {{service}} hat ihn akzeptiert.",
       "savedUnchecked": "Schlüssel gespeichert. {{service}} hat nicht geantwortet, daher wurde er nicht geprüft.",
       "identityTitle": "Was {{host}} darüber erfährt, wer fragt",
-      "identityText": "Jede Anfrage sagt, welcher Workspace und welche Person oder welcher Agent gefragt hat, als Codes, von diesem Server signiert. {{host}} prüft das mit dem öffentlichen Schlüssel dieses Workspace.",
+      "identityText": "Jede Anfrage sagt, welcher Workspace und welche Person oder welcher Agent gefragt hat, als Codes, signiert mit dem eigenen Schlüssel dieses Workspace. {{host}} prüft das mit dem passenden öffentlichen Schlüssel.",
       "copyIdentity": "Schlüsselinfo kopieren",
       "identityCopied": "Kopiert. Füge es dort ein, wo {{host}} danach fragt.",
       "rotate": "Neuen Schlüssel erstellen",

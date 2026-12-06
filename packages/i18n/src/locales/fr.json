@@ -19439,7 +19439,7 @@
       "savedNoAccount": "Clé enregistrée. {{service}} l'a acceptée.",
       "savedUnchecked": "Clé enregistrée. {{service}} n'a pas répondu, elle n'a donc pas été vérifiée.",
       "identityTitle": "Ce que {{host}} apprend sur qui fait la demande",
-      "identityText": "Chaque requête indique quel espace de travail et quelle personne ou quel agent l'a faite, sous forme de codes signés par ce serveur. {{host}} la vérifie avec la clé publique de cet espace de travail.",
+      "identityText": "Chaque requête indique quel espace de travail et quelle personne ou quel agent l'a faite, sous forme de codes signés avec la clé propre à cet espace de travail. {{host}} la vérifie avec la clé publique correspondante.",
       "copyIdentity": "Copier les infos de la clé",
       "identityCopied": "Copié. Collez-le là où {{host}} le demande.",
       "rotate": "Créer une nouvelle clé",

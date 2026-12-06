@@ -46356,7 +46356,7 @@
     "value": "What {{host}} learns about who is asking"
   },
   "extensions.connections.identityText": {
-    "value": "Each request says which workspace and which person or agent asked, as codes, signed by this server. {{host}} checks it with this workspace's public key."
+    "value": "Each request says which workspace and which person or agent asked, as codes, signed with this workspace's own key. {{host}} checks it with the matching public key."
   },
   "extensions.connections.copyIdentity": {
     "value": "Copy key info"

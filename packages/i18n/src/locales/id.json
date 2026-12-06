@@ -18244,7 +18244,7 @@
       "savedNoAccount": "Kunci tersimpan. {{service}} menerimanya.",
       "savedUnchecked": "Kunci tersimpan. {{service}} tidak menjawab, jadi kunci tidak diperiksa.",
       "identityTitle": "Yang diketahui {{host}} tentang siapa yang meminta",
-      "identityText": "Setiap permintaan menyebut ruang kerja dan orang atau agen yang meminta, sebagai kode yang ditandatangani server ini. {{host}} memeriksanya dengan kunci publik ruang kerja ini.",
+      "identityText": "Setiap permintaan menyebut ruang kerja dan orang atau agen yang meminta, sebagai kode yang ditandatangani dengan kunci milik ruang kerja ini. {{host}} memeriksanya dengan kunci publik yang sesuai.",
       "copyIdentity": "Salin info kunci",
       "identityCopied": "Tersalin. Tempel di tempat yang diminta {{host}}.",
       "rotate": "Buat kunci baru",

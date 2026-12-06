@@ -20055,7 +20055,7 @@
       "savedNoAccount": "Klucz zapisany. {{service}} go zaakceptował.",
       "savedUnchecked": "Klucz zapisany. {{service}} nie odpowiedział, więc nie został sprawdzony.",
       "identityTitle": "Czego {{host}} dowiaduje się o tym, kto pyta",
-      "identityText": "Każde żądanie mówi, która przestrzeń robocza i która osoba lub agent pytali, jako kody podpisane przez ten serwer. {{host}} sprawdza to kluczem publicznym tej przestrzeni roboczej.",
+      "identityText": "Każde żądanie mówi, która przestrzeń robocza i która osoba lub agent pytali, jako kody podpisane własnym kluczem tej przestrzeni roboczej. {{host}} sprawdza to odpowiadającym mu kluczem publicznym.",
       "copyIdentity": "Kopiuj dane klucza",
       "identityCopied": "Skopiowano. Wklej to tam, gdzie {{host}} o to prosi.",
       "rotate": "Utwórz nowy klucz",

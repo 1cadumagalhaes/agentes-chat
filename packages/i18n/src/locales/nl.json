@@ -18907,7 +18907,7 @@
       "savedNoAccount": "Sleutel opgeslagen. {{service}} heeft hem geaccepteerd.",
       "savedUnchecked": "Sleutel opgeslagen. {{service}} gaf geen antwoord, dus hij is niet gecontroleerd.",
       "identityTitle": "Wat {{host}} te weten komt over wie het vraagt",
-      "identityText": "Elk verzoek vertelt welke werkruimte en welke persoon of agent het vroeg, als codes, ondertekend door deze server. {{host}} controleert het met de openbare sleutel van deze werkruimte.",
+      "identityText": "Elk verzoek vertelt welke werkruimte en welke persoon of agent het vroeg, als codes, ondertekend met de eigen sleutel van deze werkruimte. {{host}} controleert het met de bijbehorende openbare sleutel.",
       "copyIdentity": "Sleutelgegevens kopiëren",
       "identityCopied": "Gekopieerd. Plak het waar {{host}} erom vraagt.",
       "rotate": "Nieuwe sleutel maken",

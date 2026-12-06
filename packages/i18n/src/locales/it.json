@@ -19460,7 +19460,7 @@
       "savedNoAccount": "Chiave salvata. {{service}} l'ha accettata.",
       "savedUnchecked": "Chiave salvata. {{service}} non ha risposto, quindi non è stata verificata.",
       "identityTitle": "Cosa sa {{host}} di chi sta chiedendo",
-      "identityText": "Ogni richiesta dice quale spazio di lavoro e quale persona o agente l'ha fatta, come codici firmati da questo server. {{host}} la verifica con la chiave pubblica di questo spazio di lavoro.",
+      "identityText": "Ogni richiesta dice quale spazio di lavoro e quale persona o agente l'ha fatta, come codici firmati con la chiave propria di questo spazio di lavoro. {{host}} la verifica con la chiave pubblica corrispondente.",
       "copyIdentity": "Copia le info della chiave",
       "identityCopied": "Copiato. Incollalo dove {{host}} lo chiede.",
       "rotate": "Crea una chiave nuova",

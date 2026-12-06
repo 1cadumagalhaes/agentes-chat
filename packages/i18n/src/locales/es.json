@@ -19360,7 +19360,7 @@
       "savedNoAccount": "Clave guardada. {{service}} la aceptó.",
       "savedUnchecked": "Clave guardada. {{service}} no respondió, así que no se comprobó.",
       "identityTitle": "Lo que {{host}} sabe de quién está pidiendo",
-      "identityText": "Cada solicitud dice qué espacio de trabajo y qué persona o agente la hizo, como códigos firmados por este servidor. {{host}} lo comprueba con la clave pública de este espacio de trabajo.",
+      "identityText": "Cada solicitud dice qué espacio de trabajo y qué persona o agente la hizo, como códigos firmados con la clave propia de este espacio de trabajo. {{host}} lo comprueba con la clave pública correspondiente.",
       "copyIdentity": "Copiar datos de la clave",
       "identityCopied": "Copiado. Pégalo donde {{host}} lo pida.",
       "rotate": "Crear una clave nueva",

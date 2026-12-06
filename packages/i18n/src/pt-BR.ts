@@ -19544,7 +19544,7 @@ export const ptBR = {
       savedUnchecked: "Chave salva. {{service}} não respondeu, então ela não foi conferida.",
       identityTitle: "O que {{host}} fica sabendo sobre quem está pedindo",
       identityText:
-        "Cada pedido diz qual workspace e qual pessoa ou agente pediu, como códigos, assinado por este servidor. {{host}} confere com a chave pública deste workspace.",
+        "Cada pedido diz qual workspace e qual pessoa ou agente pediu, como códigos, assinado com a chave própria deste workspace. {{host}} confere com a chave pública correspondente.",
       copyIdentity: "Copiar dados da chave",
       identityCopied: "Copiado. Cole onde {{host}} pedir.",
       rotate: "Gerar uma chave nova",

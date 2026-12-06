@@ -18762,7 +18762,7 @@
       "savedNoAccount": "Anahtar kaydedildi. {{service}} kabul etti.",
       "savedUnchecked": "Anahtar kaydedildi. {{service}} yanıt vermedi, bu yüzden kontrol edilmedi.",
       "identityTitle": "{{host}} isteyen kişi hakkında neyi öğrenir",
-      "identityText": "Her istek, hangi çalışma alanının ve hangi kişinin ya da ajanın istediğini, bu sunucunun imzaladığı kodlarla belirtir. {{host}} bunu bu çalışma alanının ortak anahtarıyla kontrol eder.",
+      "identityText": "Her istek, hangi çalışma alanının ve hangi kişinin ya da ajanın istediğini, bu çalışma alanının kendi anahtarıyla imzalanmış kodlarla belirtir. {{host}} bunu eşleşen ortak anahtarla kontrol eder.",
       "copyIdentity": "Anahtar bilgisini kopyala",
       "identityCopied": "Kopyalandı. {{host}} nerede isterse oraya yapıştırın.",
       "rotate": "Yeni anahtar oluştur",

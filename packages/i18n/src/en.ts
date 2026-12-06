@@ -19760,7 +19760,7 @@ export const en = {
       savedUnchecked: "Key saved. {{service}} didn't answer, so it wasn't checked.",
       identityTitle: "What {{host}} learns about who is asking",
       identityText:
-        "Each request says which workspace and which person or agent asked, as codes, signed by this server. {{host}} checks it with this workspace's public key.",
+        "Each request says which workspace and which person or agent asked, as codes, signed with this workspace's own key. {{host}} checks it with the matching public key.",
       copyIdentity: "Copy key info",
       identityCopied: "Copied. Paste it where {{host}} asks for it.",
       rotate: "Make a new key",
