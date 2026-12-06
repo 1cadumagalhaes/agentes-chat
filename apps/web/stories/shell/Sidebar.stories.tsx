@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { type FakeState, meWithRole } from "../../test/fake-api";
-import { ENG_ID, ORG_ID, screen } from "../app";
+import { ORG_ID, screen } from "../app";
 import { edited, openNav } from "./shell";
 
 const meta = {
@@ -15,7 +15,8 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const path = `/org/${ORG_ID}/c/${ENG_ID}`;
+// On the home, which no other story pictures: beside a channel the wide pictures were the channel's own.
+const path = `/org/${ORG_ID}/home`;
 const page = () => within(document.body);
 
 /** The sidebar of a team workspace: tools column, channels, agents, people. */

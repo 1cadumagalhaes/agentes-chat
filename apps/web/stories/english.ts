@@ -14,6 +14,7 @@ export const ENGLISH: Record<string, string> = {
     "Found it: the refresh compares `expires_at` in seconds with milliseconds.",
   "@ada o login está devolvendo 401": "@ada login is answering 401",
   "revisa o PR #39 da Marina": "review João's PR #39",
+  "revisa o PR do login": "review the login PR",
   "Claude da Acme": "Acme's Claude",
   Criadores: "Makers",
   // Tasks
