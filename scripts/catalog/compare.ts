@@ -76,8 +76,7 @@ function looksOf(seen: Manifest[]) {
 /**
  * By hash. With `again`, a picture that differs from main's is changed only when the second take has the same hash: a
  * picture that does not repeat is unstable, as is one that is unstable on main, which is never compared, and one whose
- * look an earlier run of main (`seen`) drew. On a pull request (`pr`) with no base it can compare with, the state is
- * `not_compared`; on a push it stays `none`, as for main's first run.
+ * look an earlier run of main (`seen`) drew.
  */
 export function compare(
   head: Manifest,
@@ -86,6 +85,7 @@ export function compare(
   kit: boolean,
   again?: Manifest,
   seen: Manifest[] = [],
+  /** A pull request's run: with no base it can compare with, it is `not_compared`; a push's stays `none`. */
   pr = false,
 ): Diff {
   if (again && JSON.stringify(again.environment) !== JSON.stringify(head.environment)) {
@@ -314,9 +314,8 @@ if (import.meta.main) {
   const listed = parseIntent(values.body ? readFileSync(values.body, "utf8") : null);
   const again = values.again?.length ? merge(values.again.map(read)) : undefined;
   const seen = (values.seen ?? []).map(read);
-  const pr = values.body !== undefined;
-  const diff = compare(head, base, listed, values.kit === "true", again, seen, pr);
-  const text = summary(diff, head, incomparable(head, base), { base, again, seen, pr });
+  const diff = compare(head, base, listed, values.kit === "true", again, seen, values.body !== undefined);
+  const text = summary(diff, head, incomparable(head, base), { base, again, seen, pr: values.body !== undefined });
   mkdirSync(values.out, { recursive: true });
   writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
   writeFileSync(join(values.out, "summary.md"), text);

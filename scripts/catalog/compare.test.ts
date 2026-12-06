@@ -343,3 +343,26 @@ test("the command: a push's second take, read from files", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the command: a pull request's run with no base is not compared", () => {
+  const dir = mkdtempSync(join(tmpdir(), "catalog-compare-"));
+  try {
+    writeFileSync(join(dir, "head.json"), JSON.stringify(manifest({ "A--x": { m: h("A1") } })));
+    writeFileSync(join(dir, "body.txt"), "Fixes the button.");
+    const run = Bun.spawnSync([
+      "bun",
+      join(import.meta.dir, "compare.ts"),
+      "--head",
+      join(dir, "head.json"),
+      "--body",
+      join(dir, "body.txt"),
+      "--out",
+      join(dir, "out"),
+    ]);
+    expect(run.exitCode).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, "out", "diff.json"), "utf8")).state).toBe("not_compared");
+    expect(readFileSync(join(dir, "out", "summary.md"), "utf8")).not.toContain("No picture changed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
