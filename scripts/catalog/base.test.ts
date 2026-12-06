@@ -37,3 +37,9 @@ test("the run that asks is never its own base, even when it pictures an ancestor
   const self = run("b", "in_progress", null);
   expect(pickBase([self, run("a")], ancestorsOf("a", "b"), self.databaseId)).toMatchObject({ headSha: "a" });
 });
+
+test("a newer run still going on a commit the target doesn't descend from is no reason to wait", () => {
+  expect(pickBase([run("c", "in_progress", null), run("b"), run("a")], ancestorsOf("a", "b"))).toMatchObject({
+    headSha: "b",
+  });
+});

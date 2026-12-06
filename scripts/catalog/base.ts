@@ -6,8 +6,9 @@
  *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>]
  *
  * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
- * going. With no such run, or a target that can't be resolved, it says why and exits 0: every picture then counts as
- * added.
+ * going. With no such run, a target that can't be resolved, or main's runs that can't be listed, it says why and
+ * exits 0: every picture then counts as added. A pull request on another branch than main has no base: the checkout
+ * stops at its first parent, which main's history does not reach.
  */
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -54,7 +55,7 @@ if (import.meta.main) {
     process.exit(0);
   }
   const isAncestor = (sha: string) => run("git", ["merge-base", "--is-ancestor", sha, target]).status === 0;
-  const list = (): MainRun[] => {
+  const list = (): MainRun[] | null => {
     const got = run("gh", [
       "run",
       "list",
@@ -71,16 +72,25 @@ if (import.meta.main) {
       "--json",
       "databaseId,headSha,status,conclusion",
     ]);
-    if (got.status !== 0) throw new Error(`gh run list: ${got.stderr.trim()}`);
-    return JSON.parse(got.stdout) as MainRun[];
+    try {
+      if (got.status !== 0) throw new Error(got.stderr.trim());
+      return JSON.parse(got.stdout) as MainRun[];
+    } catch (e) {
+      console.log(`Could not list main's runs: ${(e as Error).message}`);
+      return null;
+    }
   };
   const deadline = Date.now() + Number(values.wait) * 1000;
   let runs = list();
+  if (!runs) {
+    console.log("No pictures from main to compare with: every picture counts as added.");
+    process.exit(0);
+  }
   let pick = pickBase(runs, isAncestor, self);
   while (pick === "wait" && Date.now() < deadline) {
     console.log("Main's run for this commit is still picturing: waiting for it.");
     await Bun.sleep(20_000);
-    runs = list();
+    runs = list() ?? runs;
     pick = pickBase(runs, isAncestor, self);
   }
   if (pick === "wait") {
