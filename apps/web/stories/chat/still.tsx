@@ -1,3 +1,5 @@
+import type { Decorator } from "@storybook/react-vite";
+
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 
 /**
@@ -17,3 +19,15 @@ export async function listStill() {
     last = now;
   }
 }
+
+/**
+ * Every row of the conversation laid out at its real height. A row off screen otherwise keeps a 56px estimate until
+ * it is drawn, and a capture taller than the window draws some of them between two pictures: the list's scroll moves
+ * and the two never match. What is on screen looks the same either way.
+ */
+export const rowsDrawn: Decorator = (Story) => (
+  <>
+    <style>{".channel__messages .ac-msg { content-visibility: visible; }"}</style>
+    <Story />
+  </>
+);
