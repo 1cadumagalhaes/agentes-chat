@@ -6,7 +6,7 @@ import { HAS_PASSWORD, out } from "./setup";
 
 const meta = {
   title: "Web/Onboarding/Hosting choice",
-  parameters: { covers: { route: "/login", files: ["components/HostingChoice.tsx"] } },
+  parameters: { covers: { route: "/login", files: ["pages/AuthPage.tsx", "components/HostingChoice.tsx"] } },
 } satisfies Meta;
 export default meta;
 

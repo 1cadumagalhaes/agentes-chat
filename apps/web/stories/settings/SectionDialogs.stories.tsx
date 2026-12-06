@@ -4,7 +4,7 @@ import { userEvent, waitFor, within } from "storybook/test";
 import { rememberPublicUrl } from "@/lib/public-origin";
 import { type FakeState, fakeAppsOf, OPENROUTER_KEY, OPENROUTER_MODELS } from "../../test/fake-api";
 import { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../app";
-import { dialogOpen, press } from "../plays";
+import { dialogOpen, press, pressInRow } from "../plays";
 import { settingsScreen } from "./page";
 
 const meta = {
@@ -96,18 +96,7 @@ export const AutoModels: StoryObj = settingsScreen(settings("usage"), {
     s.credentials.push(OPENROUTER_KEY);
   }),
   play: async () => {
-    const button = await waitFor(
-      () => {
-        const found = [...document.querySelectorAll<HTMLElement>(".ac-setrow")]
-          .filter((r) => r.textContent?.startsWith("Models for Automatic"))
-          .flatMap((r) => [...r.querySelectorAll<HTMLElement>("button")])
-          .find((b) => b.textContent?.includes("Choose"));
-        if (!found) throw new Error("no Models for Automatic row yet");
-        return found;
-      },
-      { timeout: 5000 },
-    );
-    await userEvent.click(button);
+    await pressInRow("Models for Automatic", /^Choose/);
     await dialogOpen("Models for Automatic");
   },
 });

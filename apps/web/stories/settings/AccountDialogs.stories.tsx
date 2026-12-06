@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent, waitFor, within } from "storybook/test";
+import { userEvent, within } from "storybook/test";
 import { type FakeState, withChatPrefs } from "../../test/fake-api";
 import { ORG_ID } from "../app";
-import { dialogOpen, press } from "../plays";
+import { dialogOpen, press, pressInRow } from "../plays";
 import { settingsScreen } from "./page";
 
 const meta = {
@@ -30,39 +30,15 @@ const ACCOUNT = `/org/${ORG_ID}/settings/account`;
 const GENERAL = `/org/${ORG_ID}/settings/general`;
 const STORAGE = `/org/${ORG_ID}/settings/storage`;
 
-/** Waits for the first element `find` returns, then clicks it. */
-const clickWhen = async (find: () => HTMLElement | null | undefined, what: string) => {
-  const el = await waitFor(
-    () => {
-      const found = find();
-      if (!found) throw new Error(`no ${what} yet`);
-      return found;
-    },
-    { timeout: 5000 },
-  );
-  await userEvent.click(el);
+/** A settings row that opens its dialog, by the words its name starts with. */
+const openRow = (title: string) => press(new RegExp(`^${title}`));
+
+/** A fold of a danger card ("Delete account", "Reset or delete") opened by its title: its contents. */
+const openFold = async (title: string) => {
+  const [summary] = await within(document.body).findAllByText(title, { selector: "summary *" }, { timeout: 5000 });
+  await userEvent.click(summary as HTMLElement);
+  return within(summary?.closest("details") as HTMLElement);
 };
-
-/** A settings row that opens its dialog, by the words it starts with. */
-const openRow = (title: string) =>
-  clickWhen(
-    () =>
-      [...document.querySelectorAll<HTMLElement>("button.ac-setrow--open")].find((b) =>
-        // The profile's row leads with the face, whose initial comes first in its words.
-        b.textContent?.includes(title),
-      ),
-    `row ${title}`,
-  );
-
-/** A fold of a danger card ("Delete account", "Reset or delete"), opened. */
-const openFold = (words: string) =>
-  clickWhen(
-    () =>
-      [...document.querySelectorAll<HTMLElement>(".settings-danger summary")].find((s) =>
-        s.textContent?.includes(words),
-      ),
-    `fold ${words}`,
-  );
 
 const rowDialog = (title: string, state?: (s: FakeState) => FakeState) =>
   settingsScreen(ACCOUNT, {
@@ -94,9 +70,8 @@ export const AppIcon: StoryObj = rowDialog("App icon");
 /** Delete account, from its fold at the end of Your account. */
 export const DeleteAccount: StoryObj = settingsScreen(ACCOUNT, {
   play: async () => {
-    await openFold("Delete account");
-    const card = document.querySelector<HTMLElement>(".settings-danger") as HTMLElement;
-    await userEvent.click(await within(card).findByRole("button", { name: "Delete account" }, { timeout: 5000 }));
+    const fold = await openFold("Delete account");
+    await userEvent.click(await fold.findByRole("button", { name: "Delete account" }, { timeout: 5000 }));
     await dialogOpen("Delete your whole account?");
   },
 });
@@ -104,9 +79,8 @@ export const DeleteAccount: StoryObj = settingsScreen(ACCOUNT, {
 /** General › Reset or delete › Delete workspace: its name typed, then the code. */
 export const DeleteWorkspace: StoryObj = settingsScreen(GENERAL, {
   play: async () => {
-    await openFold("Reset or delete");
-    const card = document.querySelector<HTMLElement>(".settings-danger") as HTMLElement;
-    await userEvent.click(await within(card).findByRole("button", { name: "Delete workspace" }, { timeout: 5000 }));
+    const fold = await openFold("Reset or delete");
+    await userEvent.click(await fold.findByRole("button", { name: "Delete workspace" }, { timeout: 5000 }));
     await dialogOpen("Delete Acme?");
   },
 });
@@ -114,9 +88,8 @@ export const DeleteWorkspace: StoryObj = settingsScreen(GENERAL, {
 /** General › Reset or delete › Reset workspace: everything goes but the people. */
 export const ResetWorkspace: StoryObj = settingsScreen(GENERAL, {
   play: async () => {
-    await openFold("Reset or delete");
-    const card = document.querySelector<HTMLElement>(".settings-danger") as HTMLElement;
-    await userEvent.click(await within(card).findByRole("button", { name: "Reset workspace" }, { timeout: 5000 }));
+    const fold = await openFold("Reset or delete");
+    await userEvent.click(await fold.findByRole("button", { name: "Reset workspace" }, { timeout: 5000 }));
     await dialogOpen("Reset Acme?");
   },
 });
@@ -124,14 +97,7 @@ export const ResetWorkspace: StoryObj = settingsScreen(GENERAL, {
 /** General › Approvals › Change: the three levels for the whole workspace. */
 export const ApprovalsLevel: StoryObj = settingsScreen(GENERAL, {
   play: async () => {
-    await clickWhen(
-      () =>
-        [...document.querySelectorAll<HTMLElement>(".ac-setrow")]
-          .filter((r) => r.textContent?.startsWith("Approvals"))
-          .flatMap((r) => [...r.querySelectorAll<HTMLElement>("button")])
-          .find((b) => b.textContent === "Change"),
-      "Approvals row",
-    );
+    await pressInRow("Approvals", "Change");
     await dialogOpen("Approvals");
   },
 });
@@ -158,9 +124,7 @@ export const OpenOnComputer: StoryObj = settingsScreen(ACCOUNT, {
 export const Wallpaper: StoryObj = settingsScreen(ACCOUNT, {
   state: (s) => withChatPrefs(s),
   play: async () => {
-    const [title] = await within(document.body).findAllByText("Background", {}, { timeout: 5000 });
-    const row = title?.closest(".ac-setrow") as HTMLElement;
-    await userEvent.click(await within(row).findByRole("button", { name: "Choose" }, { timeout: 5000 }));
+    await pressInRow("Background", "Choose");
     await dialogOpen();
   },
 });

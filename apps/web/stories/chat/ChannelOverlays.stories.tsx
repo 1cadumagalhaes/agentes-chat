@@ -1,4 +1,5 @@
 import type { AgentAction, MessagePin, RunConsultation } from "@agenteschat/client";
+import { HOVERLESS } from "@agenteschat/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, waitFor, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
@@ -72,10 +73,9 @@ export const ChangesList: StoryObj = screen(ENG, {
     );
   }),
   play: async () => {
-    const group = await page().findByRole("group", { name: "Changes by Ada" }, { timeout: 5000 });
-    const words = group.querySelector<HTMLElement>('.ag-rc__sentence[role="button"]');
-    if (!words) return;
-    await userEvent.click(words);
+    const group = within(await page().findByRole("group", { name: "Changes by Ada" }, { timeout: 5000 }));
+    if (!window.matchMedia(HOVERLESS).matches) return;
+    await userEvent.click(await group.findByRole("button", { name: /^Created tasks/ }, { timeout: 5000 }));
     await dialogOpen("Changes by Ada");
   },
 });

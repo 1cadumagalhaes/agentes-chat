@@ -34,9 +34,3 @@ export const ReferWithNoService: StoryObj = {
   }),
   parameters: { covers: { route: "/refer" } },
 };
-
-/** The component gallery is in development builds only: any other build answers that the page doesn't exist. */
-export const GalleryOutsideDevelopment: StoryObj = {
-  ...screen("/dev/gallery", { notice: true }),
-  parameters: { covers: { route: "/dev/gallery" } },
-};

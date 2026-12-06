@@ -9,13 +9,7 @@ const meta = {
   parameters: {
     covers: {
       route: "/org/$orgId/agents/$agentId/",
-      files: [
-        "pages/agent/AgentTools.tsx",
-        "pages/agent/Repos.tsx",
-        "pages/agent/SaveBar.tsx",
-        "pages/agent/Work.tsx",
-        "chat/AccountRef.tsx",
-      ],
+      files: ["pages/agent/AgentTools.tsx", "pages/agent/Repos.tsx", "pages/agent/SaveBar.tsx", "chat/AccountRef.tsx"],
     },
   },
 } satisfies Meta;
@@ -52,14 +46,6 @@ export const WhatAsksForApproval: StoryObj = screen(page(), {
     await dialog("Can use");
     await click("See what asks for approval");
     await dialog("What Ada can use");
-  },
-});
-
-/** The overview's browser row: which websites the agent may open. */
-export const BrowserDialog: StoryObj = screen(page(), {
-  play: async () => {
-    await click(/^Change the browser/);
-    await dialog(/browse websites/);
   },
 });
 

@@ -53,6 +53,14 @@ export const Editing: StoryObj = screen(`${wiki}/overview`, {
   },
 });
 
+/** On a narrow screen the page list and its search sit in a drawer, opened by a button shown only there. */
+const openPagesDrawer = async () => {
+  if (!window.matchMedia("(max-width: 900px)").matches) return;
+  const [button] = await page().findAllByRole("button", { name: "Pages" }, { timeout: 5000 });
+  await userEvent.click(button as HTMLElement);
+  await waitFor(() => expect(document.querySelector(".wiki-nav")).toHaveAttribute("data-open"), { timeout: 5000 });
+};
+
 /** A page open for editing, then `after`. */
 const editing = (after: () => Promise<void>) =>
   screen(`${wiki}/overview`, {
@@ -65,11 +73,14 @@ const editing = (after: () => Promise<void>) =>
 
 /** The editor's block menu: paragraph, headings, lists, task, callout, code. */
 export const BlockMenu: StoryObj = editing(async () => {
-  const [block] = await waitFor(() => {
-    const found = [...document.querySelectorAll<HTMLElement>(".wiki-bar__block")];
-    expect(found.length).toBeGreaterThan(0);
-    return found;
-  });
+  const [block] = await waitFor(
+    () => {
+      const found = [...document.querySelectorAll<HTMLElement>(".wiki-bar__block")];
+      expect(found.length).toBeGreaterThan(0);
+      return found;
+    },
+    { timeout: 5000 },
+  );
   await userEvent.click(block as HTMLElement);
   await page().findByRole("menu", {}, { timeout: 5000 });
 });
@@ -100,12 +111,7 @@ export const Graph: StoryObj = screen(wiki, {
 /** A search that finds no page. */
 export const NoMatch: StoryObj = screen(wiki, {
   play: async () => {
-    // On a narrow screen the search sits in the pages drawer, opened by a button shown only there.
-    const drawer = document.querySelector<HTMLElement>(".wiki__navbtn");
-    if (drawer?.getClientRects().length) {
-      await userEvent.click(drawer);
-      await expect(document.querySelector(".wiki-nav")).toHaveAttribute("data-open");
-    }
+    await openPagesDrawer();
     const [search] = await page()
       .findAllByRole("searchbox", { name: "Search pages" }, { timeout: 5000 })
       .catch(() => page().findAllByPlaceholderText("Search pages"));
@@ -149,11 +155,7 @@ export const Trash: StoryObj = screen(wiki, {
 /** Every page selected, and Delete asks to confirm. */
 export const DeleteSelected: StoryObj = screen(wiki, {
   play: async () => {
-    const drawer = document.querySelector<HTMLElement>(".wiki__navbtn");
-    if (drawer?.getClientRects().length) {
-      await userEvent.click(drawer);
-      await expect(document.querySelector(".wiki-nav")).toHaveAttribute("data-open");
-    }
+    await openPagesDrawer();
     await press("Select");
     await userEvent.click(await page().findByRole("checkbox", { name: "Select all" }, { timeout: 5000 }));
     const bar = await page().findByRole("toolbar", { name: /selected$/ }, { timeout: 5000 });
