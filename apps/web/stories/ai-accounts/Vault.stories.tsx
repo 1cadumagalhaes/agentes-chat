@@ -243,7 +243,10 @@ export const ItemDialog: StoryObj = screen(PATH, {
   ...normal,
   play: async () => {
     await opens(/Acme mail/);
-    await within(document.body).findByDisplayValue("walter@example.com", {}, { timeout: 5000 });
+    const page = within(document.body);
+    await page.findByDisplayValue("walter@example.com", {}, { timeout: 5000 });
+    await page.findByText("No one has used it yet.", {}, { timeout: 5000 });
+    await page.findByText("Everyone in the workspace", {}, { timeout: 5000 });
   },
 });
 
