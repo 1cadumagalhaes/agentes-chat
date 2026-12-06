@@ -60,12 +60,15 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
   forgetComposerDrafts();
   sessionStore.remove(STORAGE_KEYS.flowReturn);
   shownWhole.clear();
-  // The app follows the person's saved picks over the catalog's toolbar unless they are the toolbar's.
+  // The app follows the person's picks (this browser's and the server's) over the catalog's toolbar: they are the
+  // toolbar's here. The fake server's Walter picked Portuguese otherwise.
   storage.set(STORAGE_KEYS.theme, theme);
   rememberLocale(locale, false);
   document.documentElement.lang = locale;
+  const state = seeded(options.state);
+  if (state.me) state.me.user = { ...state.me.user, locale, localeAuto: false };
 
-  const api = createFakeApi(seeded(options.state));
+  const api = createFakeApi(state);
   const i18n = await loadI18n(locale);
   const toasts = createToastStore();
   const queryClient = createQueryClient({
