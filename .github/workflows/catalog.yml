@@ -26,6 +26,11 @@ on:
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"
+      # Every email the server sends is pictured too (scripts/catalog/emails.ts).
+      - "packages/engine/src/email.ts"
+      - "packages/engine/src/email/**"
+      - "packages/engine/src/feedback.ts"
+      - "packages/engine/test/email-samples.ts"
       - "scripts/catalog/**"
       - ".github/workflows/catalog.yml"
       # A dependency bump changes pictures; capture.ts starts Chrome with scripts/geometry/check.ts.
