@@ -13,7 +13,7 @@ const { channels, channelMembers, routineRuns } = schema;
  * where the routine's brief is written and its background run works. No person is a member, so
  * nobody reads it and it never shows in anyone's lists; other runs' searches never reach it
  * (`agentSearchChannels` keeps only a run's own channel, public ones and, for a routine's run, where it reports).
- * Created the first time.
+ * Created the first time, and unarchived when found archived (archiving it never stops the routine).
  */
 export async function openRoutineRoom(tx: Executor, orgId: string, agentId: string, routineId: string) {
   return openHiddenRoom(tx, orgId, agentId, routineRoomKey(agentId, routineId), "routine");
@@ -39,9 +39,12 @@ async function openHiddenRoom(tx: Executor, orgId: string, agentId: string, dmKe
     )[0];
   const found = await existing();
   if (found) {
-    // A screen room archived with its agent's other conversations opens again: its person follows the run there.
-    if (kind === "screen" && found.archivedAt) {
+    // Archived (with its agent's other conversations, or from a routine's run list), it opens again: its run works
+    // there, its own searches reach it, and a screen's person follows the run there.
+    if (found.archivedAt) {
       await tx.update(channels).set({ archivedAt: null }).where(eq(channels.id, found.id));
+      caches.channels.delete(`${orgId}:${found.id}`);
+      caches.scopes.deletePrefix(`${orgId}:${agentId}:visible`);
       return { ...found, archivedAt: null };
     }
     return found;

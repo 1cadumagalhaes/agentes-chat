@@ -95,6 +95,25 @@ test("a routine fires in its own room: the brief by its creator, the agent alone
   expect(new Set((await briefs(f)).map((b) => b.channelId))).toEqual(new Set([brief.channelId]));
 });
 
+test("an archived routine room opens again when the routine fires: its run works where its searches reach", async () => {
+  f = await setup({ reply: () => ({ chunks: ["Nada novo."] }) });
+  const routine = await channelRoutine(f);
+  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await drainOutbox(f.db, f.handlers);
+  const [first] = await briefs(f);
+  const room = first?.channelId ?? "";
+  // Archived (from the routine's run list, or with the agent's other conversations), its searches no longer reach it.
+  await f.db.update(schema.channels).set({ archivedAt: new Date() }).where(eq(schema.channels.id, room));
+  expect(await agentSearchChannels(f.db, f.org.id, f.agent.id, room)).not.toContain(room);
+
+  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await drainOutbox(f.db, f.handlers);
+  expect((await briefs(f)).map((b) => b.channelId)).toEqual([room, room]);
+  const [opened] = await f.db.select().from(schema.channels).where(eq(schema.channels.id, room));
+  expect(opened?.archivedAt).toBeNull();
+  expect(await agentSearchChannels(f.db, f.org.id, f.agent.id, room)).toContain(room);
+});
+
 test("a routine's room is read only by its own runs: other runs' searches never reach it", async () => {
   f = await setup();
   const routine = await channelRoutine(f);
