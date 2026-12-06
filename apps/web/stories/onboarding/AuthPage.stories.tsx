@@ -10,7 +10,7 @@ const meta = {
   parameters: {
     covers: {
       route: "/login",
-      files: ["pages/AuthPage.tsx", "components/AuthLayout.tsx", "components/SocialButtons.tsx"],
+      files: ["components/AuthLayout.tsx", "components/SocialButtons.tsx"],
     },
   },
 } satisfies Meta;

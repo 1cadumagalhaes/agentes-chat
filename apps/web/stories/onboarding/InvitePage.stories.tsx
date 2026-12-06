@@ -107,7 +107,7 @@ export const WorstCase: StoryObj = {
   ...signedOut({
     orgName: "Cooperative of Agricultural Producers of the Upper River Valley and Surrounding Districts",
     email: "maria.fernanda.albuquerque.de.oliveira.santos.figueiredo@example.com",
-    invitedBy: "Maximilian Alexander von Hohenzollern-Sigmaringen",
+    invitedBy: "Bartholomew Quillfeather-Ravensworth of Lower Ambledown",
     roles: [{ name: "Customer service coordination, southern region", color: "teal", icon: "headset" }],
   }),
   tags: ["long-text"],

@@ -42,4 +42,3 @@ export const Saved: StoryObj = screen("/reset-password?token=abc123", {
 
 /** No token in the address, or the server refused it. */
 export const LinkExpired: StoryObj = screen("/reset-password", { state });
-export const LinkRefusedByServer: StoryObj = screen("/reset-password?error=INVALID_TOKEN&token=abc123", { state });

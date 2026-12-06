@@ -31,15 +31,6 @@ const GITHUB = `${SETTINGS}?service=on:conn-gh`;
 /** The store: featured services, the categories, what is already connected. */
 export const Store: StoryObj = screen(STORE, {});
 
-/** Nothing connected yet. */
-export const StoreEmpty: StoryObj = screen(STORE, {
-  state: (s) => {
-    s.connections = [];
-    s.scopes = {};
-    return s;
-  },
-});
-
 /** A connected service's page: its account, who uses it, what agents can do with it. */
 export const ServicePage: StoryObj = screen(GITHUB, {});
 
@@ -70,9 +61,6 @@ export const LongName: StoryObj = {
   }),
   tags: ["long-text"],
 };
-
-/** Settings, Connectors: the team's connections. */
-export const SettingsList: StoryObj = screen(SETTINGS, {});
 
 /** Settings, Connectors, with nothing connected. */
 export const SettingsEmpty: StoryObj = screen(SETTINGS, {

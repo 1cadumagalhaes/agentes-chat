@@ -93,23 +93,28 @@ export const Board: StoryObj = withBoards(`/org/${ORG_ID}/dashboards/${BOARD}`, 
 /** A board still to be filled. */
 export const BoardEmpty: StoryObj = withBoards(`/org/${ORG_ID}/dashboards/dash-empty`, { prepare: prepareBoards });
 
-/** A board where a widget is being built, one failed and one has a very long title. */
+/** A board where a widget is being built, one failed and one has a very long title: on a board of their own, so all three are in the window. */
 export const BoardStates: StoryObj = {
-  ...withBoards(`/org/${ORG_ID}/dashboards/${BOARD}`, {
+  ...withBoards(`/org/${ORG_ID}/dashboards/dash-states`, {
     prepare: (api) => {
       prepareBoards(api);
       const fake = fakeDashboardsOf.get(api);
-      fake?.addWidget(BOARD, { agentId: ADA_ID, title: "Being built", layout: { position: 20, w: 1, h: 1 } });
-      const failed = fake?.addWidget(BOARD, {
+      fake?.addBoard({ id: "dash-states", title: "Renewals", audience: "private" });
+      fake?.addWidget("dash-states", {
+        agentId: ADA_ID,
+        title: "Being built",
+        layout: { position: 0, w: 1, h: 1 },
+      });
+      const failed = fake?.addWidget("dash-states", {
         agentId: ATLAS_ID,
         title: "Failed widget",
-        layout: { position: 21, w: 1, h: 1 },
+        layout: { position: 1, w: 1, h: 1 },
       });
       if (failed) fake?.finish(failed.id, { failure: "agent_reported", detail: "The source is not connected." });
-      fake?.addWidget(BOARD, {
+      fake?.addWidget("dash-states", {
         agentId: ADA_ID,
         title: "Revenue from the quarterly enterprise renewals cohort compared with the previous fiscal year",
-        layout: { position: 22, w: 1, h: 1 },
+        layout: { position: 2, w: 1, h: 1 },
         spec: exampleWidgetSpec("kpi", WORDS),
       });
     },

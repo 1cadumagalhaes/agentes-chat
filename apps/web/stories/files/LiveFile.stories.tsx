@@ -10,7 +10,7 @@ const meta = {
   title: "Web/Files/Live files",
   parameters: {
     covers: {
-      route: "/org/$orgId/drive_/$fileId",
+      route: "/org/$orgId/drive/$fileId",
       files: [
         "components/live/LiveFilePage.tsx",
         "components/live/LiveHeader.tsx",

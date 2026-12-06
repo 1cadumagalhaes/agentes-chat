@@ -10,9 +10,7 @@ const meta = {
       route: "/org/$orgId/code/",
       files: [
         "components/code/CodePage.tsx",
-        "components/code/CodeHome.tsx",
         "components/code/CodeList.tsx",
-        "components/code/CodeSessionView.tsx",
         "components/code/CodePanel.tsx",
         "components/code/CodeFiles.tsx",
         "components/code/CodeGit.tsx",

@@ -36,7 +36,16 @@ const withDevices = (path: string, play?: StoryObj["play"]) =>
     prepare: (api) => {
       const fake = fakeDevicesOf.get(api);
       fake?.set(acmeDevices(NOW));
-      fakeMachinesOf.get(api)?.setRelease({
+      const machines = fakeMachinesOf.get(api);
+      // The workspace computer's page reads the machines list, which the devices fixture leaves empty.
+      machines?.pair({
+        id: "m-workspace",
+        name: "Workspace computer",
+        kind: "managed",
+        pairedBy: null,
+        canManage: false,
+      });
+      machines?.setRelease({
         version: "1.8.0",
         url: "/api/desktop/download/1.8.0/agentes.dmg",
         sha256: "0".repeat(64),
@@ -99,7 +108,10 @@ export const ComputerOffline: StoryObj = withDevices(`${devices}/${IMAC}`);
 export const ComputerBusy: StoryObj = withDevices(`${devices}/${BUILD_PC}`);
 
 /** The workspace's own computer. */
-export const WorkspaceComputer: StoryObj = withDevices(`${devices}/m-workspace`);
+export const WorkspaceComputer: StoryObj = withDevices(`${devices}/m-workspace`, async () => {
+  await expect(page().queryByText("Computer not found")).toBeNull();
+  await expect((await page().findAllByText("Workspace computer"))[0]).toBeVisible();
+});
 
 /** A phone an agent is using. */
 export const PhoneInUse: StoryObj = withDevices(`${devices}/phones/${PIXEL}`);

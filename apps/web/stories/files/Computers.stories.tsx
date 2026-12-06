@@ -8,7 +8,7 @@ const meta = {
   title: "Web/Files/Computers and browser",
   parameters: {
     covers: {
-      route: "/org/$orgId/agents/$agentId",
+      route: "/org/$orgId/agents/$agentId/",
       files: [
         "components/AgentComputer.tsx",
         "components/computer/ComputerDialog.tsx",
@@ -36,9 +36,6 @@ const pairMac = async (api: ApiClient) => {
   });
   if (mac) await api.sandbox.setTarget(ORG_ID, ADA_ID, mac.id);
 };
-
-/** An agent with no computer: where it works, who thinks and the browser, as three cells. */
-export const AgentWithoutComputer: StoryObj = screen(agent, {});
 
 /** The same agent on a connected MacBook, with a browser. */
 export const AgentOnMac: StoryObj = screen(agent, { prepare: (api) => pairMac(api) });

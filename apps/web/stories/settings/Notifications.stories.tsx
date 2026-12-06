@@ -5,7 +5,7 @@ import { settingsScreen } from "./page";
 
 const meta = {
   title: "Web/Settings/Notifications",
-  parameters: { covers: { route: "/org/$orgId/settings/$section", files: ["pages/SettingsPage.tsx"] } },
+  parameters: { covers: { route: "/org/$orgId/settings/$section" } },
 } satisfies Meta;
 export default meta;
 

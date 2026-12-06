@@ -60,11 +60,17 @@ export const Graph: StoryObj = screen(wiki, {
 /** A search that finds no page. */
 export const NoMatch: StoryObj = screen(wiki, {
   play: async () => {
+    // On a narrow screen the search sits in the pages drawer, opened by a button shown only there.
+    const drawer = document.querySelector<HTMLElement>(".wiki__navbtn");
+    if (drawer?.getClientRects().length) {
+      await userEvent.click(drawer);
+      await expect(document.querySelector(".wiki-nav")).toHaveAttribute("data-open");
+    }
     const [search] = await page()
       .findAllByRole("searchbox", { name: "Search pages" }, { timeout: 5000 })
       .catch(() => page().findAllByPlaceholderText("Search pages"));
     await userEvent.type(search as HTMLElement, "zzzz-nothing");
-    await page().findByText("No page with that name.", {}, { timeout: 5000 });
+    await expect(await page().findByText("No page with that name.", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 
