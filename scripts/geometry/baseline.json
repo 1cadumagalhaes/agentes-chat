@@ -185,7 +185,7 @@
   "iconmid@320 svg.ac-icon in p.small.muted.mail-hint",
   "iconmid@320 svg.ac-icon in p.team-map__hint.muted",
   "iconmid@320 svg.ac-icon in span at div.ac-select.channel-perms__add",
-  "iconmid@320 svg.ac-icon in span at div.view-options__foot",
+  "iconmid@320 svg.ac-icon.ac-icon--ok in span at div.view-options__foot",
   "iconmid@320 svg.ac-icon in span.agp-badge.agp-badge--edit.ac-num",
   "iconmid@320 svg.ac-icon in span.newag__err",
   "iconmid@320 svg.ac-icon in span.small.muted.agp-repos__start",
