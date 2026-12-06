@@ -60,7 +60,9 @@ export const Graph: StoryObj = screen(wiki, {
 /** A search that finds no page. */
 export const NoMatch: StoryObj = screen(wiki, {
   play: async () => {
-    // On a narrow screen the search sits in the pages drawer, opened by a button shown only there.
+    // On a narrow screen the search sits in the pages drawer, opened by a button shown only there, in the home's header.
+    // On a slow CPU the play can start before that header is drawn: the search then went into the closed drawer.
+    await page().findByRole("heading", { name: "Acme wiki" }, { timeout: 5000 });
     const drawer = document.querySelector<HTMLElement>(".wiki__navbtn");
     if (drawer?.getClientRects().length) {
       await userEvent.click(drawer);
