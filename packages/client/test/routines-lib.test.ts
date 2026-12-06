@@ -71,7 +71,7 @@ describe("time zones", () => {
 
   test("a routine's words name its zone when it isn't the device's, where its next runs are drawn", () => {
     // The profile and the routine in São Paulo, the device in UTC: "at 09:00" beside "Next: 12:00 PM" says whose 09:00.
-    expect(routineZoneNote("America/Sao_Paulo", "en", "UTC")).toBe(" (Brasília time)");
+    expect(routineZoneNote("America/Sao_Paulo", "en", "UTC")).toBe(" (Brasília\u00a0time)");
     expect(routineZoneNote("America/Sao_Paulo", "pt-BR", "America/Sao_Paulo")).toBe("");
     // An event has no zone.
     expect(routineZoneNote("", "en", "UTC")).toBe("");

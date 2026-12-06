@@ -99,7 +99,7 @@ describe("Rotinas: reminders and one-offs from the chat", () => {
     expect(dm.querySelector(".ac-chip")).toBeNull();
     expect(dm.querySelector(".routine-row__to > svg")).not.toBeNull();
     expect(dm.textContent).toContain("Uma vez · sex, 16/10 às 09:00");
-    expect(dm.textContent?.includes("(horário de Brasília)")).toBe(browserTimezone() !== "America/Sao_Paulo");
+    expect(dm.textContent?.includes("(horário\u00a0de\u00a0Brasília)")).toBe(browserTimezone() !== "America/Sao_Paulo");
     expect(dm.textContent).not.toContain("na DM com o Jorge");
     // A plain reminder has nothing to run now.
     expect(within(dm).queryByRole("button", { name: "Rodar agora" })).toBeNull();

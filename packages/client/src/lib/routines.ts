@@ -232,9 +232,10 @@ export const timezoneName = (timeZone: string, locale?: string) =>
 /**
  * " (horário de Brasília)" after a routine's words in `zone` when it isn't `here`, the device's zone. Next runs are
  * drawn in the device's zone, so unnamed words in any other zone (the profile's included) read as a different time.
+ * The name never breaks across lines.
  */
 export const routineZoneNote = (zone: string, locale?: string, here = browserTimezone() || "UTC") =>
-  zone && zone !== here ? ` (${timezoneName(zone, locale)})` : "";
+  zone && zone !== here ? ` (${timezoneName(zone, locale).replaceAll(" ", "\u00a0")})` : "";
 
 /**
  * The platform's name for a zone in `locale` ("Horário do Nepal"). Never a bare offset ("GMT-03:00", what an engine

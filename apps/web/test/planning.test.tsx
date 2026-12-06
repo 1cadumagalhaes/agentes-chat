@@ -843,7 +843,9 @@ describe("Rotinas", () => {
     expect(pr.textContent).toContain("PR aberto no GitHub");
     expect(pr.textContent).toMatch(/Espera/);
     // Its zone (São Paulo, the profile's too) is named only on a device elsewhere, which draws the next run in its own.
-    expect(weekly.textContent?.includes("(horário de Brasília) ·")).toBe(browserTimezone() !== "America/Sao_Paulo");
+    expect(weekly.textContent?.includes("(horário\u00a0de\u00a0Brasília) ·")).toBe(
+      browserTimezone() !== "America/Sao_Paulo",
+    );
     expect(within(weekly).getByRole("switch", { name: "Ativa: Resumo da semana" }).getAttribute("aria-checked")).toBe(
       "true",
     );
