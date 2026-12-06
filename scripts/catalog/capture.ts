@@ -201,7 +201,7 @@ function paintedBox(margin: number, maxHeight: number) {
 
 type Browser = Awaited<ReturnType<typeof launch>>;
 
-async function openTab(browser: Browser, slow = 1) {
+export async function openTab(browser: Browser, slow = 1) {
   const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
   const call = <T = Record<string, never>>(method: string, params: object = {}) =>
@@ -218,13 +218,16 @@ async function openTab(browser: Browser, slow = 1) {
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
-  return { call, run };
+  return { call, run, slow };
 }
 
 type Tab = Awaited<ReturnType<typeof openTab>>;
 type Settled = { done: boolean; rendered: boolean; errors: string[]; errorScreen: boolean } | null;
 
-/** Opens the story and waits until it rendered and its `play` function finished or threw. */
+/**
+ * Opens the story and waits until it rendered and its `play` function finished or threw, on a slowed CPU for as many
+ * times longer.
+ */
 async function settle(tab: Tab, url: string) {
   await tab.run("window.__catalog && (window.__catalog.stale = true)");
   await tab.call("Page.navigate", { url });
@@ -234,7 +237,8 @@ async function settle(tab: Tab, url: string) {
     const errorScreen = !!document.body && document.body.classList.contains("sb-show-errordisplay");
     return { done: s.finished || errorScreen || s.errors.length > 0, rendered: s.rendered, errors: s.errors, errorScreen };
   })()`;
-  const until = Date.now() + SETTLE_MS;
+  const budget = SETTLE_MS * tab.slow;
+  const until = Date.now() + budget;
   let last: Settled = null;
   while (Date.now() < until) {
     last = await tab.run<Settled>(ask);
@@ -244,7 +248,7 @@ async function settle(tab: Tab, url: string) {
   if (last?.errors.length) return last.errors.join("\n");
   if (last?.errorScreen) return "Storybook showed its error screen";
   // A Storybook without `storyFinished` says no more than that the story rendered.
-  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${SETTLE_MS / 1000} s`;
+  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${budget / 1000} s`;
   return null;
 }
 

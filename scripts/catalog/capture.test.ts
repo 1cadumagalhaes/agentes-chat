@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { capture, type Manifest, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
+import { findChrome, launch } from "../geometry/check";
+import { capture, type Manifest, openTab, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
 import { compare } from "./compare";
 import { LONG_TEXT, MODES } from "./modes";
 import { contentBox, decode } from "./png";
@@ -173,3 +174,25 @@ test("a story that looks different on every load seems changed, and a slowed sec
     for (const out of outs) rmSync(out, { recursive: true, force: true });
   }
 }, 120_000);
+
+test("a slowed tab runs the same work several times slower", async () => {
+  const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));
+  const browser = await launch(findChrome(), profile);
+  try {
+    const busy = `(() => {
+      const start = performance.now();
+      let x = 0;
+      for (let i = 0; i < 2e7; i++) x = (x + i * 7) % 1009;
+      return performance.now() - start + x * 0;
+    })()`;
+    const time = async (slow: number) => {
+      const tab = await openTab(browser, slow);
+      await tab.run(busy);
+      return Math.min(await tab.run<number>(busy), await tab.run<number>(busy));
+    };
+    expect((await time(4)) / (await time(1))).toBeGreaterThan(2);
+  } finally {
+    browser.close();
+    rmSync(profile, { recursive: true, force: true });
+  }
+}, 60_000);
