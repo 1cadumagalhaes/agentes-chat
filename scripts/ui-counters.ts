@@ -202,12 +202,10 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
   const rev = i >= 0 ? args[i + 1] : undefined;
+  if (i >= 0 && !rev) throw new Error("--base needs a revision");
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).toString().trim();
   const base = rev
-    ? {
-        name: `${rev} (${git(root, ["rev-parse", "--short", rev]).toString().trim()})`,
-        tree: revisionTree(root, rev),
-      }
+    ? { name: git(root, ["rev-parse", "--short", rev]).toString().trim(), tree: revisionTree(root, rev) }
     : undefined;
   const { lines, rose } = report(workingTree(root), base);
   console.log(lines.join("\n"));

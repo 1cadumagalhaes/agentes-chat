@@ -5,8 +5,8 @@
  *   bun scripts/ui-check.ts --hook         a Claude Code PostToolUse hook: the edited file from the hook's JSON on stdin
  *
  * Only lines the branch adds count (against its merge base with origin/main; a new file, or no such base, counts whole),
- * so an old file's debts stay out of the way. It reports and never fails: the exit code is always 0. The counters in
- * apps/web/test/ratchets are what CI holds.
+ * so an old file's debts stay out of the way. It reports and never fails: the exit code is always 0. What CI holds are
+ * the counters in apps/web/test/ratchets and scripts/ui-counters.ts.
  */
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
