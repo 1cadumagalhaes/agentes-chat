@@ -171,6 +171,10 @@ html:not([data-pointer]) .vault-drop__area:focus-visible {
   color: var(--faint);
   font-size: 12px;
 }
+.vault-row .ac-icon {
+  flex: none;
+  color: var(--faint);
+}
 .vault-lines {
   margin: 0;
   padding: 0;
@@ -184,6 +188,15 @@ html:not([data-pointer]) .vault-drop__area:focus-visible {
 }
 .vault-lines li:first-child {
   border-top: 0;
+}
+.vault-lines li[data-tone="ok"] .ac-icon {
+  color: var(--ok, var(--ink2));
+}
+.vault-lines li[data-tone="warn"] .ac-icon {
+  color: var(--warn);
+}
+.vault-lines li[data-tone="muted"] .ac-icon {
+  color: var(--faint);
 }
 .vault-lines b {
   font-weight: 600;

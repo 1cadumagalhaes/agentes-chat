@@ -179,7 +179,7 @@ export function ChannelDialog({
       <DialogBody>
         {channel.topic.trim() && <p className="nac-skill__line">{channel.topic.trim()}</p>}
         <p className="nac-app__asks ac-iconline">
-          <Icon name="info" size={16} tone="faint" />
+          <Icon name="info" size={16} />
           <span>
             {agentName
               ? t("newAgentCard.proposal.channel.does", { ...g, channel: name })
@@ -246,7 +246,7 @@ export function RoutineDialog({
           {routine.prompt.length > 400 ? `${routine.prompt.slice(0, 400)}…` : routine.prompt}
         </blockquote>
         <p className="nac-app__asks ac-iconline">
-          <Icon name="info" size={16} tone="faint" />
+          <Icon name="info" size={16} />
           <span>
             {agentName ? t("newAgentCard.proposal.routine.starts", g) : t("newAgentCard.proposal.routine.startsBlank")}
           </span>

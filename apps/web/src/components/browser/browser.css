@@ -18,6 +18,7 @@
   color: var(--ink);
   font-weight: 600;
 }
+.brw-note > .ac-icon,
 .brw-note__text > .ac-icon {
   color: var(--ink2);
 }
@@ -399,6 +400,9 @@ html:not([data-pointer]) .brw-key:focus-visible {
 }
 .brw-log li:first-child {
   border-top: 0;
+}
+.brw-log li > .ac-icon {
+  color: var(--muted);
 }
 .brw-log li small {
   color: var(--faint);

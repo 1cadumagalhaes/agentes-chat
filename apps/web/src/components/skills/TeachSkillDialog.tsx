@@ -184,7 +184,7 @@ export function TeachSkillDialog({
     if (lacking.length === 0)
       return (
         <p className="sk-teach__check ac-iconline">
-          <Icon name="check" size={16} tone="ok" />
+          <Icon name="check" size={16} />
           <span>
             {t("skills.teach.appsOk", {
               agents: whoNames,
@@ -199,7 +199,7 @@ export function TeachSkillDialog({
       );
     return lacking.map((app) => (
       <p key={app.id} className="sk-teach__check sk-teach__check--miss ac-iconline">
-        <Icon name="alert" size={16} tone="warn" />
+        <Icon name="alert" size={16} />
         <span>
           {t("skills.teach.appMissing", {
             agents: joinNames(app.missing.map(nameOf), t),

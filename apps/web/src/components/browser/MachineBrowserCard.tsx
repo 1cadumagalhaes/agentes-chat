@@ -135,7 +135,7 @@ export function MachineBrowserCard({ machine: m, onTurnOff }: { machine: Machine
       </div>
       {noChrome && (
         <div className="brw-note ac-iconline">
-          <Icon name="alert" size={16} tone="ink2" />
+          <Icon name="alert" size={16} />
           <div style={{ flex: 1, minWidth: 0 }}>
             {t("browser.machine.noChrome", { computer: computerName(t, org.name, m, isPersonal(org)) })}{" "}
             <a className="ac-link" href={CHROME_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">
@@ -155,7 +155,7 @@ export function MachineBrowserCard({ machine: m, onTurnOff }: { machine: Machine
       {!switchedOn && <ToolOffWayOut machine={m} tool="browser" />}
       {switchedOn && !ready && m.browser?.reason && (
         <div className="brw-note ac-iconline">
-          <Icon name="alert" size={16} tone="ink2" />
+          <Icon name="alert" size={16} />
           <div style={{ flex: 1, minWidth: 0 }}>
             {machineReasonText(t, m.browser)}
             {command && <CommandBlock command={command} />}
@@ -167,7 +167,7 @@ export function MachineBrowserCard({ machine: m, onTurnOff }: { machine: Machine
           <h3 className="brw-gh">{t("browser.machine.inUse")}</h3>
           {uses.length === 0 ? (
             <div className="brw-note ac-iconline" style={{ marginTop: 8 }}>
-              <Icon name="globe" size={16} tone="ink2" />
+              <Icon name="globe" size={16} />
               <div>{t("browser.machine.nobody")}</div>
             </div>
           ) : (

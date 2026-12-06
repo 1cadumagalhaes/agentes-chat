@@ -396,6 +396,9 @@ a.dv-row__detail {
 .dv-fix-phases > [data-done] {
   color: var(--ink);
 }
+.dv-fix-phases > [data-done] > .ac-icon {
+  color: var(--ok);
+}
 /* macOS's password window as the Mac shows it: a picture, nothing in it is pressed here. */
 .dv-mac-ask {
   display: flex;

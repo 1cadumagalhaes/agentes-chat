@@ -562,6 +562,9 @@
   font-size: 13.5px;
   line-height: 19px;
 }
+.nac-app__asks .ac-icon {
+  color: var(--faint);
+}
 
 /* The flight to the sidebar. */
 .nac-flight {

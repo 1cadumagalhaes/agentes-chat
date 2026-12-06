@@ -1481,6 +1481,10 @@ html:not([data-pointer]) .code-tree__row:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring-inset);
 }
+.code-tree__row > .ac-icon {
+  flex: none;
+  color: var(--faint);
+}
 .code-vcs__name,
 .code-tree__name {
   min-width: 0;
@@ -1638,6 +1642,9 @@ html:not([data-pointer]) .code-tree__row:focus-visible {
   flex: none;
   width: 14px;
   color: var(--faint);
+}
+.code-tree__row--dir > .ac-icon:not(.code-tree__chev) {
+  color: var(--muted);
 }
 /* A folder holding changes reads in the changed color; a changed file, in the ink with its letter. */
 .code-tree__row--dir[data-changed] .code-tree__name {

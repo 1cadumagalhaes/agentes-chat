@@ -292,7 +292,7 @@ function ProfileView({
         <>
           {said && (
             <span key={said.at} className="cmp-said ac-iconline" role="alert">
-              <Icon name="alert" size={14} tone="danger" />
+              <Icon name="alert" size={14} />
               <span>{said.text}</span>
             </span>
           )}

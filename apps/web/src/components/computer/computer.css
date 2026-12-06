@@ -316,6 +316,9 @@
 .cmp-said {
   color: var(--ink);
 }
+.cmp-said > .ac-icon {
+  color: var(--danger);
+}
 /* Its padding is the head's inset: the screen's edges under the face and the close's ×, as far from the strip. */
 .cmp-body {
   flex: 1 1 auto;

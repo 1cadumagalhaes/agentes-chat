@@ -44,7 +44,7 @@ function ImportCounts({ result }: { result: VaultImportResult }) {
             .filter((s) => s.count > 0)
             .map((s) => (
               <li key={s.reason} className="ac-iconline">
-                <Icon name="close" size={14} tone="faint" />
+                <Icon name="close" size={14} />
                 <span>{t(`vault.import.reason.${s.reason}`, { count: s.count })}</span>
               </li>
             ))}
@@ -179,7 +179,7 @@ export function VaultImportDialog({
           {stage === "review" && preview && (
             <>
               <p className="vlt-import__file ac-iconline">
-                <Icon name="file" size={16} tone="faint" />
+                <Icon name="file" size={16} />
                 <span>
                   <b>{fileName}</b> · {t(`vault.import.format.${preview.format}`)}
                 </span>

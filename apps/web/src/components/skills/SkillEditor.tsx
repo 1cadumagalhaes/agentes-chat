@@ -153,11 +153,7 @@ export function SkillProposalCard({
     <section className="sk-choice sk-proposal" aria-label={title}>
       <div className="sk-choice__line ac-actline">
         <span className="sk-choice__text ac-iconline">
-          {lodi.id ? (
-            <AgentAvatar agentId={lodi.id} name={lodi.name} size="xs" />
-          ) : (
-            <Icon name="bulb" size={16} tone="warn" />
-          )}
+          {lodi.id ? <AgentAvatar agentId={lodi.id} name={lodi.name} size="xs" /> : <Icon name="bulb" size={16} />}
           <span>
             {title}
             <small>{t("skills.one.proposalAsked", { words: proposal.words })}</small>

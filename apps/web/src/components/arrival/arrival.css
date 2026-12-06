@@ -547,6 +547,9 @@
   font-size: 14px;
   line-height: 20px;
 }
+.ai-aud > .ac-icon {
+  color: var(--faint);
+}
 /* The words, the way to change them and the ⓘ in one flow of text: the ⓘ sits on the words' capitals (the kit's
    inline hint), wherever the line wraps. */
 .ai-aud__text {
@@ -797,6 +800,9 @@ html:not([data-pointer]) .arrival-have__edit:focus-visible {
 }
 .arrival-have__link:hover {
   color: var(--ink);
+}
+.arrival-have__link > .ac-icon:last-child {
+  color: var(--faint);
 }
 .arrival-have__link--other {
   margin-top: 0;

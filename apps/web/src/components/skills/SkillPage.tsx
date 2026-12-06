@@ -492,7 +492,7 @@ export function SkillPage({ id }: { id: string }) {
         <section className="sk-choice" aria-label={t("skills.waitingChip")}>
           <div className="sk-choice__line ac-actline">
             <span className="sk-choice__text ac-iconline">
-              <Icon name="alert" size={16} tone="warn" />
+              <Icon name="alert" size={16} />
               <span>
                 {waiting.title}
                 <small>{[by && `${by}.`, waiting.lead].filter(Boolean).join(" ")}</small>
