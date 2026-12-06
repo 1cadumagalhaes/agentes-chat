@@ -1801,6 +1801,10 @@ describe("one inbox (ADR 0218)", () => {
     expect(openRead().querySelector("[data-approve]")?.getAttribute("data-approve")).toBe("ap-merge");
     // The app's own tool is named beside its mark, never the mark alone.
     expect(openRead().querySelector(".rqp__target")?.textContent).toContain("Ferramenta do agentes.chat");
+    // Another filter puts it away: that filter's first item opens beside its list.
+    await pickFilter(/Esperando você/);
+    expect(document.querySelector('[data-approve="ap-merge"]')).toBeNull();
+    expect(document.querySelector(".ib-list .is-on")).not.toBeNull();
     cleanup();
 
     // One already decided: among the decided requests, open.

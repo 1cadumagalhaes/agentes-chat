@@ -1308,6 +1308,10 @@ export function NotificationsPage({
     if (requestsView || linked || curShown || !firstId || matchesNow(NARROW)) return;
     setCur(firstId);
   }, [requestsView, linked, curShown, firstId]);
+  // Any item picked puts the linked request away: once that item is done, the next item opens, not the request again.
+  useEffect(() => {
+    if (cur) setLinked(null);
+  }, [cur]);
   const firstRequest = decided[0]?.id ?? null;
   const reqShown = req !== null && decided.some((a) => a.id === req);
   useEffect(() => {
@@ -1727,6 +1731,7 @@ export function NotificationsPage({
                   setFilter(f as InboxFilter);
                   setCur(null);
                   setReq(null);
+                  setLinked(null);
                 }}
                 options={INBOX_FILTERS.map((f) => ({
                   value: f,
@@ -1813,6 +1818,7 @@ export function NotificationsPage({
                       onClick={() => {
                         setFilter("all");
                         setCur(null);
+                        setLinked(null);
                       }}
                     >
                       {t("notifications.filter.all")}
