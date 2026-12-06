@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { meWithRole } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, GENERAL_ID, ORG_ID, screen } from "../app";
-import { inEnglish, said } from "./english";
+import { inEnglish, planningInEnglish, said } from "./english";
+import { listStill } from "./still";
 
 const meta = {
   title: "Web/Chat/Channel states",
@@ -99,6 +100,7 @@ export const ManyMessages: StoryObj = screen(ENG, {
     }
     return s;
   },
+  play: listStill,
 });
 
 export const MessageKinds: StoryObj = {
@@ -125,6 +127,7 @@ export const MessageKinds: StoryObj = {
       );
       return s;
     },
+    play: listStill,
   }),
   tags: ["long-text"],
 };
@@ -134,6 +137,7 @@ export const AsMember: StoryObj = screen(ENG, {
   state: (s) => {
     inEnglish(s);
     meWithRole(s, []);
+    for (const role of s.roles ?? []) if (role.id === "role-makers") role.name = "Makers";
     return s;
   },
 });
@@ -165,8 +169,11 @@ export const MentionPicker: StoryObj = screen(ENG, {
 export const MessageMenuOpen: StoryObj = screen(ENG, {
   state: inEnglish,
   play: async () => {
+    const [answer] = await page().findAllByText(/^Found it:/, {}, { timeout: 5000 });
+    await userEvent.hover(answer as HTMLElement);
     const [more] = await page().findAllByRole("button", { name: "More message actions" }, { timeout: 5000 });
-    await userEvent.click(more as HTMLElement);
+    // The row's actions show on hover only; a touch screen has no hover to reveal them.
+    await userEvent.click(more as HTMLElement, { pointerEventsCheck: 0 });
     await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
   },
 });
@@ -182,11 +189,11 @@ export const HeaderMenuOpen: StoryObj = screen(ENG, {
 export const DetailsDialogOpen: StoryObj = screen(ENG, {
   state: inEnglish,
   play: async () => {
-    const [details] = await page().findAllByRole("button", { name: /Channel details/ }, { timeout: 5000 });
-    await userEvent.click(details as HTMLElement);
+    await userEvent.click(await page().findByRole("button", { name: "More options" }, { timeout: 5000 }));
+    await userEvent.click(await page().findByRole("menuitem", { name: "Edit channel" }, { timeout: 5000 }));
     await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 
 /** An agent's page in the panel beside the conversation. */
-export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`, { state: inEnglish });
+export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`, { state: inEnglish, prepare: planningInEnglish });
