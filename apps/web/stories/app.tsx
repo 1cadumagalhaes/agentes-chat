@@ -1,3 +1,4 @@
+import type { ApiClient } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { shownWhole } from "@agenteschat/client/lib/message-length";
 import { isAppLocale } from "@agenteschat/i18n/locale";
@@ -22,6 +23,11 @@ type ScreenOptions = {
   state?: Partial<FakeState> | ((state: FakeState) => FakeState | undefined);
   /** The app's language when the catalog's `locale` global is left at English. */
   locale?: LocaleCode;
+  /**
+   * Puts things on the fake server's parts that `seedState` has no field for (`fakeDashboardsOf.get(api)`,
+   * `fakeMachinesOf.get(api)`, ...), before the app reads anything.
+   */
+  prepare?: (api: ApiClient) => unknown;
   /** Runs once the app has loaded its data. */
   play?: StoryObj["play"];
 };
@@ -73,6 +79,7 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
   if (state.me) state.me.user = { ...state.me.user, locale, localeAuto: false };
 
   const api = createFakeApi(state);
+  await options.prepare?.(api);
   const i18n = await loadI18n(locale);
   const toasts = createToastStore();
   const queryClient = createQueryClient({
