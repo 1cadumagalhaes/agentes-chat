@@ -5,7 +5,7 @@ setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
-import { renderApp, screen, talkWords as sentence, settle } from "./render";
+import { renderApp, screen, talkWords as sentence, settle, talkState } from "./render";
 
 afterEach(() => cleanup());
 
@@ -78,11 +78,11 @@ describe("a reply's `meta.consulted`: the talk line before it", () => {
     const pair = pairOf("Já subi o fix") as HTMLElement;
     expect(pair).not.toBeNull();
     expect(sentence(pair)).toBe("Ada ⇄ Atlas");
-    expect(pair.querySelectorAll(".ac-eventpill__mark .ac-avatar")).toHaveLength(2);
+    expect(pair.querySelectorAll(".ac-who .ac-avatar")).toHaveLength(2);
     // Who asked whom, nothing else: no subject, no answer, no time, no state once answered.
     expect(pair.textContent).not.toContain("Staging");
     expect(pair.textContent).not.toContain(QUESTION);
-    expect(pair.querySelector(".ac-eventpill__state")).toBeNull();
+    expect(talkState(pair)).toBeNull();
     const button = pairButton(pair);
     expect(button.getAttribute("aria-expanded")).toBeNull();
     expect(button.getAttribute("aria-pressed")).toBe("false");
@@ -146,7 +146,7 @@ describe("a reply's `meta.consulted`: the talk line before it", () => {
       ),
     );
     const pair = pairOf("do jeito de sempre") as HTMLElement;
-    expect(pair.querySelector(".ac-eventpill__state--failed")?.textContent).toBe("não respondeu");
+    expect(talkState(pair)).toEqual({ tone: "failed", words: "não respondeu" });
     await act(async () => fireEvent.click(pairButton(pair)));
     const body = pair.querySelector(".consult-pair__detail") as HTMLElement;
     expect(body.textContent).toContain(QUESTION);
@@ -204,7 +204,7 @@ describe("a reply's `meta.consulted`: the talk line before it", () => {
     );
     expect(document.querySelectorAll(".talk-line")).toHaveLength(1);
     const pair = pairOf("Já subi o fix") as HTMLElement;
-    expect(pair.querySelector(".ac-eventpill__state")?.textContent).toBe("1 de 2 responderam");
+    expect(talkState(pair)?.words).toBe("1 de 2 responderam");
     expect(pair.textContent).not.toContain("Em manutenção");
   });
 });
@@ -264,7 +264,10 @@ describe("what came of work handed off (a `consult_reply` notice with `kind` `no
 
   test("one that couldn't be finished says so", async () => {
     await open(withResult("failed", null));
-    expect(document.querySelector(".ac-eventpill__state--failed")?.textContent).toBe("não terminou");
+    expect(talkState(document.querySelector(".talk-line__arrows--failed")?.closest(".talk-line"))).toEqual({
+      tone: "failed",
+      words: "não terminou",
+    });
   });
 });
 

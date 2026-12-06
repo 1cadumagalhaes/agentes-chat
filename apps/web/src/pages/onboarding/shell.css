@@ -706,9 +706,9 @@ p.onb-usage {
     display: none;
   }
 }
-/* A few apps' marks as the kit's stack of makers (`.ac-brand-stack`), as the work step's "Another app" and the agent
-   step's "Search apps" lead with them: each on its 20px plate, ringed in its own surface, a little over the one
-   before. */
+/* A few apps' marks as the kit's stack of makers (`.ac-brand-stack`), as the agent step's "Search apps" leads with
+   them: each on its 20px plate, ringed in its own surface, a little over the one before. A plate alone in a kit stack
+   (the work step's "Another app" row) takes the kit's deck instead. */
 .onb-marks {
   display: inline-flex;
   align-items: center;
@@ -722,11 +722,14 @@ p.onb-usage {
   overflow: hidden;
   border-radius: 7px 7px 7px 3px;
   background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.onb-marks > .onb-marks__plate {
   box-shadow:
     inset 0 0 0 1px var(--line),
     0 0 0 2px var(--raised);
 }
-.onb-marks__plate + .onb-marks__plate {
+.onb-marks > .onb-marks__plate + .onb-marks__plate {
   margin-inline-start: -2px;
 }
 .onb-marks__plate > img {

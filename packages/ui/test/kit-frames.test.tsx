@@ -333,15 +333,11 @@ describe("BulkBar and useSelection", () => {
 });
 
 describe("the one automatic line, and the approval's one row", () => {
-  test("a talk line says who asked whom, with a state word only while it isn't done", () => {
-    render(
-      <EventPill variant="talk" mark={<span>faces</span>} state={{ label: "esperando você", tone: "waiting" }}>
-        Lodi perguntou à Nina
-      </EventPill>,
-    );
+  test("a line with no mark is its sentence alone (a talk line's faces stand by their names)", () => {
+    render(<EventPill>Lodi ⇄ Nina</EventPill>);
     const pill = document.querySelector(".ac-eventpill") as HTMLElement;
-    expect(pill.classList.contains("ac-eventpill--talk")).toBe(true);
-    expect(pill.querySelector(".ac-eventpill__state--waiting")?.textContent).toBe("esperando você");
+    expect(pill.querySelector(".ac-eventpill__mark")).toBeNull();
+    expect(pill.querySelector(".ac-eventpill__text")?.textContent).toBe("Lodi ⇄ Nina");
   });
 
   test("an approval's ⋯ sits in its one row of actions", () => {
@@ -446,13 +442,7 @@ describe("worst cases", () => {
   test("a bulk bar with a long count and long actions, and a talk line with long names", () => {
     render(
       <>
-        <EventPill
-          variant="talk"
-          mark={<span style={{ display: "inline-block", width: 18, height: 18 }} />}
-          state={{ label: "wartet auf dich", tone: "waiting" }}
-        >
-          Maximilian-Alexander fragte Wolfeschlegelsteinhausen-Bergmann
-        </EventPill>
+        <EventPill>Maximilian-Alexander ⇄ Wolfeschlegelsteinhausen-Bergmann</EventPill>
         <BulkBar
           label="Ausgewählte Unterhaltungen"
           count="12.480 ausgewählt"

@@ -5,8 +5,9 @@ import { consultationOfNotice } from "./notices";
 /**
  * One agent asking another, drawn the same way wherever it shows (a reply's questions, a hand-off under the reply that
  * handed it, another agent's request in a DM, an answer far from its reply, a mention passed on by direct message):
- * "Theo ⇄ Atlas", centred, with no subject, place, time or preview. A state word follows only while it isn't done.
- * The web's `AgentTalkLine` and the phone's draw it; a click opens the two agents' conversation.
+ * "[face] Theo ⇄ [face] Atlas", centred, with no subject, place, time or preview. The arrows carry the state while it
+ * isn't done (colour, and a pulse at work); its words are the arrows' tip and label. The web's `AgentTalkLine` and the
+ * phone's draw it; a click opens the two agents' conversation.
  */
 
 export type AgentTalkTone = "working" | "waiting" | "failed";
@@ -76,6 +77,28 @@ export function talkNoticeOf(meta: Record<string, unknown> | undefined): TalkNot
       handed: false,
     };
   return null;
+}
+
+/**
+ * One side of the line as people say a list in `locale` ("Theo e Iris", "Theo, Iris e mais 2"), so each agent's face
+ * can stand right before its own name: an agent where its name goes, the list's own words between. The first `max`
+ * agents are named, the rest are `more(count)`.
+ */
+export function talkSideParts(
+  locale: string,
+  ids: readonly string[],
+  more: (count: number) => string,
+  max = 2,
+): ({ agentId: string } | string)[] {
+  const shown = ids.slice(0, max);
+  const rest = ids.length - shown.length;
+  const items = rest > 0 ? [...shown, more(rest)] : shown;
+  let next = 0;
+  return new Intl.ListFormat(locale, { type: "conjunction" }).formatToParts(items).map((p) => {
+    if (p.type !== "element") return p.value;
+    const at = next++;
+    return at < shown.length ? { agentId: shown[at] as string } : p.value;
+  });
 }
 
 /** Each agent once, in the order first seen. */
