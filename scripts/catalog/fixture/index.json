@@ -1,0 +1,61 @@
+{
+  "v": 5,
+  "entries": {
+    "fixture-plain--plain": {
+      "id": "fixture-plain--plain",
+      "title": "Fixture/Plain",
+      "name": "Plain",
+      "importPath": "./fixture/plain.stories.tsx",
+      "tags": ["dev", "test", "long-text"],
+      "type": "story"
+    },
+    "fixture-plain--docs": {
+      "id": "fixture-plain--docs",
+      "title": "Fixture/Plain",
+      "name": "Docs",
+      "importPath": "./fixture/plain.stories.tsx",
+      "tags": ["dev", "autodocs"],
+      "type": "docs"
+    },
+    "fixture-motion--animated": {
+      "id": "fixture-motion--animated",
+      "title": "Fixture/Motion",
+      "name": "Animated",
+      "importPath": "./fixture/motion.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-motion--restless": {
+      "id": "fixture-motion--restless",
+      "title": "Fixture/Motion",
+      "name": "Restless",
+      "importPath": "./fixture/motion.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-canvas--random": {
+      "id": "fixture-canvas--random",
+      "title": "Fixture/Canvas",
+      "name": "Random",
+      "importPath": "./fixture/canvas.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-menu--open": {
+      "id": "fixture-menu--open",
+      "title": "Fixture/Menu",
+      "name": "Open",
+      "importPath": "./fixture/menu.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-broken--throws": {
+      "id": "fixture-broken--throws",
+      "title": "Fixture/Broken",
+      "name": "Throws",
+      "importPath": "./fixture/broken.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    }
+  }
+}
