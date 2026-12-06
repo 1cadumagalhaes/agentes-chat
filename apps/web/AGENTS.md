@@ -5,7 +5,8 @@ a count per file (`test/ratchet.ts`): CI fails when a file's count rises above t
 test <its test>` writes today's counts, higher or lower, so a raised count shows only in the JSON's diff: lower a count
 after a fix, never raise one. A UI counter (`scripts/ui-counters.ts`, the step "UI counters" of CI's `check` job) has
 no committed number: a pull request fails when it raises a counter's total over the commit it sits on, and the step names
-the new lines; moving code between files passes. `bun scripts/ui-counters.ts --base origin/main` runs it here.
+the new lines; moving code between files passes, and a commit line `ui-counters-accept: <counter id>` lets a
+deliberate rise (a revert) through. `bun scripts/ui-counters.ts --base "$(git merge-base HEAD origin/main)"` runs it here.
 [advisory]: nothing fails yet.
 
 - The kit's `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, never a raw `<button>`, `<input>`, `<textarea>`, nor a

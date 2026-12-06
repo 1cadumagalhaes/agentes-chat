@@ -7,7 +7,8 @@
  *
  * A pull request is compared with the commit it sits on, never with committed numbers: two pull requests that each
  * pass alone cannot turn main red by merging one after the other. Only totals decide, so moving code between files
- * passes.
+ * passes. A deliberate rise (reverting a cleanup) passes when a commit in `<rev>..HEAD` has a line of its own
+ * `ui-counters-accept: <counter id>`.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -41,30 +42,47 @@ type Counter = {
   files: string[];
   /** Where each hit starts in a file's text. */
   find: (source: string) => number[];
-  one: string;
   many: string;
   fix: string;
 };
+
+const KIT_CLASS = /\.ac-[\w-]/;
+
+/**
+ * Whether a selector styles a kit element: its last compound names an .ac-* class, or is a bare element or attribute
+ * under one (`.ac-btn svg`, the kit's insides). An app element merely placed in a kit part (`.ac-msg .artifact-cards`)
+ * or a kit class inside :not() or :has() (`.row:not(.ac-chip)`) is the app styling its own element.
+ */
+export function restylesKit(selector: string) {
+  const own = selector.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, "");
+  if (!KIT_CLASS.test(own)) return false;
+  const last =
+    own
+      .trim()
+      .split(/\s*[\s>+~]\s*/)
+      .at(-1) ?? "";
+  return KIT_CLASS.test(last) || !last.includes(".");
+}
 
 export const COUNTERS: Counter[] = [
   {
     id: "kit-boundary",
     files: APP_CSS,
-    // Each selector of a style rule (at-rule preludes left out) that names a kit class, as the target or as context.
+    // Each selector of a style rule (at-rule preludes left out) that styles a kit element.
     find: (source) => {
       const out: number[] = [];
       for (const m of withoutComments(source, false).matchAll(/([^{};]+)\{/g)) {
         const group = m[1] ?? "";
         if (group.trim().startsWith("@")) continue;
         let at = m.index;
-        for (const part of group.split(",")) {
-          if (/\.ac-[\w-]/.test(part)) out.push(at + part.length - part.trimStart().length);
+        // Commas inside :not(...) or :is(...) do not separate selectors.
+        for (const part of group.split(/,(?![^()]*\))/)) {
+          if (restylesKit(part)) out.push(at + part.length - part.trimStart().length);
           at += part.length + 1;
         }
       }
       return out;
     },
-    one: "app style that restyles a shared component (.ac-*)",
     many: "app styles that restyle a shared component (.ac-*)",
     fix: "Change the component in packages/ui instead, or give it a variant or a prop.",
   },
@@ -78,7 +96,6 @@ export const COUNTERS: Counter[] = [
         .filter((t) => /\bonClick=/.test(t.props))
         .map((t) => t.index),
     ],
-    one: "raw control (<button>, <input>, <textarea>, or a clickable div, span, li or tr)",
     many: "raw controls (<button>, <input>, <textarea>, or a clickable div, span, li or tr)",
     fix: "Use the kit's Button, Input, Textarea, Checkbox, Select or a row instead.",
   },
@@ -89,7 +106,6 @@ export const COUNTERS: Counter[] = [
       [...withoutComments(source, false).matchAll(/(?:^|[;{\s])font(?:-size)?\s*:[^;{}]*\d(?:px|rem)\b/g)].map(
         (m) => m.index + m[0].indexOf("font"),
       ),
-    one: "font size in raw px or rem",
     many: "font sizes in raw px or rem",
     fix: "Use a --text-* token from tokens.css instead.",
   },
@@ -100,7 +116,6 @@ export const COUNTERS: Counter[] = [
       [...withoutComments(source, false).matchAll(/@media([^{]*)\{/g)]
         .filter((m) => [...(m[1] ?? "").matchAll(WIDTH)].some((w) => !BREAKPOINTS.has(w[1] ?? w[2] ?? "")))
         .map((m) => m.index),
-    one: "width query off the documented breakpoints",
     many: "width queries off the documented breakpoints",
     fix: "Use 640, 760 or 1199 (641, 761 or 1200 as a lower bound) from responsive.css instead.",
   },
@@ -178,25 +193,50 @@ export function revisionTree(root: string, rev: string): Tree {
   return tree;
 }
 
-/** The report's lines, and whether a total rose. */
-export function report(head: Tree, base?: { name: string; tree: Tree }) {
+/** Counter ids that `ui-counters-accept:` lines in commit messages accept. */
+export const acceptedIn = (messages: string) =>
+  new Set([...messages.matchAll(/^ui-counters-accept:\s*(.+?)\s*$/gm)].map((m) => m[1] as string));
+
+/** The report's lines, and the new lines of each counter whose total rose with no accept line. */
+export function report(head: Tree, base?: { name: string; tree: Tree; accepted?: Set<string> }) {
   const now = count(head);
-  if (!base) return { lines: COUNTERS.map((c) => `${c.id}: ${now[c.id]?.length}  ${c.many}`), rose: false };
+  const failing: { counter: Counter; hits: Hit[] }[] = [];
+  if (!base) return { lines: COUNTERS.map((c) => `${c.id}: ${now[c.id]?.length}  ${c.many}`), failing };
   const was = count(base.tree);
   const lines = [`UI counters against ${base.name}`];
-  const rises: string[] = [];
+  const details: string[] = [];
   for (const c of COUNTERS) {
     const before = was[c.id] ?? [];
     const after = now[c.id] ?? [];
     const delta = after.length - before.length;
     const change = delta > 0 ? `${delta} more` : delta < 0 ? `${-delta} fewer` : "same";
     lines.push(`${c.id}: ${before.length} → ${after.length} (${change})  ${c.many}`);
-    if (delta <= 0) continue;
-    rises.push("", `This pull request adds ${delta} ${delta === 1 ? c.one : c.many}. ${c.fix}`);
-    for (const h of added(before, after)) rises.push(`  ${h.file}:${h.line}  ${h.text}`);
+    const hits = added(before, after);
+    if (!hits.length) continue;
+    if (delta <= 0) details.push("", `${c.id}: new lines, with the total not higher (for information). ${c.fix}`);
+    else if (base.accepted?.has(c.id))
+      details.push(
+        "",
+        `${c.id}: the total rose by ${delta}, accepted by a commit line \`ui-counters-accept: ${c.id}\`.`,
+      );
+    else {
+      failing.push({ counter: c, hits });
+      details.push(
+        "",
+        `${c.id}: the total of ${c.many} rose by ${delta}. ${c.fix} These lines are new; taking out any ${delta} of them, or ${delta} older ones, passes:`,
+      );
+    }
+    for (const h of hits) details.push(`  ${h.file}:${h.line}  ${h.text}`);
   }
-  return { lines: [...lines, ...rises], rose: rises.length > 0 };
+  if (failing.length)
+    details.push(
+      "",
+      "A deliberate rise, such as a revert, passes with a commit line of its own `ui-counters-accept: <counter id>`.",
+    );
+  return { lines: [...lines, ...details], failing };
 }
+
+const escapeData = (s: string) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
@@ -205,9 +245,20 @@ if (import.meta.main) {
   if (i >= 0 && !rev) throw new Error("--base needs a revision");
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).toString().trim();
   const base = rev
-    ? { name: git(root, ["rev-parse", "--short", rev]).toString().trim(), tree: revisionTree(root, rev) }
+    ? {
+        name: git(root, ["rev-parse", "--short", rev]).toString().trim(),
+        tree: revisionTree(root, rev),
+        accepted: acceptedIn(git(root, ["log", "--format=%B", `${rev}..HEAD`]).toString()),
+      }
     : undefined;
-  const { lines, rose } = report(workingTree(root), base);
+  const { lines, failing } = report(workingTree(root), base);
   console.log(lines.join("\n"));
-  process.exit(rose ? 1 : 0);
+  // On stderr, so the step's copy of stdout in the job summary stays plain text.
+  if (process.env.GITHUB_ACTIONS === "true")
+    for (const { counter, hits } of failing)
+      for (const h of hits)
+        console.error(
+          `::error file=${h.file},line=${h.line},title=UI counter ${counter.id}::${escapeData(`A new line, and the total of ${counter.many} rose. ${counter.fix}`)}`,
+        );
+  process.exit(failing.length ? 1 : 0);
 }

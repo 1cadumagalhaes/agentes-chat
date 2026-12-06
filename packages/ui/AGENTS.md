@@ -16,6 +16,8 @@ commit it sits on). [advisory]: nothing fails yet. [judgment]: a reviewer decide
 - Group by space, never a drawn `border-top/bottom: 1px solid var(--line…)`. [counter `hairlines`, same test]
 - Type `--text-*`, never a font size in px or rem [UI counter `type-raw`]; radius `--radius-*`, control heights
   `--control-h-sm|md|lg` (32, 40, 48) [advisory].
+- A width query uses the breakpoints of `apps/web/src/responsive.css`: 640, 760, 1199 (641, 761, 1200 as a lower
+  bound), never em or rem. [UI counter `breakpoints`]
 - The agent colour only in an agent's identity. [`test/design-source.test.ts`]
 - Text wraps: no new `text-overflow: ellipsis`. [counter `ellipsis`, `apps/web/test/wrap-and-fit-css.test.ts`]
 - No transition on `all`. The theme changes only through `switchTheme`. [`test/no-blink.test.ts`]
