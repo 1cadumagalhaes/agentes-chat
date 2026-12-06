@@ -361,12 +361,10 @@ if (import.meta.main) {
       const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen);
       writeFileSync(join(out, `diff-${pr.number}.json`), `${JSON.stringify(diff, null, 2)}\n`);
       const lines: string[] = [];
-      const status = await reportPull({ pr, manifest: head, diff, kit }, env, send, (l) => lines.push(l), runUrl);
+      await reportPull({ pr, manifest: head, diff, kit }, env, send, (l) => lines.push(l), runUrl);
       say(
         [
-          `# Pull request #${pr.number}, Catalog run ${runId}`,
-          "",
-          `Pictures: ${status.description} (${status.state})${dry ? ", a dry run: nothing was written" : ""}.`,
+          `# Pull request #${pr.number}, Catalog run ${runId}${dry ? " (a dry run: nothing was written)" : ""}`,
           "",
           ...lines,
           "",
