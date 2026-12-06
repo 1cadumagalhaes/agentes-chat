@@ -4,7 +4,6 @@
  * nor for what main changed after it.
  *
  *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>]
- *   bun scripts/catalog/base.ts --from <runs.txt> [--from <runs.txt> ...]
  *
  * Downloads that run's `picture-manifest` into <dir>, after waiting (`--wait`, 10 minutes by default) while that run is
  * still going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a
@@ -17,12 +16,9 @@
  * hourly limit's reset when it is a few minutes away); when it still fails, it says so in one sentence and exits 1.
  * GitHub's compare API tells which commits the target descends from: a shallow checkout doesn't reach them, and a
  * filtered fetch to deepen it crashes some git versions.
- *
- * With `--from`, it checks that the runs.txt of every job that compared a part of one run name the same runs; when they
- * differ, the parts were compared with different pictures of main's, and it says so and exits 1.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -56,13 +52,6 @@ export function earlier(runs: MainRun[], isAncestor: (sha: string) => boolean, b
   return found;
 }
 
-/** The runs that every `runs.txt` names, base first, or null when they differ. */
-export function agreed(files: string[]): number[] | null {
-  const [first, ...rest] = files.map((f) => f.trim());
-  if (first === undefined || rest.some((f) => f !== first)) return null;
-  return first === "none" ? [] : first.split(/\s+/).map(Number);
-}
-
 /** What `gh` did: its exit status, its output as bytes (an artifact's zip is binary), its error text. */
 export type GhResult = { status: number | null; stdout: Buffer; stderr: string };
 export type Io = {
@@ -93,10 +82,14 @@ const POLL = 60_000;
 
 const hhmm = (epochSeconds: number) => new Date(epochSeconds * 1000).toISOString().slice(11, 16);
 
+/** The codes that are GitHub's answer, not a refusal: a run or commit it doesn't know, an artifact gone. */
+const ANSWERS = [404, 410, 422];
+
 /**
- * `ask` runs `gh` and returns its output, or `{ code }` for a 4xx that is GitHub's answer (a commit it doesn't know, an
- * artifact gone). A limit, a 5xx, a network error or a `gh` that fails another way is asked again after a pause, within
- * `patience` in all; then it throws Unanswered. `calls()` counts the API requests made.
+ * `ask` runs `gh` and returns its output, or `{ code }` for one of ANSWERS. Another 4xx (a token without the right, a
+ * call out of shape) throws Unanswered at once: asking again would get the same. A limit, a 5xx, a network error or a
+ * `gh` that fails another way is asked again after a pause, within `patience` in all; then it throws Unanswered.
+ * `calls()` counts the API requests made.
  */
 export function asker(io: Io, patience = PATIENCE) {
   let waited = 0;
@@ -115,7 +108,12 @@ export function asker(io: Io, patience = PATIENCE) {
       const error = got.stderr.trim();
       const code = Number(/HTTP (\d{3})/.exec(error)?.[1] ?? 0);
       const limited = code === 429 || /rate limit/i.test(error);
-      if (!limited && code >= 400 && code < 500) return { code };
+      if (!limited && ANSWERS.includes(code)) return { code };
+      if (!limited && code >= 400 && code < 500) {
+        throw new Unanswered(
+          `Could not ask GitHub for main's pictures: it refused (${error.split("\n")[0]}). Re-run this job.`,
+        );
+      }
       let pause: number;
       let why: string;
       if (limited) {
@@ -307,30 +305,15 @@ if (import.meta.main) {
   const { values } = parseArgs({
     options: {
       target: { type: "string" },
-      from: { type: "string", multiple: true },
       out: { type: "string" },
       cache: { type: "string" },
       wait: { type: "string", default: "600" },
     },
   });
-  if (values.from) {
-    const runs = agreed(values.from.map((f) => readFileSync(f, "utf8")));
-    if (!runs) {
-      console.log("Not compared: the quarters compared with different main runs.");
-      process.exit(1);
-    }
-    const [base, ...seen] = runs;
-    console.log(
-      base === undefined
-        ? "No pictures from main to compare with: every picture counts as added."
-        : `Comparing with main's run ${base}, as the quarters did, and with the looks of ${seen.length} earlier runs`,
-    );
-    process.exit(0);
-  }
   const repo = process.env.GITHUB_REPOSITORY;
   if (!values.target || !values.out || !repo) {
     throw new Error(
-      "Usage: base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>] | --from <runs.txt>..., with GITHUB_REPOSITORY set",
+      "Usage: base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>], with GITHUB_REPOSITORY set",
     );
   }
   const out = values.out;
@@ -372,9 +355,13 @@ if (import.meta.main) {
       ),
     );
   } catch (e) {
-    if (!(e instanceof Unanswered)) throw e;
-    // The last line: the workflow puts it in the job's summary and as its error.
-    console.log(e.message);
+    // The last line, whatever failed: the workflow puts it in the job's summary and as its error.
+    if (!(e instanceof Unanswered)) console.error(e);
+    console.log(
+      e instanceof Unanswered
+        ? e.message
+        : `Could not find main's pictures: ${`${(e as Error).message ?? e}`.split("\n")[0]}. Re-run this job.`,
+    );
     process.exit(1);
   }
 }

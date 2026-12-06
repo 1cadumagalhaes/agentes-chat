@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agreed, earlier, type GhResult, type Io, type MainRun, pickBase, resolve, Unanswered } from "./base";
+import { earlier, type GhResult, type Io, type MainRun, PATIENCE, pickBase, resolve, Unanswered } from "./base";
 
 const run = (headSha: string, status = "completed", conclusion: string | null = "success"): MainRun => ({
   databaseId: headSha.charCodeAt(0),
@@ -59,14 +59,6 @@ test("the runs before the base that worked, of commits the target descends from,
   expect(earlier(runs, all, runs[6] as MainRun)).toEqual([]);
 });
 
-test("the parts of one run compare with main's runs only when every part chose the same ones", () => {
-  expect(agreed(["47 45 44\n", "47 45 44\n"])).toEqual([47, 45, 44]);
-  expect(agreed(["none\n", "none\n"])).toEqual([]);
-  expect(agreed(["47 45\n", "none\n"])).toBeNull();
-  expect(agreed(["47 45\n", "46 45\n"])).toBeNull();
-  expect(agreed(["47 45\n", "47\n"])).toBeNull();
-});
-
 const dir = mkdtempSync(join(tmpdir(), "catalog-base-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -82,6 +74,7 @@ function zipOf(name: string) {
 }
 
 const LIMITED = "gh: API rate limit exceeded for installation ID 1. (HTTP 403)";
+const SECONDARY_LIMIT = "gh: You have exceeded a secondary rate limit. Please wait a few minutes. (HTTP 403)";
 const ok = (out: string | Buffer): GhResult => ({ status: 0, stdout: Buffer.from(out), stderr: "" });
 const failed = (stderr: string): GhResult => ({ status: 1, stdout: Buffer.alloc(0), stderr });
 
@@ -230,6 +223,73 @@ describe("resolving main's runs", () => {
     expect(always.slept).toEqual([10_000, 30_000, 90_000]);
   });
 
+  test("a secondary limit (no reset time) is asked again after a minute, not read as GitHub's answer", async () => {
+    const w = world({
+      history,
+      target: "c37",
+      runs: mainRuns,
+      fail: (_, asked) => (asked.length === 1 ? failed(SECONDARY_LIMIT) : undefined),
+    });
+    expect((await resolve(options("secondary-once"), w.io))[0]).toBe(1037);
+    expect(w.slept).toEqual([60_000]);
+  });
+
+  test("a secondary limit to the end: one sentence, after waiting no longer than the patience in all", async () => {
+    const w = world({
+      history,
+      target: "c37",
+      runs: mainRuns,
+      // Answers in the end, so that a wait with no cap ends too, and fails this test instead of hanging it.
+      fail: (_, asked) => (asked.length <= 30 ? failed(SECONDARY_LIMIT) : undefined),
+    });
+    const error = await resolve(options("secondary"), w.io).catch((e) => e);
+    expect(error).toBeInstanceOf(Unanswered);
+    expect(error.message).toBe(
+      "Could not ask GitHub for main's pictures: it kept refusing calls that came too fast. Re-run this job in a few minutes.",
+    );
+    expect(w.slept.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(PATIENCE);
+  });
+
+  test("a 403 that is no limit is no answer, and is not asked again", async () => {
+    const w = world({
+      history,
+      target: "c37",
+      runs: mainRuns,
+      fail: () => failed("gh: Resource not accessible by integration (HTTP 403)"),
+    });
+    const error = await resolve(options("forbidden"), w.io).catch((e) => e);
+    expect(error).toBeInstanceOf(Unanswered);
+    expect(error.message).toBe(
+      "Could not ask GitHub for main's pictures: it refused (gh: Resource not accessible by integration (HTTP 403)). Re-run this job.",
+    );
+    expect(w.asked).toHaveLength(1);
+    expect(w.slept).toEqual([]);
+  });
+
+  test("a commit GitHub doesn't know (404) is no ancestor: its run is passed over", async () => {
+    const lost = (databaseId: number, headSha: string) => ({
+      databaseId,
+      headSha,
+      status: "completed",
+      conclusion: "success",
+    });
+    const runs = [lost(2001, "x1"), ...mainRuns.slice(2, 4), lost(2000, "x0")];
+    const w = world({ history, target: "c37", runs });
+    expect(await resolve(options("lost"), w.io)).toEqual([1037, 1036]);
+    expect(w.asked).toContain("repos/acme/app/compare/x1...c37?per_page=100&page=1");
+  });
+
+  test("a cached folder without its list is downloaded again", async () => {
+    const cache = join(dir, "cache-without-list");
+    mkdirSync(join(cache, "1037"), { recursive: true });
+    const w = world({ history, target: "c37", runs: mainRuns });
+    const o = options("cache-empty", { cache });
+    await resolve(o, w.io);
+    expect(w.asked).toContain("repos/acme/app/actions/runs/1037/artifacts?name=picture-manifest");
+    expect(JSON.parse(readFileSync(join(o.out, "manifest.json"), "utf8"))).toEqual({ run: "1037" });
+    expect(existsSync(join(cache, "1037", "manifest.json"))).toBe(true);
+  });
+
   test("GitHub answered that main has no run: none, and no other call", async () => {
     const w = world({ history, target: "c37", runs: [] });
     expect(await resolve(options("no-runs"), w.io)).toEqual([]);
@@ -264,25 +324,38 @@ describe("resolving main's runs", () => {
   });
 });
 
-test("the command: GitHub's limit to the end is one sentence and exit 1, with no runs.txt", () => {
-  const bin = join(dir, "bin");
+/** base.ts as the workflow runs it, with `gh` a shell script. */
+function command(name: string, gh: string) {
+  const bin = join(dir, `bin-${name}`);
   mkdirSync(bin, { recursive: true });
-  const reset = Math.floor(Date.now() / 1000) + 3600;
-  writeFileSync(
-    join(bin, "gh"),
-    `#!/bin/sh\nif [ "$2" = rate_limit ]; then echo "0 ${reset}"; exit 0; fi\necho "${LIMITED}" >&2\nexit 1\n`,
-  );
+  writeFileSync(join(bin, "gh"), `#!/bin/sh\n${gh}`);
   chmodSync(join(bin, "gh"), 0o755);
-  const out = join(dir, "command");
+  const out = join(dir, `command-${name}`);
   const run = spawnSync("bun", [join(import.meta.dir, "base.ts"), "--target", "a".repeat(40), "--out", out], {
     cwd: dir,
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: "acme/app", GITHUB_RUN_ID: "" },
     encoding: "utf8",
   });
+  return { run, out };
+}
+
+test("the command: GitHub's limit to the end is one sentence and exit 1, with no runs.txt", () => {
+  const reset = Math.floor(Date.now() / 1000) + 3600;
+  const { run, out } = command(
+    "limited",
+    `if [ "$2" = rate_limit ]; then echo "0 ${reset}"; exit 0; fi\necho "${LIMITED}" >&2\nexit 1\n`,
+  );
   expect(run.status).toBe(1);
   const until = new Date(reset * 1000).toISOString().slice(11, 16);
   expect(run.stdout.trim().split("\n").at(-1)).toBe(
     `Could not ask GitHub for main's pictures: its hourly limit for this repository's workflows is used up until ${until} UTC. Re-run this job after that.`,
   );
+  expect(existsSync(join(out, "runs.txt"))).toBe(false);
+});
+
+test("the command: any other failure also ends on a sentence of its own, not on the count of calls", () => {
+  const { run, out } = command("crash", "echo 'not json'\n");
+  expect(run.status).toBe(1);
+  expect(run.stdout.trim().split("\n").at(-1)).toMatch(/^Could not find main's pictures: .+\. Re-run this job\.$/);
   expect(existsSync(join(out, "runs.txt"))).toBe(false);
 });
