@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import type { ViewParams } from "../src/expr";
 import { type AgentRunRequest, AtoController } from "../src/runtime";
+import { verbOf } from "../src/view";
 import { button, contentOf, example, findAll, menuItem, one, reread, top, withNames } from "./examples";
-import { type MemoryHost, memoryHost, settle } from "./helpers";
+import { EXAMPLES, type MemoryHost, memoryHost, settle } from "./helpers";
 
 /**
  * The examples' agent buttons (ADR 0275): each asks an agent to work in place on what the screen shows (its record,
@@ -739,5 +742,44 @@ describe("projects: how a task is going, asked in place; a conversation only whe
     );
     expect(one(s.c, "Form").submitLabel).toBe("Entregar");
     s.c.dispose();
+  });
+});
+
+describe("every example: a conversation opens only where the button's words promise one", () => {
+  test("only “Talk to an agent about it” and “Hand it over” still open one; the other agent buttons work in place", () => {
+    const asks: string[] = [];
+    const runs: string[] = [];
+    const walk = (where: string, node: unknown) => {
+      if (Array.isArray(node)) {
+        for (const n of node) walk(where, n);
+        return;
+      }
+      if (!node || typeof node !== "object") return;
+      const o = node as Record<string, unknown>;
+      const verb = verbOf(o);
+      if (verb === "ask" || verb === "agent.run") {
+        const words = o[verb];
+        const key = words && typeof words === "object" ? (words as { t?: unknown }).t : words;
+        (verb === "ask" ? asks : runs).push(`${where} ${String(key)}`);
+      }
+      for (const v of Object.values(o)) walk(where, v);
+    };
+    const names = readdirSync(EXAMPLES)
+      .filter((name) => statSync(join(EXAMPLES, name)).isDirectory())
+      .sort();
+    for (const name of names) {
+      for (const [view, spec] of Object.entries(example(name).views)) walk(`${name}/${view}`, spec.root);
+    }
+    // Each says it opens a conversation in its own words (the crm and projects scenes above press them).
+    expect(asks).toEqual(["crm/deal deal.talkText", "projects/assign assign.askText"]);
+    // What used to send the person to the chat now answers on the same screen.
+    expect(runs).toEqual(
+      expect.arrayContaining([
+        "expenses/expense expense.checkPolicyText",
+        "expenses/policy policyPage.askText",
+        "knowledge/article article.askText",
+        "projects/task task.askAgentText",
+      ]),
+    );
   });
 });
