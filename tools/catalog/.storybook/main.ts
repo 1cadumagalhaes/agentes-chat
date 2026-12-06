@@ -17,8 +17,7 @@ export default defineMain({
   // TypeScript 7 has no compiler API for docgen; stories pass every prop explicitly.
   features: { docgenServer: false },
   typescript: { reactDocgen: false },
-  // Stories' own files (a video to play) stay out of apps/web/public, which ships with the app.
-  staticDirs: [resolve(repo, "apps/web/public"), { from: resolve(repo, "packages/ui/stories/media"), to: "/media" }],
+  staticDirs: [resolve(repo, "apps/web/public")],
   async viteFinal(config) {
     const { mergeConfig } = await import("vite");
     return mergeConfig(config, {
