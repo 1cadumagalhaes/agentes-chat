@@ -1297,8 +1297,11 @@
 }
 .dlp__bar-end {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 .dlp__main {
   display: flex;
@@ -1437,6 +1440,9 @@
   letter-spacing: -0.01em;
 }
 @media (max-width: 760px) {
+  .dlp__bar {
+    padding-inline: 16px;
+  }
   .dlp__main {
     padding: 32px 16px 56px;
   }
@@ -1449,5 +1455,11 @@
   }
   .dlp__get-note {
     text-align: left;
+  }
+}
+/* The language and "Open agentes.chat" keep one line beside the logo: its mark alone says whose page this is. */
+@media (max-width: 520px) {
+  .dlp__bar .ac-logo > span {
+    display: none;
   }
 }
