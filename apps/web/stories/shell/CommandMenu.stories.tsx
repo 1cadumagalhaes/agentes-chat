@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ENG_ID, ORG_ID, screen } from "../app";
+import { english } from "./shell";
 
 const meta = {
   title: "Web/Shell/Command menu",
@@ -15,11 +16,12 @@ const page = () => within(document.body);
 
 const openPalette = async () => {
   window.dispatchEvent(new Event("agentes:palette"));
-  return page().findByRole("combobox", {}, { timeout: 5000 });
+  return page().findByPlaceholderText("Go to, or ask an agent…", {}, { timeout: 5000 });
 };
 
 /** Opened with nothing typed: recent places and actions. */
 export const Open: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
     await expect(await openPalette()).toBeVisible();
   },
@@ -27,39 +29,47 @@ export const Open: StoryObj = screen(path, {
 
 /** A query that matches a channel and a person. */
 export const Results: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
     await userEvent.type(await openPalette(), "a");
-    await expect(await page().findByRole("listbox", {}, { timeout: 5000 })).toBeVisible();
+    const [ada] = await page().findAllByRole("option", { name: /Ada/ }, { timeout: 5000 });
+    await expect(ada).toBeVisible();
   },
 });
 
 /** A query nothing answers to: the list offers to ask an agent. */
 export const NoResults: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
     await userEvent.type(await openPalette(), "zzqx unmatched words");
-    await expect(await page().findByRole("listbox", {}, { timeout: 5000 })).toBeVisible();
+    const [said] = await page().findAllByText(/zzqx unmatched words/, {}, { timeout: 5000 });
+    await expect(said).toBeVisible();
   },
 });
 NoResults.name = "No results";
 
+const openHeaderSearch = async () => {
+  const [search] = await page().findAllByRole("button", { name: "Search" }, { timeout: 5000 });
+  await userEvent.click(search as HTMLElement);
+  return page().findByRole("combobox", { name: "Search" }, { timeout: 5000 });
+};
+
 /** The header's search field, focused and empty. */
 export const HeaderSearchIdle: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
-    const [search] = await page().findAllByRole("button", { name: "Search" }, { timeout: 5000 });
-    await userEvent.click(search as HTMLElement);
-    await expect(await page().findByRole("combobox", { name: "Search" }, { timeout: 5000 })).toBeVisible();
+    await expect(await openHeaderSearch()).toBeVisible();
   },
 });
 HeaderSearchIdle.name = "Header search idle";
 
 /** The header's search with a query typed and the results panel open. */
 export const HeaderSearchResults: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
-    const [search] = await page().findAllByRole("button", { name: "Search" }, { timeout: 5000 });
-    await userEvent.click(search as HTMLElement);
-    const box = await page().findByRole("combobox", { name: "Search" }, { timeout: 5000 });
-    await userEvent.type(box, "login{Enter}");
-    await expect(await page().findByRole("complementary", {}, { timeout: 5000 })).toBeVisible();
+    await userEvent.type(await openHeaderSearch(), "login{Enter}");
+    const [sort] = await page().findAllByRole("button", { name: "Sort" }, { timeout: 5000 });
+    await expect(sort).toBeVisible();
   },
 });
 HeaderSearchResults.name = "Header search results";
