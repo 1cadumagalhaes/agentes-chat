@@ -101,6 +101,25 @@ To picture one area while you write its stories, start the workflow by hand with
 gh workflow run catalog.yml --ref <your branch> -f only='Web/Settings/**'
 ```
 
+## The web app inside the desktop app
+
+The desktop app's main window loads the web app, which draws differently there: its own title bar with room for a
+Mac's window buttons (`apps/web/src/desktop.css`), This Mac, a right click's menu, sign-in through the browser. The
+option `desktop` of `screen()` opens a story as that window does (`apps/web/stories/desktop.ts`): it sets
+`window.__agentesDesktop` as `main_window.rs` does, `data-desktop`, `data-desktop-renderer` and `data-fullscreen` on
+`<html>` as `main.tsx` and the app do, and answers the app's `this_mac` command with what the story gives.
+
+```tsx
+export const ServerHere: StoryObj = screen("/login", { desktop: { status: { local: true } } });
+export const Windows: StoryObj = screen(path, { desktop: { platform: "windows" } });
+```
+
+These stories are in `apps/web/stories/desktop/`, titled `Desktop/Web app/<Screen>` and named by what differs. Their
+`covers.desktop` names what they show, from what `scripts/catalog/desktop-looks.ts` lists: each place in
+`apps/web/src` that asks whether it is in the app (`<file>#<function>`), and each rule of `desktop.css` that draws
+(`css/<media condition> <selector>`, quotes dropped). Coverage prints the ones no story shows. What no picture can show
+(where a sign-in comes back, the Dock's badge) is in its `UNSEEN` list with the reason.
+
 ## The pictures
 
 `scripts/catalog/capture.ts` opens every story in a pinned Chrome in four modes: light and dark, 1280 wide and 390
@@ -190,8 +209,9 @@ what `workflow_run` and `pull_request_target` must never do.
 
 ## Coverage and twins
 
-`scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, and its
-files that open a dialog, a menu, a popover or a sheet. The run's summary prints the three counts.
+`scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, its
+files that open a dialog, a menu, a popover or a sheet, and its looks inside the desktop app. The run's summary prints
+the four counts.
 
 `scripts/catalog/parity.ts` knows which components the phone app re-implements from the web (`twins.json` holds the
 pairs a shared name cannot find). A pull request that changes one side of a twin is told so. A line `Phone: <why>` or
