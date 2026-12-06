@@ -132,7 +132,9 @@ export const Paused: StoryObj = desktopWindow("window=popover&scenario=selfhost&
   nothing on it has changed for a moment, and holds it still. `routeAt(route)` writes an app layer route into the
   address. `cover(address)` (`cover.tsx`) runs the cover's own page and script, answered by `src/dev/fake-cover.ts`.
 - Tag every desktop story `fixed-size`: a window of its own size gives the same picture at any width, so it is pictured
-  at 1280 only, light and dark, and in German at 1280 when it is also `long-text`.
+  at 1280 only, light and dark, and in German at 1280 when it is also `long-text`. A story that draws the same in both
+  themes (the cover's own sky; the cover's report panel, which follows the system's dark mode, not the app's theme) is
+  also tagged `one-theme`, and pictured light only.
 - `covers: [...]` names what the story shows: `window/<name>`, `layer/<screen>`, `settings/<section>`,
   `first-run/<state>`, `popover/<head line>`, `cover/<state>`. Coverage lists every one the desktop's code has
   (`desktopStates` in `scripts/catalog/coverage.ts`) and fails on a name that does not exist.

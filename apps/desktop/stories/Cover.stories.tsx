@@ -5,7 +5,8 @@ import { cover } from "./cover";
 // when it can't. The window may be any size: it is pictured as large as the catalog's desktop window.
 const meta = {
   title: "Desktop/Cover",
-  tags: ["fixed-size"],
+  // Its own sky in either theme.
+  tags: ["fixed-size", "one-theme"],
   parameters: { layout: "fullscreen", covers: ["window/cover"] },
 } satisfies Meta;
 export default meta;

@@ -24,7 +24,8 @@ export const FromTheCover: StoryObj = {
       await within(document.body).findByRole("dialog", { name: words().title });
     },
   }),
-  tags: ["long-text"],
+  // The cover's panel follows the system's dark mode, which the capture doesn't set.
+  tags: ["one-theme", "long-text"],
 };
 
 /** From Settings › Activity, for a computer that can't reach its server. */

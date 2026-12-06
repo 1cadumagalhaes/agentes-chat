@@ -39,12 +39,14 @@ test("a story's page carries its theme, and its language when it isn't English",
   expect(storyUrl("http://x", "a--b", LONG_TEXT)).toEndWith("globals=theme:light;locale:de");
 });
 
-test("a window of its own size is pictured on a desktop only, and in German there when its words run long", () => {
+test("a window of its own size is pictured on a desktop only, one that ignores the theme in light only", () => {
   const ids = (tags: string[]) => modesFor(tags).map((m) => m.id);
   expect(ids([])).toEqual(["light-1280", "dark-1280", "light-390", "dark-390"]);
   expect(ids(["long-text"])).toEqual(["light-1280", "dark-1280", "light-390", "dark-390", "de-390"]);
   expect(ids(["fixed-size"])).toEqual(["light-1280", "dark-1280"]);
   expect(ids(["fixed-size", "long-text"])).toEqual(["light-1280", "dark-1280", "de-1280"]);
+  expect(ids(["fixed-size", "one-theme", "long-text"])).toEqual(["light-1280", "de-1280"]);
+  expect(ids(["one-theme"])).toEqual(["light-1280", "light-390"]);
   expect(modesFor(["fixed-size", "long-text"]).at(-1)).toMatchObject({ width: 1280, locale: "de", theme: "light" });
 });
 

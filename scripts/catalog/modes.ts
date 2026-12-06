@@ -3,7 +3,9 @@
  * in German on a phone, the language whose words run longest.
  *
  * A story tagged `fixed-size` draws a window of its own size (the desktop app's), the same picture at every width: it is
- * pictured on a desktop only, and in German there too when it is also `long-text`.
+ * pictured on a desktop only, and in German there too when it is also `long-text`. A story tagged `one-theme` draws the
+ * same in light and dark (colours of its own, or the system's dark mode, which the capture doesn't set): it is pictured
+ * light only.
  */
 export type Mode = {
   id: string;
@@ -30,7 +32,9 @@ const LONG_TEXT_DESKTOP: Mode = { id: "de-1280", theme: "light", ...desktop, loc
 
 export function modesFor(tags: string[]) {
   const fixed = tags.includes("fixed-size");
-  const modes = fixed ? MODES.filter((m) => m.width === desktop.width) : MODES;
+  const modes = MODES.filter(
+    (m) => (!fixed || m.width === desktop.width) && (!tags.includes("one-theme") || m.theme === "light"),
+  );
   if (!tags.includes("long-text")) return modes;
   return [...modes, fixed ? LONG_TEXT_DESKTOP : LONG_TEXT];
 }
