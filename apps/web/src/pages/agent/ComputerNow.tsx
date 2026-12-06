@@ -13,6 +13,7 @@ import { useOrg } from "@/components/org-context";
 import { useSetupWait, useWaitReader } from "@/components/WorkspaceComputer";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useNow } from "@/hooks/useNow";
+import { ownsOrManages } from "@/lib/agent-edit";
 import { useOpenParam } from "@/lib/open-param";
 import { useToast } from "@/lib/toast";
 import { useAgentEdit } from "./context";
@@ -32,7 +33,7 @@ export function ComputerNow() {
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const toast = useToast();
-  const { agent, g, openWork } = useAgentEdit();
+  const { agent, viewer, g, openWork } = useAgentEdit();
   const view = useAgentComputer(agent, { runs: true });
   const openComputer = useOpenComputer();
   const actions = useBrowserHandoffMutations(org.id);
@@ -52,6 +53,8 @@ export function ComputerNow() {
   // Only for whoever may watch it; nothing while that loads, never one edition's words before the other's.
   if (view.forbidden || !view.ready || !f) return null;
   const state = entryState(f, now);
+  // No computer: the row under it that picks one says so (WorkCard), for whoever may pick.
+  if (state.kind === "noComputer" && ownsOrManages(viewer)) return null;
   const last = view.steps.at(-1);
   const line = entryLine(t, state, {
     edition: f.edition,

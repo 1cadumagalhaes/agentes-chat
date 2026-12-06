@@ -135,7 +135,15 @@ describe("the agent page's one entry: its status line", () => {
     const none = { available: false, reason: "Agents use desktops only on Linux" };
     expect(line(await entryOf({ ...neither, machine: { desktopUse: none } }))).toBe("Não usa navegador");
     cleanup();
-    const row = await entryOf({ machine: null, desktop: { available: false, reason: "no_computer" } });
+    // No computer: for who may pick one, the row that picks it says so alone, never a second "Computador" row.
+    const noComputer = { machine: null, desktop: { available: false, reason: "no_computer" } } as const;
+    expect(await entryOf(noComputer)).toBeNull();
+    expect(screen().getAllByText("Não roda programas nem guarda arquivos")).toHaveLength(1);
+    cleanup();
+    // It uses neither, with no computer either: still the one row.
+    expect(await entryOf({ ...neither, machine: null })).toBeNull();
+    cleanup();
+    const row = await entryOf({ ...noComputer, role: "member" });
     expect(line(row)).toBe("Sem computador ainda");
     expect(within(row as HTMLElement).getByRole("button", { name: "Escolher um computador" })).toBeTruthy();
     cleanup();
