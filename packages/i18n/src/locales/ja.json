@@ -7861,6 +7861,7 @@
     "rolesAdd": "ロールを追加",
     "rolesChange": "ロールを変更",
     "moreOf": "{{name}} のその他の操作",
+    "talk": "チャット",
     "outside": {
       "chip": "外部",
       "title": "外部協力者"
@@ -8038,6 +8039,7 @@
       "mine": "あなたの提案",
       "label": "{{email}}の提案",
       "waiting": "管理者の対応待ち · {{when}}",
+      "cancel": "提案を取り消す",
       "cancelOf": "{{email}}の提案を取り消す",
       "cancelled": "提案を取り消しました。"
     },

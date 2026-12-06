@@ -8977,6 +8977,8 @@ export const en = {
     rolesAdd: "Add role",
     rolesChange: "Change roles",
     moreOf: "More for {{name}}",
+    /** A person's first action in their "…" on Members (phone): opens the conversation with them. */
+    talk: "Chat",
     /**
      * Someone working for the workspace from outside it (ADR 0191): `chip` beside their name, `title` as the fact on
      * their profile card, with who they work for.
@@ -9194,6 +9196,8 @@ export const en = {
       mine: "Your suggestions",
       label: "Suggestion for {{email}}",
       waiting: "Waiting for an admin · {{when}}",
+      /** A suggestion's action in its "…" (phone). */
+      cancel: "Cancel suggestion",
       cancelOf: "Cancel the suggestion for {{email}}",
       cancelled: "Suggestion cancelled.",
     },

@@ -8471,6 +8471,7 @@
     "rolesAdd": "Ajouter un rôle",
     "rolesChange": "Modifier les rôles",
     "moreOf": "Plus pour {{name}}",
+    "talk": "Discuter",
     "outside": {
       "chip": "Externe",
       "title": "Collaborateur externe"
@@ -8680,6 +8681,7 @@
       "mine": "Vos suggestions",
       "label": "Suggestion pour {{email}}",
       "waiting": "En attente d'un admin · {{when}}",
+      "cancel": "Annuler la suggestion",
       "cancelOf": "Annuler la suggestion pour {{email}}",
       "cancelled": "Suggestion annulée."
     },

@@ -8130,6 +8130,7 @@
     "rolesAdd": "Rol ekle",
     "rolesChange": "Rolleri değiştir",
     "moreOf": "{{name}} için daha fazlası",
+    "talk": "Sohbet et",
     "outside": {
       "chip": "Harici",
       "title": "Harici çalışan"
@@ -8323,6 +8324,7 @@
       "mine": "Önerileriniz",
       "label": "Öneri: {{email}}",
       "waiting": "Bir yönetici bekleniyor · {{when}}",
+      "cancel": "Öneriyi iptal et",
       "cancelOf": "{{email}} önerisini iptal et",
       "cancelled": "Öneri iptal edildi."
     },

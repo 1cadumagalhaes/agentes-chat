@@ -8867,6 +8867,8 @@ export const ptBR = {
     rolesAdd: "Adicionar cargo",
     rolesChange: "Mudar cargos",
     moreOf: "Mais de {{name}}",
+    /** A person's first action in their "…" on Members (phone): opens the conversation with them. */
+    talk: "Conversar",
     outside: {
       chip: "Externo",
       title: "Colaborador externo",
@@ -9073,6 +9075,8 @@ export const ptBR = {
       mine: "Suas sugestões",
       label: "Sugestão de {{email}}",
       waiting: "Esperando um admin · {{when}}",
+      /** A suggestion's action in its "…" (phone). */
+      cancel: "Cancelar sugestão",
       cancelOf: "Cancelar a sugestão de {{email}}",
       cancelled: "Sugestão cancelada.",
     },
