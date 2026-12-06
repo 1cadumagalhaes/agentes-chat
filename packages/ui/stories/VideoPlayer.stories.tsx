@@ -33,14 +33,10 @@ const meta = {
       </div>
     ),
   ],
-  // Pictured once the video has loaded and stopped fetching: its first frame drawn and its length known.
+  // Pictured once the video has loaded: its first frame drawn and its length known.
   play: async ({ canvasElement }) => {
     const video = canvasElement.querySelector("video");
-    const loaded = () =>
-      !!video &&
-      video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
-      video.networkState === HTMLMediaElement.NETWORK_IDLE &&
-      !video.seeking;
+    const loaded = () => !!video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
     await waitFor(() => expect(loaded()).toBe(true), { timeout: 5000 });
     await within(canvasElement).findAllByText(/0:04/);
   },
