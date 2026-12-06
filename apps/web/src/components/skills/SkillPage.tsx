@@ -641,7 +641,6 @@ export function SkillPage({ id }: { id: string }) {
                   <Icon
                     name={f.status === "script" ? "code" : f.mime.startsWith("image/") ? "image" : "file"}
                     size={14}
-                    tone="faint"
                   />
                   <span>{f.path}</span>
                 </span>

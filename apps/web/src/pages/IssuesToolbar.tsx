@@ -266,7 +266,7 @@ export function DisplayButton({
       </div>
       <div className="view-options__foot">
         <span>
-          <Icon name="check" size={14} tone="ok" />
+          <Icon name="check" size={14} />
           {t("issues.display.saved")}
         </span>
         {!isDefaultIssuesView(view) && (

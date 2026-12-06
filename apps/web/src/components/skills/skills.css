@@ -512,6 +512,9 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   gap: 6px;
   color: var(--ink2);
 }
+.sk-files__one .ac-icon {
+  color: var(--faint);
+}
 /* Editar: when to use it over the text and its preview, two equal columns of one height, each scrolling inside. */
 .sk-edit {
   display: flex;
