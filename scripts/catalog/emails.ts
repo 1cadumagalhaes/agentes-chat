@@ -18,7 +18,7 @@ export type Sample = EmailTemplate | { kind: "feedback"; feedback: Feedback };
 const APP = "https://agentes.chat";
 const ORG = "0b9a4c1e-7d2f-4e8a-9c3b-5f6d7e8a9b0c";
 const ORG_URL = `${APP}/org/${ORG}`;
-const TOKEN = "Xk2dQ9xWm4Lp7Rt1Vb8Nc3Zs6Yf0Ja5Ue";
+const TOKEN = "made-up-link-token";
 const DUE = "2026-10-21T18:00:00.000Z";
 /** The onboarding's agents, drawn whole in the emails. */
 const THEO = { color: "indigo", eyes: "round", accessory: "cap" };
