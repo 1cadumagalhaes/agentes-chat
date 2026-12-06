@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
-import { ENG_ID, ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { englishScreen as screen } from "./english";
 
 const meta = {
   title: "Web/Agents/New agent",
@@ -24,16 +25,18 @@ const NEW = `/org/${ORG_ID}/agents/new`;
 const body = () => within(document.body);
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
-/** Picks the QA role on the first step, then presses Continue `times` times. */
-const stepsIn = (times: number) => async () => {
-  const [role] = await body().findAllByRole("button", { name: /^QA/ }, { timeout: 5000 });
-  await userEvent.click(role as HTMLElement);
-  for (let i = 0; i < times; i++) {
-    await userEvent.click(await body().findByRole("button", { name: "Continue" }, { timeout: 5000 }));
-    await pause(150);
-  }
-  await expect(await body().findByRole("heading", { level: 1 })).toBeVisible();
-};
+/** Picks a role on the first step (QA, else `pick`), then presses Continue `times` times. */
+const stepsIn =
+  (times: number, pick = /^QA/) =>
+  async () => {
+    const [role] = await body().findAllByRole("button", { name: pick }, { timeout: 5000 });
+    await userEvent.click(role as HTMLElement);
+    for (let i = 0; i < times; i++) {
+      await userEvent.click(await body().findByRole("button", { name: "Continue" }, { timeout: 5000 }));
+      await pause(150);
+    }
+    await expect(await body().findByRole("heading", { level: 1 })).toBeVisible();
+  };
 
 const personal = (state: FakeState) => {
   const org = state.me?.organizations[0];
@@ -67,12 +70,9 @@ export const FromScratch: StoryObj = screen(NEW, {
   },
 });
 
-/** Opened from a channel, leaving goes back to it. */
-export const FromChannel: StoryObj = screen(`${NEW}?channel=${ENG_ID}`);
-
-/** A personal workspace skips tools, where and model. */
+/** A personal workspace starts from roles for one's own day and skips tools, where and model. */
 export const PersonalRole: StoryObj = screen(NEW, { state: personal });
-export const PersonalIdentity: StoryObj = screen(NEW, { state: personal, play: stepsIn(1) });
+export const PersonalIdentity: StoryObj = screen(NEW, { state: personal, play: stepsIn(1, /^Clara/) });
 
 /** A member who may not create agents. */
 export const NotAllowedMember: StoryObj = screen(NEW, {
@@ -97,8 +97,7 @@ export const DialogFromScratch: StoryObj = screen(`/org/${ORG_ID}/team`, {
     const [button] = await body().findAllByRole("button", { name: "Create agent" }, { timeout: 5000 });
     await userEvent.click(button as HTMLElement);
     const dialog = await body().findByRole("dialog", {}, { timeout: 5000 });
-    const [role] = await within(dialog).findAllByRole("button", { name: /^QA/ }, { timeout: 5000 });
-    await userEvent.click(role as HTMLElement);
+    await userEvent.click(await within(dialog).findByRole("button", { name: /^From scratch/ }, { timeout: 5000 }));
     await pause(200);
     await expect(dialog).toBeVisible();
   },
@@ -114,13 +113,5 @@ export const ImportDialog: StoryObj = screen(`/org/${ORG_ID}/team`, {
       await within(dialog).findByRole("button", { name: /Bring agents from another app/ }, { timeout: 5000 }),
     );
     await body().findByRole("dialog", { name: "Bring agents from another app" }, { timeout: 5000 });
-  },
-});
-
-/** The menu bar's New agent asks the same dialog to open, from anywhere. */
-export const DialogFromEvent: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
-  play: async () => {
-    window.dispatchEvent(new Event("agentes:new-agent"));
-    await body().findByRole("dialog", {}, { timeout: 5000 });
   },
 });

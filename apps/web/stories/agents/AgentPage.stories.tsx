@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type FakeState, LODI_ID, withRightHand } from "../../test/fake-api";
-import { ADA_ID, ORG_ID, screen } from "../app";
+import { ADA_ID, ORG_ID } from "../app";
+import { englishScreen as screen } from "./english";
 
 const meta = {
   title: "Web/Agents/Agent page",
@@ -51,10 +52,10 @@ const personal = (state: FakeState) => {
 
 const WORDS = "Reviews pull requests, answers questions about the checkout code and keeps the changelog current. ";
 
-/** The first button with this name; names repeat between the sidebar and the page. */
+/** The page's button with this name: the last one, as the sidebar before it may have one named alike. */
 const click = async (name: string | RegExp) => {
-  const [button] = await body().findAllByRole("button", { name }, { timeout: 5000 });
-  await userEvent.click(button as HTMLElement);
+  const buttons = await body().findAllByRole("button", { name }, { timeout: 5000 });
+  await userEvent.click(buttons.at(-1) as HTMLElement);
 };
 
 export const Overview: StoryObj = screen(page(), {
@@ -72,22 +73,18 @@ export const Files: StoryObj = screen(page("?tab=files"));
 export const Usage: StoryObj = screen(page("?tab=usage"));
 export const Settings: StoryObj = screen(page("?tab=settings"));
 
-export const SettingsIdentity: StoryObj = screen(page("?tab=settings&sec=identity"));
-export const SettingsBrain: StoryObj = screen(page("?tab=settings&sec=brain"));
 export const SettingsBudget: StoryObj = screen(page("?tab=settings&sec=budget"));
 export const SettingsOwner: StoryObj = screen(page("?tab=settings&sec=owner"));
 export const SettingsAudience: StoryObj = screen(page("?tab=settings&sec=audience"));
 export const SettingsEditors: StoryObj = screen(page("?tab=settings&sec=editors"));
 export const SettingsChannels: StoryObj = screen(page("?tab=settings&sec=channels"));
-export const SettingsComputer: StoryObj = screen(page("?tab=settings&sec=computer"));
-export const SettingsDangerZone: StoryObj = screen(page("?tab=settings&sec=danger"));
 
 /** The workspace's own right hand has its own, shorter set of tabs. */
 export const RightHand: StoryObj = screen(page("", LODI_ID), { state: (state) => withRightHand(state) });
 export const RightHandMemory: StoryObj = screen(page("?tab=memory", LODI_ID), {
   state: (state) => withRightHand(state),
 });
-export const RightHandSettings: StoryObj = screen(page("?tab=settings", LODI_ID), {
+export const RightHandInstructions: StoryObj = screen(page("?tab=instructions", LODI_ID), {
   state: (state) => withRightHand(state),
 });
 
@@ -139,7 +136,7 @@ export const LongNamesOverview: StoryObj = {
   tags: ["long-text"],
 };
 
-/** No budget set and no instructions yet. */
+/** No role and no instructions yet; with no budget of its own, the workspace's applies. */
 export const NothingSetUp: StoryObj = screen(page(), {
   state: (state) => {
     const ada = state.agents.find((a) => a.id === ADA_ID);
@@ -195,15 +192,10 @@ export const WhoCanEditDialog: StoryObj = ficha(/^Who can edit/);
 export const ChannelsDialog: StoryObj = ficha(/^Channels/);
 export const RoutinesDialog: StoryObj = ficha(/^Routines/);
 
-/** "Who thinks": Settings' brain section, opened on its model screen by the address. */
-export const BrainDialogModel: StoryObj = screen(page("?tab=settings&sec=brain&brain=model"), {
-  play: async () => {
-    await body().findByRole("dialog", {}, { timeout: 5000 });
-  },
-});
+/** "Who thinks", opened by the address on its account list, over the dialog itself. */
 export const BrainDialogAccounts: StoryObj = screen(page("?tab=settings&sec=brain&brain=switch"), {
   play: async () => {
-    await body().findByRole("dialog", {}, { timeout: 5000 });
+    await waitFor(() => expect(body().getAllByRole("dialog")).toHaveLength(2), { timeout: 5000 });
   },
 });
 export const BrainDialogAddAccount: StoryObj = screen(page("?tab=settings&sec=brain&brain=add"), {
