@@ -15,6 +15,8 @@ describe("intent", () => {
     ],
     ["the first line wins", "Pictures: a\nPictures: b", ["a"]],
     ["a template's example in a comment", "<!-- Pictures: Kit/Inputs/Button/* -->\nFixes it.", null],
+    ["a line after a comment", "<!-- example -->\nPictures: a", ["a"]],
+    ["inside an unclosed comment", "Fixes it.\n<!--\nPictures: a", null],
     ["not at a line's start", "See the Pictures: section", null],
   ])("%s", (_, body, want) => {
     expect(parseIntent(body)).toEqual(want);
