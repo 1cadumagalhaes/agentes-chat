@@ -72,6 +72,16 @@ describe("decisions", () => {
     expect(lines).toEqual(["Pictures decisions: 1 carried to GitHub."]);
   });
 
+  test("PICTURES_COMMENTS on and no Pictures: line: the status and the comment still follow the decision", async () => {
+    const { fetch, calls } = service([decision({ state: "sent_back", note: "Too tight." })], "Fixes it.", [
+      { id: 42, body: existing },
+    ]);
+    await carry({ ...ENV, PICTURES_COMMENTS: "on" }, fetch, () => {});
+    expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toMatchObject({ state: "failure" });
+    const body = (calls.find((c) => c.method === "PATCH")?.body as { body: string } | undefined)?.body ?? "";
+    expect(body).toContain("Note: Too tight.");
+  });
+
   test("an older commit's decision sets that commit's status and leaves the newer comment alone", async () => {
     const { fetch, calls } = service([decision({ commit: "old1111" })], null, [{ id: 42, body: existing }]);
     await carry({ ...ENV, PICTURES_COMMENTS: "on" }, fetch, () => {});

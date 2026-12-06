@@ -19,7 +19,7 @@
     "check:migrations": "bun scripts/check-migrations.ts",
     "check:geometry": "bun scripts/geometry/check.ts",
     "check:shifts": "bun scripts/geometry/shifts.ts",
-    "check:catalog": "bun scripts/catalog/coverage.ts",
+    "check:catalog": "bun scripts/catalog/coverage.ts --out catalog-out/coverage.json",
     "catalog:build": "bun run --cwd tools/catalog build",
     "catalog:capture": "bun scripts/catalog/capture.ts",
     "catalog:compare": "bun scripts/catalog/compare.ts",
