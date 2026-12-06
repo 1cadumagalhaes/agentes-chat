@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ORG_ID } from "../../test/fake-api";
 import { dialogOpen, press } from "../plays";
 import { filesScreen as screen } from "./page";
@@ -30,16 +30,18 @@ export const Grid: StoryObj = screen(drive, {});
 export const List: StoryObj = screen(drive, {
   play: async () => {
     await press(/^Display/);
-    const menu = await page().findByRole("menu", {}, { timeout: 5000 });
-    await userEvent.click(await within(menu).findByText("List"));
+    const options = await dialogOpen();
+    await userEvent.click(await within(options).findByText("List"));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page().queryByRole("dialog")).toBeNull(), { timeout: 5000 });
   },
 });
 
-/** The Display menu: view, grouping and sort. */
-export const DisplayMenu: StoryObj = screen(drive, {
+/** Display: view, grouping and sort. */
+export const DisplayOptions: StoryObj = screen(drive, {
   play: async () => {
     await press(/^Display/);
-    await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
+    await dialogOpen();
   },
 });
 
@@ -72,7 +74,7 @@ export const NewFolderDialog: StoryObj = screen(drive, {
 /** A search that finds nothing. */
 export const NoResults: StoryObj = screen(drive, {
   play: async () => {
-    const [search] = await page().findAllByRole("textbox", { name: "Search files" }, { timeout: 5000 });
+    const [search] = await page().findAllByRole("searchbox", { name: "Search files" }, { timeout: 5000 });
     await userEvent.type(search as HTMLElement, "zzzz-nothing");
     await page().findByText("No files match these filters.", {}, { timeout: 5000 });
   },
@@ -118,20 +120,22 @@ export const Selection: StoryObj = screen(drive, {
   },
 });
 
-/** The trash. */
+/** The trash, with a file deleted earlier. */
 export const Trash: StoryObj = screen(drive, {
+  prepare: async (api) => {
+    const [file] = (await api.artifacts.list(ORG_ID)).filter((a) => a.kind === "html");
+    if (file) await api.artifacts.remove(ORG_ID, file.id);
+  },
   play: async () => {
     await press("Trash");
     await page().findByRole("button", { name: "Back to Drive" }, { timeout: 5000 });
   },
 });
 
-/** A file opened in the viewer, from its card. */
+/** A table opened in the viewer, from its card. */
 export const Viewer: StoryObj = screen(drive, {
   play: async () => {
-    const hit = document.querySelector(".drive-card .drive-hit") as HTMLElement | null;
-    if (!hit) throw new Error("no file card on the Drive");
-    await userEvent.click(hit);
+    await press("Most asked for in reviews");
     await dialogOpen();
   },
 });

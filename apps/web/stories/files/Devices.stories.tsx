@@ -101,9 +101,6 @@ export const ComputerBusy: StoryObj = withDevices(`${devices}/${BUILD_PC}`);
 /** The workspace's own computer. */
 export const WorkspaceComputer: StoryObj = withDevices(`${devices}/m-workspace`);
 
-/** The old Computers address lands on the same page. */
-export const OldComputerAddress: StoryObj = withDevices(`/org/${ORG_ID}/settings/computers/${MAC}`);
-
 /** A phone an agent is using. */
 export const PhoneInUse: StoryObj = withDevices(`${devices}/phones/${PIXEL}`);
 
