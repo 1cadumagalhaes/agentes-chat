@@ -4,6 +4,7 @@
  * nor for what main changed after it.
  *
  *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>]
+ *   bun scripts/catalog/base.ts --from <runs.txt> [--from <runs.txt> ...] --out <dir>
  *
  * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
  * going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a story
@@ -11,8 +12,13 @@
  * runs that can't be listed, it says why and exits 0: every picture then counts as added. GitHub's compare API tells
  * which commits the target descends from: a shallow checkout doesn't reach them, and a filtered fetch to deepen it
  * crashes some git versions.
+ *
+ * It writes the runs it brought to <dir>/runs.txt: main's run, then the earlier ones, or `none`. With `--from`, it
+ * brings exactly the runs those files name, from jobs that each compared a part of one run's pictures; when they name
+ * different runs, the parts were compared with different pictures of main's, and it says so and exits 1.
  */
 import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 export type MainRun = { databaseId: number; headSha: string; status: string; conclusion: string | null };
@@ -45,17 +51,62 @@ export function earlier(runs: MainRun[], isAncestor: (sha: string) => boolean, b
   return found;
 }
 
+/** The runs that every `runs.txt` names, base first, or null when they differ. */
+export function agreed(files: string[]): number[] | null {
+  const [first, ...rest] = files.map((f) => f.trim());
+  if (first === undefined || rest.some((f) => f !== first)) return null;
+  return first === "none" ? [] : first.split(/\s+/).map(Number);
+}
+
 const run = (command: string, args: string[]) => spawnSync(command, args, { encoding: "utf8" });
 
 if (import.meta.main) {
   const { values } = parseArgs({
-    options: { target: { type: "string" }, out: { type: "string" }, wait: { type: "string", default: "600" } },
+    options: {
+      target: { type: "string" },
+      from: { type: "string", multiple: true },
+      out: { type: "string" },
+      wait: { type: "string", default: "600" },
+    },
   });
   const repo = process.env.GITHUB_REPOSITORY;
-  if (!values.target || !values.out || !repo) {
-    throw new Error("Usage: base.ts --target <revision> --out <dir> [--wait <seconds>], with GITHUB_REPOSITORY set");
+  if (!(values.target || values.from) || !values.out || !repo) {
+    throw new Error(
+      "Usage: base.ts --target <revision> | --from <runs.txt>... --out <dir> [--wait <seconds>], with GITHUB_REPOSITORY set",
+    );
   }
   const out = values.out;
+  mkdirSync(out, { recursive: true });
+  const download = (id: number, dir: string) =>
+    run("gh", ["run", "download", String(id), "-R", repo, "-n", "picture-manifest", "-D", dir]).status === 0;
+  const done: (runs: number[]) => never = (runs) => {
+    writeFileSync(`${out}/runs.txt`, `${runs.length ? runs.join(" ") : "none"}\n`);
+    process.exit(0);
+  };
+
+  if (values.from) {
+    const runs = agreed(values.from.map((f) => readFileSync(f, "utf8")));
+    if (!runs) {
+      console.log("Not compared: the quarters compared with different main runs.");
+      process.exit(1);
+    }
+    const [base, ...seen] = runs;
+    if (base === undefined) {
+      console.log("No pictures from main to compare with: every picture counts as added.");
+      done([]);
+    }
+    for (const id of runs) {
+      if (!download(id, id === base ? out : `${out}/seen/${id}`)) {
+        console.log(`Not compared: main's run ${id}, which the quarters compared with, could not be downloaded.`);
+        process.exit(1);
+      }
+    }
+    console.log(
+      `Comparing with main's run ${base}, as the quarters did, and with the looks of ${seen.length} earlier runs`,
+    );
+    done(runs);
+  }
+  if (!values.target) throw new Error("--target is required without --from");
   const self = Number(process.env.GITHUB_RUN_ID) || undefined;
   const resolved = run("git", ["rev-parse", "--verify", "--quiet", `${values.target}^{commit}`]);
   // A full sha the shallow checkout lacks (a push of several commits) is still known to GitHub.
@@ -63,7 +114,7 @@ if (import.meta.main) {
     resolved.status === 0 ? resolved.stdout.trim() : /^[0-9a-f]{40}$/.test(values.target) ? values.target : "";
   if (!target || /^0+$/.test(target)) {
     console.log(`The commit to compare with (${values.target}) is not known here: every picture counts as added.`);
-    process.exit(0);
+    done([]);
   }
   const known = new Map<string, boolean>();
   const isAncestor = (sha: string) => {
@@ -102,7 +153,7 @@ if (import.meta.main) {
   let runs = list();
   if (!runs) {
     console.log("No pictures from main to compare with: every picture counts as added.");
-    process.exit(0);
+    done([]);
   }
   let pick = pickBase(runs, isAncestor, self);
   while (pick === "wait" && Date.now() < deadline) {
@@ -121,15 +172,14 @@ if (import.meta.main) {
   }
   if (!pick || pick === "wait") {
     console.log("No pictures from main to compare with yet: every picture counts as added.");
+    done([]);
+  } else if (!download(pick.databaseId, out)) {
+    console.log(`Main's run ${pick.databaseId} no longer has its pictures' list: every picture counts as added.`);
+    done([]);
   } else {
-    const download = (id: number, dir: string) =>
-      run("gh", ["run", "download", String(id), "-R", repo, "-n", "picture-manifest", "-D", dir]).status === 0;
-    console.log(
-      download(pick.databaseId, out)
-        ? `Comparing with main's run ${pick.databaseId} (${pick.headSha.slice(0, 7)})`
-        : `Main's run ${pick.databaseId} no longer has its pictures' list: every picture counts as added.`,
-    );
+    console.log(`Comparing with main's run ${pick.databaseId} (${pick.headSha.slice(0, 7)})`);
     const seen = earlier(runs, isAncestor, pick).filter((r) => download(r.databaseId, `${out}/seen/${r.databaseId}`));
     console.log(`Looks main drew before, from ${seen.length} earlier runs`);
+    done([pick.databaseId, ...seen.map((r) => r.databaseId)]);
   }
 }

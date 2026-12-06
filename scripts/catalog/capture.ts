@@ -10,8 +10,8 @@
  * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
  * `performance.now()`, a race with a load) then looks different, where a steady one doesn't.
  *
- * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
- * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
+ * A story that throws, shows Storybook's error screen, logs an uncaught exception or stops answering gets `{ error }`
+ * instead of a picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
  *
  * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
  * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
@@ -54,6 +54,7 @@ export const FIXED_TIME = "2026-10-14T13:44:00Z";
 /** How long a story may take to render and finish its `play` function. */
 const SETTLE_MS = Number(process.env.CATALOG_SETTLE_MS) || 20_000;
 const MARGIN = 24;
+export const CATALOG_PORT = 6106;
 const MAX_HEIGHT = 4000;
 
 /** The stories in a Storybook `index.json`, docs pages left out, narrowed by a glob and by exact ids. */
@@ -218,7 +219,20 @@ export async function openTab(browser: Browser, slow = 1) {
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
-  return { call, run, slow };
+  return { call, run, slow, targetId };
+}
+
+/** What `work` gives, or null when it takes longer than `ms`: the work is then left behind, never awaited again. */
+async function within<T>(ms: number, work: Promise<T>): Promise<T | null> {
+  let timer: Timer | undefined;
+  const late = new Promise<null>((ok) => {
+    timer = setTimeout(ok, ms, null);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 type Tab = Awaited<ReturnType<typeof openTab>>;
@@ -336,24 +350,32 @@ function commitHere() {
   }
 }
 
+/**
+ * The catalog on one fixed address, so a story that prints the page's own (an account menu's "on 127.0.0.1:6106")
+ * looks the same on every run; on any free port, with a line in the log, only when that one is taken.
+ */
 export function serve(site: string) {
   const root = resolve(site);
-  return Bun.serve({
-    port: 0,
-    hostname: "127.0.0.1",
-    async fetch(req) {
-      const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
-      if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
-      const file = Bun.file(path === root ? join(root, "index.html") : path);
-      if (!(await file.exists())) return new Response("", { status: 404 });
-      // The built files can't change during a run: Chrome keeps the app's scripts (and their compiled code) for the
-      // next story. The page and the index are read fresh.
-      const fresh = ["iframe.html", "index.json"].includes(basename(path));
-      return new Response(file, {
-        headers: { "cache-control": fresh ? "no-store" : "public, max-age=31536000, immutable" },
-      });
-    },
-  });
+  const on = (port: number) => Bun.serve({ port, hostname: "127.0.0.1", fetch: answer });
+  async function answer(req: Request) {
+    const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
+    if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
+    const file = Bun.file(path === root ? join(root, "index.html") : path);
+    if (!(await file.exists())) return new Response("", { status: 404 });
+    // The built files can't change during a run: Chrome keeps the app's scripts (and their compiled code) for the
+    // next story. The page and the index are read fresh.
+    const fresh = ["iframe.html", "index.json"].includes(basename(path));
+    return new Response(file, {
+      headers: { "cache-control": fresh ? "no-store" : "public, max-age=31536000, immutable" },
+    });
+  }
+  try {
+    return on(CATALOG_PORT);
+  } catch {
+    const server = on(0);
+    console.error(`Port ${CATALOG_PORT} is taken: the catalog is served on ${server.port}, which pictures may show.`);
+    return server;
+  }
 }
 
 export async function capture(opts: {
@@ -383,38 +405,75 @@ export async function capture(opts: {
       browsers.push(await launch(bin, profile));
     }
     const { product } = await (browsers[0] as Browser).send<{ product: string }>("Browser.getVersion");
+    const take = async (tab: Tab, story: Entry, mode: Mode, resize: boolean): Promise<{ shot: Shot; png?: Buffer }> => {
+      if (resize) {
+        const { width, height, scale: deviceScaleFactor, touch } = mode;
+        await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
+        await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
+      }
+      const error = await settle(tab, storyUrl(base, story.id, mode));
+      if (error) return { shot: { error } };
+      const taken = await stablePicture(tab, mode);
+      if (!taken) return { shot: { unstable: true } };
+      const { png, flat } = taken;
+      const hash = createHash("sha256").update(png).digest("hex");
+      return { shot: { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) }, png };
+    };
+    // A page that stops answering (a script that never yields, a navigation that never ends) would hold its worker
+    // for good: each picture gets a limit, past which its tab is thrown away, and its Chrome too when that no longer
+    // answers.
+    const limit = SETTLE_MS * (opts.slow ?? 1) + 30_000;
+    const freshTab = async (i: number, dead: Tab) => {
+      const browser = browsers[i] as Browser;
+      const closed = await within(
+        5_000,
+        browser.send("Target.closeTarget", { targetId: dead.targetId }).catch(() => null),
+      );
+      const tab =
+        closed &&
+        (await within(
+          10_000,
+          openTab(browser, opts.slow).catch(() => null),
+        ));
+      if (tab) return tab;
+      browser.close(9);
+      const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));
+      profiles.push(profile);
+      const started = await within(
+        60_000,
+        launch(bin, profile).then((next) => {
+          browsers[i] = next;
+          return openTab(next, opts.slow);
+        }),
+      );
+      if (!started) throw new Error("A Chrome started in place of one that stopped answering did not answer in 60 s");
+      return started;
+    };
     let next = 0;
     await Promise.all(
-      browsers.map(async (browser) => {
-        const tab = await openTab(browser, opts.slow);
+      browsers.map(async (_, i) => {
+        let tab = await openTab(browsers[i] as Browser, opts.slow);
         let size = "";
         for (let job = jobs[next++]; job; job = jobs[next++]) {
           const { story, mode } = job;
           const record = shots.get(story.id) as Record<string, Shot>;
-          try {
-            if (size !== mode.id.replace(/^\w+-/, "")) {
-              size = mode.id.replace(/^\w+-/, "");
-              const { width, height, scale: deviceScaleFactor, touch } = mode;
-              await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
-              await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
-            }
-            const error = await settle(tab, storyUrl(base, story.id, mode));
-            if (error) {
-              record[mode.id] = { error };
-              continue;
-            }
-            const taken = await stablePicture(tab, mode);
-            if (!taken) {
-              record[mode.id] = { unstable: true };
-              continue;
-            }
-            const { png, flat } = taken;
-            const hash = createHash("sha256").update(png).digest("hex");
-            writeFileSync(join(opts.out, "pictures", `${hash}.png`), png);
-            record[mode.id] = { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) };
-          } catch (e) {
-            record[mode.id] = { error: `Capture failed: ${(e as Error).message}` };
+          const resize = size !== mode.id.replace(/^\w+-/, "");
+          size = mode.id.replace(/^\w+-/, "");
+          const done = await within<{ shot: Shot; png?: Buffer }>(
+            limit,
+            take(tab, story, mode, resize).catch((e) => ({
+              shot: { error: `Capture failed: ${(e as Error).message}` },
+            })),
+          );
+          if (!done) {
+            record[mode.id] = { error: `The page stopped answering: no picture after ${limit / 1000} s` };
+            tab = await freshTab(i, tab);
+            size = "";
+            continue;
           }
+          if ("hash" in done.shot && done.png)
+            writeFileSync(join(opts.out, "pictures", `${done.shot.hash}.png`), done.png);
+          record[mode.id] = done.shot;
         }
       }),
     );
@@ -480,4 +539,7 @@ if (import.meta.main) {
   console.log(
     `${manifest.stories.length} stories, ${all.length} pictures: ${count((s) => "hash" in s)} taken, ${count((s) => "unstable" in s)} unstable, ${count((s) => "error" in s)} broken, in ${Math.round((Date.now() - started) / 1000)} s`,
   );
+  // A killed Chrome's helpers (a crash reporter, an updater) may still hold its log's pipe, which keeps this process
+  // waiting on it after the work is done.
+  process.exit(0);
 }

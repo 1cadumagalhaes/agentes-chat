@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findChrome, launch } from "../geometry/check";
@@ -9,11 +9,18 @@ import { LONG_TEXT, MODES } from "./modes";
 import { contentBox, decode } from "./png";
 
 const SITE = join(import.meta.dir, "fixture");
+const HANG = "fixture-hang--forever";
+/** Every fixture story but the one that hangs, which has a test of its own. */
+const STEADY = storiesOf(JSON.parse(readFileSync(join(SITE, "index.json"), "utf8")))
+  .map((s) => s.id)
+  .filter((id) => id !== HANG);
+/** The first test's capture of the steady stories, for the hang test to compare with. */
+let steady: Manifest | undefined;
 
 test("the stories of an index: no docs pages, narrowed by id or by title and name, or to exact ids", () => {
   const index = JSON.parse(readFileSync(join(SITE, "index.json"), "utf8"));
   expect(storiesOf(index).map((s) => s.id)).not.toContain("fixture-plain--docs");
-  expect(storiesOf(index)).toHaveLength(13);
+  expect(storiesOf(index)).toHaveLength(15);
   expect(storiesOf(index, "Fixture/Motion/*").map((s) => s.id)).toEqual([
     "fixture-motion--animated",
     "fixture-motion--restless",
@@ -71,16 +78,19 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
   const outs = [mkdtempSync(join(tmpdir(), "catalog-a-")), mkdtempSync(join(tmpdir(), "catalog-b-"))];
   try {
     const started = Date.now();
-    const a = await capture({ site: SITE, out: outs[0] as string, browsers: 2 });
+    const a = await capture({ site: SITE, out: outs[0] as string, ids: STEADY, browsers: 2 });
     const pictures = a.stories.reduce((n, s) => n + Object.keys(s.shots).length, 0);
     console.log(
       `${pictures} pictures in ${Date.now() - started} ms, ${Math.round((Date.now() - started) / pictures)} ms each`,
     );
-    const b = await capture({ site: SITE, out: outs[1] as string, browsers: 2 });
-    // But for the story drawn from the page's clock, another look on every load.
+    const b = await capture({ site: SITE, out: outs[1] as string, ids: STEADY, browsers: 2 });
+    steady = a;
+    // But for the story drawn from the page's clock, another look on every load. The one that prints the page's own
+    // address is among the same: the catalog is served on the same port each time.
     const shots = (m: Manifest) =>
       Object.fromEntries(m.stories.filter((s) => s.id !== "fixture-phase--now").map((s) => [s.id, s.shots]));
     expect(shots(b)).toEqual(shots(a));
+    expect(shots(a)["fixture-where--host"]?.["light-1280"]).toHaveProperty("hash");
 
     const by = shots(a);
     const hash = (id: string, mode: string) => (by[id]?.[mode] as { hash: string } | undefined)?.hash;
@@ -150,6 +160,95 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
     for (const out of outs) rmSync(out, { recursive: true, force: true });
   }
 }, 240_000);
+
+test("a story that hangs its page is broken in every mode, its Chrome is replaced when it stops answering too, and every story after it is pictured as in a steady run", async () => {
+  // Its own temporary folder: the Chrome profiles in it tell this run's Chromes from any other on the machine.
+  const tmp = mkdtempSync(join(tmpdir(), "catalog-hang-"));
+  const chromes = () =>
+    Bun.spawnSync(["ps", "-axww", "-o", "pid,command"])
+      .stdout.toString()
+      .split("\n")
+      .filter((line) => line.includes(tmp));
+  // A browser, not one of its renderers or helpers.
+  const browserPids = () =>
+    chromes()
+      .filter((line) => line.includes("--remote-debugging-port") && !line.includes("--type="))
+      .map((line) => Number.parseInt(line, 10));
+  try {
+    const want = steady ?? (await capture({ site: SITE, out: join(tmp, "steady"), ids: STEADY, browsers: 2 }));
+    // The hang first in id order, so its four modes take the four browsers before anything else; the steady stories
+    // after it, each in a tab that replaced a hung one.
+    const after = STEADY.filter((id) => id > HANG && !["fixture-phase--now", "fixture-motion--restless"].includes(id));
+    writeFileSync(join(tmp, "ids.txt"), [HANG, ...after].join("\n"));
+    const started = Date.now();
+    const run = Bun.spawn(
+      [
+        process.execPath,
+        join(import.meta.dir, "capture.ts"),
+        "--site",
+        SITE,
+        "--out",
+        join(tmp, "out"),
+        "--ids",
+        join(tmp, "ids.txt"),
+        "--browsers",
+        "4",
+      ],
+      { env: { ...process.env, TMPDIR: tmp, CATALOG_SETTLE_MS: "2000" }, stdout: "pipe", stderr: "inherit" },
+    );
+    // While all four hang, one browser itself stops answering: closing its tab fails, and it is killed and replaced.
+    const seen = new Set<number>();
+    let stopped: number | undefined;
+    let fourAt = 0;
+    while (run.exitCode === null) {
+      for (const pid of browserPids()) seen.add(pid);
+      if (!fourAt && seen.size === 4) fourAt = Date.now();
+      if (fourAt && !stopped && Date.now() - fourAt > 3_000) {
+        stopped = [...seen][0] as number;
+        process.kill(stopped, "SIGSTOP");
+      }
+      await Bun.sleep(200);
+    }
+    expect(await run.exited).toBe(0);
+    const took = Date.now() - started;
+    console.log(`${(await new Response(run.stdout).text()).trim()}; the whole run took ${took} ms`);
+    // Two seconds to settle and 30 more for the page to answer: one limit, as the four modes hang side by side, and
+    // a few seconds more for the browser that is replaced.
+    expect(took).toBeLessThan(90_000);
+    expect(stopped).toBeDefined();
+    expect(seen.size).toBeGreaterThanOrEqual(5);
+
+    const manifest = JSON.parse(readFileSync(join(tmp, "out", "manifest.json"), "utf8")) as Manifest;
+    const hang = manifest.stories.find((s) => s.id === HANG);
+    expect(Object.keys(hang?.shots ?? {})).toHaveLength(MODES.length);
+    for (const shot of Object.values(hang?.shots ?? {})) {
+      expect(shot).toEqual({ error: "The page stopped answering: no picture after 32 s" });
+    }
+    // At the size of each one's mode, the replaced browser's too.
+    const shots = (m: Manifest) =>
+      Object.fromEntries(m.stories.filter((s) => after.includes(s.id)).map((s) => [s.id, s.shots]));
+    expect(Object.keys(shots(manifest))).toEqual(after);
+    expect(shots(manifest)).toEqual(shots(want));
+
+    // No Chrome of this run is left, the one killed for not answering included.
+    let left: string[] = [];
+    for (let i = 0; i < 50; i++) {
+      left = chromes();
+      if (!left.length) break;
+      await Bun.sleep(100);
+    }
+    expect(left).toEqual([]);
+  } finally {
+    for (const line of chromes()) {
+      try {
+        process.kill(Number.parseInt(line, 10), "SIGKILL");
+      } catch {
+        // Gone already.
+      }
+    }
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}, 180_000);
 
 test("a story that looks different on every load seems changed, and a slowed second take says unstable", async () => {
   const outs = ["base-", "head-", "again-"].map((p) => mkdtempSync(join(tmpdir(), `catalog-${p}`)));

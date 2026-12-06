@@ -36,7 +36,9 @@ export function merge(parts: Manifest[]): Manifest {
   const stories = new Map(parts.flatMap((p) => p.stories).map((s) => [s.id, s]));
   for (const p of rest) {
     if (JSON.stringify(p.environment) !== JSON.stringify(first.environment)) {
-      throw new Error("The shards' manifests come from different environments");
+      throw new Error(
+        `Not compared: the quarters were pictured on different machines (${JSON.stringify(first.environment)} and ${JSON.stringify(p.environment)}), as when the runners' image changes during a run. Run the workflow again.`,
+      );
     }
   }
   return {
