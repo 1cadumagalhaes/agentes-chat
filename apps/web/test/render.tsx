@@ -125,6 +125,15 @@ export function talkWords(line: Element | null | undefined) {
   return text?.textContent;
 }
 
+/** A talk line's state as its arrows carry it: their tone, and the words their label ends with. Null once done. */
+export function talkState(line: Element | null | undefined) {
+  const arrows = line?.querySelector(".talk-line__arrows");
+  const tone = arrows?.getAttribute("class")?.match(/talk-line__arrows--(\w+)/)?.[1];
+  if (!arrows || !tone) return null;
+  const label = arrows.getAttribute("aria-label") ?? "";
+  return { tone, words: label.slice(label.lastIndexOf(", ") + 2) };
+}
+
 /**
  * Elements matching `selector` are on screen once observed, as a browser's IntersectionObserver says (happy-dom's
  * never answers): what streams only while on screen, like the browser card in the conversation, streams. Returns

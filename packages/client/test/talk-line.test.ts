@@ -2,7 +2,14 @@ import { describe, expect, test } from "bun:test";
 import type { AgentAction } from "../src/api/types";
 import { consultPair, consultPivot, handOffOf } from "../src/lib/consult-group";
 import { shownReceipts } from "../src/lib/shown-receipts";
-import { talkFolds, talkNoticeOf, talkSides, talkStateOfPair, talkStateOfWork } from "../src/lib/talk-line";
+import {
+  talkFolds,
+  talkNoticeOf,
+  talkSideParts,
+  talkSides,
+  talkStateOfPair,
+  talkStateOfWork,
+} from "../src/lib/talk-line";
 
 const handOff = (askerAgentId: string, agentId: string, consultationId: string, status = "open") => ({
   notice: {
@@ -149,5 +156,23 @@ describe("receipts under a reply (shownReceipts)", () => {
     expect(shownReceipts({ actions: [action("issue.created", "t1")], meta: handed })).toEqual([]);
     expect(shownReceipts({ actions: [action("issue.created", "t2")], meta: handed })).toHaveLength(1);
     expect(shownReceipts({ actions: null, meta: null })).toEqual([]);
+  });
+});
+
+describe("a side of the line: each agent where its name goes, the language's list between", () => {
+  const more = (n: number) => `mais ${n}`;
+  test("one, two, and more than two agents", () => {
+    expect(talkSideParts("pt-BR", ["theo"], more)).toEqual([{ agentId: "theo" }]);
+    expect(talkSideParts("pt-BR", ["theo", "iris"], more)).toEqual([{ agentId: "theo" }, " e ", { agentId: "iris" }]);
+    expect(talkSideParts("pt-BR", ["theo", "iris", "ada", "bia"], more)).toEqual([
+      { agentId: "theo" },
+      ", ",
+      { agentId: "iris" },
+      " e ",
+      "mais 2",
+    ]);
+  });
+  test("the language's own words", () => {
+    expect(talkSideParts("en", ["theo", "iris"], more)).toEqual([{ agentId: "theo" }, " and ", { agentId: "iris" }]);
   });
 });

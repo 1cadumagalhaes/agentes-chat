@@ -15,6 +15,11 @@ test("every kind of agents talking draws the one talk line, as the web's", () =>
   expect(line).not.toContain("agentTalk.asked");
   expect(line).toContain('accessibilityLabel={[talking, word].filter(Boolean).join(", ")}');
   expect(line).not.toContain("hairlineWidth");
+  // Each face right before its own name; the arrows carry the state (a pulse at work), no state word on screen.
+  expect(line).toContain("talkSideParts(i18n.language, ids");
+  expect(line).toContain("<AgentWho key={p.agentId}");
+  expect(line).toContain('state?.tone === "working" ? (\n            <Pulsing>');
+  expect(line).not.toContain("word ? (");
 });
 
 test("rows of one agent asked by others in a row fold the same way the web folds them", () => {
