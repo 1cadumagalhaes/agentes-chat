@@ -4667,7 +4667,8 @@ html:not([data-pointer]) .ac-receipt__action:focus-visible {
 .ac-popover {
   --popover-in: 6px;
   min-width: 220px;
-  max-width: 320px;
+  /* Never wider than the room on its side: opened to the right or left it can't slide back across its trigger. */
+  max-width: min(320px, var(--radix-popover-content-available-width, 100vw));
   max-height: var(--radix-popover-content-available-height);
   gap: var(--space-1);
 }
