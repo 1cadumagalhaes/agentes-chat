@@ -4,8 +4,7 @@
  *
  * A story tagged `fixed-size` draws a window of its own size (the desktop app's), the same picture at every width: it is
  * pictured on a desktop only, and in German there too when it is also `long-text`. A story tagged `one-theme` draws the
- * same in light and dark (colours of its own, or the system's dark mode, which the capture doesn't set): it is pictured
- * light only.
+ * same in light and dark (colours of its own): it is pictured light only. A dark mode also sets the system's dark mode.
  */
 export type Mode = {
   id: string;

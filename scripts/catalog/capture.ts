@@ -202,6 +202,19 @@ function paintedBox(margin: number, maxHeight: number) {
 
 type Browser = Awaited<ReturnType<typeof launch>>;
 
+/**
+ * No motion, and the system's colour scheme the mode's theme: what follows the system rather than the app's own theme
+ * (the desktop cover's report panel) is dark in a dark picture.
+ */
+function emulateMedia(call: (method: string, params: object) => Promise<unknown>, theme: Mode["theme"]) {
+  return call("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-reduced-motion", value: "reduce" },
+      { name: "prefers-color-scheme", value: theme },
+    ],
+  });
+}
+
 export async function openTab(browser: Browser, slow = 1) {
   const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
@@ -217,7 +230,7 @@ export async function openTab(browser: Browser, slow = 1) {
   };
   await call("Page.enable");
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
-  await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await emulateMedia(call, "light");
   if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
   return { call, run, slow, targetId };
 }
@@ -411,6 +424,7 @@ export async function capture(opts: {
         await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
         await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
       }
+      await emulateMedia(tab.call, mode.theme);
       const error = await settle(tab, storyUrl(base, story.id, mode));
       if (error) return { shot: { error } };
       const taken = await stablePicture(tab, mode);
