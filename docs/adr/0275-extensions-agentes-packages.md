@@ -332,8 +332,8 @@ runtime for others' code nor the publisher's server.
     the phone. It shows who works, the request, the steps as they happen and the answer once it is whole (replies never
     stream, ADR 0010). A step is one line in the reader's words: a search of one of the extension's tables by that
     table's own name ("Searched Messages"), a refused call as one; no tool, table id or operation, and nothing else of
-    the work. Stop is there from the first moment. The person may change the answer, each value beside what the record
-    holds now, then:
+    the work. Stop is there from the first moment. The person may change the answer, each value in its field's own
+    control with what the record holds now under it, then:
 
     - apply it: `apply` runs with `answer` in scope, as the person's own writes through the screen, checked as any of
       theirs, and a refusal keeps the answer with why;
@@ -354,13 +354,17 @@ runtime for others' code nor the publisher's server.
     (`personExtensionAccess`: every member reads every table until a workspace gives roles in a package), on a try
     again its earlier answer and the person's note, and the request. Its tools are only that install's finds and the
     answer, all in hand from the start (`screenRunPolicy`): it writes nothing, reaches nobody, and uses neither the
-    web, connections, messages nor the computer's own tools, the owner's local servers included. Acting through the
+    web, connections, messages nor the computer's own tools, the owner's local servers included. Its finds read as the
+    person, through the same `personExtensionAccess`: a table they can't read, or a filter or search through a field
+    hidden from them, is refused, and such fields are left out of the records a find returns. Acting through the
     agent's tools and approvals stays with `ask`, in a conversation. Its steps go only to that person, who may watch
     their own room although no access check would let them read it (`ownScreenRoom`, ADR 0010). Budget, plan and the
     workspace's standing are checked before it starts and on every call. It waits on none of them, nor on a provider's
     outage or a computer that drops: it ends with why (`budget`, `plan`, `person_limit`, `paused`, `agent_away`).
-    Continuing in the conversation goes once, as a notice in the person's DM with the agent that wakes nobody: the
-    agent reads what it did there when the person writes. To plan usage it is a person's use.
+    Continuing in the conversation goes once, as a notice in the person's DM with the agent that wakes nobody, with the
+    screen's request and the agent's answer in it as outside data, never as the person's words (the screen builds the
+    request from the records): the agent reads what it did there when the person writes. To plan usage it is a
+    person's use, told by its room, which lasts as long as the run (the ledger's row goes after 7 days).
 
     The agent must read the extension (a level on that install, §7) and the record's table must be open to agents; a
     person who can ask none is told so before anything goes out, and offered to give access where they may, after
