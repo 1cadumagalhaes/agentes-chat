@@ -39,12 +39,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// The app shows the picker only in its popover, 314 px inside (`.ac-emoji-popover`). Left to its content's width, a
+// search with no results is as wide as the field's text, a fraction of a pixel that lands the field's ring corners on
+// a different shade from one run to the next.
+const popoverWidth: Story["decorators"] = [
+  (Story) => (
+    <div style={{ width: 314 }}>
+      <Story />
+    </div>
+  ),
+];
+
+export const Default: Story = { decorators: popoverWidth };
 export const WithRecent: Story = {
   name: "With recently used",
   loaders: [async () => seedRecent(["🎉", "👍", "🚀", "❤️", "😂"])],
+  decorators: popoverWidth,
 };
 export const Searching: Story = {
+  decorators: popoverWidth,
   play: async ({ canvasElement }) => {
     await userEvent.type(within(canvasElement).getByRole("searchbox"), "heart");
     await expect(await within(canvasElement).findByText("Results")).toBeVisible();
@@ -52,6 +65,7 @@ export const Searching: Story = {
 };
 export const NoResults: Story = {
   name: "No results",
+  decorators: popoverWidth,
   play: async ({ canvasElement }) => {
     await userEvent.type(within(canvasElement).getByRole("searchbox"), "zzzzqqqq");
     await expect(await within(canvasElement).findByText(labels.noResults)).toBeVisible();
