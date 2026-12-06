@@ -6053,8 +6053,13 @@ html:not([data-pointer]) .ac-switch:focus-visible {
   /*
    * Button faces: one color each, a few percent lighter at the top, and nothing outside the button (no shadow, no
    * ring, no edge lines). b1 is the ink, b2 a gray plate, danger a plate of its color. Hovered, a face takes one step
-   * of ink; pressed, it goes flat (`.ac-btn:active`).
+   * of ink; pressed, it goes flat (`.ac-btn:active`). Under each gradient lies its foot color (`--*-ground`): nothing
+   * changes to the eye, and whatever reads the computed color alone (the layout checks in scripts/geometry) still
+   * finds a painted face.
    */
+  --b1-ground: var(--ink);
+  --b2-ground: color-mix(in srgb, var(--ink) 7.5%, var(--raised));
+  --danger-ground: color-mix(in srgb, var(--danger) 12%, var(--raised));
   --b1-face: linear-gradient(180deg, color-mix(in srgb, var(--ink) 89%, #fff) 0%, var(--ink) 100%);
   --b1-face-hover: linear-gradient(
     180deg,
@@ -6100,6 +6105,9 @@ html:not([data-pointer]) .ac-switch:focus-visible {
   --person-b: #2a2a28;
   --person-ink: #efefec;
   /* Light from the top here too: the bone b1 darkens toward its foot, the plates lighten toward their top. */
+  --b1-ground: color-mix(in srgb, var(--ink) 90%, var(--bg));
+  --b2-ground: color-mix(in srgb, var(--ink) 7.5%, var(--raised));
+  --danger-ground: color-mix(in srgb, var(--danger) 9%, var(--raised));
   --b1-face: linear-gradient(180deg, var(--ink) 0%, color-mix(in srgb, var(--ink) 90%, var(--bg)) 100%);
   --b1-face-hover: linear-gradient(180deg, #fff 0%, color-mix(in srgb, var(--ink) 96%, var(--bg)) 100%);
   --b2-face: linear-gradient(
@@ -6147,7 +6155,7 @@ html:not([data-pointer]) .ac-switch:focus-visible {
   border: 0;
   border-radius: var(--control-r-md);
   letter-spacing: -0.005em;
-  background: var(--b2-face);
+  background: var(--b2-face) var(--b2-ground);
   color: var(--ink);
   box-shadow: none;
   transition:
@@ -6157,23 +6165,27 @@ html:not([data-pointer]) .ac-switch:focus-visible {
     color 0.15s;
 }
 .ac-btn:hover {
-  background: var(--b2-face-hover);
+  background: var(--b2-face-hover) var(--b2-ground);
   box-shadow: none;
 }
 .ac-btn:active:not(:disabled) {
   transform: scale(0.97) translateY(0.5px);
 }
 /*
- * Pressed, a face goes flat: one step more of its color in place of its gradient. Only the kit's faces change (their
- * variables), so a ghost keeps its plate and a button painted by a rule of its own keeps its look and only shrinks.
+ * Pressed, a face goes flat: its gradient goes and its ground takes one step more of its color. Only the kit's faces
+ * change (their variables), so a ghost keeps its plate and a button painted by a rule of its own keeps its look and
+ * only shrinks.
  */
 .ac-btn:active:not(:disabled) {
-  --b1-face: var(--ink);
-  --b1-face-hover: var(--ink);
-  --b2-face: var(--b2-face-press);
-  --b2-face-hover: var(--b2-face-press);
-  --danger-face: var(--danger-face-press);
-  --danger-face-hover: var(--danger-face-press);
+  --b1-face: none;
+  --b1-face-hover: none;
+  --b1-ground: var(--ink);
+  --b2-face: none;
+  --b2-face-hover: none;
+  --b2-ground: var(--b2-face-press);
+  --danger-face: none;
+  --danger-face-hover: none;
+  --danger-ground: var(--danger-face-press);
 }
 /*
  * A toggle that is on (`aria-pressed`) stays pushed in, hovered or not; a ghost one keeps its hover plate. Keyboard
@@ -6196,11 +6208,11 @@ html:not([data-pointer]) .ac-btn:focus-visible {
 }
 .ac-btn--primary {
   color: var(--bg);
-  background: var(--b1-face);
+  background: var(--b1-face) var(--b1-ground);
   box-shadow: none;
 }
 .ac-btn--primary:hover {
-  background: var(--b1-face-hover);
+  background: var(--b1-face-hover) var(--b1-ground);
   box-shadow: none;
 }
 html:not([data-pointer]) .ac-btn--primary:focus-visible {
@@ -6220,10 +6232,10 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   color: var(--danger);
 }
 .ac-btn--danger:not(.ac-btn--ghost) {
-  background: var(--danger-face);
+  background: var(--danger-face) var(--danger-ground);
 }
 .ac-btn--danger:not(.ac-btn--ghost, :disabled, [aria-disabled="true"]):hover {
-  background: var(--danger-face-hover);
+  background: var(--danger-face-hover) var(--danger-ground);
 }
 .ac-btn--agent {
   border-bottom-left-radius: var(--radius-cut);
@@ -6338,11 +6350,11 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   -webkit-text-fill-color: currentColor;
 }
 .ac-btn--loading:disabled {
-  background: var(--b2-face);
+  background: var(--b2-face) var(--b2-ground);
   box-shadow: none;
 }
 .ac-btn--primary.ac-btn--loading:disabled {
-  background: var(--b1-face);
+  background: var(--b1-face) var(--b1-ground);
 }
 
 /* Kbd */
@@ -6370,7 +6382,7 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   --split-r: var(--control-r-md);
   display: inline-flex;
   border-radius: var(--split-r);
-  background: var(--b2-face);
+  background: var(--b2-face) var(--b2-ground);
 }
 .ac-split .ac-btn {
   box-shadow: none;

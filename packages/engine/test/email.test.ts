@@ -216,7 +216,7 @@ describe("the look", () => {
     const css = readFileSync(`${styles}/components.css`, "utf8");
     const at = css.lastIndexOf(".ac-btn--primary {");
     const primary = css.slice(at, css.indexOf("}", at));
-    expect(primary).toContain("background: var(--b1-face);");
+    expect(primary).toContain("background: var(--b1-face) var(--b1-ground);");
     expect(primary).toContain("box-shadow: none;");
     expect(css).toMatch(
       /\[data-theme="light"\] \{[^}]*--b1-face: linear-gradient\(180deg, color-mix\(in srgb, var\(--ink\) 89%, #fff\) 0%, var\(--ink\) 100%\);/,
