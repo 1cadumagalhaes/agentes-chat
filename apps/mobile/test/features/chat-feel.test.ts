@@ -297,10 +297,10 @@ describe("the working line", () => {
     expect(aura).toContain('} from "@agenteschat/ui/agent/aura";');
     expect(aura).toContain("const clock = useAuraClock(on && !reduced && !paused);");
     expect(aura).not.toMatch(/requestAnimationFrame|setInterval/);
-    // Paced: a step 30 times a second, not at the display's rate, and held on the UI thread while a list moves (or a
-    // screen slides in, or the app is away), carrying on from where it was.
+    // Paced: a step 30 times a second, not at the display's rate, and held on the UI thread while a screen slides in or
+    // the app is away (never while a list moves: the sign of work keeps going), carrying on from where it was.
     expect(aura).toContain("const AURA_FPS = 30;");
-    expect(aura).toContain("if (livingStill.value) return;");
+    expect(aura).toContain("if (workStill.value) return;");
     expect(aura).toContain("const next = Math.floor(exact.value / AURA_STEP_MS) * AURA_STEP_MS;");
     // One value for the aura, recorded in one picture, what it is drawn with made once on the JS thread.
     expect(aura.match(/useDerivedValue\(/g)).toHaveLength(1);

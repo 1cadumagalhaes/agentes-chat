@@ -145,10 +145,10 @@ function searchItems(search: SearchSlotBar | null) {
 }
 
 /**
- * The list's drag and glide handlers that hold the faces still while it moves, as a conversation's do
- * (`useStillWhileScrolling`: their frames share the thread that places the rows): a drag or a glide holds them, its
- * end lets them go. Each also runs the screen's own handler for that event (`then`), and either end the screen's
- * `onScrollEnd`, as the pushed screens' large title does (`PushedLargeTitle`).
+ * The list's drag and glide handlers that hold the idle faces still while it moves, as a conversation's do
+ * (`useStillWhileScrolling`: their frames share the thread that places the rows; an agent at work keeps moving): a
+ * drag or a glide holds them, its end lets them go. Each also runs the screen's own handler for that event (`then`),
+ * and either end the screen's `onScrollEnd`, as the pushed screens' large title does (`PushedLargeTitle`).
  */
 function useStillList(then: {
   onScrollBeginDrag?: (() => void) | undefined;
