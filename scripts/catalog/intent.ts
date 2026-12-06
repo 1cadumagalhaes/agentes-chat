@@ -60,9 +60,3 @@ export function editMatters(event: EditedEvent) {
   if (!event.changes?.body) return false;
   return JSON.stringify(parseIntent(event.changes.body.from)) !== JSON.stringify(parseIntent(event.pull_request?.body));
 }
-
-if (import.meta.main) {
-  const path = process.env.GITHUB_EVENT_PATH;
-  if (!path) throw new Error("Usage: intent.ts, with GITHUB_EVENT_PATH set: prints whether an edit matters");
-  console.log(editMatters(JSON.parse(await Bun.file(path).text())));
-}

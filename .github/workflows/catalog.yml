@@ -11,13 +11,11 @@ name: Catalog
 # each picture job seals its own pictures with scripts/catalog/pictures-public.pem ("pictures-sealed-<n>"), or sends
 # them to the review site when the variable PICTURES_URL is set.
 #
-# A pull request's status "Pictures" and its comment are written only when its description has a `Pictures:` line
-# or the variable PICTURES_COMMENTS is "on", never for a fork, and by a job of their own: no other job may write.
+# No job here writes to the pull request: its status "Pictures", its comment and its run on the review site come from
+# main's code in catalog-report.yml, which GitHub starts when this run ends and which reads the "picture-manifest" as
+# data. A `Pictures:` line edited later is read there too, with no new run here.
 on:
   pull_request:
-    # `edited`: a `Pictures:` line added to the description after the run is read without a new push. Other edits
-    # (a title, a ticked box) build nothing: the job "What the edit changed" tells them apart.
-    types: [opened, synchronize, reopened, edited]
     paths: &paths
       - "packages/ui/**"
       - "apps/web/**"
@@ -46,10 +44,9 @@ on:
 permissions:
   contents: read
 
-# A newer push supersedes a pull request's running build; every commit on main keeps its own. An edit runs in a group
-# of its own, so that an edit which changes nothing never cancels a build.
+# A newer push supersedes a pull request's running build; every commit on main keeps its own.
 concurrency:
-  group: catalog-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || github.event.action == 'edited' && github.run_id || 'latest' }}
+  group: catalog-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'latest' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
@@ -61,33 +58,10 @@ defaults:
     shell: bash
 
 jobs:
-  edit:
-    name: What the edit changed
-    if: github.event.action == 'edited'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      matters: ${{ steps.matters.outputs.matters }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: scripts/catalog
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - name: The base or the Pictures line changed
-        id: matters
-        run: echo "matters=$(bun scripts/catalog/intent.ts)" | tee -a "$GITHUB_OUTPUT"
-
   # Each of four jobs builds the catalog and pictures a quarter of the stories, then compares its quarter with main's
   # only to learn what to picture a second time. It seals its own pictures: a picture never passes between jobs.
   picture:
     name: Pictures (${{ matrix.shard }} of 4)
-    needs: edit
-    # Every event but an edit, and an edit that matters (or that could not be read).
-    if: ${{ !cancelled() && (needs.edit.result != 'success' || needs.edit.outputs.matters == 'true') }}
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
@@ -309,9 +283,9 @@ jobs:
   # The four quarters as one run: compared with main once, with what comes after the compare.
   catalog:
     name: Catalog
-    needs: [edit, picture]
+    needs: picture
     # Also when a quarter failed: it then says which, and fails.
-    if: ${{ !cancelled() && needs.picture.result != 'skipped' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -321,9 +295,6 @@ jobs:
     environment:
       name: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.only == '' && vars.PICTURES_URL != '' && 'catalog-main' || '' }}
       deployment: false
-    outputs:
-      kit: ${{ steps.changes.outputs.kit }}
-      compared: ${{ steps.compare.outputs.compared }}
     steps:
       # A run with a quarter missing must never say that no picture changed.
       - name: Every quarter was pictured
@@ -395,7 +366,6 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then args+=(--body catalog-out/body.txt --kit "$KIT"); fi
           bun scripts/catalog/compare.ts "${args[@]}"
           cat catalog-out/shards/shard-*/note.md >> catalog-out/result/summary.md 2>/dev/null || true
-          echo "compared=true" >> "$GITHUB_OUTPUT"
       - name: Stories and coverage
         run: |
           args=(--out catalog-out/result/coverage.json)
@@ -422,23 +392,15 @@ jobs:
           # Main's list is the base of every run after it: it must outlive a quiet spell on main.
           retention-days: ${{ github.event_name == 'pull_request' && 14 || 90 }}
 
-      # The run, with no picture: the picture jobs sent them. The same token rule as theirs.
-      - name: Report the run to the review site
-        if: >-
-          vars.PICTURES_URL != '' && (
-            (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-            (github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.only == ''))
+      # Main's run, with no picture: the picture jobs sent them. A pull request's run is reported by catalog-report.yml.
+      - name: Report main's run to the review site
+        if: vars.PICTURES_URL != '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.only == ''
         env:
           PICTURES_URL: ${{ vars.PICTURES_URL }}
-          PICTURES_TOKEN: ${{ github.event_name == 'pull_request' && secrets.PICTURES_TOKEN || github.event_name != 'pull_request' && secrets.PICTURES_MAIN_TOKEN || '' }}
-          KIT: ${{ steps.changes.outputs.kit }}
+          PICTURES_TOKEN: ${{ secrets.PICTURES_MAIN_TOKEN }}
         run: |
           r=catalog-out/result
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            bun scripts/catalog/report.ts --part run --manifest "$r/manifest.json" --diff "$r/diff.json" --kit "$KIT"
-          else
-            bun scripts/catalog/report.ts --part run --manifest "$r/manifest.json" --coverage "$r/coverage.json"
-          fi
+          bun scripts/catalog/report.ts --part run --manifest "$r/manifest.json" --coverage "$r/coverage.json"
 
       # Also a story main pictures whole: the pull request broke it, often by renaming a word its play looks for. Other
       # broken stories are listed in the summary and fail nothing.
@@ -460,40 +422,3 @@ jobs:
             echo "::error file=$file::$message"
           done < catalog-out/broken.txt
           test ! -s catalog-out/broken.txt
-
-  # The status and the comment, from the text the catalog job uploaded. The only job that may write.
-  comment:
-    name: Pictures comment
-    needs: catalog
-    if: >-
-      !cancelled() && needs.catalog.outputs.compared == 'true' &&
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      (vars.PICTURES_COMMENTS == 'on' || contains(github.event.pull_request.body, 'Pictures:'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      statuses: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: scripts/catalog
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: picture-manifest
-          path: catalog-out
-      # With the site configured this posts the run again (the catalog job already sent the pictures) to learn the
-      # site's state and page for the status.
-      - name: Status and comment
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PICTURES_URL: ${{ vars.PICTURES_URL }}
-          PICTURES_TOKEN: ${{ secrets.PICTURES_TOKEN }}
-          PICTURES_COMMENTS: ${{ vars.PICTURES_COMMENTS }}
-          KIT: ${{ needs.catalog.outputs.kit }}
-        run: bun scripts/catalog/report.ts --manifest catalog-out/manifest.json --diff catalog-out/diff.json --kit "$KIT"
