@@ -102,6 +102,10 @@
         "fixture-phase--now": () => {
           root.innerHTML = `<p>Frame ${(performance.timeOrigin + performance.now()).toFixed(1)}</p>`;
         },
+        // The page's own address, as an account menu prints whose sign-in it is "on 127.0.0.1:<port>".
+        "fixture-where--host": () => {
+          root.innerHTML = `<p>Walter, signed in on ${location.host}</p>`;
+        },
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
         },

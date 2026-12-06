@@ -54,6 +54,7 @@ export const FIXED_TIME = "2026-10-14T13:44:00Z";
 /** How long a story may take to render and finish its `play` function. */
 const SETTLE_MS = Number(process.env.CATALOG_SETTLE_MS) || 20_000;
 const MARGIN = 24;
+export const CATALOG_PORT = 6106;
 const MAX_HEIGHT = 4000;
 
 /** The stories in a Storybook `index.json`, docs pages left out, narrowed by a glob and by exact ids. */
@@ -349,24 +350,32 @@ function commitHere() {
   }
 }
 
+/**
+ * The catalog on one fixed address, so a story that prints the page's own (an account menu's "on 127.0.0.1:6106")
+ * looks the same on every run; on any free port, with a line in the log, only when that one is taken.
+ */
 export function serve(site: string) {
   const root = resolve(site);
-  return Bun.serve({
-    port: 0,
-    hostname: "127.0.0.1",
-    async fetch(req) {
-      const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
-      if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
-      const file = Bun.file(path === root ? join(root, "index.html") : path);
-      if (!(await file.exists())) return new Response("", { status: 404 });
-      // The built files can't change during a run: Chrome keeps the app's scripts (and their compiled code) for the
-      // next story. The page and the index are read fresh.
-      const fresh = ["iframe.html", "index.json"].includes(basename(path));
-      return new Response(file, {
-        headers: { "cache-control": fresh ? "no-store" : "public, max-age=31536000, immutable" },
-      });
-    },
-  });
+  const on = (port: number) => Bun.serve({ port, hostname: "127.0.0.1", fetch: answer });
+  async function answer(req: Request) {
+    const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
+    if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
+    const file = Bun.file(path === root ? join(root, "index.html") : path);
+    if (!(await file.exists())) return new Response("", { status: 404 });
+    // The built files can't change during a run: Chrome keeps the app's scripts (and their compiled code) for the
+    // next story. The page and the index are read fresh.
+    const fresh = ["iframe.html", "index.json"].includes(basename(path));
+    return new Response(file, {
+      headers: { "cache-control": fresh ? "no-store" : "public, max-age=31536000, immutable" },
+    });
+  }
+  try {
+    return on(CATALOG_PORT);
+  } catch {
+    const server = on(0);
+    console.error(`Port ${CATALOG_PORT} is taken: the catalog is served on ${server.port}, which pictures may show.`);
+    return server;
+  }
 }
 
 export async function capture(opts: {
@@ -416,14 +425,29 @@ export async function capture(opts: {
     const limit = SETTLE_MS * (opts.slow ?? 1) + 30_000;
     const freshTab = async (i: number, dead: Tab) => {
       const browser = browsers[i] as Browser;
-      const closed = await within(5_000, browser.send("Target.closeTarget", { targetId: dead.targetId }));
-      const tab = closed && (await within(10_000, openTab(browser, opts.slow)));
+      const closed = await within(
+        5_000,
+        browser.send("Target.closeTarget", { targetId: dead.targetId }).catch(() => null),
+      );
+      const tab =
+        closed &&
+        (await within(
+          10_000,
+          openTab(browser, opts.slow).catch(() => null),
+        ));
       if (tab) return tab;
       browser.close(9);
       const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));
       profiles.push(profile);
-      browsers[i] = await launch(bin, profile);
-      return openTab(browsers[i] as Browser, opts.slow);
+      const started = await within(
+        60_000,
+        launch(bin, profile).then((next) => {
+          browsers[i] = next;
+          return openTab(next, opts.slow);
+        }),
+      );
+      if (!started) throw new Error("A Chrome started in place of one that stopped answering did not answer in 60 s");
+      return started;
     };
     let next = 0;
     await Promise.all(
@@ -515,4 +539,7 @@ if (import.meta.main) {
   console.log(
     `${manifest.stories.length} stories, ${all.length} pictures: ${count((s) => "hash" in s)} taken, ${count((s) => "unstable" in s)} unstable, ${count((s) => "error" in s)} broken, in ${Math.round((Date.now() - started) / 1000)} s`,
   );
+  // A killed Chrome's helpers (a crash reporter, an updater) may still hold its log's pipe, which keeps this process
+  // waiting on it after the work is done.
+  process.exit(0);
 }
