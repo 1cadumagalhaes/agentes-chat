@@ -483,7 +483,10 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     machines?.endLogin(machines.lastLogin()?.loginId ?? "", { state: "failed" });
     (within(block).getByRole("textbox", { name: "Código do Claude" }) as HTMLInputElement).focus();
     await paste("c0de-from-claude#st4te");
-    expect(shownText(block)).toContain("Não deu para entrar nessa conta. Tente de novo.");
+    // The code is sealed first (WebCrypto, off the JS thread), as in `delivered`: wait for the answer, not for ticks.
+    await waitFor(() => expect(shownText(block)).toContain("Não deu para entrar nessa conta. Tente de novo."), {
+      timeout: 10_000,
+    });
     expect(within(block).getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
     expect(within(block).queryByRole("status")).toBeNull();
     expect(document.activeElement === block).toBe(true);

@@ -152,13 +152,24 @@ describe("geometry check", () => {
     }
   });
 
-  test("scrolling: rows moving by themselves and waits at the top fail anywhere, rows drawn late only with no anchoring", () => {
+  test("scrolling: rows moving by themselves and older pages asked too late fail anywhere, rows drawn late only with no anchoring", () => {
     const still = { off: 0, worst: 0, wall: 0, resized: 0, frames: 900 };
     expect(scrollFaults(still, true)).toEqual([]);
     expect(scrollFaults({ ...still, off: 476, worst: 416 }, false)).toEqual([
       "rows on screen moved 476 px by themselves (at most 416 px in a frame)",
     ]);
-    expect(scrollFaults({ ...still, wall: 24 }, false)).toEqual(["waited 24 frames at the top for older messages"]);
+    // An ask answered before a 60 frames a second scroll reaches the top passes however many frames the runner waited.
+    const early = { top: 2232, ms: 157, drawn: 59, lead: 620 };
+    expect(scrollFaults({ ...still, wall: 24, asks: [early] }, false)).toEqual([]);
+    expect(scrollFaults({ ...still, wall: 24, asks: [] }, false)).toEqual([
+      "waited 24 frames at the top and never asked for older messages",
+    ]);
+    expect(scrollFaults({ ...still, asks: [early, { top: 0, ms: 160, drawn: 3, lead: 0 }] }, false)).toEqual([
+      "older messages asked for 0 px from the top, answered in 160 ms: the scroll reaches the top in 0 ms",
+    ]);
+    expect(scrollFaults({ ...still, asks: [{ top: 300, ms: 157, drawn: 3, lead: 83 }] }, true)).toEqual([
+      "older messages asked for 300 px from the top, answered in 157 ms: the scroll reaches the top in 83 ms",
+    ]);
     // Chromium draws a skipped row before it reaches the screen and anchors the list: only its height changed.
     expect(scrollFaults({ ...still, resized: 238 }, false)).toEqual([]);
     expect(scrollFaults({ ...still, resized: 238 }, true)).toEqual([

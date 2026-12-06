@@ -1407,12 +1407,14 @@ describe("named agents, a lone agent's follow-ups and system lines", () => {
       await f.db.update(schema.agentRuns).set({ status: "done" });
       return Date.now() - new Date(m.createdAt).getTime();
     };
-    // From the message's own time: what the router took, the insert's jobs and its own reads included.
-    expect(await decided("alguém viu a campanha")).toBeLessThan(400);
-    expect(await decided("ada, olha isso", true)).toBeLessThan(400);
+    // From the message's own time: what the router took, the insert's jobs and its own reads included. A wait would be
+    // the quiet window at least (or the typing's 6 s): under it is at once, however busy the machine (a fixed 400 ms
+    // failed on a loaded CI runner at 573).
+    expect(await decided("alguém viu a campanha")).toBeLessThan(ROUTER_QUIET_MS);
+    expect(await decided("ada, olha isso", true)).toBeLessThan(ROUTER_QUIET_MS);
     const execute = await f.db.select().from(schema.outbox).where(eq(schema.outbox.kind, "agent_run.execute"));
     expect(execute).toHaveLength(2);
-    for (const job of execute) expect(Number(job.payload.routerMs)).toBeLessThan(400);
+    for (const job of execute) expect(Number(job.payload.routerMs)).toBeLessThan(ROUTER_QUIET_MS);
     // Not waited for, the person's next message already here still decides for both.
     const first = await say("ada, olha isso", 1);
     await say("o relatório de ontem");

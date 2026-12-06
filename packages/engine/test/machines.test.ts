@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import { createHash } from "node:crypto";
 import {
   CO_AUTHOR_CASE_PROTOCOL,
@@ -343,11 +343,25 @@ describe("a runner that dies mid-request (brain turns never stay working)", () =
     hubs.push(hub);
     const paired = await pair();
     const runner = fakeRunner(hub, { dead: true });
-    await runner.hello(paired.token);
-    const turn = hub.call(paired.machineId, brainTurn());
-    // Gone at the second heartbeat (200 ms), not the fourth.
-    expect(await within(turn, 300)).toBeInstanceOf(MachineDroppedError);
-    expect(runner.closed()).toMatchObject({ code: 4408 });
+    // The heartbeats on a fake clock: on a busy runner a real tick fires late, and the hub then rightly waits for the
+    // fourth heartbeat (a stalled loop of its own), which is not what this test is about.
+    jest.useFakeTimers();
+    try {
+      await runner.hello(paired.token);
+      const turn = hub.call(paired.machineId, brainTurn());
+      const outcome = within(turn, 10_000);
+      // Its checks before the send are database reads, no timers: microtasks alone carry it to the socket.
+      for (let i = 0; i < 100_000 && !runner.sent.some((s) => s.type === "request"); i++) await Promise.resolve();
+      expect(runner.sent.some((s) => s.type === "request" && s.op === "brain.turn")).toBe(true);
+      jest.advanceTimersByTime(150);
+      expect(runner.closed()).toBeNull();
+      // Gone at the second heartbeat (200 ms), not the fourth.
+      jest.advanceTimersByTime(100);
+      expect(runner.closed()).toMatchObject({ code: 4408 });
+      expect(await outcome).toBeInstanceOf(MachineDroppedError);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test("a server whose loop stalls keeps the runners whose pongs it couldn't read in time; a dead link still goes", async () => {
