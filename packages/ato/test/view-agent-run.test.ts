@@ -29,6 +29,17 @@ const SCHEMA = {
         owner: { type: "person", label: "Owner" },
       },
     },
+    accounts: {
+      label: "Accounts",
+      item: "Account",
+      title: "name",
+      fields: {
+        name: { type: "text", label: "Name", required: true },
+        apiKey: { type: "text", label: "Reference" },
+        pin: { type: "text", label: "Access token" },
+        passport: { type: "text", label: "Passport number" },
+      },
+    },
     tips: {
       label: "Tips",
       item: "Tip",
@@ -144,6 +155,24 @@ describe("agent.run in a view", () => {
       issues(pressing({ "agent.run": "x", returns: { subject: { type: "text", label: { t: "draft.missing" } } } })),
     ).toEqual(["@.returns.subject.label.t ato.unknown_message"]);
     ok(pressing({ "agent.run": "x", returns: { subject: { type: "text", label: { t: "draft.subject" } } } }));
+  });
+
+  test("ato.bad_value: an answer never asks for a password or a key, as no form field does", () => {
+    const answering = (returns: unknown) => issues(pressing({ "agent.run": "Fill it in", returns }));
+    const own = (label: string) => ({ type: "text", label });
+    // A value of the answer's own: by its name or its label, in the app's languages.
+    expect(answering({ password: own("Word") })).toEqual(["@.returns.password ato.bad_value"]);
+    expect(answering({ apiKey: own("Name") })).toEqual(["@.returns.apiKey ato.bad_value"]);
+    expect(answering({ value: own("Your API key") })).toEqual(["@.returns.value.label ato.bad_value"]);
+    expect(answering({ value: own("Senha do banco") })).toEqual(["@.returns.value.label ato.bad_value"]);
+    // Typed like a table's field: by the field's name, or by its label, which the dialog shows.
+    expect(answering({ ref: "accounts.apiKey" })).toEqual(["@.returns.ref ato.bad_value"]);
+    expect(answering({ ref: "accounts.pin" })).toEqual(["@.returns.ref ato.bad_value"]);
+    expect(answering("accounts.apiKey")).toEqual(["@.returns ato.bad_value"]);
+    expect(answering("accounts.pin")).toEqual(["@.returns ato.bad_value"]);
+    // Read whole, as a form's: a passport is a field like any other.
+    ok(pressing({ "agent.run": "x", returns: { passport: "accounts.passport", number: own("Passport number") } }));
+    ok(pressing({ "agent.run": "x", returns: "accounts.passport" }));
   });
 
   test("ato.bad_apply: nothing in apply asks again, deletes or leaves", () => {

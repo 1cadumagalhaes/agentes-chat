@@ -330,7 +330,10 @@ runtime for others' code nor the publisher's server.
     answer once checked. Named values keep the order the screen writes them in, wherever they show (the dialog, the
     sheet, the tool's schema, the agent's list of what to answer, the notice in the DM): the installed package is kept
     as written (`extensions.bundle` is `json`, migration 0395, as jsonb sorts an object's keys) and a request's
-    `returns` as `[name, value]` pairs (`storedReturns`).
+    `returns` as `[name, value]` pairs (`storedReturns`). The person edits each value as a form's field, so the same
+    tripwire as a form's applies (ADR 0276 §3A.1): a value whose name or fixed label names a password or a key, or
+    typed like a table's field whose name or label does (`"accounts.apiKey"`), is refused when the package is read
+    (`ato.bad_value`).
 
     The platform draws the request: a dialog on the web (loaded apart from the extension's page), the system's sheet on
     the phone. It shows who works, the request, the steps as they happen and the answer once it is whole (replies never

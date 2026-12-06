@@ -757,17 +757,42 @@ function namesSignIn(text: string): boolean {
   return signInPattern.test(words) || SIGN_IN_RUNS.some((run) => composed(text).includes(run));
 }
 
+/** A fixed text that names a credential; a formula is read only when it runs, so never here. */
+const namesSignInText = (v: unknown) => typeof v === "string" && !isFormula(v) && namesSignIn(literalText(v));
+
+const SIGN_IN_REFUSED = "a screen never asks for a password or a key: the app does, in the extension's settings";
+
 function signInTripwire(ctx: Ctx, e: Record<string, unknown>, path: string, keys = ["key", "label", "placeholder"]) {
   for (const k of keys) {
-    const v = e[k];
-    if (typeof v === "string" && !isFormula(v) && namesSignIn(literalText(v))) {
-      ctx.issues.add(
-        ctx.file,
-        pathOf(path, k),
-        "ato.bad_value",
-        "a screen never asks for a password or a key: the app does, in the extension's settings",
-      );
+    if (namesSignInText(e[k])) ctx.issues.add(ctx.file, pathOf(path, k), "ato.bad_value", SIGN_IN_REFUSED);
+  }
+}
+
+/**
+ * The answer's values are fields the person edits in the dialog before applying them (ADR 0275 §13): a field like a
+ * form's, so the same tripwire (ADR 0276 §3A.1). A value refused by its name, or by the table field it is typed like
+ * (`"accounts.apiKey"`: the field's name, or its label in the schema, which the dialog shows); a value of the answer's
+ * own by its name or its label.
+ */
+function answerSignIn(ctx: Ctx, raw: unknown, path: string) {
+  const fieldRefused = (ref: string) => {
+    const [t = "", f = ""] = ref.split(".", 2);
+    const table = Object.hasOwn(ctx.schema.tables, t) ? ctx.schema.tables[t] : undefined;
+    const own = table && Object.hasOwn(table.fields, f) ? table.fields[f] : undefined;
+    return namesSignInText(f) || namesSignInText(own?.label);
+  };
+  if (typeof raw === "string") {
+    if (raw !== "text" && fieldRefused(raw)) ctx.issues.add(ctx.file, path, "ato.bad_value", SIGN_IN_REFUSED);
+    return;
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const p = pathOf(path, k);
+    if (namesSignInText(k) || (typeof v === "string" && fieldRefused(v))) {
+      ctx.issues.add(ctx.file, p, "ato.bad_value", SIGN_IN_REFUSED);
     }
+    if (v && typeof v === "object" && !Array.isArray(v))
+      signInTripwire(ctx, v as Record<string, unknown>, p, ["label"]);
   }
 }
 
@@ -947,6 +972,7 @@ function returnsOf(ctx: Ctx, raw: unknown, path: string): AnswerShape | null {
       if (isMessage(label)) messageKey(ctx, label, pathOf(pathOf(path, k), "label"));
     }
   }
+  answerSignIn(ctx, raw, path);
   return shape;
 }
 

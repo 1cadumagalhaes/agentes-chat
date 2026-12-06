@@ -1194,7 +1194,9 @@ stops it.
   A `"table.field"` names a text, number, money, boolean, date, datetime, choice, email, url or phone field. The answer
   is checked as a record write is, and nothing in it is required: a named value of the record's own table that the
   agent leaves out starts at what the record holds now. The dialog, the phone's sheet and the agent's list of what to
-  answer show named values in the order you write them.
+  answer show named values in the order you write them. The person edits each value as a form's field, so none asks
+  for a password or a key, as no field does: a value named or labeled like one, or typed like a field that is
+  (`"accounts.apiKey"`), is refused by `bun run ato check` and the install.
 - **`apply`** runs when the person applies the answer, with `answer` in its formulas: `"=answer"` for a text or one
   value, `"=answer.priority"` for a named one. It may `set` state, `data.insert`, `data.update`, `toast`, `refresh`,
   `open`, `close` and `if`, as the person's own writes, checked as any of theirs and counted among what the package
