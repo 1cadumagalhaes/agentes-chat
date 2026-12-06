@@ -190,18 +190,19 @@ export const LongTitles: StoryObj = {
 };
 
 const tab =
-  (name: RegExp): StoryObj["play"] =>
+  (name: RegExp, shows: string): StoryObj["play"] =>
   async () => {
     const page = within(document.body);
     const views = await page.findByRole("radiogroup", {}, { timeout: 5000 });
     await userEvent.click(within(views).getByRole("radio", { name }));
+    await page.findAllByText(shows, {}, { timeout: 5000 });
   };
 
 /** The personal tab: only the person's own items. */
-export const Personal: StoryObj = screen(PATH, { ...normal, play: tab(/^Personal/) });
+export const Personal: StoryObj = screen(PATH, { ...normal, play: tab(/^Personal/, "Billing details") });
 
 /** The connections tab: 1Password connected, with its last sync. */
-export const Connections: StoryObj = screen(PATH, { ...normal, play: tab(/^Connections/) });
+export const Connections: StoryObj = screen(PATH, { ...normal, play: tab(/^Connections/, "Sync now") });
 
 /** The connections tab with a vault service whose sync broke. */
 export const ConnectionFailed: StoryObj = screen(PATH, {
@@ -226,7 +227,7 @@ export const ConnectionFailed: StoryObj = screen(PATH, {
       ],
     }),
   ),
-  play: tab(/^Connections/),
+  play: tab(/^Connections/, "Sync now"),
 });
 
 const opens = async (name: string | RegExp) => {
@@ -238,7 +239,13 @@ const opens = async (name: string | RegExp) => {
 };
 
 /** An item's dialog: its fields, who sees it, which agents use it. */
-export const ItemDialog: StoryObj = screen(PATH, { ...normal, play: () => opens(/Acme mail/) });
+export const ItemDialog: StoryObj = screen(PATH, {
+  ...normal,
+  play: async () => {
+    await opens(/Acme mail/);
+    await within(document.body).findByDisplayValue("walter@example.com", {}, { timeout: 5000 });
+  },
+});
 
 /** New item. */
 export const NewItem: StoryObj = screen(PATH, { ...normal, play: () => opens("New item") });

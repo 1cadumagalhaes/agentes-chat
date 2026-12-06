@@ -31,6 +31,9 @@ const connect = (play?: StoryObj["play"], computer = true): StoryObj =>
     play,
   });
 
+/** Waits for what a step shows last, so the picture is not taken while its reads are still out. */
+const lands = (text: RegExp) => within(document.body).findAllByText(text, {}, { timeout: 5000 });
+
 const shown = async () => {
   const dialogs = await within(document.body).findAllByRole("dialog", {}, { timeout: 5000 });
   await expect(dialogs.at(-1)).toBeVisible();
@@ -42,24 +45,29 @@ export const Choose: StoryObj = connect(shown);
 /** Claude: its sign-in on the computer. */
 export const Claude: StoryObj = connect(async () => {
   await step(/^Claude/);
+  await lands(/^Sign in with Claude/);
 });
 
 /** ChatGPT: its sign-in on the computer. */
 export const ChatGPT: StoryObj = connect(async () => {
   await step(/^ChatGPT/);
+  await lands(/^Sign in with ChatGPT/);
 });
 
 /** Another plan: the list of the other coding plans. */
 export const AnotherPlan: StoryObj = connect(async () => {
-  await step(/^(Another|Other) plan/);
+  await step(/^Another plan/);
+  await lands(/^Gemini$/);
 });
 
 /** An API key: pay as you go. */
 export const ApiKey: StoryObj = connect(async () => {
-  await step(/^(API key|Pay as you go)/);
+  await step(/^API key/);
+  await lands(/^Paste it here$/);
 });
 
-/** Claude with no computer paired yet: the way to pair one comes first. */
-export const NoComputer: StoryObj = connect(async () => {
+/** Claude with no computer of Walter's: each agent signs in on the workspace's computer, one after the other. */
+export const ClaudePerAgent: StoryObj = connect(async () => {
   await step(/^Claude/);
+  await lands(/^Sign in to Claude/);
 }, false);

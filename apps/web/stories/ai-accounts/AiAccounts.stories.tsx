@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
 import { ORG_ID, screen } from "../app";
-import { account, CHATGPT, KEY, noPlans, openDialog, thinking, WORK, withAccounts, withComputer } from "./shared";
+import { account, CHATGPT, KEY, noPlans, openDialog, thinking, WORK, withAccounts } from "./shared";
 
 const meta = {
   title: "Web/AI accounts/AI accounts",
@@ -168,11 +168,11 @@ export const AddAccount: StoryObj = list({
   },
 });
 
-/** Add account on a workspace with nothing connected and a computer to sign in on. */
+/** Add account on a workspace with nothing connected. */
 export const AddFirstAccount: StoryObj = screen(PATH, {
   state: noKeys,
   prepare: (api) => {
-    withComputer()(api);
+    withAccounts([])(api);
     noPlans(api);
   },
   play: async () => {
@@ -185,7 +185,7 @@ export const AddClaude: StoryObj = list({
   play: async () => {
     const dialog = await openDialog("Add account");
     await userEvent.click(await within(dialog).findByRole("button", { name: /^Claude/ }, { timeout: 5000 }));
-    await within(document.body).findAllByRole("dialog", {}, { timeout: 5000 });
+    await within(document.body).findAllByText(/^Sign in with Claude/, {}, { timeout: 5000 });
   },
 });
 
@@ -194,6 +194,6 @@ export const AddApiKey: StoryObj = list({
   play: async () => {
     const dialog = await openDialog("Add account");
     await userEvent.click(await within(dialog).findByRole("button", { name: /^API key/ }, { timeout: 5000 }));
-    await within(document.body).findAllByRole("dialog", {}, { timeout: 5000 });
+    await within(document.body).findAllByText(/^Paste it here$/, {}, { timeout: 5000 });
   },
 });
