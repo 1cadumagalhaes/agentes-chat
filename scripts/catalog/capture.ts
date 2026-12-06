@@ -3,21 +3,34 @@
  * pictures' hashes to a manifest and each picture to a file named by its hash. Chrome comes from CHROME_BIN, or one
  * found on the machine, over plain DevTools Protocol.
  *
- *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]
+ *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
+ *     [--slow n] [--browsers n]
+ *
+ * `--ids` names a file of exact story ids, one per line: only those stories are pictured. `--slow` runs the pages on a
+ * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
+ * `performance.now()`, a race with a load) then looks different, where a steady one doesn't.
  *
  * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
  * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
+ *
+ * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
+ * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
-import { join, resolve, sep } from "node:path";
+import { basename, join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { findChrome, launch, parseShard, sliceOf } from "../geometry/check";
 import { type Mode, modesFor } from "./modes";
+import { contentBox, decode } from "./png";
 
-export type Shot = { hash: string; width: number; height: number } | { unstable: true } | { error: string };
+/** `flat`: the picture is one colour, the story draws nothing. */
+export type Shot =
+  | { hash: string; width: number; height: number; flat?: true }
+  | { unstable: true }
+  | { error: string };
 
 export type Manifest = {
   version: 1;
@@ -43,12 +56,14 @@ const SETTLE_MS = Number(process.env.CATALOG_SETTLE_MS) || 20_000;
 const MARGIN = 24;
 const MAX_HEIGHT = 4000;
 
-/** The stories in a Storybook `index.json`, docs pages left out. */
-export function storiesOf(index: { entries: Record<string, Entry> }, only?: string) {
+/** The stories in a Storybook `index.json`, docs pages left out, narrowed by a glob and by exact ids. */
+export function storiesOf(index: { entries: Record<string, Entry> }, only?: string, ids?: string[]) {
   const glob = only ? new Bun.Glob(only) : null;
+  const named = ids ? new Set(ids) : null;
   return Object.values(index.entries)
     .filter((e) => (e.type ?? "story") === "story")
     .filter((e) => !glob || glob.match(e.id) || glob.match(`${e.title}/${e.name}`))
+    .filter((e) => !named || named.has(e.id))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -149,7 +164,8 @@ function prepare(fixedTime: string) {
 
 /**
  * The box to picture, in page pixels: every visible box (what a portal opened outside the root too) and the story
- * root, with a margin, inside the window's width and at most `MAX_HEIGHT` tall.
+ * root, with a margin, inside the page (a box clipped by an inner scroll container still reports its whole rect) and
+ * at most `MAX_HEIGHT` tall.
  */
 function paintedBox(margin: number, maxHeight: number) {
   const root = document.getElementById("storybook-root") ?? document.body;
@@ -171,6 +187,7 @@ function paintedBox(margin: number, maxHeight: number) {
     for (const r of el.getClientRects()) add(r);
   }
   const width = document.documentElement.clientWidth;
+  const height = Math.max(document.documentElement.scrollHeight, innerHeight);
   if (!Number.isFinite(left)) return { x: 0, y: 0, width, height: 1 };
   const x = Math.max(0, Math.floor(left - margin));
   const y = Math.max(0, Math.floor(top - margin));
@@ -178,13 +195,13 @@ function paintedBox(margin: number, maxHeight: number) {
     x,
     y,
     width: Math.max(1, Math.min(width, Math.ceil(right + margin)) - x),
-    height: Math.max(1, Math.min(y + maxHeight, Math.ceil(bottom + margin)) - y),
+    height: Math.max(1, Math.min(y + maxHeight, height, Math.ceil(bottom + margin)) - y),
   };
 }
 
 type Browser = Awaited<ReturnType<typeof launch>>;
 
-async function openTab(browser: Browser) {
+export async function openTab(browser: Browser, slow = 1) {
   const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
   const call = <T = Record<string, never>>(method: string, params: object = {}) =>
@@ -200,13 +217,17 @@ async function openTab(browser: Browser) {
   await call("Page.enable");
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  return { call, run };
+  if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
+  return { call, run, slow };
 }
 
 type Tab = Awaited<ReturnType<typeof openTab>>;
 type Settled = { done: boolean; rendered: boolean; errors: string[]; errorScreen: boolean } | null;
 
-/** Opens the story and waits until it rendered and its `play` function finished or threw. */
+/**
+ * Opens the story and waits until it rendered and its `play` function finished or threw, on a slowed CPU for as many
+ * times longer.
+ */
 async function settle(tab: Tab, url: string) {
   await tab.run("window.__catalog && (window.__catalog.stale = true)");
   await tab.call("Page.navigate", { url });
@@ -216,7 +237,8 @@ async function settle(tab: Tab, url: string) {
     const errorScreen = !!document.body && document.body.classList.contains("sb-show-errordisplay");
     return { done: s.finished || errorScreen || s.errors.length > 0, rendered: s.rendered, errors: s.errors, errorScreen };
   })()`;
-  const until = Date.now() + SETTLE_MS;
+  const budget = SETTLE_MS * tab.slow;
+  const until = Date.now() + budget;
   let last: Settled = null;
   while (Date.now() < until) {
     last = await tab.run<Settled>(ask);
@@ -226,34 +248,71 @@ async function settle(tab: Tab, url: string) {
   if (last?.errors.length) return last.errors.join("\n");
   if (last?.errorScreen) return "Storybook showed its error screen";
   // A Storybook without `storyFinished` says no more than that the story rendered.
-  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${SETTLE_MS / 1000} s`;
+  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${budget / 1000} s`;
   return null;
 }
 
-async function picture(tab: Tab, mode: Mode) {
-  const clip = await tab.run<{ x: number; y: number; width: number; height: number }>(`(async () => {
-    await document.fonts.ready;
-    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    return (${paintedBox})(${MARGIN}, ${MAX_HEIGHT});
-  })()`);
-  const { data } = await tab.call<{ data: string }>("Page.captureScreenshot", {
-    format: "png",
-    clip: { ...clip, scale: 1 },
-    // Only when it must: it resizes the window for the shot, which a `100vh` screen would follow.
-    captureBeyondViewport: clip.y + clip.height > mode.height,
-  });
-  return data;
+type Clip = { x: number; y: number; width: number; height: number };
+
+/**
+ * `clip` narrowed to `box`, what its screenshot draws (in screenshot pixels, `scale` of them to a CSS px), with
+ * `margin` CSS px of page around and never past `clip`. Null when nothing is trimmed: a screen, a flat picture, or
+ * less than 8 CSS px saved on every side.
+ */
+export function trimmed(clip: Clip, box: ReturnType<typeof contentBox>, scale: number, margin = MARGIN): Clip | null {
+  if (!box || box === "flat") return null;
+  const left = Math.max(clip.x, clip.x + Math.floor(box.x / scale) - margin);
+  const top = Math.max(clip.y, clip.y + Math.floor(box.y / scale) - margin);
+  const right = Math.min(clip.x + clip.width, clip.x + Math.ceil((box.x + box.width) / scale) + margin);
+  const bottom = Math.min(clip.y + clip.height, clip.y + Math.ceil((box.y + box.height) / scale) + margin);
+  const saved = Math.max(left - clip.x, top - clip.y, clip.x + clip.width - right, clip.y + clip.height - bottom);
+  return saved >= 8 ? { x: left, y: top, width: right - left, height: bottom - top } : null;
 }
 
-/** The same picture twice, or after one retry. */
+/**
+ * The same picture twice (or after one retry) of what is painted, trimmed to what is drawn, and whether it is one flat
+ * colour. Null when the two never agree.
+ */
 async function stablePicture(tab: Tab, mode: Mode) {
-  let a = await picture(tab, mode);
-  let b = await picture(tab, mode);
-  if (a !== b) {
-    a = b;
-    b = await picture(tab, mode);
+  // A focused field wider than the window scrolls the page sideways, and the box starts at the page's left edge.
+  const { whole, ...painted } = await tab.run<Clip & { whole: boolean }>(`(async () => {
+    scrollTo(0, 0);
+    await document.fonts.ready;
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    return { ...(${paintedBox})(${MARGIN}, ${MAX_HEIGHT}), whole: !!document.querySelector("[data-whole-window]") };
+  })()`);
+  // Only when it must: it resizes the window for the shot, which a `100vh` screen would follow. Every shot of a story
+  // keeps the first one's choice, so the trimmed box is measured on the same layout.
+  const captureBeyondViewport = painted.y + painted.height > mode.height;
+  const shot = async (clip: Clip) =>
+    (
+      await tab.call<{ data: string }>("Page.captureScreenshot", {
+        format: "png",
+        clip: { ...clip, scale: 1 },
+        captureBeyondViewport,
+      })
+    ).data;
+  const twice = async (clip: Clip) => {
+    let a = await shot(clip);
+    let b = await shot(clip);
+    if (a !== b) {
+      a = b;
+      b = await shot(clip);
+    }
+    return a === b ? a : null;
+  };
+  // Measured on a settled picture only: a late image or font would otherwise be cut by the trimmed clip.
+  const full = await twice(painted);
+  if (!full) return null;
+  let box: ReturnType<typeof contentBox> = null;
+  try {
+    box = contentBox(decode(Buffer.from(full, "base64")));
+  } catch {
+    // A PNG the decoder doesn't read is pictured untrimmed.
   }
-  return a === b ? Buffer.from(a, "base64") : null;
+  const clip = whole ? null : trimmed(painted, box, mode.scale);
+  const png = clip ? await twice(clip) : full;
+  return png ? { png: Buffer.from(png, "base64"), flat: box === "flat" } : null;
 }
 
 function environment(chrome: string) {
@@ -277,7 +336,7 @@ function commitHere() {
   }
 }
 
-function serve(site: string) {
+export function serve(site: string) {
   const root = resolve(site);
   return Bun.serve({
     port: 0,
@@ -286,14 +345,28 @@ function serve(site: string) {
       const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
       if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
       const file = Bun.file(path === root ? join(root, "index.html") : path);
-      return (await file.exists()) ? new Response(file) : new Response("", { status: 404 });
+      if (!(await file.exists())) return new Response("", { status: 404 });
+      // The built files can't change during a run: Chrome keeps the app's scripts (and their compiled code) for the
+      // next story. The page and the index are read fresh.
+      const fresh = ["iframe.html", "index.json"].includes(basename(path));
+      return new Response(file, {
+        headers: { "cache-control": fresh ? "no-store" : "public, max-age=31536000, immutable" },
+      });
     },
   });
 }
 
-export async function capture(opts: { site: string; out: string; shard?: string; only?: string; browsers: number }) {
+export async function capture(opts: {
+  site: string;
+  out: string;
+  shard?: string;
+  only?: string;
+  ids?: string[];
+  slow?: number;
+  browsers: number;
+}) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
-  const stories = sliceOf(storiesOf(index, opts.only), parseShard(opts.shard));
+  const stories = sliceOf(storiesOf(index, opts.only, opts.ids), parseShard(opts.shard));
   const jobs = stories.flatMap((story) => modesFor(story.tags ?? []).map((mode) => ({ story, mode })));
   const shots = new Map<string, Record<string, Shot>>(stories.map((s) => [s.id, {}]));
   mkdirSync(join(opts.out, "pictures"), { recursive: true });
@@ -313,7 +386,7 @@ export async function capture(opts: { site: string; out: string; shard?: string;
     let next = 0;
     await Promise.all(
       browsers.map(async (browser) => {
-        const tab = await openTab(browser);
+        const tab = await openTab(browser, opts.slow);
         let size = "";
         for (let job = jobs[next++]; job; job = jobs[next++]) {
           const { story, mode } = job;
@@ -330,14 +403,15 @@ export async function capture(opts: { site: string; out: string; shard?: string;
               record[mode.id] = { error };
               continue;
             }
-            const png = await stablePicture(tab, mode);
-            if (!png) {
+            const taken = await stablePicture(tab, mode);
+            if (!taken) {
               record[mode.id] = { unstable: true };
               continue;
             }
+            const { png, flat } = taken;
             const hash = createHash("sha256").update(png).digest("hex");
             writeFileSync(join(opts.out, "pictures", `${hash}.png`), png);
-            record[mode.id] = { hash, ...pngSize(png) };
+            record[mode.id] = { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) };
           } catch (e) {
             record[mode.id] = { error: `Capture failed: ${(e as Error).message}` };
           }
@@ -376,12 +450,14 @@ if (import.meta.main) {
       out: { type: "string" },
       shard: { type: "string" },
       only: { type: "string" },
+      ids: { type: "string" },
+      slow: { type: "string" },
       browsers: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n]",
     );
   }
   const started = Date.now();
@@ -390,6 +466,13 @@ if (import.meta.main) {
     out: values.out,
     shard: values.shard,
     only: values.only,
+    ids: values.ids
+      ? readFileSync(values.ids, "utf8")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+      : undefined,
+    slow: Number(values.slow) || 1,
     browsers: Number(values.browsers) || 2,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));

@@ -18,7 +18,7 @@ const manifest: Manifest = {
   stories: [
     {
       id: "kit-button--primary",
-      title: "Kit/Inputs/Button",
+      title: "Kit/Actions/Button",
       name: "Primary",
       file: "./Button.stories.tsx",
       tags: [],
@@ -136,7 +136,7 @@ describe("report", () => {
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
     expect(posted.body).toContain("**Pictures:** 1 changed in the kit");
-    expect(posted.body).toContain("- Kit/Inputs/Button/Primary");
+    expect(posted.body).toContain("- Kit/Actions/Button/Primary");
     expect(posted.body).toContain("Kit/Chip/New (dark-1280)");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
   });

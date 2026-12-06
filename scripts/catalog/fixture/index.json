@@ -56,6 +56,62 @@
       "importPath": "./fixture/broken.stories.tsx",
       "tags": ["dev", "test"],
       "type": "story"
+    },
+    "fixture-part--small": {
+      "id": "fixture-part--small",
+      "title": "Fixture/Part",
+      "name": "Small",
+      "importPath": "./fixture/part.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-empty--nothing": {
+      "id": "fixture-empty--nothing",
+      "title": "Fixture/Empty",
+      "name": "Nothing",
+      "importPath": "./fixture/empty.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-shell--screen": {
+      "id": "fixture-shell--screen",
+      "title": "Fixture/Shell",
+      "name": "Screen",
+      "importPath": "./fixture/shell.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-card--window": {
+      "id": "fixture-card--window",
+      "title": "Fixture/Card",
+      "name": "Window",
+      "importPath": "./fixture/card.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-card--alone": {
+      "id": "fixture-card--alone",
+      "title": "Fixture/Card",
+      "name": "Alone",
+      "importPath": "./fixture/card.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-phase--now": {
+      "id": "fixture-phase--now",
+      "title": "Fixture/Phase",
+      "name": "Now",
+      "importPath": "./fixture/phase.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
+    "fixture-field--focused": {
+      "id": "fixture-field--focused",
+      "title": "Fixture/Field",
+      "name": "Focused",
+      "importPath": "./fixture/field.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
     }
   }
 }
