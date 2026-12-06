@@ -88,10 +88,14 @@ const withRepos = (state: FakeState) => {
   return state;
 };
 
-/** Under GitHub in Tools and access: one block for each list, its own "Change". */
+/** Under GitHub in Tools and access: one block for each list, its own "Change". The merge list loads on its own. */
 const repoBlock = async (n: 0 | 1) => {
-  await body().findAllByText("Which repositories", {}, { timeout: 5000 });
-  return within(document.querySelectorAll<HTMLElement>(".agp-repos")[n] as HTMLElement);
+  const [label] = await body().findAllByText(
+    n ? "Can merge without asking" : "Which repositories",
+    {},
+    { timeout: 5000 },
+  );
+  return within(label?.closest<HTMLElement>(".agp-repos") as HTMLElement);
 };
 
 /** The repositories she may use, a gone one among them, and where she merges without asking. */
