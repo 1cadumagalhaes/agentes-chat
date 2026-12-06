@@ -859,11 +859,6 @@
     "keepEditing": "Continua a modificare"
   },
   "newAgent": {
-    "identityQuestion": "Chi è l'agente?",
-    "identityLead": "Il nome, come chiamarlo in chat e il volto.",
-    "handleMention": "Menziona @{{handle}} per chiamarlo.",
-    "handleFromName": "In chat: @{{handle}}. Viene dal nome. Puoi cambiarlo.",
-    "handleFromNameEmpty": "Il suo @ in chat viene dal nome.",
     "planHint": "Oppure collega il tuo piano di IA: così {{name}} pensa con quello, senza consumare la chiave.",
     "partly": "L'agente è stato creato, ma una parte di ciò che porta il suo ruolo non è andata a buon fine. Sistemala nel suo profilo.",
     "import": {

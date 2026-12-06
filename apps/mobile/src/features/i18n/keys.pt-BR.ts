@@ -874,12 +874,6 @@ export const featureKeysPtBR = {
     keepEditing: "Continuar editando",
   },
   newAgent: {
-    /** The second step asks who the agent is: a question and one line, as the other steps. */
-    identityQuestion: "Quem é o agente?",
-    identityLead: "Nome, como chamar no chat e o rosto.",
-    handleMention: "Mencione @{{handle}} para chamar.",
-    handleFromName: "No chat: @{{handle}}. Vem do nome, dá para mudar.",
-    handleFromNameEmpty: "O @ no chat vem do nome.",
     planHint: "Ou conecte o seu plano de IA: o {{name}} passa a pensar por ele, sem gastar a chave.",
     planHint_female: "Ou conecte o seu plano de IA: a {{name}} passa a pensar por ele, sem gastar a chave.",
     partly: "O agente foi criado, mas parte do que a função traz não entrou. Ajuste no perfil dele.",
