@@ -39,9 +39,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// The app shows the picker only in its popover, 314 px inside (`.ac-emoji-popover`). Left to its content's width, a
-// search with no results is as wide as the field's text, a fraction of a pixel that lands the field's ring corners on
-// a different shade from one run to the next.
+// The app shows the picker only in its popover, 314 px inside (`.ac-emoji-popover`). Left to its content, a search
+// with no results would be only as wide as its field.
 const popoverWidth: Story["decorators"] = [
   (Story) => (
     <div style={{ width: 314 }}>
