@@ -1,15 +1,16 @@
 import type { ApiClient } from "@agenteschat/client";
-import { busy, current } from "../world";
+import { busy, current, showing } from "../world";
 
 const absent = new Set<string>();
 
 /**
  * A part the made-up workspace lacks reads as absent, as on the web tests' fake (the client checks for some, such as
- * `orgs.boot`), and the log says which were asked for.
+ * `orgs.boot`), and the log says which were asked for, once per shot.
  */
 function lacking(path: string) {
-  if (absent.has(path)) return;
-  absent.add(path);
+  const id = `${showing.key} ${path}`;
+  if (absent.has(id)) return;
+  absent.add(id);
   console.log(`[pictures] api-missing ${path}`);
 }
 

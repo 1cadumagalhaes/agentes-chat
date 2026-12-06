@@ -10,7 +10,7 @@ import { Keyboard } from "react-native";
 import { useLaunched } from "@/features/launch/launched";
 import { STORED, writeValueSync } from "@/lib/storage";
 import { NOW } from "../../web/test/fake-api";
-import { busy, current, shotOf } from "./world";
+import { busy, current, shotOf, showing } from "./world";
 
 const loadedAt = performance.now();
 
@@ -104,6 +104,7 @@ async function settle(url: string, seen: { current: Seen }, first: boolean) {
   const shot = shotOf(url);
   if (!shot) return;
   const key = `${shot.world}/${shot.id}`;
+  showing.key = key;
   if (shot.world !== world.name) {
     console.log(`[pictures] stuck ${key} world ${world.name} is running`);
     return;

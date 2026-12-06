@@ -55,6 +55,7 @@ function team(state: FakeState) {
     createdAt: ago(minutes),
   });
   state.messages.push(
+    reply("m-1-r0", { type: "person", id: "u-walter" }, "Only on the phone, or on the web too?", 50),
     reply("m-1-r1", { type: "agent", id: ADA_ID }, "The fix is ready and reviewed: tokens compare in seconds now.", 32),
     reply("m-1-r2", { type: "person", id: "u-joao" }, "Can we ship it today?", 30),
   );
@@ -134,8 +135,16 @@ function drive(api: ApiClient) {
     get(orgId, id === FIRST_FILE_ID ? ((await list(orgId))[0]?.id ?? id) : id, version);
 }
 
+/** The team's api: the Drive's folders, and #eng's thread kept as the server keeps one a reply opened. */
+function teamApi(api: ApiClient) {
+  drive(api);
+  void (
+    api.threads as ApiClient["threads"] & { openByReply(o: string, t: string, at: string): Promise<void> }
+  ).openByReply(ORG_ID, "m-1", ago(50));
+}
+
 export const WORLDS: Record<string, World> = {
-  team: { signedIn: true, state: team, prepare: drive },
+  team: { signedIn: true, state: team, prepare: teamApi },
   "first-day": {
     signedIn: true,
     samples: false,
@@ -171,7 +180,7 @@ export const WORLDS: Record<string, World> = {
       return state;
     },
     prepare: (api) => {
-      drive(api);
+      teamApi(api);
       // The fake has "working now" only beside a task manager; the phone's lists read just this.
       api.working = {
         list: async () => [

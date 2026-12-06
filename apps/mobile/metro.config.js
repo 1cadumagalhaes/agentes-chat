@@ -44,10 +44,11 @@ const fromApp = path.join(projectRoot, "package.json");
 
 // Picture builds of the preview app only (.github/workflows/phone.yml): three modules and the pictures stub become the
 // made-up workspace's stand-ins in ./pictures. With the flag off nothing resolves there, so no other build holds any of
-// it; a store build that sets the flag is refused here, before anything is bundled.
+// it; a store build that sets the flag is refused here, before anything is bundled, and so is any EAS build (a preview
+// build there goes to testers; EAS sets EAS_BUILD in its cloud and in `eas build --local`).
 const PICTURES = process.env.EXPO_PUBLIC_PICTURES === "1";
-if (PICTURES && (process.env.APP_VARIANT ?? "production") !== "preview") {
-  throw new Error("EXPO_PUBLIC_PICTURES=1 is for picture builds of the preview app (APP_VARIANT=preview) only");
+if (PICTURES && ((process.env.APP_VARIANT ?? "production") !== "preview" || process.env.EAS_BUILD)) {
+  throw new Error("EXPO_PUBLIC_PICTURES=1 is for picture builds of the preview app (APP_VARIANT=preview), never EAS's");
 }
 const picturesDir = path.join(projectRoot, "pictures");
 const SWAPS = new Map(

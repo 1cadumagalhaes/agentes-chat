@@ -41,29 +41,38 @@ export const MARKER = markerOf(WEB);
 /** What a later decision needs to rewrite the comment's first lines: the counts and the page. */
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
-/** The commit status for a state, worded as people read it in the pull request's checks. */
+/**
+ * The commit status for a state, worded as people read it in the pull request's checks. `more`: the stories added and
+ * broken, which no state counts: an app that breaks every screen changes no picture.
+ */
 export function statusOf(
   state: Diff["state"] | ServerState,
   changed: number | null,
   unlisted = 0,
+  more: { added: number; broken: number } = { added: 0, broken: 0 },
 ): { state: "success" | "pending" | "failure"; description: string } {
   const n = changed === null ? "" : `${changed} changed. `;
+  const extra = [
+    ...(more.added ? [`${more.added} added`] : []),
+    ...(more.broken ? [`${more.broken} broken`] : []),
+  ].join(", ");
+  const tail = extra ? ` (${extra})` : "";
   switch (state) {
     case "none":
-      return { state: "success", description: "No picture changed" };
+      return { state: "success", description: `No picture changed${tail}` };
     case "listed":
-      return { state: "success", description: `${changed} changed, all listed by the author` };
+      return { state: "success", description: `${changed} changed, all listed by the author${tail}` };
     case "unlisted":
       // Advisory: an unlisted change doesn't fail anything yet.
-      return { state: "success", description: `${unlisted} changed that the author did not list` };
+      return { state: "success", description: `${unlisted} changed that the author did not list${tail}` };
     case "needs_person":
-      return { state: "success", description: `${changed} changed in the kit` };
+      return { state: "success", description: `${changed} changed in the kit${tail}` };
     case "waiting":
-      return { state: "pending", description: `${n}Waiting for a person.` };
+      return { state: "pending", description: `${n}Waiting for a person.${tail}` };
     case "accepted":
-      return { state: "success", description: `${n}Accepted by a maintainer.` };
+      return { state: "success", description: `${n}Accepted by a maintainer.${tail}` };
     case "sent_back":
-      return { state: "failure", description: `${n}Sent back with a note.` };
+      return { state: "failure", description: `${n}Sent back with a note.${tail}` };
   }
 }
 
@@ -299,7 +308,10 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     return log("Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.");
   }
   const changed = storyCount(diff.changed);
-  const status = statusOf(state, changed, storyCount(diff.unlisted));
+  const status = statusOf(state, changed, storyCount(diff.unlisted), {
+    added: storyCount(diff.added),
+    broken: storyCount(diff.errors),
+  });
   const data: CommentData = {
     commit: pr.head.sha,
     changed,
@@ -314,7 +326,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
       repo,
       pr.number,
       comment(diff, input.manifest, data, status.description, suite),
-      state !== "none",
+      state !== "none" || diff.added.length > 0 || diff.errors.length > 0,
     );
   } catch (e) {
     // A fork's token may only read: the job summary still has it all.

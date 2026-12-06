@@ -87,6 +87,13 @@ describe("statuses, worded as the table says", () => {
   ] as const)("%s", (state, changed, unlisted, want, description) => {
     expect(statusOf(state, changed, unlisted)).toEqual({ state: want, description });
   });
+
+  test("with stories added or broken, which change no picture", () => {
+    expect(statusOf("none", 0, 0, { added: 0, broken: 33 }).description).toBe("No picture changed (33 broken)");
+    expect(statusOf("listed", 2, 0, { added: 1, broken: 3 }).description).toBe(
+      "2 changed, all listed by the author (1 added, 3 broken)",
+    );
+  });
 });
 
 describe("report", () => {
@@ -133,10 +140,14 @@ describe("report", () => {
     });
     await report(input, { ...GH, GITHUB_EVENT_PATH: event("Pictures: none") }, fetch, () => {});
     const status = calls.find((c) => c.url.includes("/statuses/"));
-    expect(status?.body).toEqual({ context: "Pictures", state: "success", description: "1 changed in the kit" });
+    expect(status?.body).toEqual({
+      context: "Pictures",
+      state: "success",
+      description: "1 changed in the kit (1 added)",
+    });
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
-    expect(posted.body).toContain("**Pictures:** 1 changed in the kit");
+    expect(posted.body).toContain("**Pictures:** 1 changed in the kit (1 added)");
     expect(posted.body).toContain("- Kit/Actions/Button/Primary");
     expect(posted.body).toContain("Kit/Chip/New (dark-1280)");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
@@ -164,6 +175,34 @@ describe("report", () => {
     expect(calls.filter((c) => c.url.endsWith("/api/ci/runs")).at(-1)?.body).not.toHaveProperty("suite");
   });
 
+  test("nothing changed but every shot broken: the status counts them and the comment is written", async () => {
+    const { fetch, calls } = fakeFetch({
+      "GET /repos/acme/app/issues/7/comments": () => [],
+      "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+      "POST /repos/acme/app/issues/7/comments": () => ({}),
+    });
+    const broken: Diff = {
+      ...diff,
+      changed: [],
+      added: [],
+      unstable: [],
+      unlisted: [],
+      errors: manifest.stories.map((s) => ({ story: s.id, mode: "light-1280", message: "the app closed" })),
+      state: "none",
+    };
+    await report(
+      { ...input, diff: broken, suite: suiteOf("phone") },
+      { ...GH, GITHUB_EVENT_PATH: event("Pictures: none") },
+      fetch,
+      () => {},
+    );
+    expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toMatchObject({
+      description: "No picture changed (2 broken)",
+    });
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain("Broken:");
+  });
+
   test("the comment is edited in place, and the page linked, when the service is set", async () => {
     const { fetch, calls } = fakeFetch({
       "POST /api/ci/blobs/missing": () => ({ missing: [] }),
@@ -175,7 +214,7 @@ describe("report", () => {
     await report(input, { ...SITE, ...GH, PICTURES_COMMENTS: "on", GITHUB_EVENT_PATH: event(null) }, fetch, () => {});
     expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toMatchObject({
       state: "success",
-      description: "1 changed. Accepted by a maintainer.",
+      description: "1 changed. Accepted by a maintainer. (1 added)",
       target_url: "https://pictures.example.com/pr/7",
     });
     const patched = calls.find((c) => c.method === "PATCH")?.body as { body: string };

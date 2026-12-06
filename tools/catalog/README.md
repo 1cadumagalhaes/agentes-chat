@@ -201,15 +201,23 @@ pairs a shared name cannot find). A pull request that changes one side of a twin
 
 The phone app's screens are pictured on an Android emulator by `.github/workflows/phone.yml`, a suite of its own: its
 own manifest (`phone-picture-manifest`), sealed pictures (`phone-pictures-sealed`), status (`Phone pictures`) and
-comment. The same `Pictures:` line opts a pull request in to both; phone stories are titled `Phone/<Area>/<Screen>`.
+comment. The same `Pictures:` line opts a pull request in to both, also when it is added to the description after the
+push (both workflows run again on such an edit); phone stories are titled `Phone/<Area>/<Screen>`. The job's check is
+named `Phone pictures (Android)`, so that it is never taken for the status.
 
 How a run goes: this commit's JavaScript is bundled with `EXPO_PUBLIC_PICTURES=1`, which makes Metro swap the app's
 api, auth and socket modules for the made-up workspace in `apps/mobile/pictures` (the web tests' fake server, inside
 the app, signed in as Walter of Acme, in English, with a fixed clock). The native app is built only when its fingerprint
 or its images change (about 25 minutes) and is otherwise taken from the cache; the bundle goes into it.
 `scripts/catalog/phone.ts` then opens each shot as a link, waits for the app's `[pictures] settled` line and takes two
-screencaps a second apart, at 390 x 844 points, 2x, in light and then dark. The same run proves that a store bundle
-holds none of the made-up workspace and that a store build with the flag set is refused.
+screencaps a second apart, at 390 x 844 points, 2x, in light and then dark, on a pinned emulator build. A picture that
+differs from main's is taken a second time from a cold start and counts as changed only when the second take repeats it
+(else it is unstable), as the web's second take does; past 16 such pictures a change sweeps and none is taken again.
+After three cold starts in a row that never settle, the app is taken not to start and the rest is recorded as not
+pictured. The run fails when a shot is broken that main pictures whole; the status counts added and broken shots, and
+the comment is written for them too. That a store bundle holds no file of the made-up workspace (its source map is
+read) and that the flag is refused in a store build and in any EAS build is checked in CI's
+"Test (new event dialog, phone, desktop)" job, whose result is required.
 
 - Add a screen or a state: a row in `apps/mobile/pictures/screens.ts` (its area, screen, state, the route file, the path
   with ids from the made-up workspace, and its world). What the seed lacks goes in a world in
@@ -218,7 +226,8 @@ holds none of the made-up workspace and that a store build with the flag set is 
 - A broken shot: the summary names it with the reason (`stuck: path /…`, `2 errors: …`, `did not settle`, `the app
   closed`), its picture is sealed with the others, and `log.txt` in the manifest artifact holds the app's `[pictures]`
   lines with the device's last log lines after each broken shot. `api-missing <path>` there is a call the made-up
-  workspace has no answer for: add it to the web fake (`apps/web/test/fake-api.ts`) or to the world.
+  workspace has no answer for: the summary lists each with the shots that asked for it; add it to the web fake
+  (`apps/web/test/fake-api.ts`) or to the world. A screen that does without such a part still counts as settled.
 - What they cannot show: motion (the device runs with animations off, so in reduced motion), the iPhone, anything that
   needs a tap or typing (a menu open, the keyboard up), a tablet's layout, the largest text size, other languages, and
   the system bars' clock, icons and home handle (hidden: they move between two runs on their own).

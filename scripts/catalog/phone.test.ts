@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SHOTS } from "../../apps/mobile/pictures/screens";
-import { linkOf, modeOf, parseLine, shotId, shotsOf } from "./phone";
+import { linkOf, modeOf, NOT_STARTED, parseLine, revisionOf, shotId, shotsOf, walkShots } from "./phone";
 import { suiteOf } from "./suites";
 
 const root = join(import.meta.dir, "../..");
@@ -17,6 +17,11 @@ test("a shot's id, mode and link", () => {
   expect(linkOf({ path: "/channel-members?channelId=c1", world: "team" }, "i")).toBe(
     "agenteschat:///channel-members?channelId=c1&pictures=team/i",
   );
+});
+
+test("the emulator's version", () => {
+  expect(revisionOf("Pkg.Desc = Android Emulator\nPkg.Revision=37.3.10\n")).toBe("37.3.10");
+  expect(revisionOf("Pkg.Desc = Android Emulator\n")).toBeNull();
 });
 
 test("the app's lines", () => {
@@ -64,4 +69,54 @@ test("no store build names the made-up workspace's flag", () => {
   );
   expect(naming.filter((f) => f !== "phone.yml")).toEqual([]);
   expect(readFileSync(join(root, "apps/mobile/eas.json"), "utf8")).not.toContain("EXPO_PUBLIC_PICTURES");
+});
+
+test("the flag is refused in a store build and in any EAS build, where a preview build goes to testers", () => {
+  const load = (env: Record<string, string>) =>
+    Bun.spawnSync(["node", "-e", "require('./metro.config.js')"], {
+      cwd: join(root, "apps/mobile"),
+      env: { ...process.env, EAS_BUILD: "", EXPO_PUBLIC_PICTURES: "1", ...env },
+      stderr: "pipe",
+    });
+  for (const env of [{ APP_VARIANT: "production" }, { APP_VARIANT: "preview", EAS_BUILD: "true" }]) {
+    const refused = load(env);
+    expect(refused.exitCode).not.toBe(0);
+    expect(refused.stderr.toString()).toContain("EXPO_PUBLIC_PICTURES=1 is for picture builds");
+  }
+  expect(load({ APP_VARIANT: "preview" }).exitCode).toBe(0);
+});
+
+describe("a walk", () => {
+  const list = ["a", "b", "c", "d", "e"].map((id) => ({ id, world: "team" }));
+  const picture = { hash: "h", width: 1, height: 1 };
+
+  test("one cold start per world, again after a broken shot and for a sheet", async () => {
+    const fresh: string[] = [];
+    const sheet = [...list.slice(0, 2), { id: "s", world: "team", sheet: true as const }, ...list.slice(2)];
+    await walkShots(sheet, false, { dead: 0 }, async (shot, cold) => {
+      if (cold) fresh.push(shot.id);
+      return shot.id === "c" ? { error: "the app closed" } : picture;
+    });
+    expect(fresh).toEqual(["a", "s", "c", "d"]);
+  });
+
+  test("an app that does not start: three cold starts, then the rest is not pictured, in the next walk too", async () => {
+    const life = { dead: 0 };
+    let tried = 0;
+    const dead = async () => {
+      tried++;
+      return { error: "did not settle in 70 s" };
+    };
+    const first = await walkShots(list, false, life, dead);
+    expect(tried).toBe(3);
+    expect(first.get("d")).toEqual({ error: NOT_STARTED });
+    expect((await walkShots(list, true, life, dead)).get("a")).toEqual({ error: NOT_STARTED });
+    expect(tried).toBe(3);
+  });
+
+  test("a picture between broken cold starts starts the count again", async () => {
+    let n = 0;
+    const results = await walkShots(list, true, { dead: 0 }, async () => (n++ % 3 === 2 ? picture : { error: "x" }));
+    expect([...results.values()].filter((r) => "error" in r && r.error === NOT_STARTED)).toEqual([]);
+  });
 });

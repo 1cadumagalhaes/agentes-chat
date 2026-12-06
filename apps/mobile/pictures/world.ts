@@ -14,6 +14,9 @@ export function shotOf(url: string | null) {
 /** The api calls in flight, and when the last one ended (`performance.now()`): the settle probe reads them. */
 export const busy = { calls: 0, last: 0 };
 
+/** The shot whose screen is being settled (`<world>/<id>`), so that what it asks for is logged for it. */
+export const showing = { key: "" };
+
 type Built = {
   name: string;
   world: World;

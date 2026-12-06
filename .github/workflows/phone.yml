@@ -4,9 +4,13 @@ name: Phone pictures
 # switched in by EXPO_PUBLIC_PICTURES when the JavaScript is bundled), compared with main's by hash. Advisory, like the
 # catalog: a changed picture never fails it. The native app is built only when its fingerprint or its images change; each
 # run puts this commit's JavaScript into it. No secret is needed, so a fork's pull request runs the same. Pictures leave
-# the runner only sealed (scripts/catalog/pictures-public.pem).
+# the runner only sealed (scripts/catalog/pictures-public.pem). It fails when a shot is broken that main pictures whole.
+# That a store build holds none of the made-up workspace is checked in ci.yml, whose result is required.
 on:
   pull_request:
+    # `edited`: a `Pictures:` line added to the description after the run is read without a new push. Other edits
+    # build nothing: the job "What the edit changed" tells them apart.
+    types: [opened, synchronize, reopened, edited]
     paths: &paths
       - "apps/mobile/**"
       - "packages/adapters/**"
@@ -14,6 +18,7 @@ on:
       - "packages/client/**"
       - "packages/i18n/**"
       - "packages/live/**"
+      - "packages/providers/**"
       - "packages/tokens/**"
       - "packages/ui/**"
       # The made-up workspace.
@@ -38,8 +43,9 @@ on:
 permissions:
   contents: read
 
+# An edit runs in a group of its own, so that an edit which changes nothing never cancels a run.
 concurrency:
-  group: phone-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'latest' }}
+  group: phone-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || github.event.action == 'edited' && github.run_id || 'latest' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
@@ -53,14 +59,40 @@ defaults:
     shell: bash
 
 jobs:
+  edit:
+    name: What the edit changed
+    if: github.event.action == 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matters: ${{ steps.matters.outputs.matters }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/catalog
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: The base or the Pictures line changed
+        id: matters
+        run: echo "matters=$(bun scripts/catalog/intent.ts)" | tee -a "$GITHUB_OUTPUT"
+
   pictures:
-    name: Phone pictures
+    # Not "Phone pictures": that is the commit status's name, which this job's own check must never stand for.
+    name: Phone pictures (Android)
+    needs: edit
+    # Every event but an edit, and an edit that matters (or that could not be read).
+    if: ${{ !cancelled() && (needs.edit.result != 'success' || needs.edit.outputs.matters == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
       contents: read
       # Main's "phone-picture-manifest" to compare with.
       actions: read
+    outputs:
+      compared: ${{ steps.compare.outputs.compared }}
     steps:
       - name: KVM for the emulator
         run: |
@@ -96,7 +128,8 @@ jobs:
           for marker in '[pictures] settled' 'Not in the made-up workspace'; do
             grep -qF "$marker" "$RUNNER_TEMP/pictures.bundle" || { echo "::error::The picture bundle lacks $marker"; exit 1; }
           done
-          hermesc=$(ls ../../node_modules/.bun/hermes-compiler@*/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc | head -1)
+          # The Hermes compiler React Native itself resolves: another installed version would build a bundle the app can't load.
+          hermesc=$(node -p "require('path').join(require('path').dirname(require.resolve('hermes-compiler/package.json', { paths: [require('path').dirname(require.resolve('react-native/package.json'))] })), 'hermesc/linux64-bin/hermesc')")
           mkdir -p "$RUNNER_TEMP/swap/assets"
           "$hermesc" -emit-binary -max-diagnostic-width=80 -O -out "$RUNNER_TEMP/swap/assets/index.android.bundle" \
             "$RUNNER_TEMP/pictures.bundle"
@@ -110,24 +143,6 @@ jobs:
           ")
           test -n "$fingerprint"
           echo "APK_KEY=phone-apk-$APK_BUILD-$fingerprint-$images" >> "$GITHUB_ENV"
-
-      # The made-up workspace is not in a store build's module graph at all (metro.config.js), and a store build that
-      # sets the flag is refused. Both checked here on every run, the store bundle against the picture bundle above.
-      - name: No made-up data in a store build
-        working-directory: apps/mobile
-        run: |
-          if EXPO_PUBLIC_PICTURES=1 APP_VARIANT=production bunx expo export:embed --platform android --dev false \
-            --reset-cache --entry-file "$ENTRY" --bundle-output "$RUNNER_TEMP/refused.bundle" \
-            --assets-dest "$RUNNER_TEMP/refused-res" > "$RUNNER_TEMP/refused.txt" 2>&1; then
-            echo "::error::A production bundle with EXPO_PUBLIC_PICTURES=1 was not refused"; exit 1
-          fi
-          grep -qF "EXPO_PUBLIC_PICTURES=1 is for picture builds" "$RUNNER_TEMP/refused.txt"
-          APP_VARIANT=production bunx expo export:embed --platform android --dev false --reset-cache \
-            --entry-file "$ENTRY" --bundle-output "$RUNNER_TEMP/store.bundle" --assets-dest "$RUNNER_TEMP/store-res"
-          for marker in '[pictures] settled' 'Not in the made-up workspace'; do
-            if grep -qF "$marker" "$RUNNER_TEMP/store.bundle"; then echo "::error::A store bundle holds $marker"; exit 1; fi
-          done
-          echo "A store bundle holds none of the made-up workspace; a store bundle with the flag set is refused." >> "$GITHUB_STEP_SUMMARY"
 
       - name: The native app, as last built
         id: apk
@@ -188,10 +203,17 @@ jobs:
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" --ks-pass pass:android --key-pass pass:android \
             --ks-key-alias androiddebugkey --out "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/aligned.apk"
           echo "APK=$RUNNER_TEMP/app.apk" >> "$GITHUB_ENV"
+      - name: Main's pictures to compare with
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before || 'HEAD' }}
+        run: bun scripts/catalog/base.ts --suite phone --target "$TARGET" --out phone-out/base
       - name: Picture every shot
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
+          # A fixed emulator: it draws in software, and a runner image's newer one would change every picture.
+          emulator-build: "16970787"
           target: google_apis
           arch: x86_64
           profile: pixel_7
@@ -201,13 +223,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           # 390 x 844 points at 2x, as the web's phone pictures; a hardware keyboard keeps the soft one down.
           pre-emulator-launch-script: printf 'hw.lcd.width=780\nhw.lcd.height=1688\nhw.lcd.density=320\nhw.keyboard=yes\n' >> "$HOME/.android/avd/test.avd/config.ini"
-          script: bun scripts/catalog/phone.ts --apk "$APK" --out phone-out/head
+          script: bun scripts/catalog/phone.ts --apk "$APK" --out phone-out/head --base-dir phone-out/base
 
-      - name: Main's pictures to compare with
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before || 'HEAD' }}
-        run: bun scripts/catalog/base.ts --suite phone --target "$TARGET" --out phone-out/base
       - name: Compare with main
         id: compare
         env:
@@ -218,6 +235,8 @@ jobs:
           for seen in phone-out/base/seen/*/manifest.json; do
             if [ -f "$seen" ]; then args+=(--seen "$seen"); fi
           done
+          # The pictures that differed from main's, taken again from a cold start: changed only when they repeat.
+          if [ -f phone-out/head/again/manifest.json ]; then args+=(--again phone-out/head/again/manifest.json); fi
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then printf '%s' "$BODY" > phone-out/body.txt; args+=(--body phone-out/body.txt --kit false); fi
           bun scripts/catalog/compare.ts "${args[@]}"
           { echo; echo "### The device"; echo; cat phone-out/head/notes.md; } >> phone-out/result/summary.md
@@ -254,12 +273,32 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ github.event_name == 'pull_request' && 14 || 90 }}
 
+      # An app that no longer starts breaks every shot and changes no picture. Other broken shots are listed in the
+      # summary and fail nothing.
+      - name: No broken shot that main pictures whole
+        if: github.event_name == 'pull_request'
+        run: |
+          base=phone-out/base/manifest.json
+          if [ ! -f "$base" ]; then base=phone-out/no-base.json; echo '{"stories":[]}' > "$base"; fi
+          jq -r --slurpfile base "$base" '
+            ([$base[0].stories[] | select(all(.shots[]; has("hash"))) | .id]) as $whole
+            | .stories[]
+            | select(any(.shots[]; has("error")))
+            | . as $s
+            | select(any($whole[]; . == $s.id))
+            | "\($s.file)\t\($s.title)/\($s.name): \([.shots[] | .error? // empty][0] | split("\n")[0])"
+          ' phone-out/result/manifest.json > phone-out/broken-whole.txt
+          while IFS=$'\t' read -r file message; do
+            echo "::error file=$file::$message"
+          done < phone-out/broken-whole.txt
+          test ! -s phone-out/broken-whole.txt
+
   # The status and the comment, from the text the pictures job uploaded. The only job that may write.
   comment:
     name: Phone pictures comment
     needs: pictures
     if: >-
-      !cancelled() && needs.pictures.result == 'success' &&
+      !cancelled() && needs.pictures.outputs.compared == 'true' &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       (vars.PICTURES_COMMENTS == 'on' || contains(github.event.pull_request.body, 'Pictures:'))

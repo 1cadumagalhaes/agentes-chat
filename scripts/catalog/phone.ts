@@ -2,7 +2,7 @@
  * Pictures of the phone app's screens on an Android emulator, on the made-up workspace (apps/mobile/pictures), with
  * nobody at the screen. Run inside the emulator step of .github/workflows/phone.yml, with `adb` on the PATH.
  *
- *   bun scripts/catalog/phone.ts --apk <file> --out <dir> [--only <glob>] [--plain]
+ *   bun scripts/catalog/phone.ts --apk <file> --out <dir> [--base-dir <dir>] [--only <glob>] [--plain]
  *
  * Each shot of `apps/mobile/pictures/screens.ts` is a link into the app: the first of a world starts the app cold
  * (its storage cleared), the next ones of the same world reach the running app. The app logs
@@ -11,16 +11,22 @@
  *
  * Writes `<out>/manifest.json` (capture.ts's shape), `<out>/pictures/<sha256>.png`, `<out>/log.txt` (every `[pictures]`
  * line of the app), `<out>/broken.txt` (the hashes of the broken shots' pictures, sealed with the rest) and
- * `<out>/notes.md` (the display, counts, timings). A shot that breaks is recorded, never fatal. `--plain` opens the app
- * as a person would, once, with no made-up workspace: a check of the build and the device.
+ * `<out>/notes.md` (the display, counts, timings). A shot that breaks is recorded, never fatal; after three cold starts
+ * in a row that never settle the app is taken not to start, and the rest is not pictured. `--plain` opens the app as a
+ * person would, once, with no made-up workspace: a check of the build and the device.
+ *
+ * `--base-dir` holds main's pictures as base.ts downloads them: every picture that differs from main's is taken a second
+ * time, each from a cold start, into `<out>/again/manifest.json` (compare.ts's `--again`), so that a screen which settles
+ * in one of two looks is unstable rather than changed.
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Shot as Row, SHOTS } from "../../apps/mobile/pictures/screens";
 import { type Manifest, pngSize, type Shot } from "./capture";
+import { compare } from "./compare";
 import { contentBox, decode } from "./png";
 
 export const PACKAGE = "chat.agentes.app.preview";
@@ -28,6 +34,11 @@ export const PACKAGE = "chat.agentes.app.preview";
 export const DISPLAY = { width: 780, height: 1688, density: 320 };
 const SETTLE_MS = 20_000;
 const FIRST_SETTLE_MS = 60_000;
+/** Cold starts in a row with no picture after which the app is taken not to start. */
+const DEAD_AFTER = 3;
+export const NOT_STARTED = "not pictured: the app did not start";
+/** Past this many changed pictures a change sweeps, and a second take (about 25 s each) would cost more than it tells. */
+const AGAIN_MAX = 16;
 
 /** Storybook's style: lower case, runs of anything else as one dash. */
 const slug = (text: string) =>
@@ -72,6 +83,36 @@ export function shotsOf(rows: Row[], only?: string) {
   return rows
     .map((row) => ({ ...row, id: shotId(row) }))
     .filter((s) => !glob || glob.match(s.id) || glob.match(`Phone/${s.area}/${s.screen}/${s.state}`));
+}
+
+/**
+ * The shots in order, each from a cold start (`fresh`) when `cold`, for a sheet, after a broken shot, or in another
+ * world. After `DEAD_AFTER` cold starts in a row with no picture (`life.dead`, kept from one walk to the next), the rest
+ * is not pictured: an app that does not start would wait out the limit on every shot.
+ */
+export async function walkShots<S extends { id: string; world: string; sheet?: true }>(
+  list: S[],
+  cold: boolean,
+  life: { dead: number },
+  shoot: (shot: S, fresh: boolean) => Promise<Shot>,
+) {
+  const results = new Map<string, Shot>();
+  let running: string | null = null;
+  for (const shot of list) {
+    if (life.dead >= DEAD_AFTER) {
+      results.set(shot.id, { error: NOT_STARTED });
+      continue;
+    }
+    const fresh = cold || shot.sheet === true || running !== shot.world;
+    const result = await shoot(shot, fresh);
+    results.set(shot.id, result);
+    const ok = !("error" in result);
+    if (ok) life.dead = 0;
+    else if (fresh) life.dead++;
+    // A sheet opens over the app's first screen, never over the previous shot.
+    running = ok && !shot.sheet ? shot.world : null;
+  }
+  return results;
 }
 
 const adbBytes = (...args: string[]) => {
@@ -130,12 +171,16 @@ async function prepareDevice(notes: string[]) {
   };
 }
 
+/** `Pkg.Revision` of a `source.properties` file, or null. */
+export const revisionOf = (properties: string) => /^Pkg\.Revision\s*=\s*(\S+)/m.exec(properties)?.[1] ?? null;
+
 function environment(display: { width: number; height: number; density: number }) {
   const home = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT ?? "";
-  const emulator = Bun.spawnSync([join(home, "emulator", "emulator"), "-version"]).stdout.toString();
+  const file = join(home, "emulator", "source.properties");
+  const emulator = existsSync(file) ? revisionOf(readFileSync(file, "utf8")) : null;
   const fonts = createHash("sha256").update(shell("ls -l /system/fonts")).digest("hex").slice(0, 16);
   return {
-    chrome: `android-emulator ${emulator.split("\n").find((l) => l.trim()) ?? "unknown"}`.trim(),
+    chrome: `android-emulator ${emulator ?? "unknown"}`,
     os: `${shell("getprop ro.build.fingerprint")} ${shell("getprop persist.sys.timezone")} ${display.width}x${display.height}@${display.density}`,
     fonts,
   };
@@ -153,10 +198,12 @@ if (import.meta.main) {
       apk: { type: "string" },
       out: { type: "string" },
       only: { type: "string" },
+      "base-dir": { type: "string" },
       plain: { type: "boolean", default: false },
     },
   });
-  if (!values.apk || !values.out) throw new Error("Usage: phone.ts --apk <file> --out <dir> [--only <glob>] [--plain]");
+  if (!values.apk || !values.out)
+    throw new Error("Usage: phone.ts --apk <file> --out <dir> [--base-dir <dir>] [--only <glob>] [--plain]");
   const out = values.out;
   const started = Date.now();
   mkdirSync(join(out, "pictures"), { recursive: true });
@@ -202,7 +249,10 @@ if (import.meta.main) {
 
   const stories: Manifest["stories"] = [];
   const timings = { cold: [] as number[], warm: [] as number[] };
-  const missing = new Set<string>();
+  /** What the screens asked for that the made-up workspace lacks, by shot; and requests blocked, by how many shots. */
+  const missing = new Map<string, Set<string>>();
+  const blocked = new Map<string, Set<string>>();
+  const later: string[] = [];
 
   if (values.plain) {
     shell(`am force-stop ${PACKAGE}`);
@@ -227,6 +277,88 @@ if (import.meta.main) {
     });
   } else {
     const shots = shotsOf(SHOTS, values.only);
+    type Listed = (typeof shots)[number];
+    const title = (s: Listed) => `Phone/${s.area}/${s.screen}/${s.state}`;
+
+    /** One shot: the picture when its screen settles, else what broke (with a picture of the screen, sealed). */
+    const shoot = async (shot: Listed, mode: (typeof modes)[number], cold: boolean): Promise<Shot> => {
+      const key = `${shot.world}/${shot.id}`;
+      const at = Date.now();
+      shell("logcat -c");
+      if (cold) {
+        shell(`am force-stop ${PACKAGE}`);
+        shell(`pm clear ${PACKAGE}`);
+        shell(`pm grant ${PACKAGE} android.permission.POST_NOTIFICATIONS`);
+      }
+      shell(`am start -W -a android.intent.action.VIEW -d '${linkOf(shot, shot.id)}' ${PACKAGE}`);
+      const limit = (cold ? FIRST_SETTLE_MS : SETTLE_MS) + 10_000;
+      let ended: Line | null = null;
+      let firstError: string | null = null;
+      while (!ended && Date.now() - at < limit) {
+        await sleep(200);
+        for (const line of appLines()) {
+          const parsed = parseLine(line);
+          if (!parsed) continue;
+          if (parsed.kind === "error" && parsed.key === key) firstError ??= parsed.text;
+          if ((parsed.kind === "settled" || parsed.kind === "stuck") && parsed.key === key) ended = parsed;
+        }
+        if (!ended && !shell(`pidof ${PACKAGE}`)) {
+          await sleep(500);
+          if (!shell(`pidof ${PACKAGE}`)) break;
+        }
+      }
+      for (const line of appLines()) {
+        log(`${mode.id} ${line}`);
+        const parsed = parseLine(line);
+        if (parsed?.kind !== "other") continue;
+        const into = /^(api|auth)-missing /.test(parsed.text)
+          ? missing
+          : parsed.text.startsWith("fetch-blocked ")
+            ? blocked
+            : null;
+        const what = parsed.text.split(" ").slice(0, 2).join(" ");
+        const by = into === missing ? what : parsed.text;
+        if (into) into.set(by, (into.get(by) ?? new Set()).add(into === missing ? title(shot) : shot.id));
+      }
+      if (ended?.kind === "settled" && ended.errors === 0) {
+        const taken = await take();
+        (cold ? timings.cold : timings.warm).push(Date.now() - at);
+        return taken ? keep(taken.png) : { unstable: true };
+      }
+      const why =
+        ended?.kind === "settled"
+          ? `${ended.errors} errors: ${firstError ?? "see log.txt"}`
+          : ended?.kind === "stuck"
+            ? `stuck: ${ended.text}`
+            : shell(`pidof ${PACKAGE}`)
+              ? `did not settle in ${Math.round(limit / 1000)} s`
+              : "the app closed";
+      const shotPng = keep(picture());
+      broken.push(shotPng.hash);
+      log(`${mode.id} BROKEN ${key} ${why}`);
+      log(adb("logcat", "-d", "-t", "200", "-v", "brief", "*:W", "ReactNativeJS:V"));
+      return { error: `${why}; picture ${shotPng.hash}` };
+    };
+
+    const life = { dead: 0 };
+    /** The shots of one mode into `slots`, the app started again for each when `cold`. */
+    const walk = async (
+      list: Listed[],
+      mode: (typeof modes)[number],
+      slots: Map<string, Record<string, Shot>>,
+      cold: boolean,
+    ) => {
+      shell(`cmd uimode night ${mode.theme === "dark" ? "yes" : "no"}`);
+      // The system bars are the system's, not the app's: the status bar's layout moves between two boots of the same
+      // emulator and the home handle's shade follows what is under it, so the clock, the icons and the handle are
+      // hidden and the app draws under empty bars.
+      shell("cmd statusbar send-disable-flag clock system-icons notification-icons home recents");
+      await sleep(2000);
+      for (const [id, result] of await walkShots(list, cold, life, (shot, fresh) => shoot(shot, mode, fresh))) {
+        slots.set(id, { ...slots.get(id), [mode.id]: result });
+      }
+    };
+
     const byId = new Map(shots.map((s) => [s.id, {} as Record<string, Shot>]));
     // The first launch after the install kept the splash up longer and laid the app out without the navigation
     // bar's inset: it is opened once, unpictured.
@@ -236,82 +368,61 @@ if (import.meta.main) {
       await sleep(15_000);
       shell(`am force-stop ${PACKAGE}`);
     }
-    for (const mode of modes) {
-      shell(`cmd uimode night ${mode.theme === "dark" ? "yes" : "no"}`);
-      // The system bars are the system's, not the app's: the status bar's layout moves between two boots of the same
-      // emulator and the home handle's shade follows what is under it, so the clock, the icons and the handle are
-      // hidden and the app draws under empty bars.
-      shell("cmd statusbar send-disable-flag clock system-icons notification-icons home recents");
-      await sleep(2000);
-      let running: string | null = null;
-      for (const shot of shots) {
-        const key = `${shot.world}/${shot.id}`;
-        const slot = byId.get(shot.id) as Record<string, Shot>;
-        // A sheet opens over the app's first screen, never over the previous shot.
-        const cold = shot.sheet === true || running !== shot.world;
-        const at = Date.now();
-        shell("logcat -c");
-        if (cold) {
-          shell(`am force-stop ${PACKAGE}`);
-          shell(`pm clear ${PACKAGE}`);
-          shell(`pm grant ${PACKAGE} android.permission.POST_NOTIFICATIONS`);
+    for (const mode of modes) await walk(shots, mode, byId, false);
+    if (life.dead >= DEAD_AFTER)
+      later.push(`The app did not start ${DEAD_AFTER} times in a row: the rest was not pictured.`);
+    const storiesOf = (slots: Map<string, Record<string, Shot>>) =>
+      shots
+        .filter((s) => slots.has(s.id))
+        .map((s) => ({
+          id: s.id,
+          title: `Phone/${s.area}/${s.screen}`,
+          name: s.state,
+          file: `apps/mobile/app/${s.route}`,
+          tags: ["phone", `world:${s.world}`],
+          shots: slots.get(s.id) ?? {},
+        }));
+    stories.push(...storiesOf(byId));
+
+    const baseDir = values["base-dir"];
+    if (baseDir) {
+      const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
+      const baseFile = join(baseDir, "manifest.json");
+      const base = existsSync(baseFile) ? read(baseFile) : null;
+      const seen = [...new Bun.Glob("seen/*/manifest.json").scanSync(baseDir)].map((f) => read(join(baseDir, f)));
+      const head: Manifest = { version: 1, commit: "", environment: env, modes, stories };
+      const changed = compare(head, base, null, false, undefined, seen).changed;
+      const again = new Map<string, Record<string, Shot>>();
+      if (changed.length > AGAIN_MAX) {
+        later.push(
+          `${changed.length} pictures differ from main's: a sweeping change, so they were not taken a second time.`,
+        );
+        for (const s of stories) again.set(s.id, s.shots);
+      } else if (changed.length) {
+        const started2 = Date.now();
+        for (const mode of modes) {
+          const ids = new Set(changed.filter((c) => c.mode === mode.id).map((c) => c.story));
+          if (ids.size)
+            await walk(
+              shots.filter((s) => ids.has(s.id)),
+              mode,
+              again,
+              true,
+            );
         }
-        shell(`am start -W -a android.intent.action.VIEW -d '${linkOf(shot, shot.id)}' ${PACKAGE}`);
-        running = shot.world;
-        const limit = (cold ? FIRST_SETTLE_MS : SETTLE_MS) + 10_000;
-        let ended: Line | null = null;
-        let firstError: string | null = null;
-        while (!ended && Date.now() - at < limit) {
-          await sleep(200);
-          for (const line of appLines()) {
-            const parsed = parseLine(line);
-            if (!parsed) continue;
-            if (parsed.kind === "other" && /^(api|auth)-missing /.test(parsed.text)) missing.add(parsed.text);
-            if (parsed.kind === "error" && parsed.key === key) firstError ??= parsed.text;
-            if ((parsed.kind === "settled" || parsed.kind === "stuck") && parsed.key === key) ended = parsed;
-          }
-          if (!ended && !shell(`pidof ${PACKAGE}`)) {
-            await sleep(500);
-            if (!shell(`pidof ${PACKAGE}`)) break;
-          }
-        }
-        const lines = appLines();
-        for (const line of lines) log(`${mode.id} ${line}`);
-        const settled = ended?.kind === "settled" && ended.errors === 0;
-        if (settled) {
-          const taken = await take();
-          slot[mode.id] = taken ? keep(taken.png) : { unstable: true };
-          (cold ? timings.cold : timings.warm).push(Date.now() - at);
-        } else {
-          const why =
-            ended?.kind === "settled"
-              ? `${ended.errors} errors: ${firstError ?? "see log.txt"}`
-              : ended?.kind === "stuck"
-                ? `stuck: ${ended.text}`
-                : shell(`pidof ${PACKAGE}`)
-                  ? `did not settle in ${Math.round(limit / 1000)} s`
-                  : "the app closed";
-          const shotPng = keep(picture());
-          broken.push(shotPng.hash);
-          slot[mode.id] = { error: `${why}; picture ${shotPng.hash}` };
-          log(`${mode.id} BROKEN ${key} ${why}`);
-          const tail = adb("logcat", "-d", "-t", "200", "-v", "brief", "*:W", "ReactNativeJS:V");
-          log(tail);
-          running = null;
-        }
-        if (shot.sheet) running = null;
+        later.push(
+          `${changed.length} pictures differ from main's and were taken a second time, each from a cold start, in ${((Date.now() - started2) / 60_000).toFixed(1)} min.`,
+        );
       }
-      running = null;
-    }
-    for (const s of shots) {
-      stories.push({
-        id: s.id,
-        title: `Phone/${s.area}/${s.screen}`,
-        name: s.state,
-        file: `apps/mobile/app/${s.route}`,
-        tags: ["phone", `world:${s.world}`],
-        shots: byId.get(s.id) ?? {},
-      });
+      mkdirSync(join(out, "again"), { recursive: true });
+      const second: Manifest = {
+        version: 1,
+        commit: process.env.GITHUB_SHA ?? "local",
+        environment: env,
+        modes,
+        stories: storiesOf(again),
+      };
+      writeFileSync(join(out, "again", "manifest.json"), `${JSON.stringify(second, null, 2)}\n`);
     }
   }
 
@@ -338,8 +449,24 @@ if (import.meta.main) {
     `Seconds to a picture: ${mean(timings.cold)} from a cold start (${timings.cold.length}), ${mean(timings.warm)} from a link into the running app (${timings.warm.length}).`,
     // The emulator draws in software: a shader's pixels can differ on another processor.
     `Runner processor: ${cpus()[0]?.model ?? "unknown"}.`,
+    ...later,
     ...(missing.size
-      ? ["", "Not in the made-up workspace (the screens asked for them):", ...[...missing].sort().map((m) => `- ${m}`)]
+      ? [
+          "",
+          "Not in the made-up workspace, asked for by these shots:",
+          ...[...missing]
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([m, by]) => `- ${m}: ${[...by].sort().join(", ")}`),
+        ]
+      : []),
+    ...(blocked.size
+      ? [
+          "",
+          "Requests that bypass the api, blocked (with how many shots made them):",
+          ...[...blocked]
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([m, by]) => `- ${m.slice("fetch-blocked ".length)}: ${by.size}`),
+        ]
       : []),
   );
   writeFileSync(join(out, "notes.md"), `${notes.join("\n")}\n`);
