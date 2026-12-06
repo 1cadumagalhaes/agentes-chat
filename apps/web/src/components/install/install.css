@@ -1441,7 +1441,7 @@
 }
 @media (max-width: 760px) {
   .dlp__bar {
-    padding-inline: 16px;
+    padding-inline: var(--space-4);
   }
   .dlp__main {
     padding: 32px 16px 56px;
