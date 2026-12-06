@@ -36,11 +36,20 @@ const num = (value: string) => {
   return n;
 };
 
+/** `var(--x)` replaced by x's value from the first scope that declares it, until none is left (or none resolves). */
+function resolve(value: string, ...scopes: Vars[]): string {
+  let out = value;
+  for (let i = 0; i < 8 && out.includes("var(--"); i++)
+    out = out.replace(/var\(--([\w-]+)\)/g, (whole, n: string) => scopes.find((s) => s.has(n))?.get(n) ?? whole);
+  return out;
+}
+
 /** A theme's colors: its own variables, plus the shared aliases (`--surface: var(--bg)`) resolved in it. */
 function colors(theme: Vars, shared: Vars): [string, string][] {
   const out: [string, string][] = [];
   for (const [name, value] of theme)
-    if (!SHADOWS.includes(name) && !CSS_ONLY.includes(name)) out.push([camel(name), str(value)]);
+    if (!SHADOWS.includes(name) && !CSS_ONLY.includes(name))
+      out.push([camel(name), str(resolve(value, theme, shared))]);
   for (const [name, value] of shared) {
     const ref = /^var\(--([\w-]+)\)$/.exec(value)?.[1];
     if (ref && theme.has(ref) && !SHADOWS.includes(ref) && !CSS_ONLY.includes(name))
@@ -50,8 +59,8 @@ function colors(theme: Vars, shared: Vars): [string, string][] {
 }
 
 /** `0 1px 2px -1px rgba(…), inset 0 1px 0 #fff` → one object literal per layer. */
-function shadow(value: string, theme: Vars): string[] {
-  const resolved = value.replace(/var\(--([\w-]+)\)/g, (_, n: string) => theme.get(n) ?? "");
+function shadow(value: string, theme: Vars, shared: Vars): string[] {
+  const resolved = resolve(value, theme, shared);
   const layers: string[] = [];
   let depth = 0;
   let current = "";
@@ -75,15 +84,21 @@ function shadow(value: string, theme: Vars): string[] {
   });
 }
 
-/** The shared variables named `<prefix>-<key>`, keyed by `<key>`. */
+/** The shared variables named `<prefix>-<key>`, keyed by `<key>`, with `var()` resolved. */
 const group = (shared: Vars, prefix: string) =>
   [...shared]
     .filter(([name]) => name.startsWith(`${prefix}-`))
-    .map(([name, value]) => [name.slice(prefix.length + 1), value] as const);
+    .map(([name, value]) => [name.slice(prefix.length + 1), resolve(value, shared)] as const);
 
 const key = (k: string) => (/^[a-z_$][\w$]*$/i.test(k) || /^\d+$/.test(k) ? k : str(k));
 const object = (entries: (readonly [string, string])[], indent = "  ") =>
   `{\n${entries.map(([k, v]) => `${indent}${key(k)}: ${v},`).join("\n")}\n${indent.slice(2)}}`;
+
+/**
+ * Only the numbered steps: the phone takes this object as its whole spacing scale (`apps/mobile/src/ui/rhythm.ts`), so
+ * web-only in-between steps (`--space-half`, `--space-1h`) would otherwise become phone spacings unasked.
+ */
+const phoneSpace = (shared: Vars) => group(shared, "space").filter(([k]) => /^\d+$/.test(k));
 
 export function generate(css: string): string {
   const all = blocks(css);
@@ -100,7 +115,7 @@ export function generate(css: string): string {
 
   const shadows = Object.entries(themes).map(([name, vars]) => {
     const layers = SHADOWS.map((s) => {
-      const list = shadow(vars.get(s) ?? "", vars);
+      const list = shadow(vars.get(s) ?? "", vars, shared);
       return list.length === 1
         ? `    ${s}: [${list[0]}],`
         : `    ${s}: [\n${list.map((l) => `      ${l},`).join("\n")}\n    ],`;
@@ -141,7 +156,7 @@ export const radius = ${object(radius.map(([k, v]) => [k, String(num(v))]))} as 
 
 export const agentRadius = [${agent.join(", ")}] as const;
 
-export const space = ${object(group(shared, "space").map(([k, v]) => [k, String(num(v))]))} as const;
+export const space = ${object(phoneSpace(shared).map(([k, v]) => [k, String(num(v))]))} as const;
 
 export const text = ${object(group(shared, "text").map(([k, v]) => [k, String(num(v))]))} as const;
 
