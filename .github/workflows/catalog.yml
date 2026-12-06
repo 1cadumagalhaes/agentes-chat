@@ -92,7 +92,7 @@ jobs:
     # Every event but an edit, and an edit that matters (or that could not be read).
     if: ${{ !cancelled() && (needs.edit.result != 'success' || needs.edit.outputs.matters == 'true') }}
     runs-on: ubuntu-latest
-    # Main's run may still be picturing (20 minutes at most), and GitHub's limit may be waited for (10 at most).
+    # A pull request may wait for main's run still picturing (20 minutes at most), and any run for GitHub's limit (10).
     timeout-minutes: 35
     permissions:
       contents: read
@@ -113,16 +113,18 @@ jobs:
           path: catalog-out/main-runs
           key: catalog-main-runs-${{ github.run_id }}
           restore-keys: catalog-main-runs-
-      # It waits for main's run of the commit this run sits on while that run still pictures: the pictures start after,
-      # and are compared with it.
+      # A pull request waits for main's run of the commit it sits on while that run still pictures: its pictures start
+      # after, and are compared with it. Main's own runs never wait for the one before (they would queue behind each
+      # other, and the pull requests behind them): their base only steers which pictures are taken a second time.
       - name: Main's pictures to compare with
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before || 'HEAD' }}
+          WAIT: ${{ github.event_name == 'pull_request' && 1200 || 0 }}
         run: |
           mkdir -p catalog-out
           if ! bun scripts/catalog/base.ts --target "$TARGET" --out catalog-out/base --cache catalog-out/main-runs \
-            --wait 1200 | tee catalog-out/base.txt; then
+            --wait "$WAIT" | tee catalog-out/base.txt; then
             line=$(tail -n 1 catalog-out/base.txt)
             printf '## Pictures\n\nNot compared: %s\n' "$line" >> "$GITHUB_STEP_SUMMARY"
             echo "::error::$line"
@@ -249,7 +251,6 @@ jobs:
           took=$((SECONDS - start))
           echo "Pictured (quarter $SHARD of 4): $(cat catalog-out/capture.txt) ($(nproc) browsers, $((took * 1000 / (shots > 0 ? shots : 1))) ms a picture)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
-      # The runs it names go to the "Catalog" job in base/runs.txt, which checks that every quarter compared with them.
       - name: Main's pictures to compare with
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -350,15 +351,13 @@ jobs:
         run: |
           echo "::warning::The pictures of quarter $SHARD did not reach the review site."
           printf '\nThe pictures of quarter %s did not reach the review site.\n' "$SHARD" >> catalog-out/note.md
-      # Text only, for the "Catalog" job: the two takes' manifests (ids, hashes, sizes), the main runs compared with,
-      # and the notes.
+      # Text only, for the "Catalog" job: the two takes' manifests (ids, hashes, sizes) and the notes.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shard-${{ matrix.shard }}
           path: |
             catalog-out/head/manifest.json
             catalog-out/again/manifest.json
-            catalog-out/base/runs.txt
             catalog-out/note.md
           if-no-files-found: error
           retention-days: 3
@@ -426,17 +425,6 @@ jobs:
         with:
           name: main-pictures
           path: catalog-out/base
-      # The runs every quarter compared with: a quarter that had no base while the others had one fails the job.
-      - name: Main's pictures to compare with
-        run: |
-          args=(--from catalog-out/base/runs.txt)
-          for n in 1 2 3 4; do args+=(--from "catalog-out/shards/shard-$n/base/runs.txt"); done
-          if ! bun scripts/catalog/base.ts "${args[@]}" | tee catalog-out/base.txt; then
-            line=$(tail -n 1 catalog-out/base.txt)
-            printf '## Pictures\n\n%s\n' "$line" >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::$line"
-            exit 1
-          fi
       # A picture that differs from main's counts as changed only when its quarter's second take repeats it.
       - name: Compare with main
         id: compare

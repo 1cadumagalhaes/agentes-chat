@@ -206,11 +206,13 @@ A pull request's pictures mean something only next to main's. When a run has non
 - **GitHub did not answer.** The job "Main's pictures to compare with" asks GitHub's API for main's runs. That
   allowance (1,000 calls an hour) is shared by every workflow run of this repository. When GitHub refuses (its limit,
   a 5xx, the network), the job asks again: it waits for the limit's reset when that is ten minutes away or less, and
-  asks three more times after an error, ten minutes in all at most. Then it fails with one sentence, such as "Could not
-  ask GitHub for main's pictures: its hourly limit for this repository's workflows is used up until 21:50 UTC. Re-run
-  this job after that." No picture is taken. Re-run the failed job at that time (the run's page, "Re-run failed
-  jobs"). The result from main's code (below) says "Not compared with main: GitHub did not answer. See the run." in
-  the same case, and is not a success either.
+  asks three more times after an error, ten minutes in all at most. A refusal that asking again can't change (a 401,
+  a 403 that is no limit) fails at once. Then it fails with one sentence, such as "Could not ask GitHub for main's
+  pictures: its hourly limit for this repository's workflows is used up until 21:50 UTC. Re-run this job after that."
+  No picture is taken. Re-run the failed job at that time (the run's page, "Re-run failed jobs"). On main, re-run it
+  too: until then that commit has no pictures, and pull requests on it compare with main's run before it, counting
+  what main changed in between as theirs (their summary names that commit). The result from main's code (below) says
+  "Not compared with main: <the same sentence>" in the same case, and is not a success either.
 - **Main has no pictures for this commit, or took them elsewhere.** GitHub answered, but main has no run that worked
   for a commit the pull request sits on, its list has expired (after 90 days), or main's pictures were taken in another
   environment (a new Chrome or font). The status `Pictures` is then an error, "Not compared with main: <why>", and the
@@ -223,5 +225,6 @@ added and says "No picture changed".
 The job asks GitHub a few times per run: one list of main's runs, one compare for which of them the commit descends
 from, and two calls for each list of main's it does not have yet. Main's lists are kept between runs in the Actions
 cache (`catalog-main-runs-<run id>`, saved by main's own runs only), so most runs download one or two. Its summary
-ends with how many calls it made ("Asked GitHub's API 4 times."). One earlier run of main's whose list has expired is
+ends with how many calls it made ("Asked GitHub's API 4 times."). A pull request waits up to 20 minutes for main's
+run of the commit it sits on; main's own runs never wait for the run before them. One earlier run of main's whose list has expired is
 skipped and said ("1 more no longer have their list"); one whose list GitHub does not give fails the job like the rest.

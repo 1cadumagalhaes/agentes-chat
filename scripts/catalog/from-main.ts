@@ -322,17 +322,21 @@ if (import.meta.main) {
       const target = await targetOf(gh.get, repo, head.commit, pr);
       const baseDir = join(out, `base-${target}`);
       if (!existsSync(baseDir)) {
-        // After an edit, in seconds: main's run still picturing is not waited for.
-        const wait = name === "pull_request_target" ? "0" : "600";
-        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", wait];
+        // Main's run still picturing is not waited for: the Catalog run already waited for it, and this job's
+        // timeout leaves room only for GitHub's limit.
+        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", "0"];
         if (values.cache) args.push("--cache", values.cache);
         const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
         process.stdout.write(got.stdout ?? "");
         if (got.status !== 0) {
           rmSync(baseDir, { recursive: true, force: true });
-          const status = { state: "error", description: "Not compared with main: GitHub did not answer. See the run." };
+          const why = (got.stdout ?? "").trim().split("\n").at(-1) || "base.ts failed";
+          // Said before the status is posted: when GitHub's limit is the cause, that post usually fails too.
+          say(`#${pr.number}: ${why}`);
+          const short = `Not compared with main: ${why.replace(/^Could not [^:]*: /, "")}`;
+          const status = { state: "error", description: short.length > 140 ? `${short.slice(0, 139)}…` : short };
           await gh.status(repo, pr.head.sha, status, runUrl, CONTEXT);
-          throw new Error((got.stdout ?? "").trim().split("\n").at(-1) || "base.ts failed");
+          throw new Error(why);
         }
       }
       const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
