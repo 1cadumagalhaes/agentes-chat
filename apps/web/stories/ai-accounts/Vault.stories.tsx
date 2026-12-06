@@ -190,18 +190,19 @@ export const LongTitles: StoryObj = {
 };
 
 const tab =
-  (name: RegExp): StoryObj["play"] =>
+  (name: RegExp, shows: string): StoryObj["play"] =>
   async () => {
     const page = within(document.body);
     const views = await page.findByRole("radiogroup", {}, { timeout: 5000 });
     await userEvent.click(within(views).getByRole("radio", { name }));
+    await page.findAllByText(shows, {}, { timeout: 5000 });
   };
 
 /** The personal tab: only the person's own items. */
-export const Personal: StoryObj = screen(PATH, { ...normal, play: tab(/^Personal/) });
+export const Personal: StoryObj = screen(PATH, { ...normal, play: tab(/^Personal/, "Billing details") });
 
 /** The connections tab: 1Password connected, with its last sync. */
-export const Connections: StoryObj = screen(PATH, { ...normal, play: tab(/^Connections/) });
+export const Connections: StoryObj = screen(PATH, { ...normal, play: tab(/^Connections/, "Sync now") });
 
 /** The connections tab with a vault service whose sync broke. */
 export const ConnectionFailed: StoryObj = screen(PATH, {
@@ -226,7 +227,7 @@ export const ConnectionFailed: StoryObj = screen(PATH, {
       ],
     }),
   ),
-  play: tab(/^Connections/),
+  play: tab(/^Connections/, "Sync now"),
 });
 
 const opens = async (name: string | RegExp) => {
@@ -238,13 +239,42 @@ const opens = async (name: string | RegExp) => {
 };
 
 /** An item's dialog: its fields, who sees it, which agents use it. */
-export const ItemDialog: StoryObj = screen(PATH, { ...normal, play: () => opens(/Acme mail/) });
+export const ItemDialog: StoryObj = screen(PATH, {
+  ...normal,
+  play: async () => {
+    await opens(/Acme mail/);
+    const page = within(document.body);
+    await page.findByDisplayValue("walter@example.com", {}, { timeout: 5000 });
+    await page.findByText("No one has used it yet.", {}, { timeout: 5000 });
+    await page.findByText("Everyone in the workspace", {}, { timeout: 5000 });
+  },
+});
 
 /** New item. */
 export const NewItem: StoryObj = screen(PATH, { ...normal, play: () => opens("New item") });
 
+const fromImport =
+  (item: string): StoryObj["play"] =>
+  async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole("button", { name: "Import" }, { timeout: 5000 }));
+    const menu = await page.findByRole("menu", {}, { timeout: 5000 });
+    await userEvent.click(within(menu).getByRole("menuitem", { name: item }));
+    await expect(await page.findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+  };
+
+/** The Import menu: a browser's passwords or a .env file. */
+export const ImportMenu: StoryObj = screen(PATH, {
+  ...normal,
+  play: async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole("button", { name: "Import" }, { timeout: 5000 }));
+    await page.findByRole("menu", {}, { timeout: 5000 });
+  },
+});
+
 /** Import passwords from a browser's export. */
-export const ImportPasswords: StoryObj = screen(PATH, { ...normal, play: () => opens("Import") });
+export const ImportPasswords: StoryObj = screen(PATH, { ...normal, play: fromImport("Import passwords") });
 
 /** Import keys from a .env file. */
-export const ImportKeys: StoryObj = screen(PATH, { ...normal, play: () => opens("Import .env") });
+export const ImportKeys: StoryObj = screen(PATH, { ...normal, play: fromImport("Import .env") });

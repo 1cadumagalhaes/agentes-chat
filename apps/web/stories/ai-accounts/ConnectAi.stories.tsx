@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
-import { noAi, step, withComputer } from "./shared";
+import { englishRoutines, noAi, step, withComputer } from "./shared";
 
 const meta = {
   title: "Web/AI accounts/Connect an AI",
@@ -22,7 +22,17 @@ export default meta;
 const PATH = `/org/${ORG_ID}?connect=ai`;
 
 const connect = (play?: StoryObj["play"], computer = true): StoryObj =>
-  screen(PATH, { state: noAi, prepare: computer ? withComputer() : undefined, play });
+  screen(PATH, {
+    state: noAi,
+    prepare: (api) => {
+      englishRoutines(api);
+      if (computer) withComputer()(api);
+    },
+    play,
+  });
+
+/** Waits for what a step shows last, so the picture is not taken while its reads are still out. */
+const lands = (text: RegExp) => within(document.body).findAllByText(text, {}, { timeout: 5000 });
 
 const shown = async () => {
   const dialogs = await within(document.body).findAllByRole("dialog", {}, { timeout: 5000 });
@@ -32,25 +42,26 @@ const shown = async () => {
 /** The team's Connect an AI, first step: which AI. */
 export const Choose: StoryObj = connect(shown);
 
-/** Claude: its sign-in on the computer. */
-export const Claude: StoryObj = connect(async () => {
-  await step(/^Claude/);
-});
-
 /** ChatGPT: its sign-in on the computer. */
 export const ChatGPT: StoryObj = connect(async () => {
   await step(/^ChatGPT/);
+  await lands(/^Sign in with ChatGPT/);
 });
 
 /** Another plan: the list of the other coding plans. */
 export const AnotherPlan: StoryObj = connect(async () => {
-  await step(/^(Another|Other) plan/);
+  await step(/^Another plan/);
+  await lands(/^Gemini$/);
 });
 
 /** An API key: pay as you go. */
 export const ApiKey: StoryObj = connect(async () => {
-  await step(/^(API key|Pay as you go)/);
+  await step(/^API key/);
+  await lands(/^Paste it here$/);
 });
 
-/** No computer paired yet: the way to pair one comes first. */
-export const NoComputer: StoryObj = connect(shown, false);
+/** Claude with no computer of Walter's: each agent signs in on the workspace's computer, one after the other. */
+export const ClaudePerAgent: StoryObj = connect(async () => {
+  await step(/^Claude/);
+  await lands(/^Sign in to Claude/);
+}, false);

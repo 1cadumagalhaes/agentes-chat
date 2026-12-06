@@ -74,7 +74,28 @@ export const withAccounts =
 export function thinking(state: FakeState): FakeState {
   for (const agent of state.agents) agent.ownerUserId = "u-walter";
   state.aiStatus = { any: true, agents: state.agents.map((a) => ({ agentId: a.id, state: "ready" as const })) };
+  for (const key of state.credentials) key.label = "Acme's Claude key";
   return state;
+}
+
+/** No plan anywhere: not even the computer's own sign-in, which the usage view adds on its own. */
+export function noPlans(api: ApiClient) {
+  const usage = api.orgs.planUsage;
+  api.orgs.planUsage = async (...args) => ({ ...(await usage(...args)), accounts: [] });
+}
+
+const ROUTINE_NAMES: Record<string, string> = {
+  "Resumo da semana": "Weekly summary",
+  "Erros do Sentry do dia": "Today's Sentry errors",
+  "Revisar PR aberto": "Review open pull requests",
+  "Relatório mensal de reviews": "Monthly review report",
+};
+
+/** The fake planning server names its routines in Portuguese; Início lists them behind the dialog. */
+export function englishRoutines(api: ApiClient) {
+  const list = api.routines.list;
+  api.routines.list = async (...args) =>
+    (await list(...args)).map((r) => ({ ...r, name: ROUTINE_NAMES[r.name] ?? r.name }));
 }
 
 /** Opens what a button named `name` opens, and waits for the dialog. */
