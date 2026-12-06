@@ -461,6 +461,34 @@ describe("the person's own run", () => {
     expect(events).toHaveLength(1);
   });
 
+  test("a stop after its run ended answers as the run ended: a ledger its ending left open closes, no error", async () => {
+    f = await setup();
+    const { ext, ticket } = await installScreen(f);
+    const endRun = (runId: string, status: "done" | "failed" | "canceled", error: string | null = null) =>
+      f.db.update(schema.agentRuns).set({ status, error }).where(eq(schema.agentRuns.id, runId));
+    const stop = (id: string) => stopExtensionAgentRun(deps(), f.owner.id, f.org.id, ext.id, id);
+
+    // Failed on a path that hadn't closed its ledger yet (a restart, say): its code, not a stop.
+    const failed = await startOn(f, ext.id, ticket.id);
+    await endRun(failed.runId, "failed", "budget_exceeded");
+    expect(await stop(failed.id)).toMatchObject({ status: "failed", code: "budget" });
+    // Done without its own close: no answer was left.
+    const done = await startOn(f, ext.id, ticket.id);
+    await endRun(done.runId, "done");
+    expect(await stop(done.id)).toMatchObject({ status: "failed", code: "no_answer" });
+    // Stopped by the system first (its deadline): why it stopped.
+    const late = await startOn(f, ext.id, ticket.id);
+    await endRun(late.runId, "canceled", SCREEN_STOPS.tooLong);
+    expect(await stop(late.id)).toMatchObject({ status: "failed", code: "too_long" });
+    // Its run gone: stopped.
+    const gone = await startOn(f, ext.id, ticket.id);
+    await f.db.delete(schema.agentRuns).where(eq(schema.agentRuns.id, gone.runId));
+    expect(await stop(gone.id)).toMatchObject({ status: "stopped", code: "stopped" });
+    expect(
+      await f.db.select().from(schema.extensionAgentRuns).where(eq(schema.extensionAgentRuns.status, "running")),
+    ).toEqual([]);
+  });
+
   test("an answered run shows what the record holds now beside it, with the person's access", async () => {
     f = await setup();
     const { ext, ticket } = await installScreen(f);

@@ -434,7 +434,8 @@ export async function getExtensionAgentRun(
 
 /**
  * `POST …/agent-runs/{id}/stop`: the person stops their run (`cancelRun`, as who asked); its ledger ends `stopped`.
- * One that already ended is answered as it is.
+ * One that already ended is answered as it is: also a run that ended on a path that hadn't closed its ledger yet (its
+ * failure, the system's stop, a restart), whose ledger closes here as that run ended.
  */
 export async function stopExtensionAgentRun(
   deps: ExtensionAgentRunDeps,
@@ -447,11 +448,40 @@ export async function stopExtensionAgentRun(
   const row = await ownRow(deps.db, userId, orgId, extensionId, id);
   if (row.status !== "running") return viewOf(deps, row, membership);
   await cancelRun(deps, userId, orgId, row.runId, { tell: false }).catch((error) => {
-    if (!(error instanceof NotFoundError)) throw error;
+    // Gone, or already ended: its ledger closes below, as the run ended.
+    if (error instanceof NotFoundError) return;
+    if (error instanceof ConflictError && error.code === "run_finished") return;
+    throw error;
   });
-  // A run that had already ended without closing its ledger (a race with its end) is closed here.
-  await closeRow(deps, row, { status: "stopped", code: "stopped" });
+  // The stop closed it (`stopRun`), else the run had ended first: closed as it ended, a run still on as stopped.
+  await closeAsRunEnded(deps, orgId, row.runId, { status: "canceled", code: "stopped", byUserId: userId });
   return viewOf(deps, await ownRow(deps.db, userId, orgId, extensionId, id), membership);
+}
+
+/**
+ * A screen's ledger an ending left open, closed as its run ended (`closeExtensionAgentRun`): done (its answer, or none),
+ * failed with its code, stopped by a person, or stopped by the system with its reason; a run gone is stopped. `going`:
+ * the end for a run that hasn't ended. A done run whose own close never came has no text left to read: it ended
+ * without an answer.
+ */
+async function closeAsRunEnded(deps: LedgerDeps, orgId: string, runId: string, going: RoutineRunEnd) {
+  const [run] = await deps.db
+    .select({ status: agentRuns.status, error: agentRuns.error })
+    .from(agentRuns)
+    .where(and(eq(agentRuns.orgId, orgId), eq(agentRuns.id, runId)));
+  const byUserId = run?.status === "canceled" ? canceledBy(run.error) : null;
+  const end: RoutineRunEnd = !run
+    ? { status: "canceled", code: "stopped" }
+    : run.status === "done"
+      ? { status: "done", text: "" }
+      : run.status === "failed"
+        ? { status: "failed", code: routineFailureCode(run.error) }
+        : run.status === "canceled"
+          ? byUserId
+            ? { status: "canceled", code: "stopped", byUserId }
+            : { status: "canceled", code: run.error ?? "stopped" }
+          : going;
+  return closeExtensionAgentRun(deps, { id: runId, orgId, background: true }, end);
 }
 
 /**
@@ -496,23 +526,7 @@ export async function extensionAgentRunDeadline(
   if (await stopScreenRun(deps, orgId, runId, SCREEN_STOPS.tooLong)) return;
   const row = await rowOfRun(deps.db, orgId, runId);
   if (row?.status !== "running") return;
-  const [run] = await deps.db
-    .select({ status: agentRuns.status, error: agentRuns.error })
-    .from(agentRuns)
-    .where(and(eq(agentRuns.orgId, orgId), eq(agentRuns.id, runId)));
-  const byUserId = run?.status === "canceled" ? canceledBy(run.error) : null;
-  const end: RoutineRunEnd = !run
-    ? { status: "canceled", code: "stopped" }
-    : run.status === "done"
-      ? { status: "done", text: "" }
-      : run.status === "failed"
-        ? { status: "failed", code: routineFailureCode(run.error) }
-        : run.status === "canceled"
-          ? byUserId
-            ? { status: "canceled", code: "stopped", byUserId }
-            : { status: "canceled", code: run.error ?? "stopped" }
-          : { status: "canceled", code: SCREEN_STOPS.tooLong };
-  await closeExtensionAgentRun(deps, { id: runId, orgId, background: true }, end);
+  await closeAsRunEnded(deps, orgId, runId, { status: "canceled", code: SCREEN_STOPS.tooLong });
 }
 
 /**
