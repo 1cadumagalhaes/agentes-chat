@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ENG_ID, ORG_ID, screen } from "../app";
-import { english } from "./shell";
 
 const meta = {
   title: "Web/Shell/Command menu",
@@ -21,7 +20,6 @@ const openPalette = async () => {
 
 /** Opened with nothing typed: recent places and actions. */
 export const Open: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await expect(await openPalette()).toBeVisible();
   },
@@ -29,7 +27,6 @@ export const Open: StoryObj = screen(path, {
 
 /** A query that narrows the list to an agent and the ways to ask her. */
 export const Results: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await userEvent.type(await openPalette(), "ada");
     const [ada] = await page().findAllByRole("option", { name: /Ada/ }, { timeout: 5000 });
@@ -39,7 +36,6 @@ export const Results: StoryObj = screen(path, {
 
 /** A query nothing answers to: the list offers to ask an agent. */
 export const NoResults: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await userEvent.type(await openPalette(), "zzqx unmatched words");
     const [said] = await page().findAllByText(/zzqx unmatched words/, {}, { timeout: 5000 });
@@ -56,7 +52,6 @@ const openHeaderSearch = async () => {
 
 /** The header's search field, focused and empty. */
 export const HeaderSearchIdle: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await expect(await openHeaderSearch()).toBeVisible();
   },
@@ -65,7 +60,6 @@ HeaderSearchIdle.name = "Header search idle";
 
 /** The header's search with a query typed and the results panel open. */
 export const HeaderSearchResults: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await userEvent.type(await openHeaderSearch(), "login{Enter}");
     const [sort] = await page().findAllByLabelText("Sort", {}, { timeout: 5000 });

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ENG_ID, ORG_ID } from "../app";
-import { screen } from "./screen";
+import { ENG_ID, ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Web/Work/Search",

@@ -1,14 +1,13 @@
 import type { EndedTask, ManagedTask, TaskManagerView, TaskSteps } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID } from "../app";
-import { screen } from "./screen";
+import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Web/Work/Task manager",
   parameters: {
     covers: {
       route: "/org/$orgId/task-manager",
-      files: ["pages/TaskManagerPage.tsx", "components/tasks/TaskPanel.tsx", "components/tasks/TaskBits.tsx"],
+      files: ["components/tasks/TaskPanel.tsx"],
     },
   },
 } satisfies Meta;

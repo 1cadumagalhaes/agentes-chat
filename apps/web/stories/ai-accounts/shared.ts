@@ -84,20 +84,6 @@ export function noPlans(api: ApiClient) {
   api.orgs.planUsage = async (...args) => ({ ...(await usage(...args)), accounts: [] });
 }
 
-const ROUTINE_NAMES: Record<string, string> = {
-  "Resumo da semana": "Weekly summary",
-  "Erros do Sentry do dia": "Today's Sentry errors",
-  "Revisar PR aberto": "Review open pull requests",
-  "Relatório mensal de reviews": "Monthly review report",
-};
-
-/** The fake planning server names its routines in Portuguese; Início lists them behind the dialog. */
-export function englishRoutines(api: ApiClient) {
-  const list = api.routines.list;
-  api.routines.list = async (...args) =>
-    (await list(...args)).map((r) => ({ ...r, name: ROUTINE_NAMES[r.name] ?? r.name }));
-}
-
 /** Opens what a button named `name` opens, and waits for the dialog. */
 export async function openDialog(name: string | RegExp, within_: HTMLElement = document.body) {
   const page = within(within_);

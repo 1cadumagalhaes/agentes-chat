@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
-import { englishRoutines, noAi, step, withComputer } from "./shared";
+import { noAi, step, withComputer } from "./shared";
 
 const meta = {
   title: "Web/AI accounts/Connect an AI",
@@ -25,7 +25,6 @@ const connect = (play?: StoryObj["play"], computer = true): StoryObj =>
   screen(PATH, {
     state: noAi,
     prepare: (api) => {
-      englishRoutines(api);
       if (computer) withComputer()(api);
     },
     play,

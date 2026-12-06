@@ -1,8 +1,7 @@
 import { ISSUES_VIEW_DEFAULT } from "@agenteschat/client/lib/issues-view";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ORG_ID } from "../app";
-import { screen } from "./screen";
+import { ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Web/Work/Tasks",

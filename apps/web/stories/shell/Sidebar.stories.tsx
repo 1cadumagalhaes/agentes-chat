@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { type FakeState, meWithRole } from "../../test/fake-api";
 import { ENG_ID, ORG_ID, screen } from "../app";
-import { english, openNav } from "./shell";
+import { edited, openNav } from "./shell";
 
 const meta = {
   title: "Web/Shell/Sidebar",
@@ -19,9 +19,9 @@ const path = `/org/${ORG_ID}/c/${ENG_ID}`;
 const page = () => within(document.body);
 
 /** The sidebar of a team workspace: tools column, channels, agents, people. */
-export const Team: StoryObj = screen(path, { state: english(), play: openNav });
+export const Team: StoryObj = screen(path, { play: openNav });
 
-const personal = english((s: FakeState) => {
+const personal = edited((s: FakeState) => {
   const org = s.me?.organizations[0];
   if (org) org.mode = "personal";
 });
@@ -31,14 +31,11 @@ export const Personal: StoryObj = screen(path, { state: personal, play: openNav 
 
 /** A plain member with no extra permissions: no invite, no new agent. */
 export const Member: StoryObj = screen(path, {
-  state: english((s) => {
-    meWithRole(s, []);
-    for (const role of s.roles ?? []) if (role.id === "role-makers") role.name = "Makers";
-  }),
+  state: edited((s) => meWithRole(s, [])),
   play: openNav,
 });
 
-const crowded = english((s) => {
+const crowded = edited((s) => {
   const long = "A channel whose name goes on and on past the width of the sidebar column";
   for (let i = 0; i < 24; i++) {
     const id = `ch-many-${i}`;
@@ -60,7 +57,6 @@ ManyChannels.name = "Many channels";
 
 /** The workspace menu: workspaces, options. */
 export const WorkspaceMenuOpen: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await openNav();
     const [button] = await page().findAllByRole("button", { name: "Acme workspace menu" }, { timeout: 5000 });
@@ -78,7 +74,7 @@ const openAccountMenu = async () => {
 };
 
 /** The account menu at the foot of the sidebar. */
-export const AccountMenuOpen: StoryObj = screen(path, { state: english(), play: openAccountMenu });
+export const AccountMenuOpen: StoryObj = screen(path, { play: openAccountMenu });
 AccountMenuOpen.name = "Account menu open";
 
 /** The account menu of a personal workspace, opened from the person on top. */
@@ -87,7 +83,6 @@ PersonalAccountMenuOpen.name = "Personal account menu open";
 
 /** Set status, from the account menu (a submenu on a wide screen, inline on a phone). */
 export const StatusDialogOpen: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await openAccountMenu();
     const [sub] = page().queryAllByRole("menuitem", { name: "Set status" });
@@ -106,7 +101,6 @@ const openMore = async () => {
 
 /** The More tools popover. */
 export const MoreToolsOpen: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await openMore();
     await expect(await page().findByRole("dialog", { name: "More" }, { timeout: 5000 })).toBeVisible();
@@ -116,7 +110,6 @@ MoreToolsOpen.name = "More tools open";
 
 /** Customize sidebar, reached from the More popover. */
 export const CustomizeSidebarOpen: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     await openMore();
     await userEvent.click(await page().findByRole("button", { name: "Customize sidebar" }, { timeout: 5000 }));

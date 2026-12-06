@@ -4,7 +4,7 @@ import { island } from "@/lib/island";
 import { ADA_ID, GENERAL_ID } from "../../test/fake-api";
 import { notification } from "../../test/fakes/notifications";
 import { ENG_ID, ORG_ID, screen } from "../app";
-import { english } from "./shell";
+import { edited } from "./shell";
 
 const meta = {
   title: "Web/Shell/Notices",
@@ -28,7 +28,7 @@ const page = () => within(document.body);
 
 /** The workspace is on hold for a stated reason. */
 export const HoldWithReason: StoryObj = screen(path, {
-  state: english((s) => {
+  state: edited((s) => {
     const org = s.me?.organizations[0];
     if (org) org.standing = { state: "hold", reason: "payment check" };
   }),
@@ -37,7 +37,7 @@ HoldWithReason.name = "Hold with a reason";
 
 /** On hold with no reason given. */
 export const Hold: StoryObj = screen(path, {
-  state: english((s) => {
+  state: edited((s) => {
     const org = s.me?.organizations[0];
     if (org) org.standing = { state: "hold", reason: null };
   }),
@@ -45,7 +45,7 @@ export const Hold: StoryObj = screen(path, {
 
 /** The workspace is suspended: the whole screen says so. */
 export const Suspended: StoryObj = screen(path, {
-  state: english((s) => {
+  state: edited((s) => {
     const org = s.me?.organizations[0];
     if (org) org.standing = { state: "suspended", reason: null };
   }),
@@ -53,7 +53,7 @@ export const Suspended: StoryObj = screen(path, {
 
 /** The workspace's deletion is scheduled; its owner can restore it. */
 export const DeletionPending: StoryObj = screen(path, {
-  state: english((s) => {
+  state: edited((s) => {
     const org = s.me?.organizations[0];
     if (org) org.deletion = { dueAt: "2026-10-20T00:00:00Z", requestedAt: null, requestedBy: null };
   }),
@@ -62,7 +62,7 @@ DeletionPending.name = "Deletion pending";
 
 /** The person's address was never confirmed: a reminder with a way to resend or change it. */
 export const ConfirmEmail: StoryObj = screen(path, {
-  state: english((s) => {
+  state: edited((s) => {
     if (s.me)
       s.me.user = { ...s.me.user, email: "walter@example.com", emailVerified: false, emailConfirmation: "reminder" };
   }),
@@ -102,7 +102,6 @@ const openIsland = async () => {
 
 /** A reply arrives while the person is in the app: the closed island. */
 export const IslandClosed: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     arrive(reply);
     await expect(await pill()).toBeVisible();
@@ -112,7 +111,6 @@ IslandClosed.name = "Notice island closed";
 
 /** The island opened: the notice with its quick reply. */
 export const IslandOpen: StoryObj = screen(path, {
-  state: english(),
   play: async () => {
     arrive(reply);
     await openIsland();
@@ -124,7 +122,6 @@ IslandOpen.name = "Notice island open";
 /** Several notices stacked, one of them long. */
 export const IslandStacked: StoryObj = {
   ...screen(path, {
-    state: english(),
     play: async () => {
       arrive(
         reply,

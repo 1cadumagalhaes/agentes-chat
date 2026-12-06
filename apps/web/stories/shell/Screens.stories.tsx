@@ -10,7 +10,7 @@ const meta = {
 export default meta;
 
 /** An address the app does not know, inside a workspace. */
-export const NotFound: StoryObj = screen(`/org/${ORG_ID}/no-such-page`);
+export const NotFound: StoryObj = screen(`/org/${ORG_ID}/no-such-page`, { notice: true });
 NotFound.name = "Not found";
 
 /** A workspace the person is not in. */

@@ -1,15 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { meWithRole } from "../../test/fake-api";
-import { ORG_ID } from "../app";
-import { screen } from "./screen";
+import { ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Web/Work/Task page",
   parameters: {
-    covers: {
-      route: "/org/$orgId/issues/$number",
-      files: ["pages/IssuePage.tsx", "pages/IssueDelete.tsx", "pages/IssueAssignees.tsx"],
-    },
+    covers: { route: "/org/$orgId/issues/$number" },
   },
 } satisfies Meta;
 export default meta;

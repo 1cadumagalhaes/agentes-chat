@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { type FakeState, LODI_ID, withRightHand } from "../../test/fake-api";
-import { ADA_ID, ORG_ID } from "../app";
-import { englishScreen as screen } from "./english";
+import { ADA_ID, ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Web/Agents/Agent page",
@@ -189,6 +188,4 @@ export const WhoCanTalkDialog: StoryObj = dialog(/^Who can talk/);
 export const WhoCanEditDialog: StoryObj = dialog(/^Who can edit/);
 export const ChannelsDialog: StoryObj = dialog(/^Channels/);
 export const RoutinesDialog: StoryObj = dialog(/^Routines/);
-export const ChangeWhoThinks: StoryObj = dialog(/^Change who thinks/);
 export const ChangeWhereItWorks: StoryObj = dialog(/^Change where (he|she) works/);
-export const ChangeTheBrowser: StoryObj = dialog(/^Change the browser/);

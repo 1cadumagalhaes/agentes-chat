@@ -2,7 +2,7 @@ import type { ApiClient } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { shownWhole } from "@agenteschat/client/lib/message-length";
 import { isAppLocale } from "@agenteschat/i18n/locale";
-import { redrawSkies, seededRandom } from "@agenteschat/ui";
+import { redrawSkies, seededRandom, trackInput } from "@agenteschat/ui";
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { AppProviders, type AppServices } from "@/app/providers";
@@ -14,6 +14,7 @@ import { routeTree } from "@/routeTree.gen";
 import { createFakeApi, type FakeState, fakeLiveOf, NOW, seedState } from "../test/fake-api";
 import { createFakeAuth } from "../test/fake-auth";
 import { FakeSocket, fakeSockets } from "../test/fake-socket";
+import { englishAnswers, inEnglish } from "./english";
 
 export { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../test/fake-api";
 
@@ -29,6 +30,8 @@ type ScreenOptions = {
   prepare?: (api: ApiClient) => unknown;
   /** Runs once the app has loaded its data. */
   play?: StoryObj["play"];
+  /** The story pictures the root's crash or not-found screen: any other story that lands on one fails. */
+  notice?: boolean;
 };
 
 /**
@@ -51,14 +54,20 @@ function fixClock() {
   globalThis.Date = FixedDate as DateConstructor;
 }
 
+/**
+ * The fake workspace is seeded in Portuguese: a story shows it in English, whatever the app's language. Before the
+ * story's own changes, which may look a seeded name up, and after them, for what a fake's helper added.
+ */
 const seeded = (option: ScreenOptions["state"]) => {
-  if (typeof option !== "function") return seedState(option);
-  const state = seedState();
-  return option(state) ?? state;
+  if (typeof option !== "function") return inEnglish(seedState(option));
+  const state = inEnglish(seedState());
+  return inEnglish(option(state) ?? state);
 };
 
 async function startApp(path: string, options: ScreenOptions, globals: StoryContext["globals"]) {
   fixClock();
+  // As the app's start does: a ring drawn on what a play clicked or typed into would be one no mouse or finger sees.
+  trackInput();
   // The previous story held it (`holdStill`); Storybook changes stories without reloading the page.
   delete (performance as { now?: unknown }).now;
   // Seeded again for each story, after the catalog's own start drew a varying count: the skies place their pixel
@@ -82,6 +91,7 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
   if (state.me) state.me.user = { ...state.me.user, locale, localeAuto: false };
 
   const api = createFakeApi(state);
+  englishAnswers(api);
   await options.prepare?.(api);
   const i18n = await loadI18n(locale);
   const toasts = createToastStore();
@@ -90,7 +100,9 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
     onMutationError: (m) => toasts.show(m, "error"),
     describeError: (error) => errorText(i18n.t, error, i18n.language),
   });
-  queryClient.setDefaultOptions({ queries: { retry: false, refetchOnWindowFocus: false } });
+  // setDefaultOptions replaces the defaults whole: the app's own (how long a read stays fresh) are kept.
+  const defaults = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({ ...defaults, queries: { ...defaults.queries, retry: false } });
   // The fake server is always reachable: every socket opens at once (a live file's goes to the fake live server).
   const sockets = fakeSockets({ live: fakeLiveOf.get(api)?.server });
   const services: AppServices = {
@@ -133,7 +145,7 @@ const imageLoading = () =>
   });
 
 /**
- * Waits until the router has arrived at the path and no read, write or picture has been in flight for `quietMs`: a
+ * Waits until the router has arrived at the path and no read, write, picture or font has been in flight for `quietMs`: a
  * page's code split off or a dialog loaded on demand leaves a gap between one read and the next.
  */
 async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_000) {
@@ -153,7 +165,9 @@ async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_
         resolvedLocation?.href === location.href &&
         services.queryClient.isFetching() === 0 &&
         services.queryClient.isMutating() === 0 &&
-        !imageLoading();
+        !imageLoading() &&
+        // A canvas asks for its font only when it draws, and draws again once it has it.
+        document.fonts.status === "loaded";
       if (!idle) quietSince = clock();
       else if (clock() - quietSince >= quietMs) return;
       await frame();
@@ -165,6 +179,26 @@ async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_
   throw new Error(
     `The app did not settle at ${location.href}: router ${status}, at ${resolvedLocation?.href ?? "nothing yet"}, ${services.queryClient.isFetching()} reads in flight`,
   );
+}
+
+/** The title of the root's crash, can't-reach or not-found screen (`ErrorScreen.tsx`) when it is on the page. */
+function rootNotice({ services: { i18n } }: App) {
+  const shown = document.querySelector(".auth__notice h1")?.textContent;
+  const titles = [
+    i18n.t("empty.crashTitle"),
+    i18n.t("empty.unreachableTitle"),
+    i18n.t("empty.offlineTitle"),
+    i18n.t("empty.notFoundTitle"),
+  ];
+  return shown && titles.includes(shown) ? shown : null;
+}
+
+/** Settles, then fails a story that landed on the root's crash or not-found screen without naming it, or the reverse. */
+async function arrived(app: App, notice = false) {
+  await settled(app);
+  const shown = rootNotice(app);
+  if (shown && !notice) throw new Error(`The page shows "${shown}" in place of its screen`);
+  if (!shown && notice) throw new Error("The root's crash or not-found screen is not on the page");
 }
 
 /**
@@ -205,10 +239,10 @@ export function screen(path: string, options: ScreenOptions = {}): StoryObj {
     },
     play: async (context) => {
       const app = context.loaded.app as App;
-      await settled(app);
+      await arrived(app, options.notice);
       await options.play?.(context);
       // What the play opened may load its data late: it is pictured loaded.
-      await settled(app);
+      await arrived(app, options.notice);
       await holdStill();
     },
   };

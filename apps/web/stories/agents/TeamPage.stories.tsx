@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ADA_ID, type FakeState, withRightHand } from "../../test/fake-api";
-import { ATLAS_ID, ORG_ID } from "../app";
-import { englishScreen as screen } from "./english";
+import { ATLAS_ID, ORG_ID, screen } from "../app";
 
 const meta = {
   title: "Web/Agents/Team",

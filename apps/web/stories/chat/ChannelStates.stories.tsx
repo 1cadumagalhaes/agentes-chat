@@ -1,10 +1,9 @@
 import type { Message } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { meWithRole } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, GENERAL_ID, ORG_ID, screen } from "../app";
-import { inEnglish, planningInEnglish, said } from "./english";
-import { listStill, rowsDrawn } from "./still";
+import { said } from "./said";
+import { listStill } from "./still";
 
 const meta = {
   title: "Web/Chat/Channel states",
@@ -61,7 +60,7 @@ export const NotFound: StoryObj = screen(`/org/${ORG_ID}/c/00000000-0000-4000-80
 
 export const OpenQuestion: StoryObj = screen(ENG, {
   state: (s) => {
-    inEnglish(s).messages.push(questionCard({}));
+    s.messages.push(questionCard({}));
     return s;
   },
   play: async () => {
@@ -72,7 +71,7 @@ export const OpenQuestion: StoryObj = screen(ENG, {
 export const AnsweredQuestionWithLongAnswer: StoryObj = {
   ...screen(ENG, {
     state: (s) => {
-      inEnglish(s).messages.push(
+      s.messages.push(
         questionCard({
           status: "answered",
           answer: `Send it to ${UNBROKEN}, with a copy to everyone.`,
@@ -89,7 +88,6 @@ export const AnsweredQuestionWithLongAnswer: StoryObj = {
 export const ManyMessages: StoryObj = {
   ...screen(ENG, {
     state: (s) => {
-      inEnglish(s);
       for (let i = 0; i < 60; i++) {
         const who =
           i % 3 === 0
@@ -108,13 +106,12 @@ export const ManyMessages: StoryObj = {
     },
     play: listStill,
   }),
-  decorators: [rowsDrawn],
 };
 
 export const MessageKinds: StoryObj = {
   ...screen(ENG, {
     state: (s) => {
-      inEnglish(s).messages.push(
+      s.messages.push(
         said(
           "k-md",
           { type: "agent", id: ADA_ID },
@@ -137,24 +134,12 @@ export const MessageKinds: StoryObj = {
     },
     play: listStill,
   }),
-  decorators: [rowsDrawn],
   tags: ["long-text"],
 };
-
-/** A member who may post but is not an admin. */
-export const AsMember: StoryObj = screen(ENG, {
-  state: (s) => {
-    inEnglish(s);
-    meWithRole(s, []);
-    for (const role of s.roles ?? []) if (role.id === "role-makers") role.name = "Makers";
-    return s;
-  },
-});
 
 export const LongChannelName: StoryObj = {
   ...screen(ENG, {
     state: (s) => {
-      inEnglish(s);
       for (const c of s.channels)
         if (c.id === ENG_ID) {
           c.name = "engineering-platform-reliability-and-incident-review-board-weekly";
@@ -167,7 +152,6 @@ export const LongChannelName: StoryObj = {
 };
 
 export const MentionPicker: StoryObj = screen(ENG, {
-  state: inEnglish,
   play: async () => {
     const box = await page().findByRole("combobox", { name: "Message #eng" }, { timeout: 5000 });
     await userEvent.type(box, "@a");
@@ -176,7 +160,6 @@ export const MentionPicker: StoryObj = screen(ENG, {
 });
 
 export const MessageMenuOpen: StoryObj = screen(ENG, {
-  state: inEnglish,
   play: async () => {
     const [question] = await page().findAllByText(/login has been answering/, {}, { timeout: 5000 });
     await userEvent.hover(question as HTMLElement);
@@ -188,7 +171,6 @@ export const MessageMenuOpen: StoryObj = screen(ENG, {
 });
 
 export const HeaderMenuOpen: StoryObj = screen(ENG, {
-  state: inEnglish,
   play: async () => {
     await userEvent.click(await headerMore());
     await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
@@ -196,7 +178,6 @@ export const HeaderMenuOpen: StoryObj = screen(ENG, {
 });
 
 export const DetailsDialogOpen: StoryObj = screen(ENG, {
-  state: inEnglish,
   play: async () => {
     await userEvent.click(await headerMore());
     await userEvent.click(await page().findByRole("menuitem", { name: "Edit channel" }, { timeout: 5000 }));
@@ -205,4 +186,4 @@ export const DetailsDialogOpen: StoryObj = screen(ENG, {
 });
 
 /** An agent's page in the panel beside the conversation. */
-export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`, { state: inEnglish, prepare: planningInEnglish });
+export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`);

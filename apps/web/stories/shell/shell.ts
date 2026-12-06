@@ -1,15 +1,11 @@
 import { expect, userEvent, waitFor } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
-import { inEnglish } from "../chat/english";
 
-/** The seeded workspace in English, then `edit` on top. */
-export const english =
-  (edit: (state: FakeState) => void = () => {}) =>
-  (state: FakeState) => {
-    inEnglish(state);
-    edit(state);
-    return state;
-  };
+/** A story's `state` from a change to the seeded workspace that returns nothing. */
+export const edited = (edit: (state: FakeState) => void) => (state: FakeState) => {
+  edit(state);
+  return state;
+};
 
 /**
  * On a narrow screen the sidebar is a drawer: opens it with the visible menu button, found by what it controls so it
