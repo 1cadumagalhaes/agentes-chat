@@ -2611,6 +2611,22 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
     },
     agents: {
+      performance: async () => ({
+        week: {
+          runs: 23,
+          failed: 1,
+          replySeconds: 95,
+          approvalsAsked: 4,
+          approvalsRefused: 0,
+          setbacks: 0,
+          redoAsks: 7,
+          costNanoUsd: seesCost() ? 9_000_000_000 : 0,
+          tasksClosed: 6,
+        },
+        now: { redo: 7, failed: 4, slow: 95, refused: 0, setbacks: 0, cost: seesCost() ? 1_500_000_000 : null },
+        usual: { redo: 1, failed: 5, slow: 80, refused: 0, setbacks: 0, cost: seesCost() ? 1_200_000_000 : null },
+        flag: { measure: "redo", now: 7, usual: 1, fix: "instructions" },
+      }),
       planUsage: async (_orgId, agentId) => {
         const money = seesCost();
         const account = fakePlanAccount(money);

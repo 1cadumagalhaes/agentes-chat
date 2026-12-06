@@ -9,6 +9,7 @@ export * from "./agent-groups";
 export * from "./agent-import";
 export * from "./agent-proposals";
 export * from "./agent-proxies";
+export * from "./agent-quality";
 export * from "./agent-setup";
 export * from "./agent-status";
 export * from "./agent-style";

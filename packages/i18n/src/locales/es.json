@@ -3869,6 +3869,29 @@
       "item": "Puede usar {{to}}",
       "line": "Hoy usa {{from}}."
     },
+    "quality": {
+      "redo_one": "Le pidieron rehacer su trabajo {{count}} vez esta semana",
+      "redo_many": "Le pidieron rehacer su trabajo {{count}} veces esta semana",
+      "redo_other": "Le pidieron rehacer su trabajo {{count}} veces esta semana",
+      "setbacks_one": "{{count}} contratiempo esta semana, como una tarea reabierta o un cambio revertido",
+      "setbacks_many": "{{count}} contratiempos esta semana, como tareas reabiertas o cambios revertidos",
+      "setbacks_other": "{{count}} contratiempos esta semana, como tareas reabiertas o cambios revertidos",
+      "failed": "{{now}} de sus ejecuciones fallaron esta semana",
+      "refused": "{{now}} de sus pedidos de aprobación fueron rechazados esta semana",
+      "slow": "Tardó {{now}} en una ejecución típica esta semana",
+      "cost": "{{now}} por cada tarea terminada esta semana",
+      "usual": "Lo normal es {{usual}}.",
+      "usualWeek": "Lo normal es {{usual}} por semana.",
+      "fix": {
+        "instructions": "Aplicar pide un cambio en sus instrucciones.",
+        "settings": "Aplicar pide un cambio en su configuración."
+      },
+      "action": "Proponer un cambio",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Revisa el motivo y propón un cambio en sus instrucciones.",
+        "settings": "{{name}}: {{what}}. {{usual}} Revisa el motivo y propón un cambio en su configuración."
+      }
+    },
     "skip": "Descartar",
     "skipped": "Descartada",
     "less": "Menos de esto",
@@ -7147,6 +7170,24 @@
         "everyoneIn": "Todos en #{{channel}}",
         "everyone": "Todos los que pueden verlo"
       }
+    },
+    "performance": {
+      "title": "Desempeño",
+      "hint": "Sus últimos 7 días frente a su semana normal, el promedio de las 4 semanas anteriores. Cuando un número se aleja mucho de lo normal, quien responde por el agente se entera una vez.",
+      "week": "Últimos 7 días",
+      "runs_one": "{{count}} ejecución hecha en los últimos 7 días",
+      "runs_many": "{{count}} ejecuciones hechas en los últimos 7 días",
+      "runs_other": "{{count}} ejecuciones hechas en los últimos 7 días",
+      "redo": "Pedidos de rehacer",
+      "failed": "Ejecuciones que fallaron",
+      "slow": "Tiempo de una ejecución típica",
+      "refused": "Aprobaciones rechazadas",
+      "setbacks": "Contratiempos",
+      "cost": "Costo por tarea terminada",
+      "none": "Ninguno",
+      "noUsual": "Lo normal aparece tras 2 semanas de trabajo.",
+      "off": "Muy lejos de lo normal",
+      "empty": "Sin ejecuciones en los últimos 7 días."
     },
     "activity": {
       "title": "Ejecuciones",

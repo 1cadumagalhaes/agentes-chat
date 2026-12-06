@@ -9244,6 +9244,51 @@
   "teamWeek.model.line": {
     "value": "It uses {{from}} today."
   },
+  "teamWeek.quality.redo": {
+    "value": {
+      "one": "Asked to redo its work {{count}} time this week",
+      "other": "Asked to redo its work {{count}} times this week"
+    }
+  },
+  "teamWeek.quality.setbacks": {
+    "value": {
+      "one": "{{count}} setback this week, like a task reopened or a change reverted",
+      "other": "{{count}} setbacks this week, like tasks reopened or changes reverted"
+    }
+  },
+  "teamWeek.quality.failed": {
+    "value": "{{now}} of its runs failed this week"
+  },
+  "teamWeek.quality.refused": {
+    "value": "{{now}} of its requests for approval were refused this week"
+  },
+  "teamWeek.quality.slow": {
+    "value": "Took {{now}} for a typical run this week"
+  },
+  "teamWeek.quality.cost": {
+    "value": "{{now}} for each task it finished this week"
+  },
+  "teamWeek.quality.usual": {
+    "value": "Usually {{usual}}."
+  },
+  "teamWeek.quality.usualWeek": {
+    "value": "Usually {{usual}} a week."
+  },
+  "teamWeek.quality.fix.instructions": {
+    "value": "Applying asks for a change to its instructions."
+  },
+  "teamWeek.quality.fix.settings": {
+    "value": "Applying asks for a change to its settings."
+  },
+  "teamWeek.quality.action": {
+    "value": "Propose a change"
+  },
+  "teamWeek.quality.message.instructions": {
+    "value": "{{name}}: {{what}}. {{usual}} Look into why and propose a change to its instructions."
+  },
+  "teamWeek.quality.message.settings": {
+    "value": "{{name}}: {{what}}. {{usual}} Look into why and propose a change to its settings."
+  },
   "teamWeek.skip": {
     "value": "Dismiss"
   },
@@ -17064,6 +17109,51 @@
   },
   "agentPage.memory.learning.everyone": {
     "value": "Everyone who can see it"
+  },
+  "agentPage.performance.title": {
+    "value": "Performance"
+  },
+  "agentPage.performance.hint": {
+    "value": "Its last 7 days against its usual week, the average of the 4 weeks before. When a number is far off its usual, its owner hears about it once."
+  },
+  "agentPage.performance.week": {
+    "value": "Last 7 days"
+  },
+  "agentPage.performance.runs": {
+    "value": {
+      "one": "{{count}} run done in the last 7 days",
+      "other": "{{count}} runs done in the last 7 days"
+    }
+  },
+  "agentPage.performance.redo": {
+    "value": "Asked to redo"
+  },
+  "agentPage.performance.failed": {
+    "value": "Runs that failed"
+  },
+  "agentPage.performance.slow": {
+    "value": "Time for a typical run"
+  },
+  "agentPage.performance.refused": {
+    "value": "Approvals refused"
+  },
+  "agentPage.performance.setbacks": {
+    "value": "Setbacks"
+  },
+  "agentPage.performance.cost": {
+    "value": "Cost per finished task"
+  },
+  "agentPage.performance.none": {
+    "value": "None"
+  },
+  "agentPage.performance.noUsual": {
+    "value": "Its usual shows after 2 weeks of work."
+  },
+  "agentPage.performance.off": {
+    "value": "Far off its usual"
+  },
+  "agentPage.performance.empty": {
+    "value": "No runs in the last 7 days."
   },
   "agentPage.activity.title": {
     "value": "Runs"

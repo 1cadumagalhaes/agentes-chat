@@ -64,6 +64,7 @@ import type {
   AgentMailboxInput,
   AgentOwnMcp,
   AgentOwnMcpChange,
+  AgentPerformance,
   AgentPlanUsage,
   AgentProposal,
   AgentProxies,
@@ -883,6 +884,8 @@ export interface ApiClient {
     list(orgId: string): Promise<Agent[]>;
     /** Its month by account and day, and the account it thinks with now (ADR 0063). */
     planUsage(orgId: string, agentId: string): Promise<AgentPlanUsage>;
+    /** Its last seven days against its usual week (its owner or an admin). */
+    performance(orgId: string, agentId: string): Promise<AgentPerformance>;
     /** The agents as a team: grouped by person, with who consulted whom in the last day. */
     team(orgId: string): Promise<Team>;
     /**

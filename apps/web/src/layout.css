@@ -10859,6 +10859,14 @@ html:not([data-pointer]) .agp-asks__see:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A value far off its usual (Desempenho). */
+.agp-li__tail[data-tone="warn"] {
+  color: var(--warn);
+}
+/* A label that names a measure wraps: it is never cut. */
+.agp-li__t b[data-wrap] {
+  white-space: normal;
+}
 .agp-li__t span,
 .agp-li__when {
   color: var(--ink2);

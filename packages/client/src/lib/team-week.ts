@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
-import type { Approval, Proposal } from "../api/types";
-import { keepWhole } from "./format";
+import { type Approval, type Proposal, QUALITY_MEASURES, type QualityMeasure } from "../api/types";
+import { durationText, formatInt, formatPercent, formatUsd, keepWhole } from "./format";
 import { agentGrammar } from "./grammar";
 
 /**
@@ -58,6 +58,19 @@ export type TeamWeekRow =
   | { id: string; kind: "retire"; agentId: string; proposalId: string }
   /** An agent on a large model whose work is light: a settings proposal for the next model down. */
   | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string }
+  /**
+   * One measure of an agent's week far off its own usual (`now`, `usual` in the measure's unit, `qualityValue`).
+   * Applied, the reader asks the right hand for a change to its instructions or its settings (`fix`).
+   */
+  | {
+      id: string;
+      kind: "quality";
+      agentId: string;
+      measure: QualityMeasure;
+      now: number;
+      usual: number;
+      fix: "instructions" | "settings";
+    }
   /**
    * A number the reader named as telling them their week went well, as it read at the slot (`before`: the week
    * before; `change`: percent on it, rounded). It leads the card and opens where it comes from.
@@ -132,6 +145,7 @@ const ROW_KINDS: readonly TeamWeekRow["kind"][] = [
   "stuck",
   "retire",
   "model",
+  "quality",
   "kpi",
 ];
 
@@ -140,8 +154,11 @@ const LEADS: readonly TeamWeekRow["kind"][] = ["kpi", "approvals", "waiting", "s
 const rank = (r: TeamWeekRow) => (LEADS.includes(r.kind) ? LEADS.indexOf(r.kind) : LEADS.length);
 
 const knownRows = (rows: unknown): TeamWeekRow[] =>
-  (Array.isArray(rows) ? rows : []).filter((r: { kind?: unknown } | null) =>
-    (ROW_KINDS as readonly unknown[]).includes(r?.kind),
+  (Array.isArray(rows) ? rows : []).filter(
+    (r: { kind?: unknown; measure?: unknown } | null) =>
+      (ROW_KINDS as readonly unknown[]).includes(r?.kind) &&
+      // A measure a newer server added has no words here.
+      (r?.kind !== "quality" || (QUALITY_MEASURES as readonly unknown[]).includes(r.measure)),
   );
 
 /**
@@ -231,7 +248,7 @@ export const teamWeekShowsCounts = (card: Pick<TeamWeekCard, "period">) => card.
 
 /** Rows with "Dispensar": a suggestion its reader can put away for good, alone. */
 export const skipsAlone = (row: TeamWeekRow) =>
-  row.kind === "retire" || row.kind === "model" || row.kind === "unanswered";
+  row.kind === "retire" || row.kind === "model" || row.kind === "unanswered" || row.kind === "quality";
 
 /**
  * Rows that open where they are instead of applying (approvals to decide, what waits on the reader, an agent that
@@ -339,6 +356,32 @@ export interface TeamWeekNames {
   model?: (id: string) => string;
 }
 
+/**
+ * A measure's value as the reader reads it: a count, a percent, a time or dollars. Shared by the card's rows and the
+ * agent's "Desempenho".
+ */
+export function qualityValue(t: TFunction, locale: string, measure: QualityMeasure, value: number) {
+  if (measure === "failed" || measure === "refused") return formatPercent(locale, value);
+  if (measure === "slow") return durationText(t, value * 1000);
+  if (measure === "cost") return formatUsd(locale, value / 1_000_000_000);
+  return formatInt(locale, value);
+}
+
+/** A quality row's measure this week and its usual, each a sentence. */
+function qualityWords(t: TFunction, locale: string, row: Extract<TeamWeekRow, { kind: "quality" }>) {
+  const say = t as unknown as Say;
+  const perWeek = row.measure === "redo" || row.measure === "setbacks";
+  return {
+    what: say(`teamWeek.quality.${row.measure}`, {
+      count: row.now,
+      now: qualityValue(t, locale, row.measure, row.now),
+    }),
+    usual: say(perWeek ? "teamWeek.quality.usualWeek" : "teamWeek.quality.usual", {
+      usual: qualityValue(t, locale, row.measure, row.usual),
+    }),
+  };
+}
+
 /** A row's title, its line and its button, in the reader's language. */
 export function teamWeekRowText(t: TFunction, locale: string, row: TeamWeekRow, n: TeamWeekNames) {
   const say = t as unknown as Say;
@@ -413,6 +456,14 @@ export function teamWeekRowText(t: TFunction, locale: string, row: TeamWeekRow, 
         line: say("teamWeek.waiting.line", { count: row.count, since: n.since(row.since) }),
         action: say("teamWeek.waiting.action"),
       };
+    case "quality": {
+      const words = qualityWords(t, locale, row);
+      return {
+        title: words.what,
+        line: `${words.usual} ${say(`teamWeek.quality.fix.${row.fix}`)}`,
+        action: say("teamWeek.quality.action"),
+      };
+    }
     case "stuck": {
       const cause = (STUCK_CAUSES as readonly string[]).includes(row.code) ? row.code : "other";
       return {
@@ -482,10 +533,22 @@ export function teamWeekApplyLabel(t: TFunction, marked: readonly TeamWeekRow[])
     : say("teamWeek.applyAll", { count: marked.length });
 }
 
-/** What a row sends as the person (`unanswered`: to the right hand; `stalled`: in the task's conversation). */
-export function teamWeekRowMessage(t: TFunction, row: TeamWeekRow, n: TeamWeekNames): string | undefined {
+/**
+ * What a row sends as the person (`unanswered` and `quality`: to the right hand; `stalled`: in the task's
+ * conversation).
+ */
+export function teamWeekRowMessage(
+  t: TFunction,
+  row: TeamWeekRow,
+  n: TeamWeekNames,
+  locale: string,
+): string | undefined {
   const say = t as unknown as Say;
   if (row.kind === "unanswered") return say("teamWeek.unanswered.message", { channel: n.channel(row.channelId) });
+  if (row.kind === "quality") {
+    const words = qualityWords(t, locale, row);
+    return say(`teamWeek.quality.message.${row.fix}`, { name: n.agent(row.agentId), ...words });
+  }
   if (row.kind !== "stalled") return undefined;
   const handle = n.handle(row.agentId);
   const steps = n.join(row.steps.map((s) => `#${s}`));
@@ -498,7 +561,8 @@ export function teamWeekRowMessage(t: TFunction, row: TeamWeekRow, n: TeamWeekNa
 export function teamWeekDoneText(t: TFunction, row: TeamWeekRow, rightHandName: string) {
   const say = t as unknown as Say;
   if (row.kind === "routine") return say("teamWeek.routine.done");
-  if (row.kind === "unanswered") return say("teamWeek.unanswered.done", agentGrammar(rightHandName));
+  if (row.kind === "unanswered" || row.kind === "quality")
+    return say("teamWeek.unanswered.done", agentGrammar(rightHandName));
   if (row.kind === "stalled") return say("teamWeek.stalled.done");
   if (row.kind === "howto") return say("teamWeek.howto.done");
   if (row.kind === "waiting") return say("teamWeek.waiting.done");

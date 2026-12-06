@@ -4031,6 +4031,31 @@
       "item": "Może używać {{to}}",
       "line": "Dziś używa {{from}}."
     },
+    "quality": {
+      "redo_one": "W tym tygodniu {{count}} raz proszono o poprawienie pracy",
+      "redo_few": "W tym tygodniu {{count}} razy proszono o poprawienie pracy",
+      "redo_many": "W tym tygodniu {{count}} razy proszono o poprawienie pracy",
+      "redo_other": "W tym tygodniu {{count}} razy proszono o poprawienie pracy",
+      "setbacks_one": "{{count}} niepowodzenie w tym tygodniu, np. ponownie otwarte zadanie lub cofnięta zmiana",
+      "setbacks_few": "{{count}} niepowodzenia w tym tygodniu, np. ponownie otwarte zadania lub cofnięte zmiany",
+      "setbacks_many": "{{count}} niepowodzeń w tym tygodniu, np. ponownie otwarte zadania lub cofnięte zmiany",
+      "setbacks_other": "{{count}} niepowodzenia w tym tygodniu, np. ponownie otwarte zadania lub cofnięte zmiany",
+      "failed": "{{now}} uruchomień nie powiodło się w tym tygodniu",
+      "refused": "{{now}} próśb o zatwierdzenie odrzucono w tym tygodniu",
+      "slow": "Typowe uruchomienie trwało w tym tygodniu {{now}}",
+      "cost": "{{now}} za każde ukończone zadanie w tym tygodniu",
+      "usual": "Zwykle {{usual}}.",
+      "usualWeek": "Zwykle {{usual}} na tydzień.",
+      "fix": {
+        "instructions": "Zastosowanie prosi o zmianę instrukcji.",
+        "settings": "Zastosowanie prosi o zmianę ustawień."
+      },
+      "action": "Zaproponuj zmianę",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Sprawdź dlaczego i zaproponuj zmianę instrukcji.",
+        "settings": "{{name}}: {{what}}. {{usual}} Sprawdź dlaczego i zaproponuj zmianę ustawień."
+      }
+    },
     "skip": "Odrzuć",
     "skipped": "Odrzucono",
     "less": "Mniej takich",
@@ -7458,6 +7483,25 @@
         "everyoneIn": "Wszyscy na #{{channel}}",
         "everyone": "Wszyscy, którzy mogą to zobaczyć"
       }
+    },
+    "performance": {
+      "title": "Wyniki",
+      "hint": "Ostatnie 7 dni w porównaniu ze zwykłym tygodniem, średnią z 4 tygodni wcześniej. Gdy liczba mocno odbiega od normy, osoba odpowiedzialna za agenta dowiaduje się o tym raz.",
+      "week": "Ostatnie 7 dni",
+      "runs_one": "{{count}} uruchomienie w ostatnich 7 dniach",
+      "runs_few": "{{count}} uruchomienia w ostatnich 7 dniach",
+      "runs_many": "{{count}} uruchomień w ostatnich 7 dniach",
+      "runs_other": "{{count}} uruchomienia w ostatnich 7 dniach",
+      "redo": "Prośby o poprawienie",
+      "failed": "Nieudane uruchomienia",
+      "slow": "Czas typowego uruchomienia",
+      "refused": "Odrzucone zatwierdzenia",
+      "setbacks": "Niepowodzenia",
+      "cost": "Koszt ukończonego zadania",
+      "none": "Brak",
+      "noUsual": "Zwykła wartość pojawi się po 2 tygodniach pracy.",
+      "off": "Daleko od normy",
+      "empty": "Brak uruchomień w ostatnich 7 dniach."
     },
     "activity": {
       "title": "Uruchomienia",

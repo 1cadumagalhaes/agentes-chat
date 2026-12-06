@@ -179,7 +179,10 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
       const next = row.approvalIds.find((id) => approvals.data?.find((a) => a.id === id)?.status === "pending");
       router.push(`/approval/${next ?? row.approvalIds[0]}` as never);
     } else
-      await act.mutateAsync({ messageId: message.id, act: { rowId: row.id, text: teamWeekRowMessage(t, row, names) } });
+      await act.mutateAsync({
+        messageId: message.id,
+        act: { rowId: row.id, text: teamWeekRowMessage(t, row, names, locale) },
+      });
   };
   const less = (row: TeamWeekRow) =>
     act.mutateAsync({ messageId: message.id, act: { rowId: row.id, ...teamWeekLessOf(row).act } }).catch(failed);

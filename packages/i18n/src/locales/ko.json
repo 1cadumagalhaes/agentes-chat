@@ -3552,6 +3552,25 @@
       "item": "{{to}}을(를) 쓸 수 있어요",
       "line": "지금은 {{from}}을(를) 써요."
     },
+    "quality": {
+      "redo_other": "이번 주 작업을 다시 해 달라는 요청 {{count}}번",
+      "setbacks_other": "이번 주 차질 {{count}}건 (다시 열린 작업, 되돌린 변경 등)",
+      "failed": "이번 주 실행의 {{now}}가 실패했어요",
+      "refused": "이번 주 승인 요청의 {{now}}가 거절됐어요",
+      "slow": "이번 주 보통 실행 한 번에 {{now}} 걸렸어요",
+      "cost": "이번 주 끝낸 작업 하나당 {{now}}",
+      "usual": "보통은 {{usual}}.",
+      "usualWeek": "보통은 주 {{usual}}.",
+      "fix": {
+        "instructions": "적용하면 지침 변경을 요청해요.",
+        "settings": "적용하면 설정 변경을 요청해요."
+      },
+      "action": "변경 제안",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} 이유를 살펴보고 지침 변경을 제안해 줘.",
+        "settings": "{{name}}: {{what}}. {{usual}} 이유를 살펴보고 설정 변경을 제안해 줘."
+      }
+    },
     "skip": "무시",
     "skipped": "무시함",
     "less": "이런 알림 줄이기",
@@ -6632,6 +6651,22 @@
         "everyoneIn": "#{{channel}}의 모두",
         "everyone": "볼 수 있는 모두"
       }
+    },
+    "performance": {
+      "title": "성과",
+      "hint": "최근 7일을 평소 한 주(그 전 4주의 평균)와 비교해요. 숫자가 평소와 크게 다르면 담당자에게 한 번 알려요.",
+      "week": "최근 7일",
+      "runs_other": "최근 7일 동안 끝낸 실행 {{count}}개",
+      "redo": "다시 해 달라는 요청",
+      "failed": "실패한 실행",
+      "slow": "보통 실행 한 번의 시간",
+      "refused": "거절된 승인",
+      "setbacks": "차질",
+      "cost": "끝낸 작업당 비용",
+      "none": "없음",
+      "noUsual": "평소 값은 2주 동안 일한 뒤에 보여요.",
+      "off": "평소와 크게 달라요",
+      "empty": "최근 7일 동안 실행이 없어요."
     },
     "activity": {
       "title": "실행",

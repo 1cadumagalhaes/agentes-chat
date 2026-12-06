@@ -3714,6 +3714,27 @@
       "item": "Kan {{to}} gebruiken",
       "line": "Gebruikt nu {{from}}."
     },
+    "quality": {
+      "redo_one": "Deze week {{count}} keer gevraagd het werk opnieuw te doen",
+      "redo_other": "Deze week {{count}} keer gevraagd het werk opnieuw te doen",
+      "setbacks_one": "{{count}} tegenvaller deze week, zoals een heropende taak of een teruggedraaide wijziging",
+      "setbacks_other": "{{count}} tegenvallers deze week, zoals heropende taken of teruggedraaide wijzigingen",
+      "failed": "{{now}} van de runs mislukte deze week",
+      "refused": "{{now}} van de goedkeuringsverzoeken werd deze week geweigerd",
+      "slow": "Deed deze week {{now}} over een gewone run",
+      "cost": "{{now}} per afgeronde taak deze week",
+      "usual": "Normaal {{usual}}.",
+      "usualWeek": "Normaal {{usual}} per week.",
+      "fix": {
+        "instructions": "Toepassen vraagt om een wijziging van de instructies.",
+        "settings": "Toepassen vraagt om een wijziging van de instellingen."
+      },
+      "action": "Wijziging voorstellen",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Zoek uit waarom en stel een wijziging van de instructies voor.",
+        "settings": "{{name}}: {{what}}. {{usual}} Zoek uit waarom en stel een wijziging van de instellingen voor."
+      }
+    },
     "skip": "Negeren",
     "skipped": "Genegeerd",
     "less": "Minder hiervan",
@@ -6952,6 +6973,23 @@
         "everyoneIn": "Iedereen in #{{channel}}",
         "everyone": "Iedereen die het kan zien"
       }
+    },
+    "performance": {
+      "title": "Prestaties",
+      "hint": "De laatste 7 dagen tegenover een normale week, het gemiddelde van de 4 weken ervoor. Wijkt een getal sterk af, dan hoort wie voor de agent verantwoordelijk is het één keer.",
+      "week": "Laatste 7 dagen",
+      "runs_one": "{{count}} run gedaan in de laatste 7 dagen",
+      "runs_other": "{{count}} runs gedaan in de laatste 7 dagen",
+      "redo": "Verzoeken om opnieuw",
+      "failed": "Mislukte runs",
+      "slow": "Tijd voor een gewone run",
+      "refused": "Geweigerde goedkeuringen",
+      "setbacks": "Tegenvallers",
+      "cost": "Kosten per afgeronde taak",
+      "none": "Geen",
+      "noUsual": "Het normale getal verschijnt na 2 weken werk.",
+      "off": "Ver van normaal",
+      "empty": "Geen runs in de laatste 7 dagen."
     },
     "activity": {
       "title": "Runs",

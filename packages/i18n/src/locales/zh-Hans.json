@@ -3551,6 +3551,25 @@
       "item": "可以使用 {{to}}",
       "line": "目前使用 {{from}}。"
     },
+    "quality": {
+      "redo_other": "本周被要求重做工作 {{count}} 次",
+      "setbacks_other": "本周 {{count}} 次挫折，比如任务被重新打开或改动被撤回",
+      "failed": "本周 {{now}} 的运行失败了",
+      "refused": "本周 {{now}} 的审批请求被拒绝了",
+      "slow": "本周一次普通运行用了 {{now}}",
+      "cost": "本周每完成一个任务花费 {{now}}",
+      "usual": "平时是 {{usual}}。",
+      "usualWeek": "平时每周 {{usual}}。",
+      "fix": {
+        "instructions": "应用后会请求修改它的指令。",
+        "settings": "应用后会请求修改它的设置。"
+      },
+      "action": "提议修改",
+      "message": {
+        "instructions": "{{name}}：{{what}}。{{usual}} 查明原因，并提议修改它的指令。",
+        "settings": "{{name}}：{{what}}。{{usual}} 查明原因，并提议修改它的设置。"
+      }
+    },
     "skip": "忽略",
     "skipped": "已忽略",
     "less": "减少这类",
@@ -6666,6 +6685,22 @@
         "everyoneIn": "#{{channel}} 中的所有人",
         "everyone": "所有能看到的人"
       }
+    },
+    "performance": {
+      "title": "表现",
+      "hint": "最近 7 天与平时一周（之前 4 周的平均）相比。某个数字明显偏离平时时，负责这个智能体的人会收到一次通知。",
+      "week": "最近 7 天",
+      "runs_other": "最近 7 天完成 {{count}} 次运行",
+      "redo": "要求重做",
+      "failed": "失败的运行",
+      "slow": "一次普通运行的时间",
+      "refused": "被拒绝的审批",
+      "setbacks": "挫折",
+      "cost": "每个完成任务的成本",
+      "none": "无",
+      "noUsual": "工作 2 周后会显示平时的数值。",
+      "off": "明显偏离平时",
+      "empty": "最近 7 天没有运行。"
     },
     "activity": {
       "title": "运行记录",

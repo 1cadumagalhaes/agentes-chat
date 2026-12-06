@@ -3552,6 +3552,25 @@
       "item": "Bisa memakai {{to}}",
       "line": "Sekarang memakai {{from}}."
     },
+    "quality": {
+      "redo_other": "Diminta mengulang pekerjaannya {{count}} kali minggu ini",
+      "setbacks_other": "{{count}} kemunduran minggu ini, seperti tugas yang dibuka lagi atau perubahan yang dibatalkan",
+      "failed": "{{now}} prosesnya gagal minggu ini",
+      "refused": "{{now}} permintaan persetujuannya ditolak minggu ini",
+      "slow": "Butuh {{now}} untuk satu proses biasa minggu ini",
+      "cost": "{{now}} per tugas yang selesai minggu ini",
+      "usual": "Biasanya {{usual}}.",
+      "usualWeek": "Biasanya {{usual}} per minggu.",
+      "fix": {
+        "instructions": "Menerapkan akan meminta perubahan pada instruksinya.",
+        "settings": "Menerapkan akan meminta perubahan pada pengaturannya."
+      },
+      "action": "Usulkan perubahan",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Cari tahu sebabnya dan usulkan perubahan pada instruksinya.",
+        "settings": "{{name}}: {{what}}. {{usual}} Cari tahu sebabnya dan usulkan perubahan pada pengaturannya."
+      }
+    },
     "skip": "Abaikan",
     "skipped": "Diabaikan",
     "less": "Kurangi yang seperti ini",
@@ -6656,6 +6675,22 @@
         "everyoneIn": "Semua orang di #{{channel}}",
         "everyone": "Semua yang bisa melihatnya"
       }
+    },
+    "performance": {
+      "title": "Kinerja",
+      "hint": "7 hari terakhirnya dibanding minggu biasanya, rata-rata 4 minggu sebelumnya. Jika satu angka jauh dari biasanya, penanggung jawab agen diberi tahu sekali.",
+      "week": "7 hari terakhir",
+      "runs_other": "{{count}} proses selesai dalam 7 hari terakhir",
+      "redo": "Diminta mengulang",
+      "failed": "Proses yang gagal",
+      "slow": "Waktu satu proses biasa",
+      "refused": "Persetujuan ditolak",
+      "setbacks": "Kemunduran",
+      "cost": "Biaya per tugas selesai",
+      "none": "Tidak ada",
+      "noUsual": "Angka biasanya muncul setelah 2 minggu bekerja.",
+      "off": "Jauh dari biasanya",
+      "empty": "Tidak ada proses dalam 7 hari terakhir."
     },
     "activity": {
       "title": "Proses",

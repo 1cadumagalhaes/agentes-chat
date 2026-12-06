@@ -3868,6 +3868,29 @@
       "item": "Può usare {{to}}",
       "line": "Oggi usa {{from}}."
     },
+    "quality": {
+      "redo_one": "Gli hanno chiesto di rifare il lavoro {{count}} volta questa settimana",
+      "redo_many": "Gli hanno chiesto di rifare il lavoro {{count}} volte questa settimana",
+      "redo_other": "Gli hanno chiesto di rifare il lavoro {{count}} volte questa settimana",
+      "setbacks_one": "{{count}} intoppo questa settimana, come un'attività riaperta o una modifica annullata",
+      "setbacks_many": "{{count}} intoppi questa settimana, come attività riaperte o modifiche annullate",
+      "setbacks_other": "{{count}} intoppi questa settimana, come attività riaperte o modifiche annullate",
+      "failed": "{{now}} delle sue esecuzioni sono fallite questa settimana",
+      "refused": "{{now}} delle sue richieste di approvazione sono state rifiutate questa settimana",
+      "slow": "Ci ha messo {{now}} per un'esecuzione tipica questa settimana",
+      "cost": "{{now}} per ogni attività finita questa settimana",
+      "usual": "Di solito {{usual}}.",
+      "usualWeek": "Di solito {{usual}} a settimana.",
+      "fix": {
+        "instructions": "Applicare chiede una modifica alle sue istruzioni.",
+        "settings": "Applicare chiede una modifica alle sue impostazioni."
+      },
+      "action": "Proponi una modifica",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Guarda il motivo e proponi una modifica alle sue istruzioni.",
+        "settings": "{{name}}: {{what}}. {{usual}} Guarda il motivo e proponi una modifica alle sue impostazioni."
+      }
+    },
     "skip": "Ignora",
     "skipped": "Ignorata",
     "less": "Meno di questo",
@@ -7195,6 +7218,24 @@
         "everyoneIn": "Tutti in #{{channel}}",
         "everyone": "Tutti quelli che possono vederlo"
       }
+    },
+    "performance": {
+      "title": "Rendimento",
+      "hint": "Gli ultimi 7 giorni rispetto alla settimana abituale, la media delle 4 settimane prima. Quando un numero si allontana molto dal solito, chi risponde dell'agente lo viene a sapere una volta.",
+      "week": "Ultimi 7 giorni",
+      "runs_one": "{{count}} esecuzione fatta negli ultimi 7 giorni",
+      "runs_many": "{{count}} esecuzioni fatte negli ultimi 7 giorni",
+      "runs_other": "{{count}} esecuzioni fatte negli ultimi 7 giorni",
+      "redo": "Richieste di rifare",
+      "failed": "Esecuzioni fallite",
+      "slow": "Tempo di un'esecuzione tipica",
+      "refused": "Approvazioni rifiutate",
+      "setbacks": "Intoppi",
+      "cost": "Costo per attività finita",
+      "none": "Nessuno",
+      "noUsual": "Il valore abituale appare dopo 2 settimane di lavoro.",
+      "off": "Lontano dal solito",
+      "empty": "Nessuna esecuzione negli ultimi 7 giorni."
     },
     "activity": {
       "title": "Esecuzioni",
