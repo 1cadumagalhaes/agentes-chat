@@ -70,6 +70,7 @@ import {
   overLimit,
   PixelSpinner,
   SkyStrip,
+  scrollMotion,
   shortcut,
   Textarea,
 } from "@agenteschat/ui";
@@ -516,7 +517,7 @@ export function BrowserCard({
   const asked = useBrowserCardRequest({ agentId, ...(given ? { handoffId: given.id } : {}) });
   useEffect(() => {
     if (asked === null) return;
-    root.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    root.current?.scrollIntoView({ block: "center", behavior: scrollMotion() });
   }, [asked]);
 
   // Full screen: the browser's own when it allows it (above everything, Esc leaves it); either way the
