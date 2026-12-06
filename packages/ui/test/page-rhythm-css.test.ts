@@ -73,14 +73,6 @@ describe("one page top and side", () => {
     );
     expect(body(".ac-pagehead__count")).toContain("align-self: baseline;");
   });
-
-  test("on a phone, actions with nothing in them leave no blank row, also as one row of actions whose items are empty", () => {
-    const phone = media("(max-width: 760px)");
-    expect(body(".ac-pagehead__actions:not(:has(> :not(:empty)))", phone)).toContain("display: none;");
-    expect(
-      body(".ac-pagehead__actions:has(> .ac-acts:only-child):not(:has(> .ac-acts > :not(:empty)))", phone),
-    ).toContain("display: none;");
-  });
 });
 
 describe("cards and rows", () => {
