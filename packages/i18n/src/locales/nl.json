@@ -8219,6 +8219,7 @@
     "rolesAdd": "Rol toevoegen",
     "rolesChange": "Rollen wijzigen",
     "moreOf": "Meer voor {{name}}",
+    "talk": "Chatten",
     "outside": {
       "chip": "Extern",
       "title": "Externe medewerker"
@@ -8412,6 +8413,7 @@
       "mine": "Je voorstellen",
       "label": "Voorstel voor {{email}}",
       "waiting": "Wacht op een beheerder · {{when}}",
+      "cancel": "Voorstel annuleren",
       "cancelOf": "Het voorstel voor {{email}} annuleren",
       "cancelled": "Voorstel geannuleerd."
     },

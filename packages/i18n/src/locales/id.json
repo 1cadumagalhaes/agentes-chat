@@ -7895,6 +7895,7 @@
     "rolesAdd": "Tambah peran",
     "rolesChange": "Ubah peran",
     "moreOf": "Lainnya untuk {{name}}",
+    "talk": "Obrolan",
     "outside": {
       "chip": "Eksternal",
       "title": "Kolaborator eksternal"
@@ -8072,6 +8073,7 @@
       "mine": "Usulanmu",
       "label": "Usulan untuk {{email}}",
       "waiting": "Menunggu admin · {{when}}",
+      "cancel": "Batalkan usulan",
       "cancelOf": "Batalkan usulan untuk {{email}}",
       "cancelled": "Usulan dibatalkan."
     },

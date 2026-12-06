@@ -8486,6 +8486,7 @@
     "rolesAdd": "Aggiungi ruolo",
     "rolesChange": "Cambia ruoli",
     "moreOf": "Altro per {{name}}",
+    "talk": "Chatta",
     "outside": {
       "chip": "Esterno",
       "title": "Collaboratore esterno"
@@ -8695,6 +8696,7 @@
       "mine": "I tuoi suggerimenti",
       "label": "Suggerimento per {{email}}",
       "waiting": "In attesa di un admin · {{when}}",
+      "cancel": "Annulla il suggerimento",
       "cancelOf": "Annulla il suggerimento per {{email}}",
       "cancelled": "Suggerimento annullato."
     },

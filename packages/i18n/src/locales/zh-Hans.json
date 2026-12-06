@@ -7897,6 +7897,7 @@
     "rolesAdd": "添加角色",
     "rolesChange": "更改角色",
     "moreOf": "{{name}} 的更多操作",
+    "talk": "聊天",
     "outside": {
       "chip": "外部",
       "title": "外部协作者"
@@ -8074,6 +8075,7 @@
       "mine": "你的推荐",
       "label": "对 {{email}} 的推荐",
       "waiting": "等待管理员处理 · {{when}}",
+      "cancel": "取消推荐",
       "cancelOf": "取消对 {{email}} 的推荐",
       "cancelled": "推荐已取消。"
     },
