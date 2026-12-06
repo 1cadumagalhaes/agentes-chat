@@ -3042,6 +3042,7 @@ function RoutineDialog({
                     <div className="routine-when__head">
                       <span className="routine-when__sentence" aria-live="polite">
                         {ruleSentence(t, i18n.language, rule, new Date(), false)}
+                        {routineZoneNote(rule.timezone, i18n.language)}
                       </span>
                       <Button
                         type="button"
