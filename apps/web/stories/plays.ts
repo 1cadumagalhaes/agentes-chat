@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 /** Clicks the first button (or link) named `name` on the page, portals included. */
 export async function press(name: string | RegExp, role: "button" | "link" | "menuitem" | "tab" = "button") {
@@ -17,4 +17,24 @@ export async function dialogOpen(name?: string | RegExp) {
   const dialog = await within(document.body).findByRole("dialog", name ? { name } : {}, { timeout: 5000 });
   await expect(dialog).toBeVisible();
   return dialog;
+}
+
+/** `openMenu` for a trigger a phone's window may not reach: brought to the window's middle first, so the menu shows. */
+export async function openMenuInView(name: string | RegExp) {
+  const [trigger] = await within(document.body).findAllByRole("button", { name }, { timeout: 5000 });
+  (trigger as HTMLElement).scrollIntoView({ block: "center" });
+  return openMenu(name);
+}
+
+/** Clicks the button named `name` in the row titled `title`: the nearest such button up from the title. */
+export async function pressInRow(title: string, name: string | RegExp) {
+  const [heading] = await within(document.body).findAllByText(title, { selector: "b" }, { timeout: 5000 });
+  for (let box = heading?.parentElement; box; box = box.parentElement) {
+    const [button] = within(box).queryAllByRole("button", { name });
+    if (!button) continue;
+    await waitFor(() => expect(button).toBeEnabled(), { timeout: 5000 });
+    await userEvent.click(button);
+    return;
+  }
+  throw new Error(`No button ${name} in the row ${title}`);
 }
