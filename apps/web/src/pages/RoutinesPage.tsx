@@ -58,9 +58,13 @@ import {
   atWorkWords,
   busyOnComputer,
   eventWebhook,
+  hasFired,
   healthWords,
+  isEventDriven,
   isRunAtWork,
+  isRunning,
   isStoppable,
+  nextLine,
   pausedFix,
   type RoutineFix,
   type RunStatus,
@@ -76,6 +80,7 @@ import {
   usageContinueBlock,
   usageContinueOffered,
   usageParts,
+  WAITING_KEYS,
   type Words,
   whereItRuns,
 } from "@agenteschat/client/lib/routine-view";
@@ -194,21 +199,15 @@ export const ROUTINE_EVENTS: RoutineEvent[] = [
   "telegram.message",
 ];
 
-/** Started by something happening (an event, an email, a webhook call), not by the clock. */
-const isEventDriven = (r: Routine) => r.trigger.type !== "schedule" && r.trigger.type !== "once";
 /** An email routine whose mailbox needs reconnecting (or whose watch fails, or that MillionSend refused). */
 const mailTrouble = (r: Routine) =>
   (r.trigger.type === "email" || r.trigger.type === "connector") && r.trigger.status && r.trigger.status !== "active"
     ? r.trigger.status
     : null;
 
-/** A run of it is working now (Parar stops it). */
-const isRunning = (r: Routine) => r.state === "running";
 /** A run of it is at work: working, waiting for a person or its computer, or paused near its plan's limit. */
 const isAtWork = (r: Routine) =>
   isRunning(r) || r.state === "waiting_person" || r.state === "waiting_computer" || r.state === "usage_paused";
-/** A one-off that already fired (or was cancelled): no switch, no "Rodar agora", nothing left to run. */
-export const hasFired = (r: Routine) => r.trigger.type === "once" && !r.active;
 /** A one-off that fired and whose run ended: shown muted, under "Concluídos" (while its run works, it is live). */
 export const isDoneOnce = (r: Routine) => hasFired(r) && !isAtWork(r);
 /** Paused: inactive and not a one-off (a fired one-off is done, or live while its run works). */
@@ -634,32 +633,34 @@ function useNextText() {
   const { t, i18n } = useTranslation();
   const say = useSay();
   return (r: Routine, now: Date) => {
-    if (isRunning(r)) return say(atWorkWords(r));
-    if (hasFired(r))
-      return r.lastRun
-        ? t("routines.firedAt", { when: whenAt(t, i18n.language, r.lastRun.at) })
-        : t("routines.canceled");
-    if (!r.active) return t("routines.paused");
-    if (isEventDriven(r)) {
-      const week = r.recentRuns.filter((x) => now.getTime() - new Date(x.at).getTime() < 7 * 86_400_000).length;
-      if (r.trigger.type === "email" || r.trigger.type === "connector")
-        return week > 0 ? t("mail.routine.thisWeek", { count: week }) : t("mail.routine.waiting");
-      if (week > 0) return t("routines.eventThisWeek", { count: week });
-      return t(r.trigger.type === "webhook" ? "routines.webhook.waiting" : "routines.waitingEvent");
+    const n = nextLine(r, now);
+    switch (n.kind) {
+      case "running":
+        return say(atWorkWords(r));
+      case "fired":
+        return t("routines.firedAt", { when: whenAt(t, i18n.language, n.at) });
+      case "canceled":
+        return t("routines.canceled");
+      case "paused":
+        return t("routines.paused");
+      case "email":
+      case "event":
+      case "webhook":
+        if (n.week === 0) return t(WAITING_KEYS[n.kind]);
+        return t(n.kind === "email" ? "mail.routine.thisWeek" : "routines.eventThisWeek", { count: n.week });
+      case "none":
+        return "";
+      case "soon":
+        return t("routines.nextSoon");
+      case "minutes":
+        return t("routines.nextIn", { when: t("format.inMinutes", { count: n.minutes }) });
+      case "hours":
+        return t("routines.nextIn", {
+          when: n.m ? t("routines.hoursMinutes", { h: n.h, m: n.m }) : t("format.inHours", { count: n.h }),
+        });
+      case "at":
+        return t("routines.next", { when: nextLabel(i18n.language, n.iso) });
     }
-    if (!r.nextRunAt) return "";
-    const ms = new Date(r.nextRunAt).getTime() - now.getTime();
-    if (ms <= 60_000) return t("routines.nextSoon");
-    if (ms < 3_600_000)
-      return t("routines.nextIn", { when: t("format.inMinutes", { count: Math.floor(ms / 60_000) }) });
-    if (ms < 20 * 3_600_000) {
-      const h = Math.floor(ms / 3_600_000);
-      const m = Math.floor((ms % 3_600_000) / 60_000);
-      return t("routines.nextIn", {
-        when: m ? t("routines.hoursMinutes", { h, m }) : t("format.inHours", { count: h }),
-      });
-    }
-    return t("routines.next", { when: nextLabel(i18n.language, r.nextRunAt) });
   };
 }
 

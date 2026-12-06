@@ -7395,7 +7395,6 @@
       "noChannels": "Brak kanałów: zawołaj @{{handle}} albo wyślij wiadomość bezpośrednią.",
       "routines": "Rutyny",
       "nextRun": "następna: {{when}}",
-      "paused": "wstrzymana",
       "spentOf": "{{spent}} z {{limit}} w {{month}}",
       "percent": "{{percent}} budżetu agenta",
       "percentDefault": "{{percent}} domyślnego budżetu przestrzeni roboczej"

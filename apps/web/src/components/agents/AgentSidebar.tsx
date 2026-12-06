@@ -31,6 +31,7 @@ import { isAssignee, STATUS_ICON } from "@agenteschat/client/lib/issues";
 import { usageShown } from "@agenteschat/client/lib/plan-usage";
 import { agentFaceWord } from "@agenteschat/client/lib/presence";
 import { isRightHand } from "@agenteschat/client/lib/right-hand";
+import { hasFired } from "@agenteschat/client/lib/routine-view";
 import { siteHost } from "@agenteschat/client/lib/secret-requests";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
 import {
@@ -65,7 +66,7 @@ import { useNow } from "@/hooks/useNow";
 import { agentLine, useAgentPresence } from "@/hooks/usePresence";
 import { useWindowActive } from "@/hooks/useWindowActive";
 import { useToast } from "@/lib/toast";
-import { hasFired, isDoneOnce, routineTitle, useRoutineControls, useWhen } from "@/pages/RoutinesPage";
+import { isDoneOnce, routineTitle, useRoutineControls, useWhen } from "@/pages/RoutinesPage";
 import { useStreams } from "@/realtime/context";
 import "./agent-sidebar.css";
 

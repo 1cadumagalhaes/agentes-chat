@@ -7085,7 +7085,6 @@
       "noChannels": "Sin canales: llama a @{{handle}} o envía un mensaje directo.",
       "routines": "Rutinas",
       "nextRun": "próxima: {{when}}",
-      "paused": "en pausa",
       "spentOf": "{{spent}} de {{limit}} en {{month}}",
       "percent": "{{percent}} del presupuesto del agente",
       "percentDefault": "{{percent}} del presupuesto predeterminado del espacio de trabajo"

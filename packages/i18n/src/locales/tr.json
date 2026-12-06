@@ -6826,7 +6826,6 @@
       "noChannels": "Kanal yok: @{{handle}} diye seslenin veya doğrudan mesaj gönderin.",
       "routines": "Rutinler",
       "nextRun": "sonraki: {{when}}",
-      "paused": "duraklatıldı",
       "spentOf": "{{month}} ayında {{spent}} / {{limit}}",
       "percent": "Ajan bütçesinin {{percent}} kadarı",
       "percentDefault": "Çalışma alanı varsayılan bütçesinin {{percent}} kadarı"

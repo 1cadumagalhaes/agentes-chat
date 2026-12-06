@@ -865,3 +865,26 @@ describe("Chat: what a routine found", () => {
     expect(screen().queryByRole("dialog", { name: "Resumo da manhã" })).toBeNull();
   });
 });
+
+describe("an agent's routines on its page", () => {
+  test("an event routine switched on waits for its event; one switched off is paused", async () => {
+    const { api } = withRoutines([
+      routine({
+        id: "rt-ev",
+        name: "Erros novos",
+        trigger: { type: "event", event: "issue.created" },
+        nextRunAt: null,
+      }),
+      routine({ id: "rt-off", name: "Relatório do mês", active: false, state: "paused" }),
+    ]);
+    await renderApp(`/org/${ORG_ID}/agents/${ATLAS_ID}?tab=overview`, { api });
+    await settle(8);
+    const team = screen().getByRole("region", { name: "Com quem" });
+    await click(within(team).getByRole("button", { name: "Rotinas" }));
+    await settle(2);
+    const dialog = screen().getByRole("dialog", { name: "Rotinas" });
+    const line = (name: string) => within(dialog).getByRole("link", { name }).nextElementSibling?.textContent;
+    expect(line("Erros novos")).toBe("Espera o próximo evento");
+    expect(line("Relatório do mês")).toBe("Pausada");
+  });
+});

@@ -16894,9 +16894,6 @@
   "agentPage.overview.nextRun": {
     "value": "next: {{when}}"
   },
-  "agentPage.overview.paused": {
-    "value": "paused"
-  },
   "agentPage.overview.spentOf": {
     "value": "{{spent}} of {{limit}} in {{month}}"
   },

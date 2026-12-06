@@ -6592,7 +6592,6 @@
       "noChannels": "Tanpa kanal: panggil @{{handle}} atau kirim pesan langsung.",
       "routines": "Rutinitas",
       "nextRun": "berikutnya: {{when}}",
-      "paused": "dijeda",
       "spentOf": "{{spent}} dari {{limit}} di {{month}}",
       "percent": "{{percent}} dari anggaran agen",
       "percentDefault": "{{percent}} dari anggaran default ruang kerja"

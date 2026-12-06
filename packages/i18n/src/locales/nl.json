@@ -6888,7 +6888,6 @@
       "noChannels": "Geen kanalen: roep @{{handle}} of stuur een direct bericht.",
       "routines": "Routines",
       "nextRun": "volgende: {{when}}",
-      "paused": "gepauzeerd",
       "spentOf": "{{spent}} van {{limit}} in {{month}}",
       "percent": "{{percent}} van het budget van de agent",
       "percentDefault": "{{percent}} van het standaardbudget van de werkruimte"

@@ -6570,7 +6570,6 @@
       "noChannels": "チャンネルなし: @{{handle}}で呼ぶか、ダイレクトメッセージを送ってください。",
       "routines": "ルーティン",
       "nextRun": "次回: {{when}}",
-      "paused": "一時停止中",
       "spentOf": "{{month}}: {{spent}} / {{limit}}",
       "percent": "エージェントの予算の{{percent}}",
       "percentDefault": "ワークスペースのデフォルト予算の{{percent}}"

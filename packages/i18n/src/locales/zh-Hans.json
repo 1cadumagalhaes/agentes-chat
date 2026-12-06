@@ -6601,7 +6601,6 @@
       "noChannels": "没有频道：@{{handle}} 或发私信即可。",
       "routines": "例行工作",
       "nextRun": "下次：{{when}}",
-      "paused": "已暂停",
       "spentOf": "{{month}}已用 {{spent}}，共 {{limit}}",
       "percent": "智能体预算的 {{percent}}",
       "percentDefault": "工作区默认预算的 {{percent}}"

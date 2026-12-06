@@ -7365,7 +7365,6 @@
       "noChannels": "Нет каналов: зовите @{{handle}} или напишите личное сообщение.",
       "routines": "Регулярные задачи",
       "nextRun": "следующий раз: {{when}}",
-      "paused": "на паузе",
       "spentOf": "{{spent}} из {{limit}} за {{month}}",
       "percent": "{{percent}} бюджета агента",
       "percentDefault": "{{percent}} бюджета рабочего пространства по умолчанию"

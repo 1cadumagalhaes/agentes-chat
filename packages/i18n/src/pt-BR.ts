@@ -7455,7 +7455,6 @@ export const ptBR = {
       noChannels: "Nenhum canal: chame por @{{handle}} ou mensagem direta.",
       routines: "Rotinas",
       nextRun: "próxima: {{when}}",
-      paused: "pausada",
       spentOf: "{{spent}} de {{limit}} em {{month}}",
       percent: "{{percent}} do orçamento do agente",
       percentDefault: "{{percent}} do orçamento padrão do workspace",

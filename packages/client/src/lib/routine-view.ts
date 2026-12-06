@@ -229,19 +229,78 @@ export function pausedFix(r: Pick<Routine, "active" | "pausedReason" | "target">
   }
 }
 
+// ── What it waits for, and when it runs next ─────────────────────────────────
+
+/** Started by something happening (an event, an email, a webhook call), not by the clock. */
+export const isEventDriven = (r: Pick<Routine, "trigger">) =>
+  r.trigger.type !== "schedule" && r.trigger.type !== "once";
+/** A run of it is working now (Parar stops it). */
+export const isRunning = (r: Pick<Routine, "state">) => r.state === "running";
+/** A one-off that already fired (or was cancelled): no switch, no "Rodar agora", nothing left to run. */
+export const hasFired = (r: Pick<Routine, "trigger" | "active">) => r.trigger.type === "once" && !r.active;
+
+/** What a routine started by something happening waits for (a connector's mail is an email too); null: the clock. */
+export function waitsFor(r: Pick<Routine, "trigger">): "email" | "webhook" | "event" | null {
+  if (!isEventDriven(r)) return null;
+  if (r.trigger.type === "email" || r.trigger.type === "connector") return "email";
+  return r.trigger.type === "webhook" ? "webhook" : "event";
+}
+
+/** The words for what it waits for, while nothing came in this week. */
+export const WAITING_KEYS = {
+  email: "mail.routine.waiting",
+  webhook: "routines.webhook.waiting",
+  event: "routines.waitingEvent",
+} as const;
+
 /**
- * The short line under a routine's name outside Rotinas (an agent's page), when it has no next run to show: paused, or,
- * switched on and started by something happening, what it waits for. Null: say its next run.
+ * The line under the "when": working now, fired at (a one-off), paused, an event's or an email's week, or the
+ * next run (in minutes within the hour, hours and minutes within 20 hours, else the day and time).
+ */
+export type NextLine =
+  | { kind: "running" }
+  | { kind: "fired"; at: string }
+  | { kind: "canceled" }
+  | { kind: "paused" }
+  | { kind: "event" | "email" | "webhook"; week: number }
+  | { kind: "none" }
+  | { kind: "soon" }
+  | { kind: "minutes"; minutes: number }
+  | { kind: "hours"; h: number; m: number }
+  | { kind: "at"; iso: string };
+
+export function nextLine(
+  r: Pick<Routine, "state" | "trigger" | "active" | "lastRun" | "recentRuns" | "nextRunAt">,
+  now: Date,
+): NextLine {
+  if (isRunning(r)) return { kind: "running" };
+  if (hasFired(r)) return r.lastRun ? { kind: "fired", at: r.lastRun.at } : { kind: "canceled" };
+  if (!r.active) return { kind: "paused" };
+  const waits = waitsFor(r);
+  if (waits) {
+    const week = r.recentRuns.filter((x) => now.getTime() - new Date(x.at).getTime() < 7 * 86_400_000).length;
+    return { kind: waits, week };
+  }
+  if (!r.nextRunAt) return { kind: "none" };
+  const ms = new Date(r.nextRunAt).getTime() - now.getTime();
+  if (ms <= 60_000) return { kind: "soon" };
+  if (ms < 3_600_000) return { kind: "minutes", minutes: Math.floor(ms / 60_000) };
+  if (ms < 20 * 3_600_000)
+    return { kind: "hours", h: Math.floor(ms / 3_600_000), m: Math.floor((ms % 3_600_000) / 60_000) };
+  return { kind: "at", iso: r.nextRunAt };
+}
+
+/**
+ * The short line under a routine's name outside Rotinas (an agent's page), when no next run is said: paused, or what a
+ * switched-on one started by something happening waits for. Null: say its next run.
  */
 export function routineIdleKey(
   r: Pick<Routine, "active" | "nextRunAt" | "trigger">,
-): "agentPage.overview.paused" | "mail.routine.waiting" | "routines.webhook.waiting" | "routines.waitingEvent" | null {
-  if (!r.active) return "agentPage.overview.paused";
-  if (r.nextRunAt) return null;
-  if (r.trigger.type === "email" || r.trigger.type === "connector") return "mail.routine.waiting";
-  if (r.trigger.type === "webhook") return "routines.webhook.waiting";
-  if (r.trigger.type === "event") return "routines.waitingEvent";
-  return "agentPage.overview.paused";
+): "routines.paused" | (typeof WAITING_KEYS)[keyof typeof WAITING_KEYS] | null {
+  if (!r.active) return "routines.paused";
+  const waits = waitsFor(r);
+  if (waits) return WAITING_KEYS[waits];
+  return r.nextRunAt ? null : "routines.paused";
 }
 
 /**

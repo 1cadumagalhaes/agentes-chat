@@ -99,7 +99,7 @@ export function Ficha() {
     .at(0);
   // With no next run: what a switched-on one waits for, else paused.
   const on = mine.find((r) => r.active);
-  const idle = (on && routineIdleKey(on)) ?? "agentPage.overview.paused";
+  const idle = (on && routineIdleKey(on)) ?? "routines.paused";
 
   return (
     <>
@@ -555,7 +555,7 @@ function RoutineLine({ routine: r, onGo }: { routine: Routine; onGo: () => void 
         </Link>
         <span>
           {idle || !r.nextRunAt
-            ? t(idle ?? "agentPage.overview.paused")
+            ? t(idle ?? "routines.paused")
             : t("agentPage.overview.nextRun", { when: whenAt(t, i18n.language, r.nextRunAt) })}
         </span>
       </span>

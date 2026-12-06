@@ -7124,7 +7124,6 @@
       "noChannels": "Aucun canal : appelez @{{handle}} ou envoyez un message direct.",
       "routines": "Routines",
       "nextRun": "prochaine : {{when}}",
-      "paused": "en pause",
       "spentOf": "{{spent}} sur {{limit}} en {{month}}",
       "percent": "{{percent}} du budget de l'agent",
       "percentDefault": "{{percent}} du budget par défaut de l'espace de travail"

@@ -137,11 +137,11 @@ describe("a routine's runs", () => {
 
 describe("the line under a routine on an agent's page", () => {
   const next = "2026-10-26T12:00:00.000Z";
+  const schedule = { type: "schedule", cron: "0 9 * * 1" } as never;
   test("a next run is said; switched off is paused, even with a next run left over", () => {
-    expect(
-      routineIdleKey({ ...state({ trigger: { type: "schedule", cron: "0 9 * * 1" } as never }), nextRunAt: next }),
-    ).toBeNull();
-    expect(routineIdleKey({ ...state({ active: false }), nextRunAt: next })).toBe("agentPage.overview.paused");
+    expect(routineIdleKey({ ...state({ trigger: schedule }), nextRunAt: next })).toBeNull();
+    expect(routineIdleKey({ ...state({ trigger: schedule }), nextRunAt: null })).toBe("routines.paused");
+    expect(routineIdleKey({ ...state({ active: false }), nextRunAt: next })).toBe("routines.paused");
   });
   test("switched on with no clock: what it waits for, never paused", () => {
     expect(routineIdleKey({ ...state({}), nextRunAt: null })).toBe("routines.waitingEvent");

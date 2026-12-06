@@ -6860,7 +6860,6 @@
       "noChannels": "Keine Kanäle: Ruf @{{handle}} oder schick eine Direktnachricht.",
       "routines": "Routinen",
       "nextRun": "nächste: {{when}}",
-      "paused": "pausiert",
       "spentOf": "{{spent}} von {{limit}} im {{month}}",
       "percent": "{{percent}} des Budgets des Agenten",
       "percentDefault": "{{percent}} des Standardbudgets des Workspace"

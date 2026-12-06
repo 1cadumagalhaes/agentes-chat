@@ -15,6 +15,7 @@ import {
   type RoutineFix,
   routineChannelOf,
   runPixels,
+  WAITING_KEYS,
   type Words,
 } from "@agenteschat/client/lib/routine-view";
 import { browserTimezone, onceParts, routineHookUrl, timezoneName } from "@agenteschat/client/lib/routines";
@@ -108,11 +109,10 @@ export function useNextText() {
         case "paused":
           return t("routines.paused");
         case "email":
-          return n.week > 0 ? t("mail.routine.thisWeek", { count: n.week }) : t("mail.routine.waiting");
         case "event":
-          return n.week > 0 ? t("routines.eventThisWeek", { count: n.week }) : t("routines.waitingEvent");
         case "webhook":
-          return n.week > 0 ? t("routines.eventThisWeek", { count: n.week }) : t("routines.webhook.waiting");
+          if (n.week === 0) return t(WAITING_KEYS[n.kind]);
+          return t(n.kind === "email" ? "mail.routine.thisWeek" : "routines.eventThisWeek", { count: n.week });
         case "none":
           return "";
         case "soon":
