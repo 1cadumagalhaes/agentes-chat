@@ -2449,6 +2449,11 @@ html:not([data-pointer]) .ac-chip--button:focus-visible {
 .ac-logo--mono .ac-logo__eyes {
   fill: var(--surface);
 }
+@media (max-width: 640px) {
+  .ac-logo--compact > span {
+    display: none;
+  }
+}
 .ac-logo__word {
   display: inline-flex;
   align-items: baseline;

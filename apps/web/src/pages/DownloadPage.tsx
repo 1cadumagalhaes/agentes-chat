@@ -44,7 +44,8 @@ export function DownloadPage({ initial, initialArm }: { initial?: InstallSystem;
       <DownloadSky clear={() => [...(bar.current?.children ?? []), hero.current]} />
       <header className="dlp__bar" ref={bar}>
         <Link to="/" aria-label={t("legal.home")}>
-          <Logo size={24} />
+          {/* The language and "Open agentes.chat" keep one line beside it on a phone. */}
+          <Logo size={24} compact />
         </Link>
         <span className="dlp__bar-end">
           <LanguageSelect signedIn={false} align="end" />
