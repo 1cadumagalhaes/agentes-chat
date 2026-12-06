@@ -1,4 +1,5 @@
 import type { StoryObj } from "@storybook/react-vite";
+import { rememberPublicUrl } from "@/lib/public-origin";
 import { type FakeState, meWithRole } from "../../test/fake-api";
 import { screen } from "../app";
 
@@ -23,7 +24,7 @@ export function asMember(s: FakeState): FakeState {
 /**
  * `screen` with the seeded words in English, and `performance.now` stopped once the app settled: the workspace's sky
  * draws its clouds and stars at that clock on every redraw (a resize for the picture is one), so two pictures in a
- * row came out different.
+ * row came out different. What a story told the page about the server's public address is forgotten after it.
  */
 export function settingsScreen(path: string, options: Options = {}): StoryObj {
   const { state } = options;
@@ -40,6 +41,7 @@ export function settingsScreen(path: string, options: Options = {}): StoryObj {
     ...story,
     beforeEach: () => () => {
       delete (performance as { now?: unknown }).now;
+      rememberPublicUrl(null);
     },
   };
 }
