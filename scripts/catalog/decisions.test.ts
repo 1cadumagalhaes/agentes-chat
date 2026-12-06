@@ -20,7 +20,7 @@ const decision = (over: Partial<Decision>): Decision => ({
   ...over,
 });
 const data = { commit: "head2222abc", changed: 12, unlisted: 0, url: "https://pictures.example.com/pr/7", fork: false };
-const existing = `${commentHead(data, "12 changed. Waiting for a person.")}\nChanged:\n- Kit/Inputs/Button/Primary`;
+const existing = `${commentHead(data, "12 changed. Waiting for a person.")}\nChanged:\n- Kit/Actions/Button/Primary`;
 
 function service(decisions: Decision[], body: string | null, comments: { id: number; body: string }[]) {
   return fakeFetch({
@@ -45,7 +45,7 @@ describe("decisions", () => {
   test("sent back: a failing status, the comment's first lines rewritten with the note, then acknowledged", async () => {
     const { fetch, calls } = service(
       [decision({ state: "sent_back", note: "The menu's edge moved by 2 px." })],
-      "Pictures: Kit/Inputs/*",
+      "Pictures: Kit/Actions/*",
       [{ id: 42, body: existing }],
     );
     const lines: string[] = [];
@@ -62,7 +62,7 @@ describe("decisions", () => {
     const body = (calls.find((c) => c.method === "PATCH")?.body as { body: string } | undefined)?.body ?? "";
     expect(body).toContain("**Pictures:** 12 changed. Sent back with a note.");
     expect(body).toContain("Note: The menu's edge moved by 2 px.");
-    expect(body).toContain("- Kit/Inputs/Button/Primary");
+    expect(body).toContain("- Kit/Actions/Button/Primary");
     expect(body).not.toContain("Waiting");
     expect(parseComment(body).data).toEqual(data);
     expect(calls.at(-1)).toMatchObject({

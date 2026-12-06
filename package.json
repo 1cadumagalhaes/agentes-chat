@@ -21,6 +21,7 @@
     "check:shifts": "bun scripts/geometry/shifts.ts",
     "check:catalog": "bun scripts/catalog/coverage.ts --out catalog-out/coverage.json",
     "catalog:build": "bun run --cwd tools/catalog build",
+    "catalog:dev": "bun run --cwd tools/catalog dev",
     "catalog:capture": "bun scripts/catalog/capture.ts",
     "catalog:compare": "bun scripts/catalog/compare.ts",
     "sync:unavailable": "bun scripts/unavailable-page.ts",

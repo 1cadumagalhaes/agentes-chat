@@ -20,8 +20,11 @@ jobs:
     if: vars.PICTURES_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Reading and acknowledging decisions takes main's token, kept in an environment only main may use.
-    environment: catalog-main
+    # Reading and acknowledging decisions takes main's token, kept in an environment only main may use. Its secret
+    # only: no deployment is filed.
+    environment:
+      name: catalog-main
+      deployment: false
     permissions:
       contents: read
       statuses: write

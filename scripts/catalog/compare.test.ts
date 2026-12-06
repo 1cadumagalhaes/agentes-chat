@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Manifest, Shot } from "./capture";
-import { compare, incomparable, merge, names, summary, titlesOf } from "./compare";
+import { compare, incomparable, merge, names, summary } from "./compare";
 
 const ENV = { chrome: "HeadlessChrome/140.0.0.0", os: "linux-x64", fonts: "abc" };
 
@@ -84,18 +84,41 @@ describe("compare", () => {
     expect(d.removed).toEqual([]);
     expect(d.added).toHaveLength(5);
     expect(d.state).toBe("none");
-    expect(summary(d, titlesOf(head), incomparable(head, other))).toContain(why);
+    const text = summary(d, head, incomparable(head, other));
+    expect(text).toContain(why);
+    expect(text).not.toContain("Compared with main at");
   });
 
   test("the summary: titles people can paste into a Pictures line, and how to", () => {
     const d = compare(head, base, null, false);
-    const text = summary(d, titlesOf(head), null);
+    const text = summary(d, head, null);
     expect(text).toContain("3 changed, 3 of them not listed by the author.");
+    expect(text).toContain(
+      "3 pictures changed, 1 added, 1 removed, 1 unstable, 1 broken, 0 blank.\n\nCompared with main at `c0ffee`.",
+    );
+    expect(text).not.toContain("Blank");
     expect(text).toContain("- Kit/Button/Primary\n- Kit/Button/Loading\n- Kit/Menu/Open");
     expect(text).toContain("- Kit/Spinner/Spin (light-1280)");
     expect(text).toContain("- Kit/Broken/Throws (light-1280): storyThrewException: boom\n");
-    expect(text).toContain("`Pictures: Kit/Inputs/Button/*`");
+    expect(text).toContain("`Pictures: Kit/Actions/Button`");
     expect(text).not.toContain("<img");
+  });
+
+  test("blank pictures are listed after the broken ones, but for stories meant to draw nothing; nothing fails", () => {
+    const flat = { "light-1280": { hash: "f", width: 1280, height: 56, flat: true as const } };
+    const meant = manifest({
+      ...Object.fromEntries(head.stories.map((s) => [s.id, s.shots])),
+      "Glow--Soft": flat,
+      "Gap--Empty": flat,
+    });
+    (meant.stories.at(-1) as Manifest["stories"][number]).tags = ["renders-nothing"];
+    const d = compare(meant, base, ["Kit/**"], false);
+    expect(d.state).toBe("listed");
+    const text = summary(d, meant, null);
+    expect(text).toContain("1 broken, 1 blank.");
+    expect(text).toEndWith(
+      "Broken:\n- Kit/Broken/Throws (light-1280): storyThrewException: boom\n\nBlank (one flat colour, the story draws nothing):\n- Kit/Glow/Soft (light-1280)\n",
+    );
   });
 
   test("at most 20 names, then how many more", () => {
