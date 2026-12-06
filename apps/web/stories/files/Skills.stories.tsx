@@ -13,6 +13,7 @@ const meta = {
         "components/skills/SkillsPage.tsx",
         "components/skills/SkillPage.tsx",
         "components/skills/TeachSkillDialog.tsx",
+        "components/Skills.tsx",
       ],
     },
   },
