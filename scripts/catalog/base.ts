@@ -5,11 +5,12 @@
  *
  *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>]
  *
- * Downloads that run's `picture-manifest` into <dir>, and those of the main runs before it into <dir>/seen/<run id>
- * (looks main drew before, which a story that draws one of two looks at random repeats), after waiting (10 minutes at most) while that run is still
- * going. With no such run, a target that can't be resolved, or main's runs that can't be listed, it says why and
- * exits 0: every picture then counts as added. GitHub's compare API tells which commits the target descends from: a
- * shallow checkout doesn't reach them, and a filtered fetch to deepen it crashes some git versions.
+ * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
+ * going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a story
+ * that draws one of a few looks at random may repeat. With no such run, a target that can't be resolved, or main's
+ * runs that can't be listed, it says why and exits 0: every picture then counts as added. GitHub's compare API tells
+ * which commits the target descends from: a shallow checkout doesn't reach them, and a filtered fetch to deepen it
+ * crashes some git versions.
  */
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -35,7 +36,7 @@ export function pickBase(
 }
 
 /** Up to `max` of main's successful runs before `base`, newest first, of commits the target descends from. */
-export function earlier(runs: MainRun[], isAncestor: (sha: string) => boolean, base: MainRun, max = 4) {
+export function earlier(runs: MainRun[], isAncestor: (sha: string) => boolean, base: MainRun, max = 10) {
   const found: MainRun[] = [];
   for (const run of runs.slice(runs.indexOf(base) + 1)) {
     if (found.length === max) break;

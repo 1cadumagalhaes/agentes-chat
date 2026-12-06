@@ -44,12 +44,13 @@ test("a newer run still going on a commit the target doesn't descend from is no 
   });
 });
 
-test("the runs before the base that worked, of commits the target descends from, newest first, at most four", () => {
+test("the runs before the base that worked, of commits the target descends from, newest first, at most as many as asked", () => {
   const runs = ["g", "f", "e", "d", "c", "b", "a"].map((sha) =>
     run(sha, "completed", sha === "d" ? "failure" : "success"),
   );
   const all = ancestorsOf("a", "b", "c", "d", "e", "f");
   expect(earlier(runs, all, runs[1] as MainRun).map((r) => r.headSha)).toEqual(["e", "c", "b", "a"]);
+  expect(earlier(runs, all, runs[1] as MainRun, 3).map((r) => r.headSha)).toEqual(["e", "c", "b"]);
   expect(earlier(runs, ancestorsOf("a", "b"), runs[4] as MainRun).map((r) => r.headSha)).toEqual(["b", "a"]);
   expect(earlier(runs, all, runs[6] as MainRun)).toEqual([]);
 });
