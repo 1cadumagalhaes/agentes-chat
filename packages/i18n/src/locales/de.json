@@ -8184,6 +8184,7 @@
     "rolesAdd": "Rolle hinzufügen",
     "rolesChange": "Rollen ändern",
     "moreOf": "Mehr zu {{name}}",
+    "talk": "Chatten",
     "outside": {
       "chip": "Extern",
       "title": "Externe Person"
@@ -8377,6 +8378,7 @@
       "mine": "Deine Vorschläge",
       "label": "Vorschlag für {{email}}",
       "waiting": "Wartet auf einen Admin · {{when}}",
+      "cancel": "Vorschlag zurückziehen",
       "cancelOf": "Vorschlag für {{email}} zurückziehen",
       "cancelled": "Vorschlag zurückgezogen."
     },
