@@ -42,15 +42,17 @@ export const MARKER = markerOf(WEB);
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
 /**
- * The commit status for a state, worded as people read it in the pull request's checks. `more`: the stories added and
- * broken, which no state counts: an app that breaks every screen changes no picture.
+ * The commit status for a state, worded as people read it in the pull request's checks. `why` says why a run was not
+ * compared. `more`: the stories added and broken, which no state counts: an app that breaks every screen changes no
+ * picture.
  */
 export function statusOf(
   state: Diff["state"] | ServerState,
   changed: number | null,
   unlisted = 0,
+  why = "",
   more: { added: number; broken: number } = { added: 0, broken: 0 },
-): { state: "success" | "pending" | "failure"; description: string } {
+): { state: "success" | "pending" | "failure" | "error"; description: string } {
   const n = changed === null ? "" : `${changed} changed. `;
   const extra = [
     ...(more.added ? [`${more.added} added`] : []),
@@ -67,6 +69,8 @@ export function statusOf(
       return { state: "success", description: `${unlisted} changed that the author did not list${tail}` };
     case "needs_person":
       return { state: "success", description: `${changed} changed in the kit${tail}` };
+    case "not_compared":
+      return { state: "error", description: `Not compared with main: ${why}` };
     case "waiting":
       return { state: "pending", description: `${n}Waiting for a person.${tail}` };
     case "accepted":
@@ -158,7 +162,7 @@ export function github(fetch: Fetch, env: Env, suite: Suite = WEB) {
       sha: string,
       s: { state: string; description: string },
       url: string | null,
-      context = suite.context,
+      context: string = suite.context,
     ) =>
       req("POST", `/repos/${repo}/statuses/${sha}`, {
         context,
@@ -286,7 +290,8 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
 
   let state: Diff["state"] | ServerState = diff.state;
   let url: string | null = null;
-  if (service) {
+  // A run that compared nothing is not one to review.
+  if (service && diff.state !== "not_compared") {
     const blobs = await send(hashesToSend(input.manifest, diff));
     const answer = (await service.json("POST", "/api/ci/runs", {
       ...named,
@@ -308,7 +313,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     return log("Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.");
   }
   const changed = storyCount(diff.changed);
-  const status = statusOf(state, changed, storyCount(diff.unlisted), {
+  const status = statusOf(state, changed, storyCount(diff.unlisted), diff.not_compared, {
     added: storyCount(diff.added),
     broken: storyCount(diff.errors),
   });
