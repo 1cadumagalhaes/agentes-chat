@@ -111,15 +111,36 @@
           {
             "label": { "t": "expense.checkPolicy" },
             "icon": "sparkle",
+            "visible": "=data.expense.status != 'paid'",
             "on": {
               "press": {
-                "ask": {
+                "agent.run": {
                   "t": "expense.checkPolicyText",
-                  "description": "=data.expense.description",
                   "amount": "=money(data.expense.amount)",
-                  "category": "=label('expenses', 'category', data.expense.category)",
-                  "name": "=person(data.expense.employee)"
-                }
+                  "category": "=label('expenses', 'category', data.expense.category)"
+                },
+                "table": "expenses",
+                "id": "=params.id",
+                "returns": {
+                  "verdict": {
+                    "type": "text",
+                    "label": { "t": "expense.checkVerdict" },
+                    "max": 200,
+                    "multiline": true
+                  },
+                  "missing": { "type": "text", "label": { "t": "expense.checkMissing" }, "max": 500, "multiline": true }
+                },
+                "apply": [
+                  {
+                    "data.insert": "comments",
+                    "values": {
+                      "expense": "=params.id",
+                      "body": "=join(filter([answer.verdict, answer.missing ? t('expense.checkMissingLine', { missing: answer.missing }) : null], it), '\\n')"
+                    }
+                  },
+                  { "toast": { "t": "expense.checkCommented" }, "tone": "success" }
+                ],
+                "applyLabel": { "t": "expense.checkComment" }
               }
             }
           },

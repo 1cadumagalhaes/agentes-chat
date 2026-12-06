@@ -73,7 +73,8 @@ describe("the knowledge base example", () => {
       "question",
       "questions",
     ]);
-    // Articles are only read, by everyone; agents read the votes but never vote.
+    // Articles are only read, by everyone; agents read the votes but never vote. A question about an article is
+    // answered on its page (ADR 0275): nothing sends the reader to a conversation.
     expect(capabilitiesOf(bundle)).toEqual({
       tables: [
         { name: "answers", agents: { read: true, write: true, delete: false } },
@@ -91,8 +92,8 @@ describe("the knowledge base example", () => {
       ],
       pages: ["library", "questions", "insights"],
       links: true,
-      ask: true,
-      agentRuns: false,
+      ask: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["questions.delete"],
@@ -187,6 +188,31 @@ describe("the knowledge base example", () => {
     expect(one(c, "Text", (t) => t.value.startsWith("You said")).value).toBe(
       "You said it was missing: How sick days work for part-time people.",
     );
+    c.dispose();
+  });
+
+  test("an article's two question boxes say who answers: an agent for the reader alone, or the team for everyone", async () => {
+    const m = seed();
+    const c = new AtoController(knowledge(), withNames(m, NAMES), { view: "article", params: { id: "time-off" } });
+    await settle();
+    // The agent's answer comes back to the page, and only the reader sees it (ADR 0275).
+    expect(one(c, "Section", (s) => s.title === "Have a question?").description).toBe(
+      "An agent answers from the article, right here. Only you see the answer.",
+    );
+    expect(one(c, "Form").submitLabel).toBe("Ask an agent");
+    // The box under it posts the question on the article, for everyone to see and answer.
+    expect(one(c, "Section", (s) => s.title === "Questions about this article").description).toBe(
+      "Anyone can answer. Agents answer from the articles.",
+    );
+    expect(one(c, "Composer").placeholder).toBe("Ask the team about this article");
+    expect(await one(c, "Composer").submit("Do unused days off carry over?")).toBe(true);
+    await settle();
+    expect(m.writes.at(-1)).toEqual({
+      op: "insert",
+      table: "questions",
+      values: { question: "Do unused days off carry over?", article: "time-off", status: "open" },
+    });
+    expect(m.toasts.at(-1)).toBe("Question sent");
     c.dispose();
   });
 

@@ -6,15 +6,6 @@
     "type": "Page",
     "title": { "t": "policyPage.title" },
     "subtitle": { "t": "policyPage.subtitle" },
-    "actions": [
-      {
-        "type": "Button",
-        "label": { "t": "policyPage.ask" },
-        "icon": "sparkle",
-        "variant": "secondary",
-        "on": { "press": { "ask": { "t": "policyPage.askText" } } }
-      }
-    ],
     "children": [
       {
         "type": "Columns",
@@ -70,6 +61,30 @@
         "tone": "info",
         "title": { "t": "policyPage.overTitle" },
         "text": { "t": "policyPage.overText" }
+      },
+      {
+        "type": "Section",
+        "title": { "t": "policyPage.haveQuestion" },
+        "description": { "t": "policyPage.haveQuestionText" },
+        "children": [
+          {
+            "type": "Form",
+            "fields": [
+              {
+                "key": "question",
+                "type": "text",
+                "label": { "t": "policyPage.yourQuestion" },
+                "placeholder": { "t": "policyPage.questionHint" },
+                "multiline": true,
+                "required": true
+              }
+            ],
+            "submit": { "t": "policyPage.ask" },
+            "on": {
+              "submit": { "agent.run": { "t": "policyPage.askText", "question": "=form.question" }, "returns": "text" }
+            }
+          }
+        ]
       }
     ]
   }

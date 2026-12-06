@@ -23,14 +23,6 @@
     "subtitle": "=data.article ? join(filter([label('articles', 'category', data.article.category), data.article.readMinutes ? t('article.minutes', { count: data.article.readMinutes }) : null], it), ' · ') : ''",
     "actions": [
       {
-        "type": "Button",
-        "label": { "t": "article.ask" },
-        "icon": "sparkle",
-        "variant": "secondary",
-        "visible": "=data.article",
-        "on": { "press": { "ask": { "t": "article.askText", "title": "=data.article.title" } } }
-      },
-      {
         "type": "Menu",
         "icon": "more",
         "label": { "t": "common.more" },
@@ -202,6 +194,39 @@
                   "visible": "=first(data.mine) && first(data.mine).helpful == false",
                   "style": "muted",
                   "value": "=first(data.mine).comment ? t('feedback.youSaid', { comment: first(data.mine).comment }) : t('feedback.youSaidNo')"
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "title": { "t": "article.haveQuestion" },
+              "description": { "t": "article.haveQuestionText" },
+              "children": [
+                {
+                  "type": "Form",
+                  "fields": [
+                    {
+                      "key": "question",
+                      "type": "text",
+                      "label": { "t": "article.yourQuestion" },
+                      "placeholder": { "t": "article.questionHint" },
+                      "multiline": true,
+                      "required": true
+                    }
+                  ],
+                  "submit": { "t": "article.ask" },
+                  "on": {
+                    "submit": {
+                      "agent.run": {
+                        "t": "article.askText",
+                        "title": "=data.article.title",
+                        "question": "=form.question"
+                      },
+                      "table": "articles",
+                      "id": "=params.id",
+                      "returns": "text"
+                    }
+                  }
                 }
               ]
             },

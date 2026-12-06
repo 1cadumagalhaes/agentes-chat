@@ -16,13 +16,14 @@ tickets with their conversations, where agents draft a reply or suggest a priori
 candidate, sum up the feedback and prepare interview questions in place), `courses` (video courses that
 [come with the package](#content-that-comes-with-the-package): each lesson is a [video](#videos) that saves where each
 person stopped), `expenses` (expenses filed with their receipts, approved on a board where every move asks first,
-reports by category, person and month, and a policy that comes with the package and flags what goes over),
-`projects` (a board, a filtered list, updates and an overview per project, with tasks people hand to agents),
-`knowledge` (articles that come with the package and read in both languages, "Did this help?" votes, questions
-answered in place by people and agents, and a page of what helps) and `github` (the repositories a team watches, read
-from GitHub's API through an [outside service](#outside-services) with a token kept in the workspace's Vault: open
-pull requests with their checks, workflow runs, issues, and re-running a failed run, which asks first). Between them
-they use every component, action, event and confirmation option.
+reports by category, person and month, and a policy that comes with the package and flags what goes over, with an agent
+that checks an expense against it and answers a question about it in place), `projects` (a board, a filtered list,
+updates and an overview per project, with tasks people hand to agents and ask them about in place), `knowledge`
+(articles that come with the package and read in both languages, "Did this help?" votes, an agent that answers a
+question about the article on screen, questions answered by people and agents, and a page of what helps) and `github`
+(the repositories a team watches, read from GitHub's API through an [outside service](#outside-services) with a token
+kept in the workspace's Vault: open pull requests with their checks, workflow runs, issues, and re-running a failed run,
+which asks first). Between them they use every component, action, event and confirmation option.
 
 ## What the platform guarantees
 
@@ -1209,6 +1210,18 @@ applies it with `{ "set": { "reply": "=answer" } }` to its reply box, a Composer
 `"state": { "reply": "" }`: the draft lands there and nothing goes to the customer until the person sends it. "Ask an
 agent for a priority" is the one above: one value typed like the ticket's priority, applied as an update with a toast.
 
+A question can be part of the screen. The knowledge example's article and the expenses example's policy page each
+have a form with one field of its own, `{ "key": "question", "type": "text", "label": …, "required": true }` ("Your
+question"), whose `submit` runs an `agent.run` with `"=form.question"` in the request and a text to read as the
+answer. The article names its record (`"table": "articles"`, a table that comes with the package); the policy page
+names none, so the agent works on no record and searches the policy. A form's button has no icon, so let its words
+say who answers: "Ask an agent", while the article's box that posts a question for everyone says "Ask the team about
+this article".
+
+The request reaches the agent as the person's own words. The expenses example's check names the expense by its amount
+and category and leaves out its description: the person who spent wrote it, and the check judges their expense, so the
+agent reads it only in the record, as outside data, where it can't pass for the approver's words.
+
 The agent works in the background, for 180 seconds and 16 model calls at most, with the person who asked behind it.
 It reads the record, only the fields that person can see, and searches this extension's tables; its only other tool
 is the answer. It writes nothing, reaches nobody, and can't use other apps or a computer, and only that person sees
@@ -1222,7 +1235,10 @@ and an update that adds it asks again.
 Use `agent.run` when the answer comes back to this screen: a draft, a field's value, a quick answer to read. Use `ask`
 only where the button's words promise a conversation, or where the agent should act (send, schedule, change other
 apps) through its own tools and approvals, which a conversation gives it. The CRM example has both on a deal:
-"Suggest the next step" works in place, and "Talk to an agent about it" opens a conversation.
+"Suggest the next step" works in place, and "Talk to an agent about it" opens a conversation. The projects example has
+both on a task too: "Hand to an agent" opens a conversation, since the agent then moves the task, posts updates and
+sends it for review, while "Ask … how it's going" works in place, its answer written as an update on the task that the
+person may post as their own.
 
 ## Installing and updating
 
