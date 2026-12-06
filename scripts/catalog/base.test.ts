@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { type MainRun, pickBase } from "./base";
+import { earlier, type MainRun, pickBase } from "./base";
 
 const run = (headSha: string, status = "completed", conclusion: string | null = "success"): MainRun => ({
   databaseId: headSha.charCodeAt(0),
@@ -42,4 +42,14 @@ test("a newer run still going on a commit the target doesn't descend from is no 
   expect(pickBase([run("c", "in_progress", null), run("b"), run("a")], ancestorsOf("a", "b"))).toMatchObject({
     headSha: "b",
   });
+});
+
+test("the runs before the base that worked, of commits the target descends from, newest first, at most four", () => {
+  const runs = ["g", "f", "e", "d", "c", "b", "a"].map((sha) =>
+    run(sha, "completed", sha === "d" ? "failure" : "success"),
+  );
+  const all = ancestorsOf("a", "b", "c", "d", "e", "f");
+  expect(earlier(runs, all, runs[1] as MainRun).map((r) => r.headSha)).toEqual(["e", "c", "b", "a"]);
+  expect(earlier(runs, ancestorsOf("a", "b"), runs[4] as MainRun).map((r) => r.headSha)).toEqual(["b", "a"]);
+  expect(earlier(runs, all, runs[6] as MainRun)).toEqual([]);
 });

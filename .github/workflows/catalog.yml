@@ -197,6 +197,9 @@ jobs:
         run: |
           args=(--head catalog-out/head/manifest.json --out catalog-out/result)
           if [ -f catalog-out/base/manifest.json ]; then args+=(--base catalog-out/base/manifest.json); fi
+          for seen in catalog-out/base/seen/*/manifest.json; do
+            if [ -f "$seen" ]; then args+=(--seen "$seen"); fi
+          done
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then args+=(--body catalog-out/body.txt --kit "$KIT"); fi
           printf '%s\n' "${args[@]}" > catalog-out/compare-args.txt
           bun scripts/catalog/compare.ts "${args[@]}"
