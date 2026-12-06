@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SkyGlow } from "../src/components/PixelSky";
 
-// The glow fills its parent, which must be positioned and clip it.
-const box = { position: "relative", width: 240, height: 160, overflow: "hidden" } as const;
+// The glow has no size of its own: the kit sizes it where it uses it (`.ac-empty__sky`, 320 by 140). A grid cell
+// stretches it the same way here; in a plain block it would be 0 px tall and draw nothing.
+const box = { display: "grid", width: 320, height: 140 } as const;
 
 const meta = {
   title: "Kit/Art/SkyGlow",

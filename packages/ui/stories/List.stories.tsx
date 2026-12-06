@@ -37,7 +37,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const Empty: Story = { args: { children: undefined } };
+export const Empty: Story = { args: { children: undefined }, tags: ["renders-nothing"] };
 export const LongText: Story = {
   name: "Long text",
   args: {
