@@ -159,9 +159,12 @@ export function screen(path: string, options: ScreenOptions = {}): StoryObj {
     render: (_args, { loaded }) => {
       const { services, router } = loaded.app as App;
       return (
-        <AppProviders services={services}>
-          <RouterProvider router={router} />
-        </AppProviders>
+        // A screen is pictured as the window shows it: the capture never trims a page that carries this mark.
+        <div data-whole-window="" style={{ display: "contents" }}>
+          <AppProviders services={services}>
+            <RouterProvider router={router} />
+          </AppProviders>
+        </div>
       );
     },
     play: async (context) => {
