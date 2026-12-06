@@ -3,6 +3,7 @@ import { useAgentDetail, useAgentSkills, useRoutines, useUsage } from "@agentesc
 import { audienceSummary, editorsMode, editorsOf, editorsSummary, modeOf } from "@agenteschat/client/lib/audience";
 import { formatMonth, formatPercent, formatUsd, whenAt } from "@agenteschat/client/lib/format";
 import { isRightHand } from "@agenteschat/client/lib/right-hand";
+import { routineIdleKey } from "@agenteschat/client/lib/routine-view";
 import {
   Avatar,
   Button,
@@ -93,9 +94,12 @@ export function Ficha() {
   // A one-off that already fired and finished is past: Routines keeps it under its done ones.
   const mine = (routines.data ?? []).filter((r) => r.agentId === agent.id && !isDoneOnce(r));
   const next = mine
-    .flatMap((r) => (r.nextRunAt ? [r.nextRunAt] : []))
+    .flatMap((r) => (r.active && r.nextRunAt ? [r.nextRunAt] : []))
     .sort()
     .at(0);
+  // With no next run: what a switched-on one waits for, else paused.
+  const on = mine.find((r) => r.active);
+  const idle = (on && routineIdleKey(on)) ?? "agentPage.overview.paused";
 
   return (
     <>
@@ -239,11 +243,7 @@ export function Ficha() {
               icon={<Icon name="routines" size={16} />}
               label={t("agentPage.overview.routines")}
               value={mine.map((r) => r.name).join(", ")}
-              sub={
-                next
-                  ? t("agentPage.overview.nextRun", { when: whenAt(t, locale, next) })
-                  : t("agentPage.overview.paused")
-              }
+              sub={next ? t("agentPage.overview.nextRun", { when: whenAt(t, locale, next) }) : t(idle)}
               open={shownOpen === "routines"}
               openLabel={t("agentPage.overview.routines")}
               onOpen={() => setOpen("routines")}
@@ -537,6 +537,7 @@ function RoutineLine({ routine: r, onGo }: { routine: Routine; onGo: () => void 
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const controls = useRoutineControls(r);
+  const idle = routineIdleKey(r);
   return (
     <li className="agp-li ac-faceline">
       <span className="agp-ib">
@@ -553,9 +554,9 @@ function RoutineLine({ routine: r, onGo }: { routine: Routine; onGo: () => void 
           {r.name}
         </Link>
         <span>
-          {r.nextRunAt
-            ? t("agentPage.overview.nextRun", { when: whenAt(t, i18n.language, r.nextRunAt) })
-            : t("agentPage.overview.paused")}
+          {idle || !r.nextRunAt
+            ? t(idle ?? "agentPage.overview.paused")
+            : t("agentPage.overview.nextRun", { when: whenAt(t, i18n.language, r.nextRunAt) })}
         </span>
       </span>
       {r.canManage && (

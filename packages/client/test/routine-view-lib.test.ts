@@ -12,6 +12,7 @@ import {
   isStoppable,
   pausedFix,
   routineChannelOf,
+  routineIdleKey,
   routineNotificationWords,
   routineStateTime,
   routineStateWords,
@@ -131,6 +132,23 @@ describe("a routine's runs", () => {
     expect(
       runMessageLink(run({ status: "reported", link: { channelId: "c1", threadId: "t1", messageId: "m2" } })),
     ).toEqual({ channelId: "c1", threadId: "t1", messageId: "m2" });
+  });
+});
+
+describe("the line under a routine on an agent's page", () => {
+  const next = "2026-10-26T12:00:00.000Z";
+  test("a next run is said; switched off is paused, even with a next run left over", () => {
+    expect(
+      routineIdleKey({ ...state({ trigger: { type: "schedule", cron: "0 9 * * 1" } as never }), nextRunAt: next }),
+    ).toBeNull();
+    expect(routineIdleKey({ ...state({ active: false }), nextRunAt: next })).toBe("agentPage.overview.paused");
+  });
+  test("switched on with no clock: what it waits for, never paused", () => {
+    expect(routineIdleKey({ ...state({}), nextRunAt: null })).toBe("routines.waitingEvent");
+    const on = (trigger: Routine["trigger"]) => routineIdleKey({ ...state({ trigger }), nextRunAt: null });
+    expect(on({ type: "webhook" } as never)).toBe("routines.webhook.waiting");
+    expect(on({ type: "email" } as never)).toBe("mail.routine.waiting");
+    expect(on({ type: "connector" } as never)).toBe("mail.routine.waiting");
   });
 });
 

@@ -230,6 +230,19 @@ export function pausedFix(r: Pick<Routine, "active" | "pausedReason" | "target">
 }
 
 /**
+ * The short line under a routine's name outside Rotinas (an agent's page), when it has no next run to show: paused, or,
+ * switched on and started by something happening, what it waits for. Null: say its next run.
+ */
+export function routineIdleKey(r: Pick<Routine, "active" | "nextRunAt" | "trigger">): string | null {
+  if (!r.active) return "agentPage.overview.paused";
+  if (r.nextRunAt) return null;
+  if (r.trigger.type === "email" || r.trigger.type === "connector") return "mail.routine.waiting";
+  if (r.trigger.type === "webhook") return "routines.webhook.waiting";
+  if (r.trigger.type === "event") return "routines.waitingEvent";
+  return "agentPage.overview.paused";
+}
+
+/**
  * The time word in the state chip: when a run paused near its limit picks up ("14:00", "24 out 14:00"), or since when
  * it waits for its computer ("hoje 09:12"); '' when neither.
  */
