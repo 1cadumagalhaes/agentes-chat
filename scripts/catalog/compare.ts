@@ -7,7 +7,8 @@
  * `--head`, `--base` and `--again` may each be given once per shard: the shards' manifests are read as one. `--again`
  * is a second take of the stories whose pictures differed from main's: a picture counts as changed only when the
  * second take repeats it. `--seen` (once per manifest) is an earlier run of main: a look main drew there is no change.
- * `--body` is a pull request's description: without it the run is not a pull request's. Writes `<out>/diff.json`, `<out>/summary.md` (text only) and `<out>/manifest.json` (the
+ * `--body` is a pull request's description: without it the run is not a pull request's, and a pull request's run with no
+ * pictures of main's to compare with is `not_compared`, never `none`. Writes `<out>/diff.json`, `<out>/summary.md` (text only) and `<out>/manifest.json` (the
  * head's shards as one, a picture the second take did not repeat recorded as unstable). Changed pictures never fail it.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,7 +27,9 @@ export type Diff = {
   errors: { story: string; mode: string; message: string }[];
   listed: string[] | null;
   unlisted: { story: string; mode: string }[];
-  state: "none" | "listed" | "unlisted" | "needs_person";
+  state: "none" | "listed" | "unlisted" | "needs_person" | "not_compared";
+  /** Why a pull request's run was not compared, short enough for a commit status. */
+  not_compared?: string;
 };
 
 /** Shards of one run as one manifest. */
@@ -83,6 +86,8 @@ export function compare(
   kit: boolean,
   again?: Manifest,
   seen: Manifest[] = [],
+  /** A pull request's run: with no base it can compare with, it is `not_compared`; a push's stays `none`. */
+  pr = false,
 ): Diff {
   if (again && JSON.stringify(again.environment) !== JSON.stringify(head.environment)) {
     throw new Error("The second take comes from another environment than the first");
@@ -131,6 +136,10 @@ export function compare(
     diff.removed.push({ story, mode, before: shot.hash });
   }
   diff.state = !diff.changed.length ? "none" : kit ? "needs_person" : diff.unlisted.length ? "unlisted" : "listed";
+  if (pr && !comparable) {
+    diff.state = "not_compared";
+    diff.not_compared = base ? "its pictures were taken in another environment" : "it has no pictures for this commit";
+  }
   return diff;
 }
 
@@ -311,6 +320,7 @@ export function summary(
           listed: `${changed} changed, all listed by the author.`,
           unlisted: `${changed} changed, ${storyCount(diff.unlisted)} of them not listed by the author.`,
           needs_person: `${changed} changed in the kit. A person looks at kit changes.`,
+          not_compared: `Not compared with main: ${diff.not_compared}.`,
         }[diff.state];
   return [
     "## Pictures",
@@ -348,7 +358,7 @@ if (import.meta.main) {
   const listed = parseIntent(values.body ? readFileSync(values.body, "utf8") : null);
   const again = values.again?.length ? merge(values.again.map(read)) : undefined;
   const seen = (values.seen ?? []).map(read);
-  const diff = compare(head, base, listed, values.kit === "true", again, seen);
+  const diff = compare(head, base, listed, values.kit === "true", again, seen, values.body !== undefined);
   const text = summary(diff, head, incomparable(head, base), { base, again, seen, pr: values.body !== undefined });
   const shaky = tooUnstable(diff, head, unstableReason(head, base, again, seen));
   mkdirSync(values.out, { recursive: true });
