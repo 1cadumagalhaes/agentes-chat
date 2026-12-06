@@ -124,7 +124,7 @@ describe("the agent page's one entry: its status line", () => {
     expect(line(await entryOf({ machine: { paused: { until } } }))).toMatch(/^Pausado no Mac mini até \d\d:\d\d$/);
   });
 
-  test("why nothing shows: uses neither, can't show; and no computer yet, with a picker", async () => {
+  test("why nothing shows: uses neither, can't show; and no computer yet", async () => {
     const neither = { desktop: { available: false, reason: "no_desktop" } };
     const screens = { available: true, reason: null };
     expect(line(await entryOf({ ...neither, machine: { os: "linux", desktopUse: screens } }))).toBe(
@@ -143,9 +143,13 @@ describe("the agent page's one entry: its status line", () => {
     // It uses neither, with no computer either: still the one row.
     expect(await entryOf({ ...neither, machine: null })).toBeNull();
     cleanup();
+    // Anyone else can't pick one: the line alone, nothing to press and nothing that opens.
     const row = await entryOf({ ...noComputer, role: "member" });
     expect(line(row)).toBe("Sem computador ainda");
-    expect(within(row as HTMLElement).getByRole("button", { name: "Escolher um computador" })).toBeTruthy();
+    expect(within(row as HTMLElement).queryByRole("button")).toBeNull();
+    expect(row?.classList.contains("agp-cell--ro")).toBe(true);
+    await act(async () => fireEvent.click(row as HTMLElement));
+    expect(screen().queryByRole("dialog")).toBeNull();
     cleanup();
     const free = await entryOf();
     expect(line(free)).toBe("Disponível · ninguém usando agora");
