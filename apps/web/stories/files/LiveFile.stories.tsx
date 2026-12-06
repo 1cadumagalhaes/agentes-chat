@@ -1,7 +1,7 @@
 import type { ApiClient } from "@agenteschat/client";
 import { renameSheet, SYSTEM, setValues, sheetIds, sheetLocale, writeDocument } from "@agenteschat/live";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import { fakeLiveOf, ORG_ID } from "../../test/fake-api";
 import { dialogOpen, press } from "../plays";
 import { filesScreen as screen } from "./page";
@@ -27,7 +27,6 @@ const meta = {
 export default meta;
 
 const drive = `/org/${ORG_ID}/drive`;
-const page = () => within(document.body);
 
 type Kind = "document" | "spreadsheet" | "slides" | "canvas";
 const FILES: Record<Kind, string> = {
@@ -108,10 +107,17 @@ export const Canvas: StoryObj = opened("canvas");
 /** The Drive's cards for the live files: each shows a preview of its content. */
 export const DriveCards: StoryObj = screen(drive, { prepare: addFiles });
 
-/** A file's versions. */
+/** A file's versions, beside it. */
 export const Versions: StoryObj = opened("document", async () => {
-  await press(/Versions|History/);
-  await page().findAllByText(/Version|version/, {}, { timeout: 5000 });
+  await press(/^edited/);
+  await waitFor(
+    () => {
+      const panel = document.querySelector(".lf-versions");
+      expect(panel).not.toBeNull();
+      expect(panel?.querySelector("[class*='skel']")).toBeNull();
+    },
+    { timeout: 5000 },
+  );
 });
 
 /** The keyboard shortcuts of a file. */

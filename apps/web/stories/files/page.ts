@@ -2,6 +2,7 @@ import type { ApiClient, ArtifactContent, SkillDetail, SkillPatch } from "@agent
 import { redrawSkies } from "@agenteschat/ui";
 import type { StoryObj } from "@storybook/react-vite";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
+import { STORAGE_KEYS } from "@/lib/storage";
 import type { FakeState } from "../../test/fake-api";
 import { ENG_ID, ORG_ID, screen } from "../app";
 
@@ -162,13 +163,30 @@ async function englishFakes(api: ApiClient) {
   for (const page of WIKI) await api.wiki.create(ORG_ID, page);
 }
 
+/** What an earlier story left in this browser that changes how a page looks (some keys end in a user and org). */
+const VIEW_KEYS = [
+  STORAGE_KEYS.driveView,
+  STORAGE_KEYS.sidebarCollapsed,
+  STORAGE_KEYS.sidebarSections,
+  STORAGE_KEYS.sidebarWidth,
+  STORAGE_KEYS.liveTalkWidth,
+  STORAGE_KEYS.membersColumn,
+  STORAGE_KEYS.dmSidebar,
+];
+
+function forgetViews() {
+  for (const key of Object.keys(localStorage))
+    if (VIEW_KEYS.some((view) => key === view || key.startsWith(`${view}.`))) localStorage.removeItem(key);
+}
+
 const frame = () => new Promise((done) => requestAnimationFrame(done));
 /** Ten minutes in: past any fresh page's clock, so stopping it there only moves it forward. */
 const STILL_AT = 600_000;
 
 /**
- * `screen` on the fake workspace in English, with the Code page's beta notice already seen, and the page held still
- * once the story's play ended: animations finished, `performance.now` stopped and the skies drawn again at that instant.
+ * `screen` on the fake workspace in English, in a browser with no view picked yet, with the Code page's beta notice
+ * already seen, and the page held still once the story's play ended: animations finished, `performance.now` stopped
+ * and the skies drawn again at that instant.
  *
  * Mermaid is never drawn: it asks whether its frame runs apart from the page by busy-waiting on `Date.now`, which the
  * catalog's fixed clock never moves, so the page would hang. The diagram file is taken out of the Drive for that.
@@ -180,6 +198,7 @@ export function filesScreen(path: string, options: Options = {}): StoryObj {
     state: (seeded) =>
       inEnglish(typeof state === "function" ? (state(seeded) ?? seeded) : Object.assign(seeded, state)),
     prepare: async (api) => {
+      forgetViews();
       localStorage.setItem("code:betaSeen", "1");
       setMermaidRenderer(async () => {
         throw new Error("Mermaid is not drawn in the catalog");
