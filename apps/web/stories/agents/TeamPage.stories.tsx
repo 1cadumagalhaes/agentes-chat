@@ -130,11 +130,12 @@ export const LongNames: StoryObj = {
   tags: ["long-text"],
 };
 
-/** The row's own options menu. */
+/** The row's own options menu, opened as a person does: on a phone the table slides until its ⋯ shows. */
 export const RowMenu: StoryObj = screen(TEAM, {
   state: (s) => withSectors(s),
   play: async () => {
     const [options] = await body().findAllByRole("button", { name: "Ada options" }, { timeout: 5000 });
+    (options as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
     await userEvent.click(options as HTMLElement);
     await body().findByRole("menu", {}, { timeout: 5000 });
   },
