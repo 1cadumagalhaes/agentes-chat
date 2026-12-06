@@ -183,3 +183,19 @@ controls in `VideoBar.tsx`, the rules tested in `video-controls.ts`):
   focus, the app goes to the background, or its end is left for 10 s.
 - **The moment of a comment** is unchanged: a played video's line opens its conversation about the moment it is at,
   and a comment's line opens the video there.
+
+## Addendum (2026-12-05): a file opened from the viewer's comments stays over the viewer
+
+On the web, a live file a comment points to (a document an agent wrote while answering about a video) opened as its
+page: the address changed under the viewer, which stayed open on top, and closing it left the reader on the document's
+page, away from the conversation and the video.
+
+- **Over the viewer.** The viewer is where its comments open files (`FilePanelContext`). It opens one as the side panel
+  that floats over everything else, inside the viewer's dialog, so it keeps the dialog's focus and clicks and its scrim
+  dims only the viewer. The address stays. Esc or × closes the file and shows the video again; Esc inside the editor
+  or the file's own conversation stays theirs. Expanding still opens the file's page.
+- **The viewer follows the page.** A link inside it that leaves the page (a channel, a person) closes the viewer, so it
+  never stays open over a page it isn't about.
+- **Its header's mark.** The file's kind shows in the agents' pixel tile with a white icon (`KindMark` in
+  `@agenteschat/ui`), one colour a kind (video violet, picture rose, document sky, table green, slides amber, canvas
+  indigo, page and code teal, the rest graphite), instead of a grey square.

@@ -120,3 +120,19 @@ menu from the button (`BarMenu`), the conversation's options after them. While t
 that count in Material 3's badge, amber. Material's menu rows are one line: the words iOS's rows say under their names
 (what waits on you, how the computer stands) are not shown there; the amber count on "⋮" still says what waits. A
 person's DM and a thread keep "⋮" as the app's sheet, and a pane's bar keeps its buttons.
+
+## Addendum (2026-12-05): Agora's glyph counts who works
+
+At the tool column's foot, two faces in their auras read as one more agent's row, and the amber square stood out more
+than what it meant. The glyph is now always a line of activity (`activity`, its own icon), a sibling of the gear under
+it:
+
+- **At rest** it is quiet, in the place's own colour.
+- **While agents work** it takes the ink. At the column's foot how many work shows under it in the tile's own 40px; a
+  new count draws the line once, left to right (not with reduced motion). In a row's 32px (beside the bell in a
+  personal workspace, a phone's drawer) a number under the icon crowds the row, so there the colour alone says it.
+- **While something waits on you** the icon takes the wait tone; the count of who works stays. What waits on you still
+  has no count here: the bell and "Esperando você" count.
+- **Its tip names who**, one line each in the agents' list's words ("Atlas · Trabalhando · 30 min"): who waits on you
+  first, then who works, longest at it first, then how many things wait on you when some are not an agent's. Screen
+  readers keep the counts. Faces stay in its list.
