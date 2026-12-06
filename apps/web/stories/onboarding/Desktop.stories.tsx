@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
+import { holdClock } from "./plays";
 import { out } from "./setup";
 
 const meta = {
@@ -56,4 +57,10 @@ export const BackLinkMissing: StoryObj = screen("/desktop/back", { state: signed
 /** The one-time code from another device. */
 export const HandoverNoToken: StoryObj = screen("/desktop/handover", { state: signedOut });
 
-export const ConnectorRefused: StoryObj = screen(`/desktop/connector?org=${ORG_ID}&error=access_denied`);
+/** Back in the workspace's connectors, with the refusal said in a toast. */
+export const ConnectorRefused: StoryObj = screen(`/desktop/connector?org=${ORG_ID}&error=access_denied`, {
+  play: async () => {
+    await page().findByText("The connection was cancelled. Nothing changed.", {}, { timeout: 5000 });
+    holdClock();
+  },
+});
