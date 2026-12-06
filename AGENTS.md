@@ -7,7 +7,7 @@ This file is for every coding agent and contributor. Claude Code reads `CLAUDE.m
 
 ## Commands
 
-`bun run ci:local` (every CI check but the image boot) · `bun test <file>` · `bun run typecheck` · `bun run lint` ·
+`bun run ci:local` (most of CI's checks, on this machine) · `bun test <file>` · `bun run typecheck` · `bun run lint` ·
 `bun run format` · `bun run check:boundaries` · `bun run check:licenses` · `bun run db:generate <name>` ·
 `bun run docs:env` · `bun run dev`
 
@@ -30,7 +30,7 @@ The product has its own design system: build from its kit, never from generic co
 check that enforces them:
 
 - `packages/ui/AGENTS.md`: the kit, its tokens and its own checks.
-- `apps/web/AGENTS.md`: screens, the counters that may only go down, the layout checks, states, text, stories, and
+- `apps/web/AGENTS.md`: screens, the counters CI holds, the layout checks, states, text, stories, and
   `scripts/ui-check.ts` (what a change adds against the rules).
 - `apps/mobile/AGENTS.md`: the phone app and its own kit (`apps/mobile/src/ui`).
 - `apps/desktop/AGENTS.md`: the desktop app's windows and the engines they render on.

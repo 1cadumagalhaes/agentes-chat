@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { check, tokensByPx } from "./ui-check";
 
-const tokens = tokensByPx(readFileSync(join(import.meta.dir, "../packages/ui/src/styles/tokens.css"), "utf8"));
+const tokens = tokensByPx(
+  ":root { --space-2: 8px; --space-4: 16px; --radius-lg: 14px; --text-sm: 13px; --control-h-md: 40px; }",
+);
 const said = (path: string, text: string) => check(path, text, tokens).map((f) => `${f.line} ${f.rule}`);
 
 test("app CSS: raw spacing, sizes with a token, a hex colour and a kit class, each on its line", () => {
@@ -20,6 +21,7 @@ test("app CSS: raw spacing, sizes with a token, a hex colour and a kit class, ea
     "}",
     ".page .ac-btn:hover { color: var(--ink); }",
     "@media (max-width: 640px) { .page { padding: var(--space-4); } }",
+    "@media (min-height: 40px) { .page { color: var(--ink); } }",
   ].join("\n");
   expect(said("apps/web/src/pages/page.css", css)).toEqual([
     "1 spacing-raw",
@@ -40,11 +42,15 @@ test("app TSX: a raw button, input or textarea and a hex colour; the kit's own a
     "export const B = () => <input/>;",
     "export const C = () => <Button>Ok</Button>;",
     "export const D = () => <textarea rows={2} />;",
+    'export const E = () => <><Upload accept="image/*" /><button type="button" /></>;',
+    "/** A link to a section. */",
+    'export const F = () => <a href="#feed">Feed</a>;',
   ].join("\n");
   expect(said("apps/web/src/components/A.tsx", tsx)).toEqual([
     "3 raw-control",
     "4 raw-control",
     "6 raw-control",
+    "7 raw-control",
     "3 hex-colour",
   ]);
   expect(said("packages/ui/src/components/A.tsx", tsx)).toEqual([]);

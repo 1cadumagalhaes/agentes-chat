@@ -9,8 +9,10 @@ search, widgets), never a component. Each rule names its check. [advisory]: noth
 - Spacing is `SPACE` (4, 8, 12, 16, 24, 32) and the rhythm in `src/ui/rhythm.ts` (`SCREEN_X`, `CARD_PAD`, `TOOL_H`,
   `TOUCH`, `GROUPED_ROW`, `SHEET_X`, `SHEET_GAP`). [`test/rhythm.test.ts`]
 - The spacing counter: per file, the paddings, margins and gaps written as a number off `SPACE`, in
-  `test/spacing-ratchet.json`. A file's count only goes down, a new file starts at none. After moving a screen onto the
-  scale, `UPDATE_SPACING=1 bun test test/rhythm.test.ts` (from `apps/mobile`) writes the lower count. [`test/rhythm.test.ts`]
+  `test/spacing-ratchet.json`. CI fails when a file's count rises above the committed one; a new file starts at none.
+  `UPDATE_SPACING=1 bun test test/rhythm.test.ts` (from `apps/mobile`) writes today's counts, higher or lower, so a
+  raised count shows only in the JSON's diff: lower it after moving a screen onto the scale, never raise it.
+  [`test/rhythm.test.ts`]
 - Text through `Text` and its variants on each system's type scale, never a `fontSize` of a screen's own.
   [`test/type-scale.test.ts` holds the scale; a raw size in a screen is advisory]
 - Colours from the theme (`src/ui/theme.tsx`), in both themes. [advisory]
@@ -23,7 +25,8 @@ search, widgets), never a component. Each rule names its check. [advisory]: noth
   Keys in `src/i18n/keys.en.ts` and `keys.pt-BR.ts` (the app) or `src/features/i18n` (features), every ready language
   too; no semicolon, no em dash. [`test/i18n-keys.test.ts`]
 - Test a screen's decision as a value from its feature's `logic.ts`, never by reading the app's source as text.
-  [counter `phone-source-reads`, `apps/web/test/text-pin-ratchet.test.ts`]
+  [counter `phone-source-reads`, `apps/web/test/text-pin-ratchet.test.ts`: it runs only when web or shared code
+  changes, so a phone-only change is not checked and the next web pull request fails instead]
 - A web change has a twin here and the other way round: change both, or say why with a `Web:` or `Phone:` line in the
   pull request. [advisory]
 

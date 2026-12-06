@@ -27,10 +27,13 @@ export function tokensByPx(css: string) {
 }
 export type Tokens = ReturnType<typeof tokensByPx>;
 
-/** Comments blanked out, line breaks kept, so a finding's line is the file's. */
+/**
+ * Comments blanked out, line breaks kept, so a finding's line is the file's. A `/*` right after a word, a quote or
+ * a `*` is inside a string (`accept="image/*"`), not a comment.
+ */
 const blank = (s: string) => s.replace(/[^\n]/g, " ");
 const withoutComments = (text: string, tsx: boolean) => {
-  const css = text.replace(/\/\*[\s\S]*?\*\//g, blank);
+  const css = text.replace(/(?<![\w"'`*])\/\*[\s\S]*?\*\//g, blank);
   return tsx ? css.replace(/(?<![:"'`\\])\/\/[^\n]*/g, blank) : css;
 };
 const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
@@ -38,7 +41,7 @@ const pxValues = (value: string) => [...value.matchAll(/(-?\d*\.?\d+)px\b/g)].ma
 
 function cssFindings(css: string, tokens: Tokens): Finding[] {
   const out: Finding[] = [];
-  for (const m of css.matchAll(/(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+  for (const m of css.matchAll(/(?<![\w(-])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
     const [, prop = "", value = ""] = m;
     const line = lineAt(css, m.index);
     const name = (map: Map<number, string>, rule: string, what: string) => {
@@ -59,7 +62,7 @@ function cssFindings(css: string, tokens: Tokens): Finding[] {
     else if (/^border(-[a-z]+)*-radius$/.test(prop)) name(tokens.radius, "radius-raw", "the kit's radius");
     else if (prop === "font-size") name(tokens.text, "type-raw", "the kit's type scale");
     else if (/^(min-|max-)?height$/.test(prop)) name(tokens.height, "control-height", "a control height");
-    for (const hex of value.match(/#[0-9a-f]{3,8}\b/gi) ?? [])
+    for (const hex of value.match(/#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi) ?? [])
       out.push({ line, rule: "hex-colour", message: `${hex}: a colour comes from a token, so both themes get it` });
   }
   // A selector naming a kit class: the innermost text before each `{`, after the last declaration or block.
@@ -90,7 +93,7 @@ function tsxFindings(tsx: string): Finding[] {
       rule: "raw-control",
       message: `<${m[1]}> is the kit's ${KIT_CONTROL[m[1] ?? ""]}`,
     });
-  for (const m of tsx.matchAll(/["'`]#[0-9a-f]{3,8}\b/gi))
+  for (const m of tsx.matchAll(/(?<!href=)["'`]#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi))
     out.push({
       line: lineAt(tsx, m.index),
       rule: "hex-colour",

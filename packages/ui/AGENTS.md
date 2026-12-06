@@ -2,7 +2,8 @@
 
 The web and desktop apps' parts, tokens and styles (exported from `src/index.ts`); the phone has its own kit
 (`apps/mobile/AGENTS.md`). Each rule names its check: a test, or a counter (`apps/web/test/ratchets/<name>.json`, a
-count per file that may only go down). [advisory]: nothing fails yet. [judgment]: a reviewer decides.
+count per file: CI fails when a file's count rises above the committed one, so a raised count shows in the JSON's diff
+for the reviewer). [advisory]: nothing fails yet. [judgment]: a reviewer decides.
 
 ## Tokens
 
@@ -36,4 +37,4 @@ count per file that may only go down). [advisory]: nothing fails yet. [judgment]
 - Tests never pin a stylesheet's values. [counter `css-value-pins`, `apps/web/test/text-pin-ratchet.test.ts`]
 - Every part and every new state gets a story in `stories/<Component>.stories.tsx` (title `Kit/<Group>/<Name>`, CSF3,
   `component` in the meta, one export per state named in plain words, no network, fixed time, made-up names). The pull
-  request lists the pictures it means to change: `Pictures: Kit/Button/*`. [advisory: the Catalog workflow reports]
+  request lists the pictures it means to change: `Pictures: Kit/Actions/Button`. [advisory: the Catalog workflow reports]

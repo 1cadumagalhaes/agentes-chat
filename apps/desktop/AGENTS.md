@@ -11,6 +11,10 @@ Its windows, one bundle picked by the web view's label (`src/WindowView.tsx`):
 They render on the system's web view, not Chrome: WebKit on macOS (Safari's engine, no scroll anchoring), WebView2 on
 Windows (Chromium) and WebKitGTK on Linux. CSS must hold on all three.
 
+The checks below that live in `apps/web/test` and `packages/ui/test` run only when web or shared code changes: a
+desktop-only change is not checked by them, and the next web pull request fails instead. Run them yourself
+(`bun test <file>`) after a desktop change.
+
 - Kit parts, never copies: a modal is the kit's `Dialog`, a ⋯ `MoreMenu`, a fold `Disclosure`, a row `SettingRow`.
   [counters `own-dialogs`, `dialog-parts`, `icon-more`, `raw-details`, `legacy-rows` read `apps/desktop/src` too:
   `apps/web/test/dialog-primitive.test.ts`, `apps/web/test/dom-guard.test.ts`]

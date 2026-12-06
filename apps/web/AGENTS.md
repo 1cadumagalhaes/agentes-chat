@@ -1,8 +1,9 @@
 # apps/web: screens
 
 Build screens from the kit (`packages/ui/AGENTS.md`). Each rule names its check. A counter is `test/ratchets/<name>.json`,
-a count per file that may only go down (`test/ratchet.ts`; after a fix `UPDATE_RATCHETS=1 bun test <its test>` writes
-the lower count). [advisory]: nothing fails yet.
+a count per file (`test/ratchet.ts`): CI fails when a file's count rises above the committed one. `UPDATE_RATCHETS=1 bun
+test <its test>` writes today's counts, higher or lower, so a raised count shows only in the JSON's diff: lower a count
+after a fix, never raise one. [advisory]: nothing fails yet.
 
 - The kit's `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, never a raw `<button>`, `<input>`, `<textarea>`. [advisory]
 - A modal is the kit's `Dialog` or `DetailsDialog`, wide by its `size` (never `width=`), never a `role="dialog"` of its
@@ -23,9 +24,9 @@ the lower count). [advisory]: nothing fails yet.
   itself (`scripts/geometry/shifts.ts`). The one to run locally: `bun test scripts/geometry/check.test.ts`.
 - Loading `LoadingList`, `LoadingPage`, `LoadingConversation`, `LoadingCards`; failure `ErrorState` with its retry
   (`src/components/Loading.tsx`); empty the kit's `EmptyState`, never before the answer. [`test/loading.test.tsx`,
-  `test/empty-states.test.tsx`]
+  `test/empty-states.test.tsx` for the screens they render; advisory elsewhere]
 - Pending: the form inside `<Locked when={pending}>`, the action a `Button loading`, a real Cancel outside the lock.
-  [`test/pending-forms.test.tsx`, `test/pending-cards.test.tsx`]
+  [`test/pending-forms.test.tsx`, `test/pending-cards.test.tsx` for the forms and cards they render; advisory elsewhere]
 - Every word through `t()`, no literal JSX text, `aria-label`, `title`, `placeholder` or `alt`; a failure is
   `errorText(t, error)`, never `error.message`. [`test/i18n-guard.test.ts`] New keys in `packages/i18n/src/en.ts`,
   `pt-BR.ts` and every ready language (`bun run i18n:missing`). [`packages/i18n/test/locales.test.ts`]
