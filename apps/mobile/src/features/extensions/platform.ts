@@ -175,8 +175,9 @@ export function useExtensionPlatform(
     // nobody to take it the sheet still opens, saying why, with a way to give access.
     agentRun: async (request) => {
       const pick = await pickRun(request.agent);
+      // Only a failed read of who reads the extension leaves no pick: nothing was refused, it can be tried again.
       if (!pick) {
-        toast({ title: t("extensions.screen.cantAsk"), icon: "x" });
+        toast({ title: t("common.loadFailed"), icon: "x" });
         return false;
       }
       const handle = createAgentRun(

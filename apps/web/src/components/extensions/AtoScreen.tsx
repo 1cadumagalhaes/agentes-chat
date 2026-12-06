@@ -314,8 +314,9 @@ export function AtoScreen({
     // take it the dialog still opens, saying why, with a way to give access.
     agentRun: async (request) => {
       const pick = await pickRun(request.agent);
+      // Only a failed read of who reads the extension leaves no pick: nothing was refused, it can be tried again.
       if (!pick) {
-        toast.show(t("extensions.screen.cantAsk"), "error");
+        toast.show(t("common.loadFailed"), "error");
         return false;
       }
       const handle = createAgentRun(
