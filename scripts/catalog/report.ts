@@ -142,10 +142,17 @@ export function github(fetch: Fetch, env: Env, suite: Suite = WEB) {
     }
   };
   return {
+    get: (path: string) => req("GET", path),
     pull: (repo: string, pr: number) => req("GET", `/repos/${repo}/pulls/${pr}`) as Promise<PullRequest>,
-    status: (repo: string, sha: string, s: { state: string; description: string }, url: string | null) =>
+    status: (
+      repo: string,
+      sha: string,
+      s: { state: string; description: string },
+      url: string | null,
+      context = suite.context,
+    ) =>
       req("POST", `/repos/${repo}/statuses/${sha}`, {
-        context: suite.context,
+        context,
         state: s.state,
         description: s.description,
         ...(url ? { target_url: url } : {}),

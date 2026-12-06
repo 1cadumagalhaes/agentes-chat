@@ -7857,6 +7857,7 @@
     "rolesAdd": "역할 추가",
     "rolesChange": "역할 변경",
     "moreOf": "{{name}} 더 보기",
+    "talk": "채팅",
     "outside": {
       "chip": "외부",
       "title": "외부 협력자"
@@ -8034,6 +8035,7 @@
       "mine": "내 제안",
       "label": "{{email}} 제안",
       "waiting": "관리자 대기 중 · {{when}}",
+      "cancel": "제안 취소",
       "cancelOf": "{{email}} 제안 취소",
       "cancelled": "제안을 취소했어요."
     },

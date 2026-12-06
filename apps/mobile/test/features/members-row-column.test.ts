@@ -23,16 +23,41 @@ describe("a row's buttons stay in one column when only some rows have the three 
     expect(row).toContain('<Icon name="more" size={MORE_GLYPH} color={quiet} />');
     expect(src("ui/Icon.tsx")).toContain("<Svg width={size} height={size}");
   });
+});
 
-  test("the members list keeps it on every row without a menu while any row has one", () => {
-    const page = src("features/members/MembersPage.tsx");
-    expect(page).toContain("const anyMenu = sorted.some(");
+/*
+ * Members on the phone: the message button and the three dots weren't buttons, a tap on a person opened a sheet the app
+ * drew instead of the conversation, and that sheet matched none of the system's menus the bars open. A tap on a person
+ * now opens the conversation, and the row ends in one "…" that is a button, opening the system's menu with Chat
+ * first.
+ */
+describe("a person's row on Members", () => {
+  const page = src("features/members/MembersPage.tsx");
+  const row = src("ui/Grouped.tsx");
+  const menu = src("ui/RowMenu.tsx");
+
+  test("a tap opens the conversation with anyone else; one's own row has none", () => {
+    expect(page).toContain("{...(mine ? {} : { onPress: () => onMessage(m) })}");
+    expect(page).not.toContain('buttons: [{ icon: "chat"');
+    expect(page).not.toContain("chooseAction(");
+  });
+
+  test("the row's menu holds Chat first, then Roles, then Remove or Leave in red", () => {
     expect(page).toContain(
-      "(m) => memberActions(m.userId === meId, Boolean(removable(m)), givesCargos(m)).length > 0,",
+      '{ icon: "chat" as const, label: t("members.talk"), onPress: () => onMessage(m), section: "main" }',
     );
-    expect(page).toContain("moreRoom={anyMenu}");
-    expect(page).toContain(
-      "{...(acts.length > 0 ? { more: true, onPress: () => onMenu(m, acts) } : moreRoom ? { moreRoom: true } : {})}",
-    );
+    expect(page).toContain('destructive: a !== "roles",');
+    expect(page).toContain('section: a === "roles" ? "main" : "out",');
+    expect(page).toContain("actions={{");
+  });
+
+  test("the row's \"…\" is the system's menu from a button of its own, never the row's press", () => {
+    expect(row).toContain("actions?: RowMenuProps;");
+    expect(row).toContain("onStartShouldSetResponder={() => true}");
+    expect(menu).toContain("<swift.Menu");
+    expect(menu).toContain('menuStyle("button"), buttonStyle("plain"), menuIndicator("hidden")');
+    expect(menu).toContain('glassEffect({ glass: { variant: "regular", interactive: true }, shape: "circle" })');
+    // Android opens Material 3's menu from an icon button, as a bar's "…" does.
+    expect(menu).toContain("<BarMenu");
   });
 });
