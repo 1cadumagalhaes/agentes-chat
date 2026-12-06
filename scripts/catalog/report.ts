@@ -38,12 +38,16 @@ const DETAILS = "<!-- pictures-details -->";
 /** What a later decision needs to rewrite the comment's first lines: the counts and the page. */
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
-/** The commit status for a state, worded as people read it in the pull request's checks. */
+/**
+ * The commit status for a state, worded as people read it in the pull request's checks. `why` says why a run was not
+ * compared.
+ */
 export function statusOf(
   state: Diff["state"] | ServerState,
   changed: number | null,
   unlisted = 0,
-): { state: "success" | "pending" | "failure"; description: string } {
+  why = "",
+): { state: "success" | "pending" | "failure" | "error"; description: string } {
   const n = changed === null ? "" : `${changed} changed. `;
   switch (state) {
     case "none":
@@ -55,6 +59,8 @@ export function statusOf(
       return { state: "success", description: `${unlisted} changed that the author did not list` };
     case "needs_person":
       return { state: "success", description: `${changed} changed in the kit` };
+    case "not_compared":
+      return { state: "error", description: `Not compared with main: ${why}` };
     case "waiting":
       return { state: "pending", description: `${n}Waiting for a person.` };
     case "accepted":
@@ -268,7 +274,8 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
 
   let state: Diff["state"] | ServerState = diff.state;
   let url: string | null = null;
-  if (service) {
+  // A run that compared nothing is not one to review.
+  if (service && diff.state !== "not_compared") {
     const blobs = await send(hashesToSend(input.manifest, diff));
     const answer = (await service.json("POST", "/api/ci/runs", {
       repo,
@@ -289,7 +296,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     return log("Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.");
   }
   const changed = storyCount(diff.changed);
-  const status = statusOf(state, changed, storyCount(diff.unlisted));
+  const status = statusOf(state, changed, storyCount(diff.unlisted), diff.not_compared);
   const data: CommentData = {
     commit: pr.head.sha,
     changed,

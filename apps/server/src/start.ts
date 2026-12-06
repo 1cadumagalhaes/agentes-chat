@@ -128,6 +128,7 @@ import { nativeHostGuard } from "./http/native-hosts";
 import { watchLoad } from "./load-shed";
 import { createLogger, type Logger } from "./logger";
 import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
+import { watchPool } from "./pool-watch";
 import { watchProcessHealth } from "./process-health";
 import { apnsKeyGaps, directPushSenders, phonePushMode, relayServeSender } from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
@@ -805,6 +806,15 @@ async function boot(
     url: `http://${config.HOST}:${config.PORT}`,
   });
   const eventLoopLag = watchEventLoopLag(log);
+  // The built-in database has no pool to get stuck.
+  const poolWatch = database.client
+    ? watchPool({
+        ping: database.ping,
+        probe: database.probe,
+        log,
+        exit: () => void log.flush(EXIT_FLUSH_MS).finally(() => process.exit(1)),
+      })
+    : null;
   const processHealth = watchProcessHealth({
     db: database.db,
     log,
@@ -864,6 +874,7 @@ async function boot(
     // promise resolves only once every socket is closed, and browser tabs never close theirs.
     telemetry?.stop();
     load?.stop();
+    poolWatch?.stop();
     processHealth.stop();
     void server?.stop();
     void operator?.stop();
