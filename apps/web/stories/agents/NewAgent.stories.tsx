@@ -97,7 +97,7 @@ export const DialogFromScratch: StoryObj = screen(`/org/${ORG_ID}/team`, {
     const [button] = await body().findAllByRole("button", { name: "Create agent" }, { timeout: 5000 });
     await userEvent.click(button as HTMLElement);
     const dialog = await body().findByRole("dialog", {}, { timeout: 5000 });
-    await userEvent.click(await within(dialog).findByRole("button", { name: /^From scratch/ }, { timeout: 5000 }));
+    await userEvent.click(await within(dialog).findByRole("option", { name: /^From scratch/ }, { timeout: 5000 }));
     await pause(200);
     await expect(dialog).toBeVisible();
   },
