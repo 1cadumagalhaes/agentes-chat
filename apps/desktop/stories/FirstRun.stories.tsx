@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { desktopWindow, routeAt, type WindowOptions } from "./window";
+import { desktopWindow, quiet, routeAt, type WindowOptions } from "./window";
 
 // The main window's first run (`src/layer/first-run`), each state on its card over the team's sky, as `?first=`
 // opens it (`src/dev/first-run-start.ts`).
@@ -18,7 +18,7 @@ export const Welcome: StoryObj = {
   tags: ["long-text"],
 };
 
-/** On Windows: no "run it here" (the server runs on a Mac or Linux). */
+/** On Windows: "this PC". */
 export const WelcomeOnWindows: StoryObj = desktopWindow("window=app&scenario=windows&first=welcome");
 
 /** A company's server, by its address. */
@@ -46,12 +46,13 @@ export const NetworkTailscaleOff: StoryObj = first("net", "&tailscale=off");
 /** Run here: through an address of the person's own. */
 export const Address: StoryObj = first("address", "", { covers: ["first-run/address"] });
 
-export const AddressLeadsElsewhere: StoryObj = first("address", "&addr=other");
-
 /** Setting up, held on its second step. */
-export const SettingUp: StoryObj = first("setup", "&hold=start", { covers: ["first-run/setup"] });
+/** Its first step takes a second and a half before the step held or failed shows. */
+const stepped = { play: () => quiet(2500) };
 
-export const SetupFailed: StoryObj = first("setup", "&fail=database");
+export const SettingUp: StoryObj = first("setup", "&hold=start", { ...stepped, covers: ["first-run/setup"] });
+
+export const SetupFailed: StoryObj = first("setup", "&fail=database", stepped);
 
 /** The phone's code, once the server here is reached. */
 export const Done: StoryObj = desktopWindow(

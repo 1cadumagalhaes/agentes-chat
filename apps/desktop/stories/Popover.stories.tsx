@@ -28,16 +28,8 @@ export const Offline: StoryObj = desktopWindow("window=popover&scenario=selfhost
   covers: ["popover/offline"],
 });
 
-/** An agent's work waits on Full Disk Access. */
-export const PermissionWaits: StoryObj = desktopWindow(
-  "window=popover&scenario=selfhost&mac=ready&requests=0&ask=disk",
-);
-
 /** Signed in to agentes.chat, nothing on this computer used yet. */
 export const NothingUsedYet: StoryObj = desktopWindow("window=popover&scenario=cloud&mac=ready");
-
-/** No server chosen yet. */
-export const FirstRun: StoryObj = desktopWindow("window=popover&scenario=first");
 
 export const ServerHere: StoryObj = desktopWindow("window=popover&scenario=here&mac=ready&requests=0");
 

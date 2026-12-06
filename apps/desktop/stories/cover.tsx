@@ -13,10 +13,8 @@ function prepare(address: string, net: "down" | "notFound", globals: StoryContex
   freshStorage();
   pickedLocale(globals);
   offline(net === "down" ? "reject" : "notFound");
-  // Its agent and sky are drawn at one instant, and from the same random numbers, on every run.
+  // Its agent and sky are drawn from the same random numbers on every run.
   Math.random = seededRandom(address);
-  const real = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (draw) => real(() => draw(1000));
   // On a Mac unless the address names another system (the cover reads it from the browser's user agent).
   putAddress(address.includes("platform=") ? address : `${address}&platform=mac`);
   return {};
@@ -56,7 +54,12 @@ export function cover(address: string, options: WindowOptions & { net?: "down" |
       }
       started = true;
       await import("../src/dev/fake-cover");
+      // Its agent, drawn once with reduced motion, takes its pose from its first frame's time: the same on every run.
+      // Only that frame: the sky's frames need the real time.
+      const real = window.requestAnimationFrame;
+      window.requestAnimationFrame = (draw) => real.call(window, () => draw(1000));
       await import("../src/cover/main");
+      window.requestAnimationFrame = real;
       await spoken();
       await options.play?.(context);
       await quiet();

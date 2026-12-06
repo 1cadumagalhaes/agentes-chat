@@ -249,7 +249,7 @@ describe("Settings › This computer › Overview", () => {
       "selfhost",
       <Settings />,
       (el) =>
-        el.querySelector(".dk-sx__head h2")?.textContent === "MacBook de Você" && el.querySelector(".dk-sx__warn"),
+        el.querySelector(".dk-sx__head h2")?.textContent === "Ana's MacBook" && el.querySelector(".dk-sx__warn"),
       (el) => {
         // The three permissions are off on this Mac until allowed: one row, one thing that needs the person.
         expect(el.querySelector(".dk-sx__headtext > p")?.className).toBe("dk-sx__warn");
@@ -309,7 +309,7 @@ describe("Settings › This computer › Overview", () => {
       async (el, host) => {
         await act(async () => el.querySelector<HTMLButtonElement>(".dk-sx__head h2 button")?.click());
         const input = el.querySelector<HTMLInputElement>("#machine-name") as HTMLInputElement;
-        expect(input.value).toBe("MacBook de Você");
+        expect(input.value).toBe("Ana's MacBook");
         const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
         await act(async () => input.dispatchEvent(esc));
         expect(el.querySelector("#machine-name")).toBeNull();

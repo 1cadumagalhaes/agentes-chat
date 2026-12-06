@@ -237,14 +237,14 @@ export class FakeRunner {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private pairTimers: ReturnType<typeof setTimeout>[] = [];
   private tick: ReturnType<typeof setInterval> | null = null;
-  private machineName = "MacBook de Você";
+  private machineName = "Ana's MacBook";
   /** Added Claude/Codex accounts (ADR 0041) and sign-ins in progress: done ~6 s after `account.begin`. */
   private accounts: RunnerAccountInfo[] = [
     {
       id: "4b1f2c3d-0000-4000-8000-000000000001",
       kind: "claude_code",
       loggedIn: true,
-      email: "voce@acme.com",
+      email: "ana@example.com",
       plan: "team",
     },
   ];

@@ -136,7 +136,10 @@ export function desktopWindow(address: string, options: WindowOptions = {}): Sto
           <KitText>
             <AppProvider host={host} store={store}>
               <ToastProvider>
-                <DevFrame host={host} />
+                {/* The dev frame's page fills the catalog's window, as it fills the browser's. */}
+                <div style={{ height: "100vh" }}>
+                  <DevFrame host={host} />
+                </div>
               </ToastProvider>
             </AppProvider>
           </KitText>
