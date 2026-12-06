@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { ViewParams } from "../src/expr";
 import { type AgentRunRequest, AtoController } from "../src/runtime";
-import { button, example, findAll, menuItem, top, withNames } from "./examples";
+import { button, contentOf, example, findAll, menuItem, one, reread, top, withNames } from "./examples";
 import { type MemoryHost, memoryHost, settle } from "./helpers";
 
 /**
- * The examples' agent buttons (ADR 0275): each asks an agent to work in place on the record on screen, with an answer
- * typed by the package's own fields, and writes only what the person applies, as their own writes. A button whose
- * words promise a conversation still opens one (`ask`).
+ * The examples' agent buttons (ADR 0275): each asks an agent to work in place on what the screen shows (its record,
+ * or none on a page that has no one record), with an answer typed by the package's own fields, and writes only what
+ * the person applies, as their own writes. A button whose words promise a conversation still opens one (`ask`).
  */
 
 interface Scene {
@@ -29,6 +29,7 @@ async function open(
   entry: { view: string; params: ViewParams },
   seed: Record<string, Record<string, unknown>[]>,
   locale = "en",
+  names: Record<string, string> = { u1: "Ana" },
 ): Promise<Scene> {
   const m = memoryHost(seed);
   const requests: AgentRunRequest[] = [];
@@ -36,7 +37,7 @@ async function open(
   const asked: { agent: string | null; text: string }[] = [];
   const errors: string[] = [];
   const host = {
-    ...withNames(m, { u1: "Ana" }, locale),
+    ...withNames(m, names, locale),
     onFormulaError: (error: unknown, source: string) => errors.push(`${source}: ${String(error)}`),
     agentRun: (request: AgentRunRequest) => {
       requests.push(request);
@@ -379,5 +380,177 @@ describe("crm: the next step worked in place, a conversation where the words pro
     await press(() => menuItem(s.c, "Conversar com um agente sobre ele").press());
     expect(s.asked).toEqual([{ agent: null, text: "Vamos conversar sobre o negócio da Initech no CRM." }]);
     s.c.dispose();
+  });
+});
+
+describe("expenses: the policy checked on the expense and asked on its own page, in place", () => {
+  const DINNER = {
+    id: "e1",
+    description: "Dinner with the customer",
+    amount: 162,
+    category: "meals",
+    date: "2026-12-10",
+    employee: "u2",
+    status: "submitted",
+  };
+  const NAMES = { u1: "Ana", u2: "Bruno Lima" };
+  const rules = (locale: string) => contentOf(example("expenses"), "policy", locale);
+  const expense = (values: Record<string, unknown> = {}, locale = "en") =>
+    open(
+      "expenses",
+      { view: "expense", params: { id: "e1" } },
+      { expenses: [{ ...DINNER, ...values }], comments: [], policy: rules(locale) },
+      locale,
+      NAMES,
+    );
+  const policyPage = (locale = "en") =>
+    open("expenses", { view: "policy", params: {} }, { policy: rules(locale) }, locale, NAMES);
+  const VERDICT = "No: $162 for 1 person, $42 over the meals limit of $120.";
+  const MISSING = "The receipt, and a note saying who was at the table.";
+
+  test("the check answers what an approver decides on, and becomes a comment only when the person adds it", async () => {
+    const s = await expense();
+    await press(() => menuItem(s.c, "Check against the policy").press());
+    const r = s.request();
+    expect(r.text).toBe(
+      "Check the expense “Dinner with the customer” ($162, Meals, spent by Bruno Lima) against the expense policy: is it within its category's limit, does it need a receipt, and is anything missing before it can be approved?",
+    );
+    expect(r.agent).toBeNull();
+    expect(r.record).toEqual({ table: "expenses", id: "e1" });
+    expect(r.item).toBe("Expense");
+    // Two values of the package's own, in the order an approver reads them: the verdict, then what's missing.
+    expect(r.shape.kind).toBe("keys");
+    expect(r.fields.map((f) => [f.key, f.type, f.label, f.max, f.multiline])).toEqual([
+      ["verdict", "text", "Within the policy?", 200, false],
+      ["missing", "text", "What's missing", 500, true],
+    ]);
+    expect(r.applyLabel).toBe("Add as a comment");
+    expect(r.mayApply).toBe(true);
+    // Asking writes nothing.
+    expect(s.m.writes).toEqual([]);
+
+    expect(await r.apply?.({ verdict: VERDICT, missing: MISSING })).toEqual({ ok: true });
+    // One comment, the person's own: approving, rejecting and paying stay theirs, each behind its own question.
+    const body = `${VERDICT}\nWhat's missing: ${MISSING}`;
+    expect(s.m.writes).toEqual([{ op: "insert", table: "comments", values: { expense: "e1", body } }]);
+    expect(s.m.confirms).toEqual([]);
+    expect(s.m.toasts).toEqual(["Comment added"]);
+    s.dialogs[0]?.(true);
+    await reread();
+    expect(one(s.c, "Thread").messages.map((x) => [x.text, x.mine])).toEqual([[body, true]]);
+    expect(s.asked).toEqual([]);
+    expect(s.errors).toEqual([]);
+    s.c.dispose();
+  });
+
+  test("closing the dialog writes nothing; with nothing missing, the comment is the verdict alone", async () => {
+    const s = await expense({ amount: 96, receipt: "https://acme.example/r/1" });
+    await press(() => menuItem(s.c, "Check against the policy").press());
+    s.dialogs[0]?.(false);
+    await settle();
+    expect(s.m.writes).toEqual([]);
+    expect(s.m.toasts).toEqual([]);
+
+    await press(() => menuItem(s.c, "Check against the policy").press());
+    const verdict = "Yes: $96, within the meals limit of $120, with its receipt.";
+    expect(await s.request().apply?.({ verdict, missing: null })).toEqual({ ok: true });
+    expect(s.m.writes).toEqual([{ op: "insert", table: "comments", values: { expense: "e1", body: verdict } }]);
+    s.c.dispose();
+  });
+
+  test("a paid expense is final: nothing to check; an approved or rejected one can still be checked", async () => {
+    const paid = await expense({ status: "paid", paidOn: "2026-12-12" });
+    expect(() => menuItem(paid.c, "Check against the policy")).toThrow();
+    paid.c.dispose();
+    for (const status of ["approved", "rejected"]) {
+      const s = await expense({ status });
+      expect(menuItem(s.c, "Check against the policy").label).toBe("Check against the policy");
+      s.c.dispose();
+    }
+  });
+
+  test("the policy page takes the question in a field of its own and answers it there, on no one record", async () => {
+    const s = await policyPage();
+    // Nothing on the page sends the person to a conversation any more.
+    expect(() => button(s.c, "Ask about the policy")).toThrow();
+    expect(one(s.c, "Section", (x) => x.title === "Have a question?").description).toBe(
+      "An agent answers from the policy, right here. Only you see the answer.",
+    );
+    const form = () => one(s.c, "Form");
+    // A real label, not only a hint inside the box.
+    expect(form().fields.map((f) => [f.key, f.type, f.label, f.placeholder, f.multiline, f.required])).toEqual([
+      ["question", "text", "Your question", "Is a dinner with a customer covered?", true, true],
+    ]);
+    expect(form().submitLabel).toBe("Ask about the policy");
+
+    // An empty question starts nothing.
+    form().submit();
+    await settle();
+    expect(form().errors).toEqual({ question: "required" });
+    expect(s.requests).toEqual([]);
+
+    const question = "Can I expense a coworking day when I travel?";
+    form().set("question", question);
+    await press(() => form().submit());
+    const r = s.request();
+    expect(r.text).toBe(`About the expense policy: ${question}`);
+    // The page lists every rule and holds no one record: the agent works on none and looks through the policy.
+    expect(r.record).toBeNull();
+    expect(r.item).toBeNull();
+    expect(r.agent).toBeNull();
+    expect(r.tables).toMatchObject({ policy: "Expense policy" });
+    // A text to read: nothing to apply, nothing written.
+    expect(r.returns).toBe("text");
+    expect(r.shape.kind).toBe("text");
+    expect(r.apply).toBeNull();
+    s.dialogs[0]?.(false);
+    await settle();
+    expect(s.m.writes).toEqual([]);
+    expect(s.asked).toEqual([]);
+    // The question stays in its field, to ask it another way.
+    expect(form().values.question).toBe(question);
+    expect(s.errors).toEqual([]);
+    s.c.dispose();
+  });
+
+  test("in Portuguese, the check, its answer and the policy page speak the package's words", async () => {
+    const s = await expense({}, "pt-BR");
+    await press(() => menuItem(s.c, "Conferir com a política").press());
+    const r = s.request();
+    // The amount reads in the workspace's currency, the way the person reads it.
+    expect(r.text).toStartWith("Confira a despesa “Dinner with the customer” (");
+    expect(r.text).toEndWith(
+      ", Refeições, gasta por Bruno Lima) com a política de despesas: está dentro do limite da categoria, precisa de recibo, e falta algo antes de poder ser aprovada?",
+    );
+    expect(r.item).toBe("Despesa");
+    expect(r.fields.map((f) => f.label)).toEqual(["Dentro da política?", "O que falta"]);
+    expect(r.applyLabel).toBe("Adicionar como comentário");
+    const answer = {
+      verdict: "Não: passa do limite de refeições.",
+      missing: "O recibo e uma nota dizendo quem estava à mesa.",
+    };
+    expect(await r.apply?.(answer)).toEqual({ ok: true });
+    expect(s.m.writes[0]?.values).toEqual({
+      expense: "e1",
+      body: "Não: passa do limite de refeições.\nO que falta: O recibo e uma nota dizendo quem estava à mesa.",
+    });
+    expect(s.m.toasts).toEqual(["Comentário adicionado"]);
+    s.c.dispose();
+
+    const p = await policyPage("pt-BR");
+    expect(one(p.c, "Section", (x) => x.title === "Tem alguma dúvida?").description).toBe(
+      "Um agente responde a partir da política, aqui mesmo. Só você vê a resposta.",
+    );
+    const form = () => one(p.c, "Form");
+    expect([form().fields[0]?.label, form().fields[0]?.placeholder, form().submitLabel]).toEqual([
+      "Sua pergunta",
+      "Um jantar com cliente é reembolsado?",
+      "Perguntar sobre a política",
+    ]);
+    form().set("question", "Posso lançar um dia de coworking em viagem?");
+    await press(() => form().submit());
+    expect(p.request().text).toBe("Sobre a política de despesas: Posso lançar um dia de coworking em viagem?");
+    expect(p.request().record).toBeNull();
+    p.c.dispose();
   });
 });

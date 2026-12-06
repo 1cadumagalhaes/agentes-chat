@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setSystemTime, test } from "bun:test";
 import { capabilitiesOf } from "../src/bundle";
-import { AtoController } from "../src/runtime";
+import { type AgentRunRequest, AtoController } from "../src/runtime";
 import { contentOf, drawEverything, example, findAll, menuItem, one, reread, top, withNames } from "./examples";
 import { memoryHost, settle } from "./helpers";
 
@@ -94,7 +94,8 @@ describe("the expenses example", () => {
       "reject",
       "reports",
     ]);
-    // The policy is only read; every change to an expense asks first, and agents never delete.
+    // The policy is only read; every change to an expense asks first, and agents never delete. Its agent buttons
+    // work in place (ADR 0275): nothing sends the person to a conversation.
     expect(capabilitiesOf(bundle)).toEqual({
       tables: [
         { name: "comments", agents: { read: true, write: true, delete: false } },
@@ -104,8 +105,8 @@ describe("the expenses example", () => {
       writes: ["comments.insert", "expenses.delete", "expenses.insert", "expenses.update"],
       pages: ["mine", "approvals", "reports", "policy"],
       links: true,
-      ask: true,
-      agentRuns: false,
+      ask: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["expenses.delete", "expenses.update"],
@@ -231,15 +232,15 @@ describe("the expenses example", () => {
     c.dispose();
   });
 
-  test("an expense's sheet says what the policy says, takes comments, and deletes only after a red question", async () => {
+  test("an expense's sheet says what the policy says, checks it in place, takes comments, and deletes only after a red question", async () => {
     const m = seed();
-    const asked: { agent: string | null; text: string }[] = [];
+    const runs: AgentRunRequest[] = [];
     const copied: string[] = [];
     const host = {
       ...withNames(m, NAMES),
-      ask: async (r: { agent: string | null; text: string }) => {
-        asked.push(r);
-        return true;
+      agentRun: async (r: AgentRunRequest) => {
+        runs.push(r);
+        return false;
       },
       copy: async (text: string) => {
         copied.push(text);
@@ -250,11 +251,14 @@ describe("the expenses example", () => {
     const notices = findAll(top(c).root, "Notice").map((x) => [x.tone, x.title]);
     expect(notices).toContainEqual(["warning", "$42 over the limit"]);
 
+    // The check comes back to this sheet (examples-agent-runs.test.ts follows its answer through); closing it
+    // writes nothing.
     menuItem(c, "Check against the policy").press();
     await settle();
-    expect(asked).toHaveLength(1);
-    expect(asked[0]?.agent).toBeNull();
-    expect(asked[0]?.text).toContain("“Dinner with the customer” ($162, Meals, spent by Bruno Lima)");
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.text).toContain("“Dinner with the customer” ($162, Meals, spent by Bruno Lima)");
+    expect(runs[0]?.record).toEqual({ table: "expenses", id: "e2" });
+    expect(m.writes).toEqual([]);
 
     menuItem(c, "Copy a summary").press();
     await settle();
