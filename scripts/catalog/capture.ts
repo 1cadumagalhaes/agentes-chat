@@ -122,11 +122,11 @@ function prepare(fixedTime: string) {
       watch(next);
     },
   });
-  addEventListener("error", (e) => {
+  window.addEventListener("error", (e) => {
     // Chrome reports this one for a layout that settles over two frames; it is no fault of the story.
     if (!/ResizeObserver loop/.test(e.message)) state.errors.push(`Uncaught: ${e.message}`);
   });
-  addEventListener("unhandledrejection", (e) => state.errors.push(`Unhandled rejection: ${describe(e.reason)}`));
+  window.addEventListener("unhandledrejection", (e) => state.errors.push(`Unhandled rejection: ${describe(e.reason)}`));
 
   const theme = /(?:^|;)theme:(\w+)/.exec(new URLSearchParams(location.search).get("globals") ?? "")?.[1] ?? "light";
   const style = document.createElement("style");
