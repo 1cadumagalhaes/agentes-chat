@@ -19964,6 +19964,9 @@
   "members.moreOf": {
     "value": "More for {{name}}"
   },
+  "members.talk": {
+    "value": "Chat"
+  },
   "members.outside.chip": {
     "value": "Outside"
   },
@@ -20461,6 +20464,9 @@
   },
   "members.suggest.waiting": {
     "value": "Waiting for an admin · {{when}}"
+  },
+  "members.suggest.cancel": {
+    "value": "Cancel suggestion"
   },
   "members.suggest.cancelOf": {
     "value": "Cancel the suggestion for {{email}}"
