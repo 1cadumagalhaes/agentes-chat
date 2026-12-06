@@ -121,9 +121,14 @@ export const AgentOnThisMacOffline: StoryObj = screen(agent, {
 AgentOnThisMacOffline.name = "Agent on this Mac, offline";
 
 /** The agent's computer settings, this Mac offline there: reconnect it from here too. */
-export const ComputerSettingsOffline: StoryObj = screen(`${agent}?tab=advanced&sec=computer`, {
+export const ComputerSettingsOffline: StoryObj = screen(`${agent}?tab=advanced`, {
   prepare: adaOnThisMac({ online: false }),
   desktop: here(THIS_MAC, "offline"),
+  // Scrolled here at once: the page's own way to a section scrolls smoothly, and a picture could catch it moving.
+  play: async () => {
+    const reconnect = await within(document.body).findByRole("button", { name: "Reconnect" }, { timeout: 5000 });
+    reconnect.scrollIntoView({ block: "center" });
+  },
 });
 ComputerSettingsOffline.name = "The agent's computer settings, this Mac offline";
 
