@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { FakeState } from "../../test/fake-api";
 import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID, screen } from "../app";
+import { filesScreen } from "../files/page";
 import { dialogOpen } from "../plays";
 import { edited } from "../shell/shell";
 import { said } from "./said";
@@ -51,7 +52,7 @@ export const CorrectReply: StoryObj = screen(ENG, {
 });
 
 /** Save to wiki, from a message's menu: the message becomes a page. */
-export const SaveToWiki: StoryObj = screen(ENG, {
+export const SaveToWiki: StoryObj = filesScreen(ENG, {
   play: async () => {
     const row = await hoverMessage(/login has been answering/);
     await userEvent.click(await row.findByRole("button", { name: "More message actions" }, { timeout: 5000 }), {
@@ -169,7 +170,9 @@ export const KeyInMessage: StoryObj = screen(ENG, {
     const box = await page().findByRole("combobox", { name: "Message #eng" }, { timeout: 5000 });
     await userEvent.click(box);
     await userEvent.paste("Use this one: sk-ant-api03-FAKEKEY0000EXAMPLE0000ONLY");
-    await userEvent.keyboard("{Enter}");
+    const send = document.querySelector<HTMLElement>(".ac-composer__send");
+    await expect(send).toBeTruthy();
+    await userEvent.click(send as HTMLElement);
     await dialogOpen("This looks like an API key");
   },
 });
@@ -184,9 +187,12 @@ const pressMic = async () => {
   await userEvent.click(mic as HTMLElement);
 };
 
-/** The first press of the microphone for the server's owner, where voice does not become text yet. */
+/** The first press of the microphone for the server's owner, where voice does not become text yet: the ways to choose. */
 export const VoiceSetupOwner: StoryObj = screen(ENG, {
-  state: voiceNotReady({ userId: "u-walter", name: "Walter" }),
+  state: (s) => {
+    s.speechKey = { provider: null, hint: null, state: "off", envProviders: [] };
+    return voiceNotReady({ userId: "u-walter", name: "Walter" })(s);
+  },
   play: async () => {
     await pressMic();
     await dialogOpen("Choose what turns voice into text");

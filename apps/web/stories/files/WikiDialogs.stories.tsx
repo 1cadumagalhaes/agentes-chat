@@ -21,8 +21,9 @@ const page = () => within(document.body);
 /** A link to another page, hovered: that page's first lines. */
 export const LinkPreview: StoryObj = screen(`${wiki}/overview`, {
   play: async () => {
-    const [link] = await page().findAllByRole("link", { name: "Onboarding" }, { timeout: 5000 });
-    await userEvent.hover(link as HTMLElement);
+    const links = await page().findAllByRole("link", { name: "Onboarding" }, { timeout: 5000 });
+    const link = links.find((a) => a.classList.contains("wiki-link")) ?? (links[0] as HTMLElement);
+    await userEvent.hover(link);
     await page().findByRole("dialog", { name: "Preview of Onboarding" }, { timeout: 5000 });
     await page().findByText(/The first week's steps/, {}, { timeout: 5000 });
   },

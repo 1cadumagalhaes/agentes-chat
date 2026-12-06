@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { fakeDevicesOf, fakeMachinesOf, NOW } from "../../test/fake-api";
 import { acmeDevices, acmeState, MAC, ORG_ID } from "../../test/fixtures/devices";
-import { dialogOpen, openMenu } from "../plays";
+import { dialogOpen } from "../plays";
 import { filesScreen as screen } from "./page";
 
 const meta = {
@@ -37,7 +37,14 @@ const prepare = (api: ApiClient) => {
   });
 };
 
-const folderMenu = () => openMenu("acme-site actions");
+/** The folder's ⋯, brought into sight first: its card is below the window's fold, and the menu opens beside it. */
+async function folderMenu() {
+  const page = within(document.body);
+  const more = await page.findByRole("button", { name: "acme-site actions" }, { timeout: 5000 });
+  more.scrollIntoView({ block: "center" });
+  await userEvent.click(more);
+  await page.findByRole("menu", {}, { timeout: 5000 });
+}
 
 /** A folder's ⋯: take it away from every agent. */
 export const FolderMenu: StoryObj = screen(MAC_PAGE, {

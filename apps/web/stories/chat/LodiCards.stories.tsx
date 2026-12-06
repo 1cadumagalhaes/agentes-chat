@@ -21,7 +21,7 @@ const DM = `/org/${ORG_ID}/dm/agent/${LODI_ID}`;
 const routine = (name: string) => ({
   name,
   prompt: name,
-  schedule: "0 9 * * *",
+  schedule: "every day at 9:00 AM",
   rule: null,
   cron: "0 9 * * *",
   timezone: "America/New_York",
@@ -34,7 +34,7 @@ const TEAM: TeamProposalCard = {
   kind: "team_proposal",
   forUserId: "u-walter",
   params: {
-    lead: "3 agents for Acme, each in its own channel.",
+    lead: "2 agents for Acme, each in its own channel.",
     agents: [
       {
         name: "Iris",

@@ -32,7 +32,7 @@ const connect = (name: string): StoryObj =>
   });
 
 /** iCloud: the address and an app password, with where to make one. */
-export const ICloud: StoryObj = { ...connect("iCloud"), tags: ["long-text"] };
+export const ICloud: StoryObj = connect("iCloud");
 
 /** Gmail: signing in happens on Google's page. */
 export const Gmail: StoryObj = connect("Gmail");

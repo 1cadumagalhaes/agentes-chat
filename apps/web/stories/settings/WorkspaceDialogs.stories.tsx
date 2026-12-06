@@ -43,15 +43,12 @@ export const AccentPicker: StoryObj = settingsScreen(GENERAL, {
 });
 
 /** Switching a team's workspace to personal: what changes for everyone. */
-export const SwitchToPersonal: StoryObj = {
-  ...settingsScreen(GENERAL, {
-    play: async () => {
-      await press("Switch to personal");
-      await dialogOpen("Switch to a personal workspace");
-    },
-  }),
-  tags: ["long-text"],
-};
+export const SwitchToPersonal: StoryObj = settingsScreen(GENERAL, {
+  play: async () => {
+    await press("Switch to personal");
+    await dialogOpen("Switch to a personal workspace");
+  },
+});
 
 /** Switching a personal workspace to a team's: it asks the team's name. */
 export const SwitchToTeam: StoryObj = settingsScreen(GENERAL, {
@@ -71,16 +68,13 @@ export const LogoDialog: StoryObj = settingsScreen(GENERAL, {
 });
 
 /** Send a report, on a self-hosted server: everything that is sent, shown before it goes. */
-export const ReportProblem: StoryObj = {
-  ...settingsScreen(GENERAL, {
-    state: selfHosted,
-    play: async () => {
-      await press("Send a report");
-      await dialogOpen("Send a report to agentes.chat");
-    },
-  }),
-  tags: ["long-text"],
-};
+export const ReportProblem: StoryObj = settingsScreen(GENERAL, {
+  state: selfHosted,
+  play: async () => {
+    await press("Send a report");
+    await dialogOpen("Send a report to agentes.chat");
+  },
+});
 
 /** The report sent: its code, to quote when writing to the team. */
 export const ReportSent: StoryObj = settingsScreen(GENERAL, {

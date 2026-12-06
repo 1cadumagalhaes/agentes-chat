@@ -63,14 +63,11 @@ export const StoragePickService: StoryObj = settingsScreen(STORAGE, {
 });
 
 /** Cloudflare R2's steps: the bucket, the key, and the test before it is used. */
-export const StorageR2Steps: StoryObj = {
-  ...settingsScreen(STORAGE, {
-    play: async () => {
-      await ownStorage();
-      const dialog = within(await dialogOpen("Where is your storage?"));
-      await userEvent.click(await dialog.findByRole("button", { name: /Cloudflare R2/ }, { timeout: 5000 }));
-      await within(await dialogOpen()).findByText("R2 address", {}, { timeout: 5000 });
-    },
-  }),
-  tags: ["long-text"],
-};
+export const StorageR2Steps: StoryObj = settingsScreen(STORAGE, {
+  play: async () => {
+    await ownStorage();
+    const dialog = within(await dialogOpen("Where is your storage?"));
+    await userEvent.click(await dialog.findByRole("button", { name: /Cloudflare R2/ }, { timeout: 5000 }));
+    await within(await dialogOpen()).findByText("R2 address", {}, { timeout: 5000 });
+  },
+});

@@ -65,12 +65,15 @@ const adaOnJoaosPlan = edited((s) => {
   ada.brain = { kind: "claude_code", model: "Sonnet 4.5", account: "Claude Max" };
 });
 
-/** "Let me talk to her" on an agent that keeps the admin out: on its owner's plan it asks first. */
-export const LetMeTalkOnOthersPlan: StoryObj = screen(ENG, {
+/** Opening an agent to everyone from its card, when it thinks with its owner's plan: it asks first. */
+export const OpenToEveryoneOnOthersPlan: StoryObj = screen(ENG, {
   state: adaOnJoaosPlan,
   play: async () => {
     const card = await openCard("Ada");
-    await userEvent.click(await card.findByRole("button", { name: /^Let me talk to/ }, { timeout: 5000 }));
+    await userEvent.click(await card.findByRole("button", { name: "Edit" }, { timeout: 5000 }));
+    const choice = within(await dialogOpen("Who can talk to Ada"));
+    await userEvent.click(await choice.findByRole("radio", { name: /^Everyone in the workspace/ }, { timeout: 5000 }));
+    await userEvent.click(await choice.findByRole("button", { name: "Save" }, { timeout: 5000 }));
     await dialogOpen("Use João's plan?");
   },
 });
