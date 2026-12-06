@@ -178,6 +178,10 @@ hold still. What it has been so far:
   one instant (`holdStill` in `apps/web/stories/app.tsx`, which also asks every sky to draw again there): a sky that
   ignores that redraw keeps an older frame.
 - A whole sky a shade apart behind a full-screen menu: the same, a sky that did not draw again under the menu.
+- The whole page a few pixels up or down: a smooth scroll still under way. Under reduced motion, which the capture
+  asks for, a scroll goes at once (`scrollMotion()` from `@agenteschat/ui`).
+- Another state altogether (a drawer open in one take, closed in the other): the story's `play` looked for something
+  before the page had drawn it. Wait for it with a `find…` query, never with a pause.
 - One to a few pixels a level or two apart on a rounded corner or an icon's edge: the renderer's anti-aliasing. The
   capture's Chrome runs with switches that make it raster every frame the same way (`launch` in
   `scripts/geometry/check.ts`).
