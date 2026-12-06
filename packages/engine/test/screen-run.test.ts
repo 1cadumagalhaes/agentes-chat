@@ -20,7 +20,7 @@ import {
   writeExtensionRecord,
 } from "../src";
 import { getMessage } from "../src/messages";
-import type { ToolSource } from "../src/tools/types";
+import type { ToolContext, ToolSource } from "../src/tools/types";
 import { type Fixture, setup } from "./fixtures";
 import { installScreen, ledgerRow, runRow, spendBudget, startOn } from "./screen-run-fixtures";
 
@@ -461,5 +461,44 @@ describe("a screen's run", () => {
     expect(room.some((e) => e.usage === "budget")).toBe(false);
     expect(await ledgerRow(f, view.id)).toMatchObject({ status: "failed", code: "budget" });
     expect(screenCalls()).toEqual([]);
+  });
+});
+
+describe("answer_screen's list", () => {
+  test("built once per run and gone when its ledger closes; a run read as no screen's reads nothing", async () => {
+    f = await screenSetup([]);
+    const { ext, ticket } = await installScreen(f);
+    const view = await startOn(f, ext.id, ticket.id);
+    const run = await runRow(f, view.runId);
+    if (!run) throw new Error("no run");
+    const source = createScreenAnswerToolSource({ pubsub: f.pubsub });
+    const ctx: ToolContext = {
+      db: f.db,
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      runId: run.id,
+      channelId: run.channelId,
+      threadRootId: run.threadRootId,
+      triggerMessageId: run.triggerMessageId,
+      background: true,
+    };
+    const [first] = await source.tools(ctx);
+    expect(first?.name).toBe("answer_screen");
+    // The gateway lists a run's tools on every call: the same definition, not built again.
+    expect((await source.tools(ctx))[0]).toBe(first);
+    // A background run the executor read as no screen's (a routine's) touches no table at all.
+    const noReads = new Proxy({} as ToolContext["db"], {
+      get() {
+        throw new Error("read the database");
+      },
+    });
+    expect(await source.tools({ ...ctx, runId: crypto.randomUUID(), db: noReads, screen: null })).toEqual([]);
+    // Answered, its ledger closed: a later listing builds anew, and hears that it already answered.
+    expect((await first?.execute({ answer: { priority: "high" } }, ctx))?.content).toContain(
+      "The person has your answer",
+    );
+    const [again] = await source.tools(ctx);
+    expect(again).not.toBe(first);
+    expect((await again?.execute({ answer: { priority: "low" } }, ctx))?.content).toContain("already answered");
   });
 });

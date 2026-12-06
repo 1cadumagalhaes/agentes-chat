@@ -2,6 +2,7 @@ import type { Database, schema } from "@agenteschat/db";
 import type { ToolImage } from "@agenteschat/providers";
 import type { CodeSessionContext } from "../code-sessions";
 import type { OutcomeKind } from "../context/outcomes";
+import type { ScreenRunMeta } from "../extensions/screen-run";
 import type { JsonSchema } from "./json-schema";
 
 type ApprovalRow = typeof schema.approvals.$inferSelect;
@@ -56,6 +57,12 @@ export interface ToolContext {
    * do is the run policy's (`run-policy.ts`), read from who is behind the run, never from this flag.
    */
   background?: boolean;
+  /**
+   * Set by the executor, never from a call's input: the screen request its background run's trigger carries
+   * (`screenRunOf`, ADR 0275), or null when it carries none. Undefined where whoever runs the run didn't read its
+   * trigger: who needs it reads it then. Who is behind the run stays the one gate's (`authority.ts`).
+   */
+  screen?: ScreenRunMeta | null;
   /**
    * The call runs because a person approved it (`executeApproved`): the computer runs its command even
    * when its command policy would hold it. Never set from a call's input.

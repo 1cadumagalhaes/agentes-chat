@@ -106,14 +106,15 @@ const NOTHING: PersonExtensionAccess = { readsTable: () => false, seesField: () 
 /**
  * What a screen's run may read (ADR 0275 §6.2): never more of the extension than the person who asked, as
  * `personExtensionAccess` (the one place a person's access is decided) says. Who is behind the run is the one gate's
- * (`authority.ts`); only a background run can be a screen's. Null for any other run, which reads as its agent.
+ * (`authority.ts`); only a background run can be a screen's, and not one the executor read as no screen's
+ * (`ToolContext.screen`). Null for any other run, which reads as its agent.
  */
 async function screenReader(
   deps: ExtensionToolDeps,
   ctx: ToolContext,
   ext: LoadedExtension,
 ): Promise<PersonExtensionAccess | null> {
-  if (!ctx.background || !ctx.runId) return null;
+  if (!ctx.background || !ctx.runId || ctx.screen === null) return null;
   const authority = await runAuthorityById(ctx.db, ctx.orgId, ctx.runId);
   if (!isScreenRun(authority)) return null;
   const membership = await getMembership(ctx.db, authority.personId, ctx.orgId);

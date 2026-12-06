@@ -2076,6 +2076,8 @@ async function executeRunInner(
     // A resumed run keeps the tools it started with (the list, and the prompt cache, stay the same).
     loadedGroups: (run.transcript as unknown as Transcript | null)?.toolGroups ?? null,
     ...(run.background ? { background: true } : {}),
+    // Read once at the claim with its trigger (a top-level one): the screen's tools need no read of their own.
+    ...(run.background && topLevel ? { screen } : {}),
     ...(sealedAtClaim ? { confidential: true } : {}),
     // A resumed run says what it thought with before this claim settles it again: an action a person approved runs
     // before then, and its server is told too (ADR 0181).

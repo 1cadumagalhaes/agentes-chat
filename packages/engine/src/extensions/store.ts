@@ -124,6 +124,19 @@ export async function activeExtension(db: Executor, orgId: string, id: string): 
   return { row, bundle: bundleOf(row) };
 }
 
+/**
+ * An install that is on, its package read through this process's cache (`loadBundle`): the light read of a run's
+ * tools, which never sends the package again for a version already read. Null when it isn't there or is off.
+ */
+export async function activeBundle(db: Executor, orgId: string, id: string): Promise<Bundle | null> {
+  if (!UUID.test(id)) return null;
+  const [row] = await db
+    .select({ id: extensions.id, status: extensions.status, updatedAt: extensions.updatedAt })
+    .from(extensions)
+    .where(and(eq(extensions.orgId, orgId), eq(extensions.id, id)));
+  return row?.status === "active" ? loadBundle(db, row) : null;
+}
+
 /** The workspace's installs, oldest first (the order tool names are given in, `toolPrefixes`). */
 export async function orgExtensions(db: Executor, orgId: string): Promise<ExtensionRow[]> {
   return db
