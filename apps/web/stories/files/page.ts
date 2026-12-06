@@ -30,7 +30,8 @@ const CONTENT: Record<string, ArtifactContent & { title?: string }> = {
   "Organograma do time": {
     kind: "diagram",
     title: "Team chart",
-    mermaid: "flowchart TD\n  W[Walter] --> J[João]\n  J --> A[Ada · agent]\n  J --> T[Atlas · agent]\n  W --> L[Lodi · agent]",
+    mermaid:
+      "flowchart TD\n  W[Walter] --> J[João]\n  J --> A[Ada · agent]\n  J --> T[Atlas · agent]\n  W --> L[Lodi · agent]",
   },
   "Incident report: checkout": { kind: "document", markdown: REPORT },
   "Most asked for in reviews": {
