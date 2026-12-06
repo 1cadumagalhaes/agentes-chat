@@ -23,9 +23,11 @@ describe("a mention of me outside a bubble sits on a plate", () => {
 
   test("the row draws the plate behind its parts, not as its own background", () => {
     const row = src("features/chat/MessageRow.tsx");
-    expect(row).toContain("{mentionsMe && !inBubble ? (");
+    expect(row).toContain("{tintsMe && !inBubble ? (");
+    // Never on a reminder: its head ("For you") or its tag says whom it is for.
+    expect(row).toContain("const tintsMe = mentionsMe && !reminder;");
     expect(row).toContain("mentionPlateFrame(rhythm.block, rhythm.turn, quoteAbove || liveRef !== null),");
     expect(row).toContain('mentionPlate: { position: "absolute", borderRadius: 14 },');
-    expect(row).not.toContain("mentionsMe && !inBubble && { backgroundColor:");
+    expect(row).not.toContain("tintsMe && !inBubble && { backgroundColor:");
   });
 });

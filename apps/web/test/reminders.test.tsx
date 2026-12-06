@@ -152,6 +152,8 @@ describe("reminder messages and activity", () => {
     const head = row.querySelector(".msg-head") as HTMLElement;
     expect(head.querySelector(".msg-head__name")?.textContent).toBe("Lembrete");
     expect(head.querySelector(".msg-head__kind")?.textContent).toBe("Para você");
+    // "For you" says it: no mention's tint behind it, though its words name the viewer.
+    expect(row.classList.contains("ac-msg--mentions-me")).toBe(false);
     expect(within(head).getByRole("link", { name: "Lembrete" }).getAttribute("href")).toContain("open=r-dm");
     expect(row.querySelector(".msg-reminder")).toBeNull();
     // Its words lose the mention they open with: the head says whom it is for.

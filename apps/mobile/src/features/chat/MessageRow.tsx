@@ -580,6 +580,8 @@ function RowBody({
   const resolved = liveRef && !m.local && isPinnedSelection(liveRef.selection) ? resolvedOf(meta) : null;
   const myHandle = useRowMyHandle();
   const mentionsMe = !mine && rowMentionsMe(m, t, language, names, myHandle);
+  // The amber that marks a mention of me: never on a reminder, whose head ("For you") or tag already says it.
+  const tintsMe = mentionsMe && !reminder;
 
   // The cards it carries: above an agent's tools, which come last.
   const cards = (
@@ -925,9 +927,9 @@ function RowBody({
   // Someone else's bubble: the gray, lifted off a background; a mention of me tints it amber.
   const otherFill = lifted ? lift : c.bubble;
   const mentionFill = lifted ? mixHex(lift, c.amber, AMBER_TINT) : `${c.amber}21`;
-  const otherBubble = mentionsMe ? mentionFill : otherFill;
+  const otherBubble = tintsMe ? mentionFill : otherFill;
   // What is painted behind someone else's words, bottom first: the screen, then the bubble or a mention's tint.
-  const tinted = mentionsMe ? [c.bg, `${c.amber}${bubbled ? "21" : "17"}`] : null;
+  const tinted = tintsMe ? [c.bg, `${c.amber}${bubbled ? "21" : "17"}`] : null;
   const plainBehind = tinted ?? [bubbled ? c.bubble : c.bg];
   // A lifted bubble is solid: its own color is all there is behind its words.
   const behindWords = bubbled && lifted ? [otherBubble] : plainBehind;
@@ -1065,7 +1067,7 @@ function RowBody({
       >
         {/* A mention of me: a plate in the amber tint says it, with round corners, off the screen's edges and clear of
             the words (`mentionPlateFrame`); no accent bar on its left edge. In bubbles the bubble says it. */}
-        {mentionsMe && !inBubble ? (
+        {tintsMe && !inBubble ? (
           <View
             pointerEvents="none"
             style={[

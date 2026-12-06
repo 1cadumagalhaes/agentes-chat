@@ -5303,7 +5303,8 @@ export const TimelineMessage = memo(function TimelineMessage({
         streaming={Boolean(live) && !liveFailed && !liveWaiting}
         className={cx(
           local && `ac-msg--local ac-msg--${local}`,
-          mentionsMe && "ac-msg--mentions-me",
+          // The mention's tint: never on a reminder, whose head ("For you") or tag already says it.
+          mentionsMe && !reminder && "ac-msg--mentions-me",
           wide && "ac-msg--wide",
         )}
         onMouseEnter={feedback ? () => setActive(true) : undefined}
