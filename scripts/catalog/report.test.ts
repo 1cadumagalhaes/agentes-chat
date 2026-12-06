@@ -121,7 +121,7 @@ describe("report", () => {
     });
     expect(lines[0]).toBe("Pictures: waiting, https://pictures.example.com/pr/7 (2 pictures sent, 1 not found here)");
     // Not opted in: GitHub hears nothing.
-    expect(calls.some((c) => c.url.includes("api.github.com"))).toBe(false);
+    expect(calls.some((c) => new URL(c.url).host === "api.github.com")).toBe(false);
   });
 
   test("opted in by a Pictures line: the status and one comment, with no picture in it", async () => {
