@@ -1181,6 +1181,12 @@ body:has(.ext-panel) .ac-menu {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* "Continue in conversation", the footer's note: the action alone in the note's middle, as the buttons sit in their
+   row, so its words share their line. Inline, it rode the note's line of text, its words 2px over the buttons'. */
+.ext-run-dialog .ac-dialog__foot-note {
+  display: flex;
+  align-items: center;
+}
 
 /* ── Settings › Connectors › Extensions ─────────────────────────────────────────────────────────────────────────── */
 
