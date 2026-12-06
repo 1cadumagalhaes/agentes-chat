@@ -184,7 +184,6 @@ export const InvitationMenu: StoryObj = {
   parameters: opens,
 };
 
-
 /** Edit a link: its address, role, channels, agents and limits. */
 export const EditLink: StoryObj = withLinks(async () => {
   await openMenu("More actions for the Admin link");
