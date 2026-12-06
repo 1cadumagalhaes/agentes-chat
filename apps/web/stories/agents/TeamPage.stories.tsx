@@ -136,6 +136,8 @@ export const RowMenu: StoryObj = screen(TEAM, {
   play: async () => {
     const [options] = await body().findAllByRole("button", { name: "Ada options" }, { timeout: 5000 });
     (options as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+    // The table's scroll event lands a frame later: open the menu after it, so it is placed once.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     await userEvent.click(options as HTMLElement);
     await body().findByRole("menu", {}, { timeout: 5000 });
   },
