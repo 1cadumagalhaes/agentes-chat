@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { meWithRole } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, GENERAL_ID, ORG_ID, screen } from "../app";
-import { inEnglish, said } from "./english";
+import { inEnglish, planningInEnglish, said } from "./english";
+import { listStill, rowsDrawn } from "./still";
 
 const meta = {
   title: "Web/Chat/Channel states",
@@ -24,6 +25,11 @@ export default meta;
 
 const ENG = `/org/${ORG_ID}/c/${ENG_ID}`;
 const page = () => within(document.body);
+/** The header's "More options": a narrow window can hold a second header's copy out of sight. */
+const headerMore = async () => {
+  const all = await page().findAllByRole("button", { name: "More options" }, { timeout: 5000 });
+  return all.find((b) => b.closest(".channel__header") && b.checkVisibility()) ?? (all[0] as HTMLElement);
+};
 const UNBROKEN =
   "https://example.com/reports/2026/quarterly/very-long-path-without-any-break-opportunity-at-all/final.pdf";
 
@@ -80,26 +86,30 @@ export const AnsweredQuestionWithLongAnswer: StoryObj = {
 };
 
 /** Many messages: the timeline opens at the newest. */
-export const ManyMessages: StoryObj = screen(ENG, {
-  state: (s) => {
-    inEnglish(s);
-    for (let i = 0; i < 60; i++) {
-      const who =
-        i % 3 === 0
-          ? { type: "agent" as const, id: ADA_ID }
-          : { type: "person" as const, id: i % 2 ? "u-joao" : "u-walter" };
-      s.messages.push(
-        said(
-          `bulk-${i}`,
-          who,
-          `Update ${i + 1}: the staging build ${i % 2 ? "passed" : "is still running"}.`,
-          600 - i * 9,
-        ),
-      );
-    }
-    return s;
-  },
-});
+export const ManyMessages: StoryObj = {
+  ...screen(ENG, {
+    state: (s) => {
+      inEnglish(s);
+      for (let i = 0; i < 60; i++) {
+        const who =
+          i % 3 === 0
+            ? { type: "agent" as const, id: ADA_ID }
+            : { type: "person" as const, id: i % 2 ? "u-joao" : "u-walter" };
+        s.messages.push(
+          said(
+            `bulk-${i}`,
+            who,
+            `Update ${i + 1}: the staging build ${i % 2 ? "passed" : "is still running"}.`,
+            600 - i * 9,
+          ),
+        );
+      }
+      return s;
+    },
+    play: listStill,
+  }),
+  decorators: [rowsDrawn],
+};
 
 export const MessageKinds: StoryObj = {
   ...screen(ENG, {
@@ -125,7 +135,9 @@ export const MessageKinds: StoryObj = {
       );
       return s;
     },
+    play: listStill,
   }),
+  decorators: [rowsDrawn],
   tags: ["long-text"],
 };
 
@@ -134,6 +146,7 @@ export const AsMember: StoryObj = screen(ENG, {
   state: (s) => {
     inEnglish(s);
     meWithRole(s, []);
+    for (const role of s.roles ?? []) if (role.id === "role-makers") role.name = "Makers";
     return s;
   },
 });
@@ -165,8 +178,11 @@ export const MentionPicker: StoryObj = screen(ENG, {
 export const MessageMenuOpen: StoryObj = screen(ENG, {
   state: inEnglish,
   play: async () => {
+    const [question] = await page().findAllByText(/login has been answering/, {}, { timeout: 5000 });
+    await userEvent.hover(question as HTMLElement);
     const [more] = await page().findAllByRole("button", { name: "More message actions" }, { timeout: 5000 });
-    await userEvent.click(more as HTMLElement);
+    // The row's actions show on hover only; a touch screen has no hover to reveal them.
+    await userEvent.click(more as HTMLElement, { pointerEventsCheck: 0 });
     await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
   },
 });
@@ -174,7 +190,7 @@ export const MessageMenuOpen: StoryObj = screen(ENG, {
 export const HeaderMenuOpen: StoryObj = screen(ENG, {
   state: inEnglish,
   play: async () => {
-    await userEvent.click(await page().findByRole("button", { name: "More options" }, { timeout: 5000 }));
+    await userEvent.click(await headerMore());
     await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
   },
 });
@@ -182,11 +198,11 @@ export const HeaderMenuOpen: StoryObj = screen(ENG, {
 export const DetailsDialogOpen: StoryObj = screen(ENG, {
   state: inEnglish,
   play: async () => {
-    const [details] = await page().findAllByRole("button", { name: /Channel details/ }, { timeout: 5000 });
-    await userEvent.click(details as HTMLElement);
+    await userEvent.click(await headerMore());
+    await userEvent.click(await page().findByRole("menuitem", { name: "Edit channel" }, { timeout: 5000 }));
     await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
   },
 });
 
 /** An agent's page in the panel beside the conversation. */
-export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`, { state: inEnglish });
+export const AgentPanel: StoryObj = screen(`${ENG}?agent=${ADA_ID}`, { state: inEnglish, prepare: planningInEnglish });
