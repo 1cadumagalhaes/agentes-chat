@@ -183,9 +183,13 @@ describe("members", () => {
     expect(src("members/JoinRequestsScreen.tsx")).toContain("<LoadFailed");
   });
 
-  test("Remove and Leave confirm at once: what goes with the person is read as the row's menu opens", () => {
+  test("Remove and Leave confirm at once: what goes with the person is read as the finger lands on the row's menu", () => {
     const page = src("members/MembersPage.tsx");
-    expect(page).toContain("if (removes) void qc.prefetchQuery(removalQuery(api, orgId, m.userId));");
+    expect(page).toContain(
+      "const willOpen = useLatest((m: Person) => void qc.prefetchQuery(removalQuery(api, orgId, m.userId)));",
+    );
+    expect(page).toContain("...(removable ? { onOpen: () => onOpen(m) } : {}),");
+    expect(src("../ui/Grouped.tsx")).toContain("{...(actions.onOpen ? { onTouchStart: actions.onOpen } : {})}");
     expect(page).toContain("preview = await qc.fetchQuery(removalQuery(api, orgId, m.userId));");
     expect(page).not.toContain("staleTime: 0");
   });
