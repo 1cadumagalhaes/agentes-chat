@@ -14,6 +14,7 @@ const meta = {
         "pages/IssuesToolbar.tsx",
         "pages/NewIssueDialog.tsx",
         "pages/IssueProjects.tsx",
+        "components/ViewOptions.tsx",
       ],
     },
   },
