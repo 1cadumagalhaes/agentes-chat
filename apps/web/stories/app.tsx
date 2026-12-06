@@ -1,0 +1,139 @@
+import { errorText } from "@agenteschat/client/lib/errors";
+import { shownWhole } from "@agenteschat/client/lib/message-length";
+import { isAppLocale } from "@agenteschat/i18n/locale";
+import type { StoryContext, StoryObj } from "@storybook/react-vite";
+import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
+import { AppProviders, type AppServices } from "@/app/providers";
+import { createQueryClient } from "@/app/query-client";
+import { forgetComposerDrafts } from "@/hooks/useComposerDraft";
+import { type LocaleCode, loadI18n, rememberLocale } from "@/i18n";
+import { STORAGE_KEYS, sessionStore, storage } from "@/lib/storage";
+import { createToastStore } from "@/lib/toast";
+import { routeTree } from "@/routeTree.gen";
+import { createFakeApi, type FakeState, fakeLiveOf, NOW, seedState } from "../test/fake-api";
+import { createFakeAuth } from "../test/fake-auth";
+import { FakeSocket, fakeSockets } from "../test/fake-socket";
+
+export { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../test/fake-api";
+
+type ScreenOptions = {
+  /** Overrides for `seedState`, or a function that changes the seeded state (its return value replaces it). */
+  state?: Partial<FakeState> | ((state: FakeState) => FakeState | undefined);
+  /** The app's language when the catalog's `locale` global is left at English. */
+  locale?: LocaleCode;
+  /** Runs once the app has loaded its data. */
+  play?: StoryObj["play"];
+};
+
+/**
+ * Freezes the page's clock at the fake workspace's `NOW`, as the picture capture does, so "2 min ago" reads the same
+ * for a person opening the story.
+ */
+function fixClock() {
+  const fixed = NOW.getTime();
+  if (Date.now() === fixed) return;
+  const RealDate = Date;
+  class FixedDate extends RealDate {
+    constructor(...args: unknown[]) {
+      // @ts-expect-error: Date's overloads, forwarded as given.
+      super(...(args.length ? args : [fixed]));
+    }
+    static override now() {
+      return fixed;
+    }
+  }
+  globalThis.Date = FixedDate as DateConstructor;
+}
+
+const seeded = (option: ScreenOptions["state"]) => {
+  if (typeof option !== "function") return seedState(option);
+  const state = seedState();
+  return option(state) ?? state;
+};
+
+async function startApp(path: string, options: ScreenOptions, globals: StoryContext["globals"]) {
+  fixClock();
+  const locale: LocaleCode =
+    isAppLocale(globals.locale) && globals.locale !== "en" ? globals.locale : (options.locale ?? "en");
+  const theme = globals.theme === "dark" ? "dark" : "light";
+  // What a browser keeps between visits is the app's start here: each story starts like a fresh browser.
+  forgetComposerDrafts();
+  sessionStore.remove(STORAGE_KEYS.flowReturn);
+  shownWhole.clear();
+  // The app follows the person's saved picks over the catalog's toolbar unless they are the toolbar's.
+  storage.set(STORAGE_KEYS.theme, theme);
+  rememberLocale(locale, false);
+  document.documentElement.lang = locale;
+
+  const api = createFakeApi(seeded(options.state));
+  const i18n = await loadI18n(locale);
+  const toasts = createToastStore();
+  const queryClient = createQueryClient({
+    onUnauthorized: () => {},
+    onMutationError: (m) => toasts.show(m, "error"),
+    describeError: (error) => errorText(i18n.t, error, i18n.language),
+  });
+  queryClient.setDefaultOptions({ queries: { retry: false, refetchOnWindowFocus: false } });
+  // The fake server is always reachable: every socket opens at once (a live file's goes to the fake live server).
+  const sockets = fakeSockets({ live: fakeLiveOf.get(api)?.server });
+  const services: AppServices = {
+    api,
+    auth: createFakeAuth().auth,
+    queryClient,
+    i18n,
+    toasts,
+    createSocket: (url) => {
+      const socket = sockets.factory(url);
+      if (socket instanceof FakeSocket) queueMicrotask(() => socket.open());
+      return socket;
+    },
+  };
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [path] }),
+    context: { queryClient, api },
+  });
+  return { services, router };
+}
+
+type App = Awaited<ReturnType<typeof startApp>>;
+
+const frame = () => new Promise((ok) => requestAnimationFrame(ok));
+
+/** Waits until the router has arrived and no read or write is in flight for a few frames in a row. */
+async function settled({ router, services }: App, timeoutMs = 10_000) {
+  const until = performance.now() + timeoutMs;
+  let quiet = 0;
+  while (quiet < 3 && performance.now() < until) {
+    const idle =
+      router.state.status === "idle" &&
+      !router.state.isLoading &&
+      services.queryClient.isFetching() === 0 &&
+      services.queryClient.isMutating() === 0;
+    quiet = idle ? quiet + 1 : 0;
+    await frame();
+  }
+}
+
+/**
+ * A story of the real web app at `path` (`/org/<ORG_ID>/c/<ENG_ID>`), signed in as Walter in the fake workspace the
+ * tests use, with a fresh fake server per story. The title and the rest of the meta stay in the story file.
+ */
+export function screen(path: string, options: ScreenOptions = {}): StoryObj {
+  return {
+    parameters: { layout: "fullscreen" },
+    loaders: [async ({ globals }) => ({ app: await startApp(path, options, globals) })],
+    render: (_args, { loaded }) => {
+      const { services, router } = loaded.app as App;
+      return (
+        <AppProviders services={services}>
+          <RouterProvider router={router} />
+        </AppProviders>
+      );
+    },
+    play: async (context) => {
+      await settled(context.loaded.app as App);
+      await options.play?.(context);
+    },
+  };
+}
