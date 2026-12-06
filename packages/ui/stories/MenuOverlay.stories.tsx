@@ -58,11 +58,11 @@ export const Workspaces: Story = {
         <MenuOverlayItem leading={<Avatar name="Acme" size="sm" />} current shortcut="1" onSelect={fn()}>
           Acme
         </MenuOverlayItem>
-        <MenuOverlayItem leading={<Avatar name="Globex" size="sm" />} shortcut="2" count={3} onSelect={fn()}>
-          Globex
+        <MenuOverlayItem leading={<Avatar name="Acme Labs" size="sm" />} shortcut="2" count={3} onSelect={fn()}>
+          Acme Labs
         </MenuOverlayItem>
-        <MenuOverlayItem leading={<Avatar name="Initech" size="sm" />} onSelect={fn()}>
-          Initech
+        <MenuOverlayItem leading={<Avatar name="Acme Europe" size="sm" />} onSelect={fn()}>
+          Acme Europe
         </MenuOverlayItem>
       </MenuOverlayGroup>
     ),

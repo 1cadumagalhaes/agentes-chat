@@ -1,13 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button } from "../src/components/Button";
 import { HintLine, InfoHint } from "../src/components/InfoHint";
-import { Tip } from "../src/components/Tip";
 
 const meta = {
   title: "Kit/Overlays/InfoHint",
   component: InfoHint,
-  subcomponents: { HintLine, Tip },
+  subcomponents: { HintLine },
   parameters: { layout: "centered" },
   args: { name: "About the time zone", children: "Routines, reminders and the calendar follow this time zone." },
   decorators: [
@@ -35,21 +33,5 @@ export const InALine: Story = {
     <HintLine name={args.name} hint={args.children}>
       Time zone
     </HintLine>
-  ),
-};
-export const TipOpen: Story = {
-  name: "Tip open",
-  render: () => (
-    <Tip tip="Sent Oct 14, 13:44 · 1,204 tokens" look="ac-msg__tip" open>
-      <span>13:44</span>
-    </Tip>
-  ),
-};
-export const TipOnAButton: Story = {
-  name: "Tip on a button",
-  render: () => (
-    <Tip tip="Copies the link to this message" look="ac-msg__tip" button open>
-      <Button icon="link" iconOnly aria-label="Copy link" />
-    </Tip>
   ),
 };

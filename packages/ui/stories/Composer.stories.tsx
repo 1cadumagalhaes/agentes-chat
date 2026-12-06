@@ -101,7 +101,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const field = (root: HTMLElement) => within(root).getByRole("combobox") as HTMLTextAreaElement;
+// By label, not role: the box is a combobox only when mentions, commands, links or channels are set.
+const field = (root: HTMLElement) => within(root).getByLabelText("Message to #acme-ops") as HTMLTextAreaElement;
 
 export const Empty: Story = {};
 export const WithText: Story = {
@@ -284,7 +285,6 @@ export const FormatBarOpen: Story = {
     const box = field(canvasElement);
     box.focus();
     box.setSelectionRange(0, 6);
-    box.dispatchEvent(new Event("select", { bubbles: true }));
     await expect(await within(canvasElement).findByRole("toolbar", { name: "Formatting" })).toBeVisible();
   },
 };

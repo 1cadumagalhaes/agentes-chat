@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "../src/components/Button";
 import { Chip } from "../src/components/Chip";
 import { DetailsDialog, DetailsSection } from "../src/components/DetailsDialog";
@@ -85,7 +85,14 @@ export const TitleHidden: Story = {
   name: "Title drawn by the content",
   args: { eyebrow: <Chip>#42</Chip>, titleHidden: true, children: <h2 style={{ margin: 16 }}>Edited in place</h2> },
 };
-export const Unsaved: Story = { name: "Unsaved edits (Esc asks)", args: { unsaved: true } };
+export const Unsaved: Story = {
+  name: "Unsaved edits (Esc asks)",
+  args: { unsaved: true },
+  play: async () => {
+    await userEvent.keyboard("{Escape}");
+    await expect(await within(document.body).findByRole("alert")).toBeVisible();
+  },
+};
 export const LongTitle: Story = {
   name: "Long title and subtitle",
   args: {

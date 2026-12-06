@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "../src/components/Button";
 import { Dialog, DialogBody, DialogFooter, DialogSearchList, DialogSections } from "../src/components/Dialog";
 import { Field, Input } from "../src/components/Field";
@@ -102,7 +102,13 @@ export const WithSubtitleAndLeading: Story = {
   },
 };
 export const Bare: Story = { args: { bare: true } };
-export const Unsaved: Story = { args: { unsaved: true } };
+export const Unsaved: Story = {
+  args: { unsaved: true },
+  play: async () => {
+    await userEvent.keyboard("{Escape}");
+    await expect(await within(document.body).findByRole("alert")).toBeVisible();
+  },
+};
 
 const people = ["Walter", "João", "Ada", "Atlas", "Lodi"];
 

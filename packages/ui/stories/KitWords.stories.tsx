@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CloseButton } from "../src/components/CloseButton";
+import { expect, userEvent, within } from "storybook/test";
+import { Dialog, DialogBody } from "../src/components/Dialog";
+import { Field, Input } from "../src/components/Field";
 import { KitWords, type KitWordsValue } from "../src/components/KitWords";
-import { MenuItem, MoreMenu } from "../src/components/Menu";
-import { SettingRow } from "../src/components/Settings";
 
 const portuguese: KitWordsValue = {
   close: "Fechar",
@@ -13,43 +13,45 @@ const portuguese: KitWordsValue = {
   about: (label) => `Sobre ${label}`,
 };
 
+// The close, more and about words only reach aria labels; the discard bar is where the kit prints its words.
+const unsavedDialog = (
+  <Dialog open onOpenChange={() => {}} title="Monthly budget" unsaved>
+    <DialogBody>
+      <Field label="Limit (US$)">
+        <Input defaultValue="40" />
+      </Field>
+    </DialogBody>
+  </Dialog>
+);
+
 const meta = {
   title: "Kit/Foundations/KitWords",
   component: KitWords,
-  parameters: { layout: "centered" },
+  parameters: { layout: "fullscreen" },
   args: { value: portuguese, children: null },
+  render: (args) => <KitWords value={args.value}>{unsavedDialog}</KitWords>,
+  play: async () => {
+    await userEvent.keyboard("{Escape}");
+    await expect(await within(document.body).findByRole("alert")).toBeVisible();
+  },
 } satisfies Meta<typeof KitWords>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const frames = (
-  <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-    <CloseButton onClick={() => {}} />
-    <MoreMenu>
-      <MenuItem>Rename</MenuItem>
-    </MoreMenu>
-    <div style={{ width: 280 }}>
-      <SettingRow title="Time zone" hint="Used for routines and reminders." />
-    </div>
-  </div>
-);
-
 export const English: Story = {
   name: "No provider (English)",
-  render: () => frames,
+  render: () => unsavedDialog,
 };
-export const Portuguese: Story = {
-  render: (args) => <KitWords value={args.value}>{frames}</KitWords>,
-};
+export const Portuguese: Story = {};
 export const LongWords: Story = {
   name: "Long words",
   args: {
     value: {
       ...portuguese,
-      close: "Fechar esta janela e voltar para a lista de agentes do workspace Acme",
-      about: (label) => `Saiba mais sobre a configuração de ${label} neste workspace`,
+      discardChanges: "Descartar todas as alterações feitas no orçamento mensal do workspace Acme?",
+      discard: "Descartar as alterações",
+      keepEditing: "Continuar editando o orçamento",
     },
   },
-  render: (args) => <KitWords value={args.value}>{frames}</KitWords>,
 };

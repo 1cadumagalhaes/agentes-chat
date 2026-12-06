@@ -3,22 +3,24 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { Avatar } from "../src/components/Avatar";
 import { StickerPicker, type StickerPickerLabels } from "../src/components/MediaPicker";
 
+const moods: StickerPickerLabels["moods"] = {
+  celebrate: "Celebrating",
+  love: "In love",
+  deal: "Deal",
+  thinking: "Thinking",
+  wow: "Wow",
+  dizzy: "Dizzy",
+  wave: "Waving",
+};
+
 const labels: StickerPickerLabels = {
   search: "Search stickers",
   clearSearch: "Clear search",
   empty: "No sticker found.",
   foot: "Made from each agent's look",
-  moods: {
-    celebrate: "Celebrating",
-    love: "In love",
-    deal: "Deal",
-    thinking: "Thinking",
-    wow: "Wow",
-    dizzy: "Dizzy",
-    wave: "Waving",
-  },
+  moods,
   moodWords: { celebrate: "party congrats" },
-  sticker: (agent, mood) => `Sticker of ${agent}: ${mood}`,
+  sticker: (agent, mood) => `Sticker of ${agent}: ${moods[mood]}`,
 };
 
 const agents = [

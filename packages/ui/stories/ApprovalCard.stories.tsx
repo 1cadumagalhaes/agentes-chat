@@ -98,7 +98,6 @@ export const WithMore: Story = {
   },
 };
 export const Wide: Story = { args: { wide: true } };
-export const AsArticle: Story = { name: "As an article", args: { as: "article" } };
 export const LongText: Story = {
   name: "Long text",
   args: {
