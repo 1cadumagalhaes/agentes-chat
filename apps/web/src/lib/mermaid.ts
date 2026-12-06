@@ -204,9 +204,10 @@ let apart: Promise<boolean> | undefined;
  * process of its own, so a drawing that takes long can't hold the page up. Asked once a page load, of a frame without
  * mermaid's bundle: the frame keeps itself busy for 60 ms once it reads the question and says when, while the page
  * notes when its own short tasks ran. On the page's thread none of them can run while the frame is busy, so only a
- * page apart from it has one inside. The page itself never waits busy, and a clock that stands still (frozen by a test
- * or a screenshot tool) puts nothing inside: that, a late answer or none reads as sharing the thread, which is why
- * the question waits for the page to be on screen and idle.
+ * page apart from it has one inside. The page's own code never waits busy (on a shared thread the frame's 60 ms still
+ * holds the page, once a page load), and a clock that stands still (frozen by a test or a screenshot tool) puts nothing
+ * inside: that, a late answer or none reads as sharing the thread, which is why the question waits for the page to be
+ * on screen and idle.
  *
  * False from the first drawing that timed out: a fresh frame downloads mermaid's bundle again in Chrome, and the
  * drawings behind a slow one wait it out.
@@ -224,12 +225,15 @@ export function mermaidRunsApart(): Promise<boolean> {
         host.remove();
         resolve(value);
       };
+      let asked = 0;
+      // Well past the frame's 60 ms: a frame that never answers doesn't keep the page waking until the time limit.
       const tick = () => {
         ran.push(Date.now());
-        next = setTimeout(tick, 1);
+        if (performance.now() - asked < 200) next = setTimeout(tick, 1);
       };
       const question = () => {
         host.window()?.postMessage({ probe: true }, "*");
+        asked = performance.now();
         tick();
       };
       const listen = ({ source, data }: MessageEvent) => {

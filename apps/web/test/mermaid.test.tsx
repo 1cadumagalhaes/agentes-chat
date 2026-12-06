@@ -284,6 +284,16 @@ describe("the frame mermaid draws in", () => {
     }
   });
 
+  test("the page notes its own tasks for 200 ms after asking: a busy spell after that reads as sharing the thread", async () => {
+    const asking = mermaidRunsApart();
+    const probe = await readyFrame(frames.length - 1);
+    await new Promise((resolve) => setTimeout(resolve, 260));
+    const from = Date.now();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    post(probe.win, { from, to: Date.now() });
+    expect(await asking).toBe(false);
+  });
+
   test("a frame that doesn't answer makes drawings wait", async () => {
     setMermaidFrame(fakeFrame, 30);
     expect(await mermaidRunsApart()).toBe(false);
