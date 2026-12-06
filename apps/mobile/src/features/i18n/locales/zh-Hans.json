@@ -811,11 +811,6 @@
     "keepEditing": "继续编辑"
   },
   "newAgent": {
-    "identityQuestion": "这个智能体是谁？",
-    "identityLead": "名字、聊天中的称呼和头像。",
-    "handleMention": "提及 @{{handle}} 即可呼叫。",
-    "handleFromName": "聊天中：@{{handle}}。根据名字生成，可以更改。",
-    "handleFromNameEmpty": "聊天中的 @ 根据名字生成。",
     "planHint": "或者连接你的 AI 套餐：之后 {{name}} 会用它思考，不消耗密钥。",
     "partly": "智能体已创建，但其角色附带的部分内容没有成功。请在它的资料中调整。",
     "import": {

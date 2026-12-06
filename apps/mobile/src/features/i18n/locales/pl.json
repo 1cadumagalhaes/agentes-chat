@@ -883,11 +883,6 @@
     "keepEditing": "Edytuj dalej"
   },
   "newAgent": {
-    "identityQuestion": "Kim jest agent?",
-    "identityLead": "Nazwa, jak wołać go na czacie, i twarz.",
-    "handleMention": "Napisz @{{handle}}, aby go zawołać.",
-    "handleFromName": "Na czacie: @{{handle}}. Pochodzi z nazwy. Możesz to zmienić.",
-    "handleFromNameEmpty": "Jego @ na czacie pochodzi z nazwy.",
     "planHint": "Albo połącz swój plan AI: wtedy {{name}} myśli za jego pomocą, bez zużywania klucza.",
     "partly": "Agent został utworzony, ale część tego, co przynosi jego rola, nie przeszła. Popraw to w jego profilu.",
     "import": {

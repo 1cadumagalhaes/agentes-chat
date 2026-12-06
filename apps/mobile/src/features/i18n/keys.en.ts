@@ -910,13 +910,6 @@ export const featureKeysEn = {
     keepEditing: "Keep editing",
   },
   newAgent: {
-    /** The second step asks who the agent is: a question and one line, as the other steps. */
-    identityQuestion: "Who is the agent?",
-    identityLead: "Its name, how to call it in the chat, and its face.",
-    handleMention: "Mention @{{handle}} to call it.",
-    /** Under the name while it is typed: the @ follows the name until the person changes it. */
-    handleFromName: "In the chat: @{{handle}}. It comes from the name. You can change it.",
-    handleFromNameEmpty: "Its @ in the chat comes from the name.",
     planHint: "Or connect your AI plan: {{name}} then thinks with it, without spending the key.",
     planHint_female: "Or connect your AI plan: {{name}} then thinks with it, without spending the key.",
     partly: "The agent was created, but part of what its role brings didn't go through. Adjust it on its profile.",

@@ -835,11 +835,6 @@
     "keepEditing": "Weiter bearbeiten"
   },
   "newAgent": {
-    "identityQuestion": "Wer ist der Agent?",
-    "identityLead": "Sein Name, wie du ihn im Chat rufst, und sein Gesicht.",
-    "handleMention": "Erwähne @{{handle}}, um ihn zu rufen.",
-    "handleFromName": "Im Chat: @{{handle}}. Das kommt vom Namen. Du kannst es ändern.",
-    "handleFromNameEmpty": "Sein @ im Chat kommt vom Namen.",
     "planHint": "Oder verbinde dein KI-Abo: Dann denkt {{name}} damit, ohne den Schlüssel zu belasten.",
     "partly": "Der Agent wurde erstellt, aber ein Teil dessen, was seine Rolle mitbringt, hat nicht geklappt. Pass es in seinem Profil an.",
     "import": {

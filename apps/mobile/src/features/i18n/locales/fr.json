@@ -859,11 +859,6 @@
     "keepEditing": "Continuer à modifier"
   },
   "newAgent": {
-    "identityQuestion": "Qui est l'agent ?",
-    "identityLead": "Son nom, comment l'appeler dans la discussion et son visage.",
-    "handleMention": "Mentionnez @{{handle}} pour l'appeler.",
-    "handleFromName": "Dans la discussion : @{{handle}}. Il vient du nom. Vous pouvez le changer.",
-    "handleFromNameEmpty": "Son @ dans la discussion vient du nom.",
     "planHint": "Ou connectez votre abonnement IA : {{name}} s'en servira pour réfléchir, sans utiliser la clé.",
     "partly": "L'agent a été créé, mais une partie de ce qu'apporte son rôle n'est pas passée. Ajustez-le sur son profil.",
     "import": {

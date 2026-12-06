@@ -1975,21 +1975,6 @@
   "agentEdit.keepEditing": {
     "value": "Keep editing"
   },
-  "newAgent.identityQuestion": {
-    "value": "Who is the agent?"
-  },
-  "newAgent.identityLead": {
-    "value": "Its name, how to call it in the chat, and its face."
-  },
-  "newAgent.handleMention": {
-    "value": "Mention @{{handle}} to call it."
-  },
-  "newAgent.handleFromName": {
-    "value": "In the chat: @{{handle}}. It comes from the name. You can change it."
-  },
-  "newAgent.handleFromNameEmpty": {
-    "value": "Its @ in the chat comes from the name."
-  },
   "newAgent.planHint": {
     "value": "Or connect your AI plan: {{name}} then thinks with it, without spending the key.",
     "female": "Or connect your AI plan: {{name}} then thinks with it, without spending the key."

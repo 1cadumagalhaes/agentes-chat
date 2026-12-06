@@ -811,11 +811,6 @@
     "keepEditing": "Lanjut mengedit"
   },
   "newAgent": {
-    "identityQuestion": "Siapa agennya?",
-    "identityLead": "Namanya, cara memanggilnya di obrolan, dan wajahnya.",
-    "handleMention": "Sebut @{{handle}} untuk memanggilnya.",
-    "handleFromName": "Di obrolan: @{{handle}}. Diambil dari namanya. Kamu bisa menggantinya.",
-    "handleFromNameEmpty": "@ di obrolan diambil dari namanya.",
     "planHint": "Atau hubungkan paket AI-mu: {{name}} lalu berpikir dengannya, tanpa memakai kunci.",
     "partly": "Agen sudah dibuat, tapi sebagian bawaan perannya tidak berhasil masuk. Sesuaikan di profilnya.",
     "import": {

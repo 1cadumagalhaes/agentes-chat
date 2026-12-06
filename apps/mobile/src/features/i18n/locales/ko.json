@@ -811,11 +811,6 @@
     "keepEditing": "계속 편집"
   },
   "newAgent": {
-    "identityQuestion": "에이전트는 누구인가요?",
-    "identityLead": "이름, 채팅에서 부르는 방법, 얼굴을 정해요.",
-    "handleMention": "부르려면 @{{handle}}을(를) 멘션하세요.",
-    "handleFromName": "채팅에서는 @{{handle}}(으)로 불러요. 이름에서 따왔고 바꿀 수 있어요.",
-    "handleFromNameEmpty": "채팅에서 쓰는 @는 이름에서 따와요.",
     "planHint": "또는 내 AI 요금제를 연결하세요. 그러면 {{name}}이(가) 키 비용 없이 요금제로 생각해요.",
     "partly": "에이전트는 만들어졌지만, 역할에 포함된 일부가 반영되지 않았어요. 프로필에서 조정해 주세요.",
     "import": {

@@ -811,11 +811,6 @@
     "keepEditing": "編集を続ける"
   },
   "newAgent": {
-    "identityQuestion": "エージェントはだれですか？",
-    "identityLead": "名前、チャットでの呼び方、顔です。",
-    "handleMention": "@{{handle}}とメンションすると呼べます。",
-    "handleFromName": "チャットでは@{{handle}}です。名前から作られます。変更もできます。",
-    "handleFromNameEmpty": "チャットでの@は名前から作られます。",
     "planHint": "または、あなたのAIプランを接続してください。{{name}}はそのプランで考えるので、キーを消費しません。",
     "partly": "エージェントは作成されましたが、役割に含まれる一部の設定が反映されませんでした。プロフィールで調整してください。",
     "import": {

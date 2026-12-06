@@ -835,11 +835,6 @@
     "keepEditing": "Düzenlemeye devam et"
   },
   "newAgent": {
-    "identityQuestion": "Ajan kim?",
-    "identityLead": "Adı, sohbette ona nasıl seslenileceği ve yüzü.",
-    "handleMention": "Çağırmak için @{{handle}} yazın.",
-    "handleFromName": "Sohbette: @{{handle}}. Ajanın adından gelir. Değiştirebilirsiniz.",
-    "handleFromNameEmpty": "Sohbetteki @ adı, ajanın adından gelir.",
     "planHint": "Ya da yapay zeka planınızı bağlayın: {{name}} anahtarı harcamadan onunla düşünür.",
     "partly": "Ajan oluşturuldu ama rolünün getirdiklerinin bir kısmı eklenemedi. Profilinden düzenleyin.",
     "import": {
