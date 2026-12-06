@@ -38,3 +38,7 @@ for the reviewer). [advisory]: nothing fails yet. [judgment]: a reviewer decides
 - Every part and every new state gets a story in `stories/<Component>.stories.tsx` (title `Kit/<Group>/<Name>`, CSF3,
   `component` in the meta, one export per state named in plain words, no network, fixed time, made-up names). The pull
   request lists the pictures it means to change: `Pictures: Kit/Actions/Button`. [advisory: the Catalog workflow reports]
+- CI type-checks, builds and pictures every story. When a part's props change, its stories change in the same pull
+  request. A part that takes its size from its parent gets a parent with the size the app gives it, or its picture is
+  blank. How stories, pictures and the `Pictures:` line work: `tools/catalog/README.md`. [the Catalog check fails on a
+  story that no longer compiles; a blank or broken picture is listed in its summary]
