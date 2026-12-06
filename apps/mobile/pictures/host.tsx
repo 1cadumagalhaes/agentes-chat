@@ -2,6 +2,7 @@
  * Stands in for `src/lib/pictures.ts` in picture builds. Loaded first (app/_layout.tsx's first import): it holds the
  * app still for its pictures, and `PicturesHost` says in the log when the screen a shot's link opened has settled.
  */
+import { randomUUID } from "expo-crypto";
 import * as Linking from "expo-linking";
 import { usePathname, useSegments } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -44,11 +45,7 @@ const g = globalThis as {
 };
 g.structuredClone ??= <T,>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
 g.crypto ??= {};
-g.crypto.randomUUID ??= () =>
-  "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = Math.floor(Math.random() * 16);
-    return (c === "x" ? r : (r & 3) | 8).toString(16);
-  });
+g.crypto.randomUUID ??= randomUUID;
 // No request leaves the phone: one that bypasses the api answers 404 at once, and the log says what it was.
 g.fetch = async (input) => {
   console.log(

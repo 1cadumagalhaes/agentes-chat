@@ -228,13 +228,18 @@ if (import.meta.main) {
     const shots = shotsOf(SHOTS, values.only);
     const byId = new Map(shots.map((s) => [s.id, {} as Record<string, Shot>]));
     for (const mode of modes) {
+      // Each pass starts from a theme change, as the dark one does: without it the light pass (the emulator boots
+      // light) kept white status bar icons on the app's light screens.
+      shell(`cmd uimode night ${mode.theme === "dark" ? "no" : "yes"}`);
+      await sleep(1000);
       shell(`cmd uimode night ${mode.theme === "dark" ? "yes" : "no"}`);
       await sleep(2000);
       let running: string | null = null;
       for (const shot of shots) {
         const key = `${shot.world}/${shot.id}`;
         const slot = byId.get(shot.id) as Record<string, Shot>;
-        const cold = running !== shot.world;
+        // A sheet opens over the app's first screen, never over the previous shot.
+        const cold = shot.sheet === true || running !== shot.world;
         const at = Date.now();
         shell("logcat -c");
         if (cold) {

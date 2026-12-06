@@ -27,7 +27,6 @@ export const REPORTS_FOLDER_ID = "folder-reports";
 export const EMPTY_FOLDER_ID = "folder-empty";
 /** Stands for the first sample file, whose id the fake makes up as it seeds. */
 export const FIRST_FILE_ID = "file-first";
-export const MISSING_AGENT_ID = "00000000-0000-4000-8000-0000000000ff";
 
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
 
@@ -45,6 +44,20 @@ function team(state: FakeState) {
     { type: "person", id: "u-joao" },
   ];
   seedDm(state, { type: "agent", id: ADA_ID }, { ago: 12, unread: 1, body: "The weekly report is in the Drive." });
+  const reply = (id: string, author: { type: "person" | "agent"; id: string }, body: string, minutes: number) => ({
+    id,
+    channelId: ENG_ID,
+    threadId: "m-1",
+    author,
+    body,
+    mentionedAgentIds: [],
+    agentRunId: null,
+    createdAt: ago(minutes),
+  });
+  state.messages.push(
+    reply("m-1-r1", { type: "agent", id: ADA_ID }, "The fix is ready and reviewed: tokens compare in seconds now.", 32),
+    reply("m-1-r2", { type: "person", id: "u-joao" }, "Can we ship it today?", 30),
+  );
   state.notifications = [
     notification({
       id: QUESTION_ID,
@@ -157,7 +170,26 @@ export const WORLDS: Record<string, World> = {
       };
       return state;
     },
-    prepare: drive,
+    prepare: (api) => {
+      drive(api);
+      // The fake has "working now" only beside a task manager; the phone's lists read just this.
+      api.working = {
+        list: async () => [
+          {
+            runId: "r-live",
+            agentId: ADA_ID,
+            channelId: ENG_ID,
+            channelKind: "channel",
+            channelName: "eng",
+            threadId: "m-1",
+            status: "running",
+            startedAt: ago(1),
+            createdAt: ago(1),
+            label: "Login 401",
+          },
+        ],
+      };
+    },
   },
   "signed-out": { signedIn: false },
 };

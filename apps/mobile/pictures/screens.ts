@@ -1,19 +1,11 @@
 import { ADA_ID, ENG_ID } from "../../web/test/fake-api";
-import {
-  DESIGN_ID,
-  DM_ADA_ID,
-  EMPTY_FOLDER_ID,
-  FIRST_FILE_ID,
-  MISSING_AGENT_ID,
-  QUESTION_ID,
-  REPORTS_FOLDER_ID,
-} from "./worlds";
+import { DESIGN_ID, DM_ADA_ID, EMPTY_FOLDER_ID, FIRST_FILE_ID, QUESTION_ID, REPORTS_FOLDER_ID } from "./worlds";
 
 /**
  * The phone pictures' shots (.github/workflows/phone.yml, scripts/catalog/phone.ts), in the order they are taken. Add a
  * row to picture one more state of a screen. `path` is what the app opens: a real route with ids from the made-up
  * workspace; `world` is the workspace it opens in (`worlds.ts`); `route` is the route file under apps/mobile/app.
- * `sheet`: the route presents a sheet, and the walk starts the app again after it. A state that needs a tap or typing
+ * `sheet`: the route presents a sheet, and the walk starts the app again for it and after it. A state that needs a tap or typing
  * cannot be pictured yet: never change a screen to reach one.
  */
 export type Shot = {
@@ -114,14 +106,6 @@ export const SHOTS: Shot[] = [
     world: "team",
     route: "(app)/(main,sheet)/agent/[id].tsx",
     path: `/agent/${ADA_ID}`,
-  },
-  {
-    area: "Agents",
-    screen: "Agent profile",
-    state: "Not found",
-    world: "team",
-    route: "(app)/(main,sheet)/agent/[id].tsx",
-    path: `/agent/${MISSING_AGENT_ID}`,
   },
   {
     area: "Work",
@@ -292,13 +276,5 @@ export const SHOTS: Shot[] = [
     world: "signed-out",
     route: "(auth)/(pages)/sign-in/index.tsx",
     path: "/sign-in",
-  },
-  {
-    area: "Onboarding",
-    screen: "Sign in",
-    state: "With an email",
-    world: "signed-out",
-    route: "(auth)/(pages)/sign-in/index.tsx",
-    path: "/sign-in?email=walter@example.com",
   },
 ];
