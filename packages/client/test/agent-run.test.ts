@@ -146,21 +146,42 @@ const ledger = (run: ExtensionAgentRun, shape = keysShape): AgentRunEvent => ({
 });
 
 describe("a screen run's state", () => {
-  test("the room's events make its work as the chat's, without the answer's own tool", () => {
+  test("the room's events make its work, without the answer's own tool", () => {
     const s = reduce(working(), ...PINNED.map(live));
     expect(s.phase).toBe("working");
     expect(s.work).toHaveLength(1);
-    expect(s.work[0]).toMatchObject({
-      kind: "call",
-      id: "tu1",
-      tool: "sup_tickets_find",
-      connector: "Support",
-      said: "Looking at earlier ones",
-      running: false,
-    });
+    expect(s.work[0]).toMatchObject({ kind: "call", id: "tu1", tool: "sup_tickets_find", running: false });
+    // What it wrote before the call can name its tools: never kept for the person.
+    expect(s.work[0]).not.toHaveProperty("said");
     // Its end says nothing of the answer: only the ledger has that.
     expect(s.draft).toBeNull();
     expect(s.answered).toBeNull();
+  });
+
+  test("a call's end says how it went: done, failed, or refused by the gateway with why", () => {
+    const start = (tool: string, id: string) => live({ type: "agent.tool", ...at, tool, toolUseId: id });
+    const end = (id: string, more: Record<string, unknown> = {}) =>
+      live({ type: "agent.tool", ...at, tool: null, toolUseId: id, ...more });
+    const s = reduce(
+      working(),
+      start("sup_tickets_find", "a"),
+      end("a"),
+      start("sup_messages_find", "b"),
+      end("b", { failed: true }),
+      start("web_fetch", "c"),
+      end("c", { failed: true, refusal: "policy" }),
+    );
+    expect(s.work.map((w) => w.kind === "call" && [w.id, w.running, w.failed ?? false, w.refusal ?? null])).toEqual([
+      ["a", false, false, null],
+      ["b", false, true, null],
+      ["c", false, true, "policy"],
+    ]);
+    // A new call means the one before ended; the end of a call that isn't listed changes nothing.
+    const two = reduce(working(), start("sup_tickets_find", "a"), start("sup_messages_find", "b"));
+    expect(two.work.map((w) => w.kind === "call" && w.running)).toEqual([false, true]);
+    expect(reduce(two, end("zz"))).toBe(two);
+    // Events no screen run gets are no work.
+    expect(reduce(two, live({ type: "agent.step", ...at, tool: "Read" }))).toBe(two);
   });
 
   test("only its own run's events count, and nothing before the server took the request", () => {

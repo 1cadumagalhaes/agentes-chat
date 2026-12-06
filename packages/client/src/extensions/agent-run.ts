@@ -11,7 +11,7 @@ import { isGone } from "../lib/errors";
 import { type AskCandidate, askTarget } from "../lib/extensions";
 import { can } from "../lib/permissions";
 import type { RealtimeConnection, Timers } from "../realtime/connection";
-import { applyChannelEvent, type LiveWork, type StreamsState } from "../realtime/streams";
+import type { LiveWork } from "../realtime/streams";
 import { type AgentRunBlock, agentRunBlockOf } from "./agent-run-words";
 import type { ExtensionsApi } from "./api";
 import type { ExtensionAgentRun } from "./types";
@@ -32,13 +32,11 @@ export const AGENT_RUN_POLL_MS = 5000;
 /** The tool the agent answers through: how it answers, never one of its steps. */
 const ANSWER_TOOL = "answer_screen";
 
-/** The room's events that are part of the work the chat shows (`LiveWork`): its calls, their output and steps. */
-const WORK_EVENTS: ReadonlySet<string> = new Set([
-  "agent.tool",
-  "agent.tool.output",
-  "agent.step",
-  "agent.tool.progress",
-]);
+/**
+ * The room's one event that is part of a screen run's work: its calls (`agent.tool`, started and ended). Its policy
+ * offers no tool with output of its own, and a background run publishes no other step.
+ */
+const WORK_EVENT = "agent.tool";
 
 /**
  * Where the request stands (ADR 0275): on its way, the agent at work or waiting for its computer, answered,
@@ -61,8 +59,8 @@ export interface AgentRunState {
   /** The latest request's ledger, once the server took it. */
   run: ExtensionAgentRun | null;
   /**
-   * The latest request's work as the chat holds a run's (`LiveWork`, drawn by each app's live work view): its calls in
-   * order with what the agent said before each, never the answer's own tool.
+   * The latest request's work, in the chat's shape for a run's (`LiveWork`): its calls in order, never the answer's own
+   * tool (`agentRunSteps` says them in plain words).
    */
   work: LiveWork[];
   /** The request whose answer the draft started from: it stays while a try again works, and if that one has none. */
@@ -198,25 +196,47 @@ function fromRoom(state: AgentRunState, event: AgentRunRoomEvent): AgentRunState
     if (typeof event.computer === "string" && event.computer) return { ...state, phase: "waiting" };
     return event.status === "running" && state.phase !== "working" ? { ...state, phase: "working" } : state;
   }
-  if (!WORK_EVENTS.has(event.type)) return state;
-  if (event.type === "agent.tool") {
-    // How the agent answers is no step: its start is left out, and so is an end of a call that isn't listed.
-    if (event.tool === ANSWER_TOOL) return state;
-    const listed = (id: unknown) => state.work.some((w) => w.kind === "call" && w.id === id);
-    if (event.tool === null && typeof event.toolUseId === "string" && !listed(event.toolUseId)) return state;
-  }
-  // The chat's own reducer makes the work, as it does for a reply (`applyChannelEvent`): the run is a background
-  // one there, which the chat keeps out of its rows, so the mark is dropped here.
-  const { background: _quiet, ...plain } = event;
-  const where = { runId: run.runId, agentId: run.agentId, channelId: run.roomId, threadId: null as unknown as string };
-  const streams: StreamsState = {
-    runs: { [run.runId]: { ...where, status: "thinking", work: state.work } },
-    finished: {},
-  };
-  const next = applyChannelEvent(streams, plain as unknown as Parameters<typeof applyChannelEvent>[1]);
-  const work = next.runs[run.runId]?.work ?? state.work;
+  if (event.type !== WORK_EVENT) return state;
+  // How the agent answers is no step: its start is left out, and so is an end of a call that isn't listed.
+  if (event.tool === ANSWER_TOOL) return state;
+  const work = withCall(state.work, event);
   if (work === state.work && state.phase === "working") return state;
   return { ...state, phase: "working", work };
+}
+
+/**
+ * A call of the run (`agent.tool`): its start adds it at work, after the ones before it, which have ended; its end (by
+ * its id) marks it done, or failed with why when the gateway refused it. An end of a call that isn't listed, or still
+ * at work, changes nothing.
+ */
+function withCall(work: LiveWork[], event: AgentRunRoomEvent): LiveWork[] {
+  if (typeof event.tool === "string" && event.tool) {
+    const id = typeof event.toolUseId === "string" && event.toolUseId ? event.toolUseId : `call-${work.length}`;
+    const call: LiveWork = {
+      kind: "call",
+      id,
+      tool: event.tool,
+      connector: null,
+      detail: null,
+      code: null,
+      output: [],
+      running: true,
+    };
+    return [...settled(work), call];
+  }
+  if (event.tool !== null || typeof event.toolUseId !== "string") return work;
+  const at = work.findIndex((w) => w.kind === "call" && w.id === event.toolUseId && w.running);
+  if (at < 0) return work;
+  const ended = work[at] as Extract<LiveWork, { kind: "call" }>;
+  const next = [...work];
+  next[at] = {
+    ...ended,
+    running: false,
+    ...(event.failed === true ? { failed: true } : {}),
+    ...(event.slip === true ? { slip: true } : {}),
+    ...(typeof event.refusal === "string" && event.refusal ? { refusal: event.refusal } : {}),
+  };
+  return next;
 }
 
 /** Pure: the request's next state for an event (the handle's, and the tests'). */
