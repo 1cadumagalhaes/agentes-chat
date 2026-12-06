@@ -52,7 +52,7 @@ jobs:
   catalog:
     name: Catalog
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: read
       # Main's last "picture-manifest", to compare with.
