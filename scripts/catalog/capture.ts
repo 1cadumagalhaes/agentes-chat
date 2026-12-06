@@ -1,0 +1,400 @@
+/**
+ * Pictures every story of a built catalog in headless Chrome, in each of its modes (`modes.ts`), and writes the
+ * pictures' hashes to a manifest and each picture to a file named by its hash. Chrome comes from CHROME_BIN, or one
+ * found on the machine, over plain DevTools Protocol.
+ *
+ *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]
+ *
+ * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
+ * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
+ */
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { arch, platform, tmpdir } from "node:os";
+import { join, resolve, sep } from "node:path";
+import { parseArgs } from "node:util";
+import { findChrome, launch, parseShard, sliceOf } from "../geometry/check";
+import { type Mode, modesFor } from "./modes";
+
+export type Shot = { hash: string; width: number; height: number } | { unstable: true } | { error: string };
+
+export type Manifest = {
+  version: 1;
+  commit: string;
+  environment: { chrome: string; os: string; fonts: string };
+  modes: { id: string; theme: "light" | "dark"; width: number; scale: number; locale: string }[];
+  stories: {
+    id: string;
+    title: string;
+    name: string;
+    file: string;
+    tags: string[];
+    shots: Record<string, Shot>;
+  }[];
+};
+
+type Entry = { id: string; title: string; name: string; importPath: string; tags?: string[]; type?: string };
+
+/** The instant every story sees as now. */
+export const FIXED_TIME = "2026-10-14T13:44:00Z";
+/** How long a story may take to render and finish its `play` function. */
+const SETTLE_MS = Number(process.env.CATALOG_SETTLE_MS) || 20_000;
+const MARGIN = 24;
+const MAX_HEIGHT = 4000;
+
+/** The stories in a Storybook `index.json`, docs pages left out. */
+export function storiesOf(index: { entries: Record<string, Entry> }, only?: string) {
+  const glob = only ? new Bun.Glob(only) : null;
+  return Object.values(index.entries)
+    .filter((e) => (e.type ?? "story") === "story")
+    .filter((e) => !glob || glob.match(e.id) || glob.match(`${e.title}/${e.name}`))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export const storyUrl = (base: string, id: string, mode: Mode) =>
+  `${base}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=theme:${mode.theme}${mode.locale === "en" ? "" : `;locale:${mode.locale}`}`;
+
+/** Width and height from a PNG's header. */
+export function pngSize(png: Uint8Array) {
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  return { width: view.getUint32(16), height: view.getUint32(20) };
+}
+
+/**
+ * Runs in every page before its own scripts: a fixed clock, a seeded `Math.random`, no motion, no caret, the theme on
+ * `<html>`, and a record of what Storybook's preview channel says about the story (`window.__catalog`).
+ */
+function prepare(fixedTime: string) {
+  const fixed = Date.parse(fixedTime);
+  const RealDate = Date;
+  class FixedDate extends RealDate {
+    constructor(...args: unknown[]) {
+      // @ts-expect-error: Date's overloads, forwarded as given.
+      super(...(args.length ? args : [fixed]));
+    }
+    static override now() {
+      return fixed;
+    }
+  }
+  window.Date = FixedDate as DateConstructor;
+  let seed = 0x9e3779b9;
+  Math.random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  const state = { rendered: false, finished: false, stale: false, errors: [] as string[] };
+  (window as unknown as { __catalog: typeof state }).__catalog = state;
+  const describe = (e: unknown): string => {
+    const x = (Array.isArray(e) ? e[0] : e) as { message?: string; title?: string; description?: string } | undefined;
+    return String(x?.message ?? x?.title ?? x?.description ?? JSON.stringify(e)).slice(0, 500);
+  };
+  type Channel = { on: (event: string, fn: (payload: unknown) => void) => void };
+  const watch = (channel: Channel | undefined) => {
+    if (!channel?.on) return;
+    channel.on("storyRendered", () => {
+      state.rendered = true;
+    });
+    // Last of a story's events, after its `play` function: `storyRendered` comes before `afterEach`.
+    channel.on("storyFinished", () => {
+      state.finished = true;
+    });
+    for (const event of [
+      "storyErrored",
+      "storyThrewException",
+      "playFunctionThrewException",
+      "unhandledErrorsWhilePlaying",
+      "storyMissing",
+    ]) {
+      channel.on(event, (payload) => state.errors.push(`${event}: ${describe(payload)}`));
+    }
+  };
+  // The preview installs its channel by assigning this global, before it renders anything.
+  let channel: Channel | undefined;
+  Object.defineProperty(window, "__STORYBOOK_ADDONS_CHANNEL__", {
+    configurable: true,
+    get: () => channel,
+    set: (next: Channel | undefined) => {
+      channel = next;
+      watch(next);
+    },
+  });
+  window.addEventListener("error", (e) => {
+    // Chrome reports this one for a layout that settles over two frames; it is no fault of the story.
+    if (!/ResizeObserver loop/.test(e.message)) state.errors.push(`Uncaught: ${e.message}`);
+  });
+  window.addEventListener("unhandledrejection", (e) => state.errors.push(`Unhandled rejection: ${describe(e.reason)}`));
+
+  const theme = /(?:^|;)theme:(\w+)/.exec(new URLSearchParams(location.search).get("globals") ?? "")?.[1] ?? "light";
+  const style = document.createElement("style");
+  style.textContent =
+    "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}";
+  const onRoot = (fn: (html: HTMLElement) => void) => {
+    if (document.documentElement) return fn(document.documentElement);
+    const watcher = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      watcher.disconnect();
+      fn(document.documentElement);
+    });
+    watcher.observe(document, { childList: true });
+  };
+  onRoot((html) => {
+    html.dataset.theme = theme;
+    html.append(style);
+  });
+}
+
+/**
+ * The box to picture, in page pixels: every visible box (what a portal opened outside the root too) and the story
+ * root, with a margin, inside the window's width and at most `MAX_HEIGHT` tall.
+ */
+function paintedBox(margin: number, maxHeight: number) {
+  const root = document.getElementById("storybook-root") ?? document.body;
+  let left = Number.POSITIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  const add = (r: DOMRect) => {
+    if (!r.width || !r.height) return;
+    left = Math.min(left, r.left + scrollX);
+    top = Math.min(top, r.top + scrollY);
+    right = Math.max(right, r.right + scrollX);
+    bottom = Math.max(bottom, r.bottom + scrollY);
+  };
+  add(root.getBoundingClientRect());
+  for (const el of document.body.querySelectorAll("*")) {
+    const s = getComputedStyle(el);
+    if (s.visibility !== "visible" || s.opacity === "0") continue;
+    for (const r of el.getClientRects()) add(r);
+  }
+  const width = document.documentElement.clientWidth;
+  if (!Number.isFinite(left)) return { x: 0, y: 0, width, height: 1 };
+  const x = Math.max(0, Math.floor(left - margin));
+  const y = Math.max(0, Math.floor(top - margin));
+  return {
+    x,
+    y,
+    width: Math.max(1, Math.min(width, Math.ceil(right + margin)) - x),
+    height: Math.max(1, Math.min(y + maxHeight, Math.ceil(bottom + margin)) - y),
+  };
+}
+
+type Browser = Awaited<ReturnType<typeof launch>>;
+
+async function openTab(browser: Browser) {
+  const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
+  const call = <T = Record<string, never>>(method: string, params: object = {}) =>
+    browser.send<T>(method, params, sessionId);
+  const run = async <T>(expression: string): Promise<T> => {
+    const r = await call<{ result: { value: T }; exceptionDetails?: { exception?: { description?: string } } }>(
+      "Runtime.evaluate",
+      { expression, awaitPromise: true, returnByValue: true },
+    );
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "evaluate failed");
+    return r.result.value;
+  };
+  await call("Page.enable");
+  await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
+  await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  return { call, run };
+}
+
+type Tab = Awaited<ReturnType<typeof openTab>>;
+type Settled = { done: boolean; rendered: boolean; errors: string[]; errorScreen: boolean } | null;
+
+/** Opens the story and waits until it rendered and its `play` function finished or threw. */
+async function settle(tab: Tab, url: string) {
+  await tab.run("window.__catalog && (window.__catalog.stale = true)");
+  await tab.call("Page.navigate", { url });
+  const ask = `(() => {
+    const s = window.__catalog;
+    if (!s || s.stale) return null;
+    const errorScreen = !!document.body && document.body.classList.contains("sb-show-errordisplay");
+    return { done: s.finished || errorScreen || s.errors.length > 0, rendered: s.rendered, errors: s.errors, errorScreen };
+  })()`;
+  const until = Date.now() + SETTLE_MS;
+  let last: Settled = null;
+  while (Date.now() < until) {
+    last = await tab.run<Settled>(ask);
+    if (last?.done) break;
+    await Bun.sleep(50);
+  }
+  if (last?.errors.length) return last.errors.join("\n");
+  if (last?.errorScreen) return "Storybook showed its error screen";
+  // A Storybook without `storyFinished` says no more than that the story rendered.
+  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${SETTLE_MS / 1000} s`;
+  return null;
+}
+
+async function picture(tab: Tab, mode: Mode) {
+  const clip = await tab.run<{ x: number; y: number; width: number; height: number }>(`(async () => {
+    await document.fonts.ready;
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    return (${paintedBox})(${MARGIN}, ${MAX_HEIGHT});
+  })()`);
+  const { data } = await tab.call<{ data: string }>("Page.captureScreenshot", {
+    format: "png",
+    clip: { ...clip, scale: 1 },
+    // Only when it must: it resizes the window for the shot, which a `100vh` screen would follow.
+    captureBeyondViewport: clip.y + clip.height > mode.height,
+  });
+  return data;
+}
+
+/** The same picture twice, or after one retry. */
+async function stablePicture(tab: Tab, mode: Mode) {
+  let a = await picture(tab, mode);
+  let b = await picture(tab, mode);
+  if (a !== b) {
+    a = b;
+    b = await picture(tab, mode);
+  }
+  return a === b ? Buffer.from(a, "base64") : null;
+}
+
+function environment(chrome: string) {
+  let fonts = "unknown";
+  if (Bun.which("fc-list")) {
+    const list = execFileSync("fc-list", ["--format", "%{family}|%{style}|%{fontversion}\\n"], { encoding: "utf8" });
+    fonts = createHash("sha256")
+      .update([...new Set(list.split("\n"))].sort().join("\n"))
+      .digest("hex")
+      .slice(0, 16);
+  }
+  return { chrome, os: `${platform()}-${arch()}`, fonts };
+}
+
+function commitHere() {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+}
+
+function serve(site: string) {
+  const root = resolve(site);
+  return Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    async fetch(req) {
+      const path = resolve(root, `.${decodeURIComponent(new URL(req.url).pathname)}`);
+      if (path !== root && !path.startsWith(root + sep)) return new Response("", { status: 403 });
+      const file = Bun.file(path === root ? join(root, "index.html") : path);
+      return (await file.exists()) ? new Response(file) : new Response("", { status: 404 });
+    },
+  });
+}
+
+export async function capture(opts: { site: string; out: string; shard?: string; only?: string; browsers: number }) {
+  const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
+  const stories = sliceOf(storiesOf(index, opts.only), parseShard(opts.shard));
+  const jobs = stories.flatMap((story) => modesFor(story.tags ?? []).map((mode) => ({ story, mode })));
+  const shots = new Map<string, Record<string, Shot>>(stories.map((s) => [s.id, {}]));
+  mkdirSync(join(opts.out, "pictures"), { recursive: true });
+
+  const server = serve(opts.site);
+  const base = `http://127.0.0.1:${server.port}`;
+  const bin = findChrome();
+  const profiles: string[] = [];
+  const browsers: Browser[] = [];
+  try {
+    for (let i = 0; i < Math.max(1, Math.min(opts.browsers, jobs.length)); i++) {
+      const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));
+      profiles.push(profile);
+      browsers.push(await launch(bin, profile));
+    }
+    const { product } = await (browsers[0] as Browser).send<{ product: string }>("Browser.getVersion");
+    let next = 0;
+    await Promise.all(
+      browsers.map(async (browser) => {
+        const tab = await openTab(browser);
+        let size = "";
+        for (let job = jobs[next++]; job; job = jobs[next++]) {
+          const { story, mode } = job;
+          const record = shots.get(story.id) as Record<string, Shot>;
+          try {
+            if (size !== mode.id.replace(/^\w+-/, "")) {
+              size = mode.id.replace(/^\w+-/, "");
+              const { width, height, scale: deviceScaleFactor, touch } = mode;
+              await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
+              await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
+            }
+            const error = await settle(tab, storyUrl(base, story.id, mode));
+            if (error) {
+              record[mode.id] = { error };
+              continue;
+            }
+            const png = await stablePicture(tab, mode);
+            if (!png) {
+              record[mode.id] = { unstable: true };
+              continue;
+            }
+            const hash = createHash("sha256").update(png).digest("hex");
+            writeFileSync(join(opts.out, "pictures", `${hash}.png`), png);
+            record[mode.id] = { hash, ...pngSize(png) };
+          } catch (e) {
+            record[mode.id] = { error: `Capture failed: ${(e as Error).message}` };
+          }
+        }
+      }),
+    );
+
+    const used = [...new Map(jobs.map(({ mode }) => [mode.id, mode])).values()];
+    const manifest: Manifest = {
+      version: 1,
+      commit: commitHere(),
+      environment: environment(product),
+      modes: used.map(({ id, theme, width, scale, locale }) => ({ id, theme, width, scale, locale })),
+      stories: stories.map((s) => ({
+        id: s.id,
+        title: s.title,
+        name: s.name,
+        file: s.importPath,
+        tags: s.tags ?? [],
+        shots: shots.get(s.id) as Record<string, Shot>,
+      })),
+    };
+    writeFileSync(join(opts.out, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+    return manifest;
+  } finally {
+    for (const b of browsers) b.close();
+    server.stop(true);
+    for (const p of profiles) rmSync(p, { recursive: true, force: true });
+  }
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({
+    options: {
+      site: { type: "string" },
+      out: { type: "string" },
+      shard: { type: "string" },
+      only: { type: "string" },
+      browsers: { type: "string" },
+    },
+  });
+  if (!values.site || !values.out) {
+    throw new Error(
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]",
+    );
+  }
+  const started = Date.now();
+  const manifest = await capture({
+    site: values.site,
+    out: values.out,
+    shard: values.shard,
+    only: values.only,
+    browsers: Number(values.browsers) || 2,
+  });
+  const all = manifest.stories.flatMap((s) => Object.values(s.shots));
+  const count = (test: (s: Shot) => boolean) => all.filter(test).length;
+  console.log(
+    `${manifest.stories.length} stories, ${all.length} pictures: ${count((s) => "hash" in s)} taken, ${count((s) => "unstable" in s)} unstable, ${count((s) => "error" in s)} broken, in ${Math.round((Date.now() - started) / 1000)} s`,
+  );
+}

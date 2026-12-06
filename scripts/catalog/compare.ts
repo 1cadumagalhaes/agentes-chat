@@ -1,0 +1,188 @@
+/**
+ * Compares a run's pictures with main's, by hash, and says whether the author listed what changed.
+ *
+ *   bun scripts/catalog/compare.ts --head <manifest> [--base <manifest>] --out <dir> [--body <file>] [--kit true|false]
+ *
+ * `--head` and `--base` may each be given once per shard: the shards' manifests are read as one. Writes
+ * `<out>/diff.json`, `<out>/summary.md` (text only) and `<out>/manifest.json` (the head's shards as one). Changed
+ * pictures never fail it.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import type { Manifest } from "./capture";
+import { matches, parseIntent } from "./intent";
+
+export type Diff = {
+  base_commit: string | null;
+  changed: { story: string; mode: string; before: string; after: string }[];
+  added: { story: string; mode: string; after: string }[];
+  removed: { story: string; mode: string; before: string }[];
+  unstable: { story: string; mode: string }[];
+  errors: { story: string; mode: string; message: string }[];
+  listed: string[] | null;
+  unlisted: { story: string; mode: string }[];
+  state: "none" | "listed" | "unlisted" | "needs_person";
+};
+
+/** Shards of one run as one manifest. */
+export function merge(parts: Manifest[]): Manifest {
+  const [first, ...rest] = parts;
+  if (!first) throw new Error("No manifest to merge");
+  const modes = new Map(parts.flatMap((p) => p.modes).map((m) => [m.id, m]));
+  const stories = new Map(parts.flatMap((p) => p.stories).map((s) => [s.id, s]));
+  for (const p of rest) {
+    if (JSON.stringify(p.environment) !== JSON.stringify(first.environment)) {
+      throw new Error("The shards' manifests come from different environments");
+    }
+  }
+  return {
+    ...first,
+    modes: [...modes.values()],
+    stories: [...stories.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  };
+}
+
+/** Why the base can't be compared with, or null when it can. */
+export function incomparable(head: Manifest, base: Manifest | null) {
+  if (!base) return "There are no pictures from main to compare with yet, so every picture counts as added.";
+  const a = base.environment;
+  const b = head.environment;
+  if (JSON.stringify(a) === JSON.stringify(b)) return null;
+  const what = (["chrome", "os", "fonts"] as const).filter((k) => a[k] !== b[k]).map((k) => `${k} ${a[k]} → ${b[k]}`);
+  return `Main's pictures were taken in another environment (${what.join(", ")}), so every picture counts as added.`;
+}
+
+export function compare(head: Manifest, base: Manifest | null, listed: string[] | null, kit: boolean): Diff {
+  const comparable = incomparable(head, base) === null;
+  const before = new Map<string, string>();
+  if (comparable && base) {
+    for (const s of base.stories)
+      for (const [mode, shot] of Object.entries(s.shots)) if ("hash" in shot) before.set(`${s.id} ${mode}`, shot.hash);
+  }
+  const diff: Diff = {
+    base_commit: base?.commit ?? null,
+    changed: [],
+    added: [],
+    removed: [],
+    unstable: [],
+    errors: [],
+    listed,
+    unlisted: [],
+    state: "none",
+  };
+  const seen = new Set<string>();
+  for (const s of head.stories) {
+    for (const [mode, shot] of Object.entries(s.shots)) {
+      const key = `${s.id} ${mode}`;
+      seen.add(key);
+      if ("unstable" in shot) diff.unstable.push({ story: s.id, mode });
+      else if ("error" in shot) diff.errors.push({ story: s.id, mode, message: shot.error });
+      else {
+        const was = before.get(key);
+        if (was === undefined) diff.added.push({ story: s.id, mode, after: shot.hash });
+        else if (was !== shot.hash) {
+          diff.changed.push({ story: s.id, mode, before: was, after: shot.hash });
+          if (!matches(listed ?? [], s)) diff.unlisted.push({ story: s.id, mode });
+        }
+      }
+    }
+  }
+  for (const [key, hash] of before) {
+    if (seen.has(key)) continue;
+    const [story, mode] = key.split(" ") as [string, string];
+    diff.removed.push({ story, mode, before: hash });
+  }
+  diff.state = !diff.changed.length ? "none" : kit ? "needs_person" : diff.unlisted.length ? "unlisted" : "listed";
+  return diff;
+}
+
+/** How many stories a list of pictures is from. */
+export const storyCount = (list: { story: string }[]) => new Set(list.map((x) => x.story)).size;
+
+/** Up to `max` names, then how many more. */
+export function names(list: string[], max = 20) {
+  const unique = [...new Set(list)];
+  const shown = unique.slice(0, max).map((n) => `- ${n}`);
+  return unique.length > max ? [...shown, `- and ${unique.length - max} more`] : shown;
+}
+
+/** A story as people know it: `Kit/Inputs/Button/Primary`, which a `Pictures:` line can name too. */
+export const titlesOf = (manifest: Manifest) =>
+  new Map(manifest.stories.map((s) => [s.id, `${s.title}/${s.name}`] as const));
+
+/** What changed, in words: the changed stories, then the unstable and the broken ones. */
+export function details(diff: Diff, titles: Map<string, string>) {
+  const title = (x: { story: string }) => titles.get(x.story) ?? x.story;
+  const lines: string[] = [];
+  if (diff.changed.length) lines.push("", "Changed:", ...names(diff.changed.map(title)));
+  if (diff.unlisted.length && diff.listed)
+    lines.push("", "Not listed by the author:", ...names(diff.unlisted.map(title)));
+  if (diff.unstable.length) {
+    lines.push(
+      "",
+      "Unstable (two pictures in a row differ):",
+      ...names(diff.unstable.map((x) => `${title(x)} (${x.mode})`)),
+    );
+  }
+  if (diff.errors.length) {
+    lines.push("", "Broken:", ...names(diff.errors.map((x) => `${title(x)} (${x.mode}): ${x.message.split("\n")[0]}`)));
+  }
+  return lines;
+}
+
+export function summary(diff: Diff, titles: Map<string, string>, why: string | null) {
+  const changed = storyCount(diff.changed);
+  const headline = {
+    none: "No picture changed.",
+    listed: `${changed} changed, all listed by the author.`,
+    unlisted: `${changed} changed, ${storyCount(diff.unlisted)} of them not listed by the author.`,
+    needs_person: `${changed} changed in the kit. A person looks at kit changes.`,
+  }[diff.state];
+  return [
+    "## Pictures",
+    "",
+    headline,
+    "",
+    `${diff.changed.length} pictures changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable, ${diff.errors.length} broken.`,
+    ...(why ? ["", why] : []),
+    ...details(diff, titles),
+    ...(diff.changed.length && !diff.listed
+      ? [
+          "",
+          "To list the stories you meant to change, add a line like `Pictures: Kit/Inputs/Button/*` to the description.",
+        ]
+      : []),
+    "",
+  ].join("\n");
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({
+    options: {
+      head: { type: "string", multiple: true },
+      base: { type: "string", multiple: true },
+      out: { type: "string" },
+      body: { type: "string" },
+      kit: { type: "string" },
+    },
+  });
+  if (!values.head?.length || !values.out) {
+    throw new Error(
+      "Usage: compare.ts --head <manifest> [--base <manifest>] --out <dir> [--body <file>] [--kit true|false]",
+    );
+  }
+  const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
+  const head = merge(values.head.map(read));
+  const base = values.base?.length ? merge(values.base.map(read)) : null;
+  const listed = parseIntent(values.body ? readFileSync(values.body, "utf8") : null);
+  const diff = compare(head, base, listed, values.kit === "true");
+  const text = summary(diff, titlesOf(head), incomparable(head, base));
+  mkdirSync(values.out, { recursive: true });
+  writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
+  writeFileSync(join(values.out, "summary.md"), text);
+  writeFileSync(join(values.out, "manifest.json"), `${JSON.stringify(head, null, 2)}\n`);
+  console.log(
+    `Pictures: ${diff.state}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed`,
+  );
+}

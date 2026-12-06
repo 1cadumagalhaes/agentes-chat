@@ -1,0 +1,300 @@
+name: Catalog
+
+# Builds the catalog (Storybook, tools/catalog) of every kit part and screen state, pictures every story in a fixed
+# Chrome, and compares the pictures with main's by hash. Advisory: no branch rule requires it, and a changed picture
+# never fails it. It fails when the catalog does not build, a story file is missing from its index, a script crashes,
+# or a story file the pull request touched has a broken story.
+#
+# Pictures are private: the built catalog and the pictures never leave the runner as they are. Text (ids, hashes,
+# counts) goes to the job summary and the "picture-manifest" artifact; the pictures leave sealed with
+# scripts/catalog/pictures-public.pem ("pictures-sealed"), or to the review site when the variable PICTURES_URL is set.
+#
+# A pull request's status "Pictures" and its comment are written only when its description has a `Pictures:` line
+# or the variable PICTURES_COMMENTS is "on", never for a fork, and by a job of their own: no other job may write.
+on:
+  pull_request:
+    paths: &paths
+      - "packages/ui/**"
+      - "apps/web/**"
+      # The phone side of a web and phone twin.
+      - "apps/mobile/**"
+      - "packages/tokens/**"
+      - "packages/i18n/**"
+      - "tools/catalog/**"
+      - "scripts/catalog/**"
+      - ".github/workflows/catalog.yml"
+      # A dependency bump changes pictures; capture.ts starts Chrome with scripts/geometry/check.ts.
+      - "bun.lock"
+      - "package.json"
+      - "scripts/geometry/check.ts"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push supersedes a pull request's running build; every commit on main keeps its own.
+concurrency:
+  group: catalog-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'latest' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # A fixed Chrome for Testing: a runner image update must not change every picture.
+  CHROME_VERSION: "158.0.8127.107"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  catalog:
+    name: Catalog
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Main's last "picture-manifest", to compare with.
+      actions: read
+    # Main's token lives in an environment only main may use; no pull request's run names it.
+    environment: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PICTURES_URL != '' && 'catalog-main' || '' }}
+    outputs:
+      kit: ${{ steps.changes.outputs.kit }}
+      compared: ${{ steps.compare.outputs.compared }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request's merge commit and its first parent: what the pull request changes.
+          fetch-depth: 2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-catalog-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'tools/catalog/bun.lock') }}
+          restore-keys: bun-catalog-${{ runner.os }}-${{ runner.arch }}-
+      # Stories import the kit and the app, which resolve their packages from the monorepo's install.
+      - name: Install the monorepo
+        run: bun install --frozen-lockfile
+      # Storybook needs Node 22.12 or newer; Bun installs it, Node runs it.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the catalog
+        working-directory: tools/catalog
+        run: bun install --frozen-lockfile
+      # Not "typecheck": the root's `bun run --filter '*' typecheck` would find it, where this package is not installed.
+      - name: Type-check the stories
+        working-directory: tools/catalog
+        run: bun run typecheck:stories
+      - name: Build the catalog
+        run: |
+          start=$SECONDS
+          bun run catalog:build
+          echo "Catalog built in $((SECONDS - start)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every story file is in the index
+        run: |
+          index=tools/catalog/dist/index.json
+          test -s "$index"
+          files=$(git ls-files 'packages/ui/stories/*.stories.tsx' 'apps/web/stories/*.stories.tsx')
+          test -n "$files"
+          jq -c '[.entries[] | select(.type == "story")][0]' "$index"
+          missing=0
+          for f in $files; do
+            if ! jq -e --arg f "$f" 'any(.entries[]; .type == "story" and (.importPath | endswith($f)))' "$index" >/dev/null; then
+              echo "::error file=$f::no story of this file is in the catalog's index"
+              missing=1
+            fi
+          done
+          stories=$(jq '[.entries[] | select(.type == "story")] | length' "$index")
+          echo "$stories stories from $(wc -l <<<"$files") files" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$missing"
+
+      - name: Cache Chrome for Testing
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/chrome-for-testing
+          key: chrome-for-testing-${{ env.CHROME_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+      - name: Chrome for Testing
+        run: |
+          dir="$HOME/chrome-for-testing"
+          if [ ! -x "$dir/chrome-linux64/chrome" ]; then
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/chrome.zip" \
+              "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip"
+            unzip -q "$RUNNER_TEMP/chrome.zip" -d "$dir"
+          fi
+          "$dir/chrome-linux64/chrome" --version
+          echo "CHROME_BIN=$dir/chrome-linux64/chrome" >> "$GITHUB_ENV"
+      - name: Test the picture scripts
+        run: bun test scripts/catalog
+
+      - name: What the pull request changes
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          mkdir -p catalog-out
+          git diff --name-only HEAD^1 HEAD > catalog-out/changed.txt
+          printf '%s' "$BODY" > catalog-out/body.txt
+          if grep -qE '^packages/(ui/src|tokens)/' catalog-out/changed.txt; then kit=true; else kit=false; fi
+          echo "kit=$kit" >> "$GITHUB_OUTPUT"
+          echo "$(wc -l < catalog-out/changed.txt) files changed; kit changed: $kit"
+      - name: Main's pictures to compare with
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" -w catalog.yml -b main -e push -s success -L 1 \
+            --json databaseId -q '.[0].databaseId // empty')
+          if [ -n "$id" ] && gh run download "$id" -R "$GITHUB_REPOSITORY" -n picture-manifest -D catalog-out/base; then
+            echo "Comparing with main's run $id"
+          else
+            echo "No pictures from main yet: every picture counts as added."
+          fi
+      - name: Picture every story
+        run: |
+          start=$SECONDS
+          bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/head --browsers "$(nproc)" \
+            | tee catalog-out/capture.txt
+          shots=$(jq '[.stories[].shots[]] | length' catalog-out/head/manifest.json)
+          took=$((SECONDS - start))
+          echo "Pictured: $(cat catalog-out/capture.txt) ($(nproc) browsers, $((took * 1000 / (shots > 0 ? shots : 1))) ms a picture)" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare with main
+        id: compare
+        env:
+          KIT: ${{ steps.changes.outputs.kit }}
+        run: |
+          args=(--head catalog-out/head/manifest.json --out catalog-out/result)
+          if [ -f catalog-out/base/manifest.json ]; then args+=(--base catalog-out/base/manifest.json); fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then args+=(--body catalog-out/body.txt --kit "$KIT"); fi
+          bun scripts/catalog/compare.ts "${args[@]}"
+          echo "compared=true" >> "$GITHUB_OUTPUT"
+      - name: Stories and coverage
+        run: |
+          args=(--out catalog-out/result/coverage.json)
+          if [ -f catalog-out/base/coverage.json ]; then args+=(--base catalog-out/base/coverage.json); fi
+          bun scripts/catalog/coverage.ts "${args[@]}" > catalog-out/coverage.txt
+          { echo; echo "### Coverage"; echo; echo '```'; cat catalog-out/coverage.txt; echo '```'; echo; } \
+            >> catalog-out/result/summary.md
+      - name: Web and phone twins
+        if: github.event_name == 'pull_request'
+        run: |
+          bun scripts/catalog/parity.ts check --files catalog-out/changed.txt --body catalog-out/body.txt > catalog-out/parity.md
+          cat catalog-out/parity.md >> catalog-out/result/summary.md
+      - name: Job summary
+        run: cat catalog-out/result/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: picture-manifest
+          path: |
+            catalog-out/result/manifest.json
+            catalog-out/result/diff.json
+            catalog-out/result/coverage.json
+            catalog-out/result/summary.md
+          if-no-files-found: error
+          retention-days: 14
+
+      # On a pull request the pictures that changed or were added; on main every picture.
+      - name: Seal the pictures
+        id: seal
+        run: |
+          src=catalog-out/head/pictures
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            src=catalog-out/to-seal
+            mkdir -p "$src"
+            jq -r '(.changed[], .added[]) | .after' catalog-out/result/diff.json | sort -u \
+              | while read -r hash; do cp "catalog-out/head/pictures/$hash.png" "$src/"; done
+          fi
+          if [ -z "$(ls -A "$src")" ]; then
+            echo "No picture to seal."
+            exit 0
+          fi
+          bun scripts/catalog/seal.ts seal --in "$src" --out catalog-out/pictures.sealed
+          echo "sealed=true" >> "$GITHUB_OUTPUT"
+      - if: steps.seal.outputs.sealed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-sealed
+          path: catalog-out/pictures.sealed
+          if-no-files-found: error
+          retention-days: 3
+
+      # This repository's pull requests hold the CI token, which only stores pictures and reports a pull request's run;
+      # main holds main's token (the scripts read either as PICTURES_TOKEN). Never a fork, never another branch.
+      - name: Send the pictures to the review site
+        if: >-
+          vars.PICTURES_URL != '' && (
+            (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+            (github.event_name != 'pull_request' && github.ref == 'refs/heads/main'))
+        env:
+          PICTURES_URL: ${{ vars.PICTURES_URL }}
+          PICTURES_TOKEN: ${{ github.event_name == 'pull_request' && secrets.PICTURES_TOKEN || github.event_name != 'pull_request' && secrets.PICTURES_MAIN_TOKEN || '' }}
+          KIT: ${{ steps.changes.outputs.kit }}
+        run: |
+          r=catalog-out/result
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            bun scripts/catalog/report.ts --manifest "$r/manifest.json" --diff "$r/diff.json" --kit "$KIT" \
+              --pictures catalog-out/head/pictures
+          else
+            tar -czf catalog-out/catalog.tar.gz -C tools/catalog/dist .
+            bun scripts/catalog/report.ts --manifest "$r/manifest.json" --pictures catalog-out/head/pictures \
+              --coverage "$r/coverage.json" --catalog catalog-out/catalog.tar.gz
+          fi
+
+      # Broken stories elsewhere are listed in the summary and fail nothing.
+      - name: No broken story in a story file the pull request touched
+        if: github.event_name == 'pull_request'
+        run: |
+          jq -r --rawfile changed catalog-out/changed.txt '
+            ($changed | split("\n") | map(select(. != ""))) as $paths
+            | .stories[]
+            | select(any(.shots[]; has("error")))
+            | . as $s
+            | select(any($paths[]; . as $p | $s.file | endswith($p)))
+            | "\($s.file | sub("^(\\./|\\.\\./)+"; ""))\t\($s.title)/\($s.name): \([.shots[] | .error? // empty][0] | split("\n")[0])"
+          ' catalog-out/result/manifest.json > catalog-out/broken.txt
+          while IFS=$'\t' read -r file message; do
+            echo "::error file=$file::$message"
+          done < catalog-out/broken.txt
+          test ! -s catalog-out/broken.txt
+
+  # The status and the comment, from the text the catalog job uploaded. The only job that may write.
+  comment:
+    name: Pictures comment
+    needs: catalog
+    if: >-
+      !cancelled() && needs.catalog.outputs.compared == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (vars.PICTURES_COMMENTS == 'on' || contains(github.event.pull_request.body, 'Pictures:'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/catalog
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: picture-manifest
+          path: catalog-out
+      # With the site configured this posts the run again (the catalog job already sent the pictures) to learn the
+      # site's state and page for the status.
+      - name: Status and comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PICTURES_URL: ${{ vars.PICTURES_URL }}
+          PICTURES_TOKEN: ${{ secrets.PICTURES_TOKEN }}
+          PICTURES_COMMENTS: ${{ vars.PICTURES_COMMENTS }}
+          KIT: ${{ needs.catalog.outputs.kit }}
+        run: bun scripts/catalog/report.ts --manifest catalog-out/manifest.json --diff catalog-out/diff.json --kit "$KIT"
