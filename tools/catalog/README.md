@@ -92,10 +92,13 @@ request: the check's log names the story and the error.
 
 ## Pictures stay private
 
-Pictures never leave CI as they are. Four jobs each picture a quarter of the stories, and the run uploads text (story
-ids, hashes, counts) as the artifact `picture-manifest`, and the pictures sealed with
-`scripts/catalog/pictures-public.pem` as `pictures-sealed-1` to `pictures-sealed-4`, one per quarter (a quarter with
-nothing to seal has none). Only the holder of the private key opens them:
+Pictures never leave CI as they are. Four jobs each picture a quarter of the stories. The run uploads text (story
+ids, hashes, counts): the whole run's as the artifact `picture-manifest`, and each quarter's as `shard-1` to `shard-4`
+(its two takes' manifests and the main runs it compared with). The pictures go sealed with
+`scripts/catalog/pictures-public.pem` as `pictures-sealed-1` to `pictures-sealed-4`, one per quarter. On a pull request
+only the pictures that changed or were added are sealed, so a quarter with none has no such file, and a run with no
+changed picture has none at all (the download then says no artifact matches). Only the holder of the private key opens
+them:
 
 ```
 gh run download <run id> -R agentes-chat/agentes-chat -p 'pictures-sealed-*'
@@ -106,7 +109,8 @@ done
 
 When the repository variable `PICTURES_URL` names a review site, runs of this repository's own branches also send the
 pictures there (`scripts/catalog/report.ts`), and what a reviewer decides comes back to the pull request
-(`scripts/catalog/decisions.ts`). Forks get the summary and the sealed pictures only.
+(`scripts/catalog/decisions.ts`). A quarter whose pictures did not reach the site says so in the summary, and the run
+is still compared. Forks get the summary and the sealed pictures only.
 
 ## Coverage and twins
 

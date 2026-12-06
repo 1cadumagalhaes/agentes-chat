@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { earlier, type MainRun, pickBase } from "./base";
+import { agreed, earlier, type MainRun, pickBase } from "./base";
 
 const run = (headSha: string, status = "completed", conclusion: string | null = "success"): MainRun => ({
   databaseId: headSha.charCodeAt(0),
@@ -53,4 +53,12 @@ test("the runs before the base that worked, of commits the target descends from,
   expect(earlier(runs, all, runs[1] as MainRun, 3).map((r) => r.headSha)).toEqual(["e", "c", "b"]);
   expect(earlier(runs, ancestorsOf("a", "b"), runs[4] as MainRun).map((r) => r.headSha)).toEqual(["b", "a"]);
   expect(earlier(runs, all, runs[6] as MainRun)).toEqual([]);
+});
+
+test("the parts of one run compare with main's runs only when every part chose the same ones", () => {
+  expect(agreed(["47 45 44\n", "47 45 44\n"])).toEqual([47, 45, 44]);
+  expect(agreed(["none\n", "none\n"])).toEqual([]);
+  expect(agreed(["47 45\n", "none\n"])).toBeNull();
+  expect(agreed(["47 45\n", "46 45\n"])).toBeNull();
+  expect(agreed(["47 45\n", "47\n"])).toBeNull();
 });
