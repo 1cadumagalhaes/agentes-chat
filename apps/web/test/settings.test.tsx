@@ -193,6 +193,17 @@ describe("Configurações do workspace", () => {
     const row = document.getElementById("notice-mac-help")?.closest(".ac-setrow") as HTMLElement;
     const get = within(row).getByRole("link", { name: "Baixar" });
     expect(get.getAttribute("href")).toBe(`/org/${ORG_ID}/settings/download`);
+    // In the app itself there is nothing to download.
+    cleanup();
+    const win = window as { __agentesDesktop?: unknown };
+    win.__agentesDesktop = { version: "0.8.6" };
+    try {
+      await go(seedState(), "settings/notifications");
+      const inApp = document.getElementById("notice-mac-help")?.closest(".ac-setrow") as HTMLElement;
+      expect(within(inApp).queryByRole("link")).toBeNull();
+    } finally {
+      delete win.__agentesDesktop;
+    }
   });
 
   test("connected connectors are listed; disconnect asks first", async () => {

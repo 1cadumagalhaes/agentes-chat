@@ -632,6 +632,7 @@ describe("the work its first agent does (ADR 0264)", () => {
     await showIn(services, "de");
     expect(place()).toMatch(/^Acme · [A-ZÄÖÜ].* · Ändern$/);
     await showIn(services, "pt-BR");
+    expect(place()).toMatch(/^Acme · .*[Bb]rasília.* · Trocar$/);
   });
 
   test("Ask your AI opens one dialog: your AI and the agents of another app, each a group of flat rows", async () => {
