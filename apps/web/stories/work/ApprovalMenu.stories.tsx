@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent, within } from "storybook/test";
+import { userEvent, waitFor, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
 import { dialogOpen } from "../plays";
 
@@ -17,11 +17,19 @@ export default meta;
 const APPROVALS = `/org/${ORG_ID}/approvals`;
 const page = () => within(document.body);
 
-/** A waiting request's ⋯ (in the main column, not the page's header). */
+/** The first waiting request opened from the list, then the ⋯ beside its Refuse and Approve. */
 const openMore = async () => {
-  const all = await page().findAllByRole("button", { name: "More options" }, { timeout: 5000 });
-  const inList = all.find((b) => b.closest("main") && !b.closest("header") && b.checkVisibility());
-  await userEvent.click(inList ?? (all[0] as HTMLElement));
+  const first = await waitFor(
+    () => {
+      const row = document.querySelector<HTMLElement>("button.ap-li");
+      if (!row) throw new Error("no request listed yet");
+      return row;
+    },
+    { timeout: 5000 },
+  );
+  await userEvent.click(first);
+  const details = await dialogOpen();
+  await userEvent.click(await within(details).findByRole("button", { name: "More options" }, { timeout: 5000 }));
   return page().findByRole("menu", {}, { timeout: 5000 });
 };
 

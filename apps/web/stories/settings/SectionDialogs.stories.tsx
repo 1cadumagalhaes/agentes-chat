@@ -1,6 +1,7 @@
 import type { ApiClient, AuditRow, GitHubAppInstallation } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, waitFor, within } from "storybook/test";
+import { rememberPublicUrl } from "@/lib/public-origin";
 import { type FakeState, fakeAppsOf, OPENROUTER_KEY, OPENROUTER_MODELS } from "../../test/fake-api";
 import { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../app";
 import { dialogOpen, press } from "../plays";
@@ -141,8 +142,15 @@ export const CreateToken: StoryObj = settingsScreen(settings("apps"), {
   },
 });
 
+/**
+ * The page learns the server's public address as the app's start does: the catalog is served on a random local port,
+ * which the addresses would show otherwise.
+ */
+const publicUrl = () => rememberPublicUrl("https://agentes.example.com");
+
 /** Integrations › Connect an app: its name, colour, channels and webhook. */
 export const ConnectIntegration: StoryObj = settingsScreen(settings("integrations"), {
+  prepare: publicUrl,
   play: async () => {
     await press("Connect an app");
     await dialogOpen();
@@ -151,12 +159,14 @@ export const ConnectIntegration: StoryObj = settingsScreen(settings("integration
 
 /** Integrations: an app's ⋯ (edit, new token, revoke, remove). */
 export const IntegrationMenu: StoryObj = settingsScreen(settings("integrations"), {
-  prepare: (api) =>
-    api.integrationApps?.create(ORG_ID, {
+  prepare: (api) => {
+    publicUrl();
+    return api.integrationApps?.create(ORG_ID, {
       name: "Deploy bot",
       color: "green",
       channels: [{ channelId: ENG_ID, canPost: true }],
-    }),
+    });
+  },
   play: async () => {
     await press("Actions for Deploy bot");
     await page().findByRole("menu", {}, { timeout: 5000 });

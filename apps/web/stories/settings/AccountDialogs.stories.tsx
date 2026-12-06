@@ -44,7 +44,8 @@ const openRow = (title: string) =>
   clickWhen(
     () =>
       [...document.querySelectorAll<HTMLElement>("button.ac-setrow--open")].find((b) =>
-        b.textContent?.trim().startsWith(title),
+        // The profile's row leads with the face, whose initial comes first in its words.
+        b.textContent?.includes(title),
       ),
     `row ${title}`,
   );

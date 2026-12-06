@@ -92,6 +92,16 @@ const pins: MessagePin[] = [
   },
 ];
 
+/**
+ * The header's pin. A phone's header has no room for it: it is in the head of the members sheet, which the header's
+ * members button opens.
+ */
+const openPins = async () => {
+  if (page().queryAllByRole("button", { name: "Pinned messages" }).length === 0) await press(/^Channel members/);
+  await press("Pinned messages");
+  await dialogOpen("Pinned messages in #eng");
+};
+
 /** The header's pin: every message pinned in #eng. */
 export const PinnedMessages: StoryObj = screen(ENG, {
   state: edit((s) => {
@@ -100,10 +110,7 @@ export const PinnedMessages: StoryObj = screen(ENG, {
   prepare: (api) => {
     api.pins = { list: async () => pins, pin: async () => ({}) as never, unpin: async () => {} };
   },
-  play: async () => {
-    await press("Pinned messages");
-    await dialogOpen("Pinned messages in #eng");
-  },
+  play: openPins,
 });
 
 /** The header's pin with nothing pinned yet. */
@@ -111,10 +118,7 @@ export const NoPinnedMessages: StoryObj = screen(ENG, {
   prepare: (api) => {
     api.pins = { list: async () => [], pin: async () => ({}) as never, unpin: async () => {} };
   },
-  play: async () => {
-    await press("Pinned messages");
-    await dialogOpen("Pinned messages in #eng");
-  },
+  play: openPins,
 });
 
 const QUESTION = "What does the refresh token's expiry look like in the logs since 9 o'clock?";
@@ -186,7 +190,9 @@ export const CallAnAgent: StoryObj = screen(ENG, {
   play: async () => {
     const [check] = await page().findAllByRole("button", { name: /No agent will answer/ }, { timeout: 5000 });
     await userEvent.click(check as HTMLElement);
-    await press("Call an agent");
+    const seen = await dialogOpen();
+    within(seen).getByRole("button", { name: "Call an agent" }).focus();
+    await userEvent.keyboard("{Enter}");
     await page().findByRole("menu", { name: "Agents in this channel" }, { timeout: 5000 });
   },
 });
