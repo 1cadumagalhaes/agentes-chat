@@ -154,11 +154,13 @@ describe("editing an agent", () => {
     expect(readOnly).not.toContain("{agent.instructions ||");
   });
 
-  test("Editar hints the role the way Criar agente does, not with a one-word example", () => {
+  test("Editar hints the role with the role help, not with a one-word example", () => {
     const src = (f: string) => readFileSync(join(import.meta.dir, "..", "..", "src", "features", "agents", f), "utf8");
-    for (const screen of ["AgentEditScreen.tsx", "NewAgentScreen.tsx"]) {
-      expect(src(screen).match(/<RoleInput[\s\S]*?\/>/)?.[0]).toContain('placeholder={t("agent.roleHelp")}');
-    }
+    expect(src("AgentEditScreen.tsx").match(/<RoleInput[\s\S]*?\/>/)?.[0]).toContain(
+      'placeholder={t("agent.roleHelp")}',
+    );
+    // The new agent's card asks what it will do in its bubble instead (ADR 0164): no role field there.
+    expect(src("NewAgentScreen.tsx")).not.toContain("<RoleInput");
   });
 });
 

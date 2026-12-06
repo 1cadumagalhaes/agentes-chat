@@ -113,9 +113,9 @@ import {
   cardReady,
   flowDepth,
   INSTRUCTIONS_LIMIT,
-  nameIdeas,
   NEW_AGENT_CARD_HREF,
   type NewAgentPick,
+  nameIdeas,
   roleOf,
   starterOf,
 } from "./new-agent";
