@@ -1,0 +1,52 @@
+import type { ApiClient } from "@agenteschat/client";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { userEvent, within } from "storybook/test";
+import { fakeMachinesOf } from "../../test/fake-api";
+import { screen } from "../app";
+import { out } from "../onboarding/setup";
+
+const meta = {
+  title: "Web/Public/Download the desktop app",
+  parameters: { layout: "fullscreen", covers: { route: "/download" } },
+} satisfies Meta;
+export default meta;
+
+/** The newest build on the fake server; `targets`: the builds that have it (every one when unset). */
+const released = (targets?: string[]) => (api: ApiClient) =>
+  fakeMachinesOf.get(api)?.setRelease(
+    {
+      version: "1.8.0",
+      url: "/api/desktop/download/1.8.0/agentes.dmg",
+      sha256: "0".repeat(64),
+      publishedAt: "2026-11-01T12:00:00.000Z",
+      size: 98_765_432,
+    },
+    targets,
+  );
+
+/** Opened from a link for the Mac (the system is named so the picture is the same on every computer). */
+export const Mac: StoryObj = screen("/download?system=mac", { state: out(), prepare: released() });
+
+export const Windows: StoryObj = screen("/download?system=windows", { state: out(), prepare: released() });
+
+export const LinuxArm: StoryObj = screen("/download?system=linux&arch=arm64", { state: out(), prepare: released() });
+
+/** Signed in, the system switched to Windows by hand. */
+export const SwitchedByHand: StoryObj = screen("/download?system=mac", {
+  prepare: released(),
+  play: async () => {
+    await userEvent.click(await within(document.body).findByRole("radio", { name: "Windows" }, { timeout: 5000 }));
+  },
+});
+
+/** No build for this system yet. */
+export const NoBuildYet: StoryObj = {
+  ...screen("/download?system=linux", { state: out(), prepare: released(["darwin"]) }),
+  tags: ["long-text"],
+};
+
+/** The Portuguese address goes to the same page, keeping the system it asks for. */
+export const FromThePortugueseAddress: StoryObj = {
+  ...screen("/baixar?system=windows", { state: out(), prepare: released() }),
+  parameters: { covers: { route: "/baixar" } },
+};
