@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type FakeState, seedState, withRightHand } from "../../test/fake-api";
 import { ORG_ID, screen } from "../app";
+import { holdClock } from "./plays";
 import { unseeWelcome, withoutAi } from "./setup";
 
 const meta = {
@@ -45,6 +46,7 @@ const at = (n: number, change?: (s: FakeState) => FakeState, shows?: string): St
       await next(wizard, n - 1);
       if (shows) await within(wizard).findByText(shows, {}, { timeout: 5000 });
       await expect(wizard).toBeVisible();
+      holdClock();
     },
   });
 
@@ -63,6 +65,7 @@ export const ConnectAnAiAfterTheTour: StoryObj = screen(path, {
     await next(wizard, 6);
     await userEvent.click(within(wizard).getByRole("button", { name: /^Get started/ }));
     await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+    holdClock();
   },
 });
 
