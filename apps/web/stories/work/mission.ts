@@ -25,7 +25,7 @@ export function missionMessages(s: FakeState) {
       threadId: MISSION_THREAD,
       meta: {
         bodyCode: "machine_task_failed",
-        bodyParams: { title: "iOS build", span: "4 min", computer: "MacBook" },
+        bodyParams: { title: "iOS build", seconds: 240, computer: "MacBook" },
         machineTask: {
           id: "t-ios",
           title: "iOS build",
@@ -56,7 +56,12 @@ const session = (id: string, status: MachineTask["status"], title: string, minut
   status,
   exitCode: status === "failed" ? 1 : status === "done" ? 0 : null,
   seconds: minutes * 60,
-  lastLine: status === "running" ? "Running the tests" : "Done",
+  lastLine:
+    status === "running"
+      ? "Running the tests"
+      : status === "failed"
+        ? "Signing failed: no certificate for the team"
+        : "Done",
   files: status === "done" ? ["app/index.tsx", "app/home.tsx"] : [],
   branch: null,
   cwd: null,

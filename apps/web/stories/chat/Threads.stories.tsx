@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { PHONE_QUERY } from "@/components/NavDrawer";
 import type { FakeState } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, ORG_ID, screen } from "../app";
 import { said } from "./said";
@@ -85,8 +86,11 @@ export const ChannelThreadsPopover: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID
     await api.threads.act(ORG_ID, "th-copy", "close");
   },
   play: async () => {
-    const header = within(document.querySelector(".channel__header") as HTMLElement);
-    await userEvent.click(await header.findByRole("button", { name: /^Threads: / }, { timeout: 5000 }));
+    // A phone has the button in the members sheet's head, from the header's members button.
+    if (window.matchMedia(PHONE_QUERY).matches)
+      await userEvent.click(await page().findByRole("button", { name: /^Channel members/ }, { timeout: 5000 }));
+    const [threads] = await page().findAllByRole("button", { name: /^Threads: / }, { timeout: 5000 });
+    await userEvent.click(threads as HTMLElement);
     await expect(await page().findByRole("dialog", { name: "Threads in #eng" }, { timeout: 5000 })).toBeVisible();
   },
 });

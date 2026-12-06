@@ -151,7 +151,12 @@ export const BlockedCommandsDialog: StoryObj = screen(thread, {
 /** Handed over with no computer: its new owner picks one of theirs from a menu (none connected here). */
 export const PickComputerMenu: StoryObj = screen(thread, {
   state: missionMessages,
-  prepare: (api) => startMission(api, { machine: null, needsComputer: true, runningTasks: 0 }),
+  prepare: async (api) => {
+    await startMission(api, { machine: null, needsComputer: true, runningTasks: 0 });
+    // Nothing runs without a computer: only the sessions that ended before.
+    const ended = (await api.missions.threadTasks(ORG_ID, MISSION_THREAD)).filter((x) => x.status !== "running");
+    api.missions.threadTasks = async () => structuredClone(ended);
+  },
   play: async () => {
     await click("button", "Pick a computer");
     await shows("menu");
