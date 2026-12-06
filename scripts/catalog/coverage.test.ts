@@ -66,6 +66,7 @@ describe("coverage", () => {
           "apps/web/src/components/Row.tsx",
         ],
       },
+      desktop: { covered: [], uncovered: [] },
     });
   });
 
@@ -103,4 +104,58 @@ test("a story's covers naming a route or a file that does not exist", () => {
   });
   expect(unknownCovers(root)).toEqual(["route: /settings/", "file: apps/web/src/components/Gone.tsx"]);
   expect(unknownCovers(tree(base))).toEqual([]);
+});
+
+const DESKTOP = {
+  "apps/desktop/src/host/types.ts": `export type WindowName = "popover" | "app";
+export const WINDOW_NAMES: readonly WindowName[] = ["popover", "app"];
+export const LAYER_SECTIONS: readonly LayerSection[] = ["overview", "server"];
+export type LayerRoute =
+  | { screen: "firstRun"; mode?: "add" | "owner" }
+  /** A link: read it with \`takeLink()\`. */
+  | { screen: "link" };
+
+export type LayerMode = "hidden" | "full";`,
+  "apps/desktop/src/dev/first-run-start.ts": `const STARTS: readonly FirstStart[] = [\n  "welcome",\n  "done",\n];`,
+  "apps/desktop/src/windows/popover/state.ts": `export type HeadLine =
+  | { kind: "needs"; count: number }
+  | { kind: "allSet" };
+
+export function headLine() {
+  return { kind: "elsewhere" };
+}`,
+  "apps/desktop/src/control/local-server.ts": `export function coverHere(
+  status: LocalServerStatus,
+): "starting" | "failing" | null {
+  return "starting";
+}`,
+};
+
+test("the desktop app's windows and states, and what its stories name", () => {
+  const root = tree({
+    ...base,
+    ...DESKTOP,
+    "apps/desktop/stories/Popover.stories.tsx": `const meta = { parameters: { covers: ["window/popover"] } };
+export const AllSet = desktopWindow("window=popover", { covers: ["popover/allSet", "popover/gone"] });`,
+  });
+  const c = coverage(root);
+  expect(c.desktop.covered).toEqual(["popover/allSet", "window/popover"]);
+  expect(c.desktop.uncovered).toEqual([
+    "cover/failing",
+    "cover/starting",
+    "first-run/done",
+    "first-run/welcome",
+    "layer/firstRun",
+    "layer/link",
+    "popover/needs",
+    "settings/overview",
+    "settings/server",
+    "window/app",
+    "window/cover",
+    "window/report",
+  ]);
+  expect(unknownCovers(root)).toEqual(["desktop: popover/gone"]);
+  // A base from before the desktop was counted: nothing to compare with.
+  const { desktop: _, ...older } = c;
+  expect(newlyUncovered(c, older as typeof c)).toEqual([]);
 });
