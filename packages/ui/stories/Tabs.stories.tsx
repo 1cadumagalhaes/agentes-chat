@@ -42,3 +42,33 @@ export const Narrow: Story = {
     ),
   ],
 };
+export const SegmentedOther: Story = {
+  name: "Segmented, other tab chosen",
+  args: { variant: "segmented", value: "memory" },
+};
+export const ManyTabs: Story = {
+  name: "Many tabs scroll sideways",
+  args: {
+    value: "audit",
+    items: [
+      { value: "profile", label: "Profile" },
+      { value: "tools", label: "Tools", count: 4 },
+      { value: "memory", label: "Memory" },
+      { value: "usage", label: "Usage" },
+      { value: "routines", label: "Routines", count: 12 },
+      { value: "approvals", label: "Approvals" },
+      { value: "audit", label: "An audit log with a very long name" },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 360 }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+export const WithMore: Story = {
+  name: "With a trailing More",
+  args: { after: <button type="button">More</button> },
+};

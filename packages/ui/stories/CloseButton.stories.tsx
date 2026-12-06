@@ -23,3 +23,17 @@ export const Glass: Story = {
   args: { glass: true },
 };
 export const Disabled: Story = { args: { disabled: true } };
+
+export const GlassDisabled: Story = {
+  name: "Glass disabled",
+  render: (args) => (
+    <div style={{ padding: 24, background: "linear-gradient(135deg, #3b6fd8, #8a4fd0)" }}>
+      <CloseButton {...args} />
+    </div>
+  ),
+  args: { glass: true, disabled: true },
+};
+export const LongName: Story = {
+  name: "Long name",
+  args: { label: "Close the details of the Acme quarterly planning thread with Walter, João, Ada and Atlas" },
+};
