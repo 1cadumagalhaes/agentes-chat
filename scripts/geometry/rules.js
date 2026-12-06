@@ -2698,6 +2698,27 @@
         out.push({ rule: "dialogshell", node: d, el: sig(d) });
       }
     },
+    /** A layout piece (`Stack`, `Row`) holds its children: none runs past its box. A row with no room wraps (`wrap`). */
+    pieceout(out) {
+      for (const piece of document.body.querySelectorAll(".ac-lay-stack, .ac-lay-row")) {
+        const s = style(piece);
+        if (!seen(piece) || s.overflowX !== "visible" || s.overflowY !== "visible") continue;
+        const p = piece.getBoundingClientRect();
+        for (const kid of flow(piece)) {
+          const k = kid.getBoundingClientRect();
+          const px = Math.max(p.left - k.left, k.right - p.right, p.top - k.top, k.bottom - p.bottom);
+          if (px > 0.5)
+            out.push({
+              rule: "pieceout",
+              node: kid,
+              el: sig(kid),
+              box: sig(piece),
+              px: +px.toFixed(1),
+              text: words(kid),
+            });
+        }
+      }
+    },
     strayend(out) {
       // The computed value keeps "auto" where the resolved one is already in pixels.
       const auto = (el) => {

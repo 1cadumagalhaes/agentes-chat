@@ -395,6 +395,7 @@ export {
   skeletonOnScreen,
   useDelayed,
 } from "./components/Skeleton";
+export { Fill, type LayoutGap, Row, Stack } from "./components/Stack";
 export { StepTrack, type StepTrackState, type StepTrackStep } from "./components/StepTrack";
 export {
   Alert,
