@@ -95,6 +95,15 @@ describe("rule ⇄ sentence ⇄ API", () => {
     );
   });
 
+  test("its times as the language writes a time: 12-hour in English, as the time pickers show them", () => {
+    const en = createI18n("en");
+    const tEn = en.t.bind(en) as TFunction;
+    const sentence = ruleSentence(tEn, "en", { ...base, byWeekday: ["MO"], times: ["18:00", "09:00"] }, now, false);
+    expect(sentence).toMatch(/\b9:00\sAM/);
+    expect(sentence).toMatch(/\b6:00\sPM/);
+    expect(sentence).not.toContain("09:00");
+  });
+
   test("picker → API rule → picker gives the same rule (the rule is what's sent, never a phrase)", () => {
     const rules: RecurrenceRule[] = [
       { ...base, interval: 2, byWeekday: ["MO", "WE"] },

@@ -21,7 +21,7 @@ import { lookOf } from "@/lib/look";
 import { useToast } from "@/lib/toast";
 import { useWhen } from "@/pages/RoutinesPage";
 import { useSetReportsTo } from "./ReportsTo";
-import { ChannelName, useTeamLookups } from "./shared";
+import { ChannelName, PersonRole, useTeamLookups } from "./shared";
 
 /** "What it does" on a card: its instructions' first line, in whole sentences while they fit. */
 const SUMMARY_MAX = 120;
@@ -325,7 +325,7 @@ export function TeamMap({ team }: { team: Team }) {
                   <PersonAvatar id={id} name={m?.name ?? ""} size="sm" presence />
                   <span className="team-node__text">
                     <b className="ac-captop">{m?.name}</b>
-                    <span className="muted">{m ? t(`roles.${m.role}`) : ""}</span>
+                    {m && <PersonRole member={m} />}
                   </span>
                 </span>
               );

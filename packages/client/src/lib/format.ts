@@ -100,6 +100,12 @@ export const clockHour = (locale: string): "numeric" | "2-digit" => (uses12h(loc
 export const formatTime = (locale: string, iso: string) =>
   dateFormat(locale, { hour: clockHour(locale), minute: "2-digit" }).format(new Date(iso));
 
+/** A time of day kept as "HH:MM" (a routine's), as the language writes a time: "09:00", "9:00 AM". */
+export function formatHhmm(locale: string, hhmm: string) {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  return dateFormat(locale, { hour: clockHour(locale), minute: "2-digit" }).format(new Date(2000, 0, 1, h, m));
+}
+
 /**
  * The clock alone, without its day period: "8:39" for "8:39 PM", "1:32" for "오후 1:32", "10:42" in 24-hour
  * locales. For a column too narrow for "PM" on the same line (a grouped message's gutter, under a turn whose header

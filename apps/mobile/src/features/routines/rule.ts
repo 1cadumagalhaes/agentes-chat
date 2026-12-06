@@ -1,5 +1,5 @@
 import type { ApiRule, ProposedRoutine } from "@agenteschat/client";
-import { clockHour, dateFormat, joinNames, toYmd } from "@agenteschat/client/lib/format";
+import { clockHour, dateFormat, formatHhmm, joinNames, toYmd } from "@agenteschat/client/lib/format";
 import { timezoneName } from "@agenteschat/client/lib/routines";
 import {
   BUSINESS_DAYS,
@@ -101,9 +101,9 @@ export function ruleSentence(
       head = t("recurrence.s.yearly", { count: n, date: dayMonth(locale, rule.start) });
       break;
   }
-  const times = [...rule.times].sort();
+  const times = [...rule.times].sort().map((time) => formatHhmm(locale, time));
   const parts = [head];
-  if (rule.freq === "hourly") parts.push(t("recurrence.s.from", { time: times[0] ?? "00:00" }));
+  if (rule.freq === "hourly") parts.push(t("recurrence.s.from", { time: times[0] ?? formatHhmm(locale, "00:00") }));
   else if (times.length) parts.push(t("recurrence.s.at", { times: joinNames(times, t) }));
   let out = withZone ? `${parts.join(", ")} (${timezoneName(rule.timezone, locale)})` : parts.join(", ");
   if (rule.until) out += `, ${t("recurrence.s.until", { date: shortDate(locale, rule.until, now) })}`;

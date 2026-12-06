@@ -544,6 +544,14 @@ describe("the rule in words (the web's sentence, on the phone)", () => {
     );
   });
 
+  test("its times as the language writes a time: 12-hour in English", async () => {
+    const t = await translator("en");
+    const sentence = ruleSentence(t, "en", { ...base, times: ["18:00", "09:00"] }, now, false);
+    expect(sentence).toMatch(/\b9:00\sAM/);
+    expect(sentence).toMatch(/\b6:00\sPM/);
+    expect(sentence).not.toContain("09:00");
+  });
+
   test("a proposed agent's routine: its rule in words, else the schedule as the agent wrote it", async () => {
     const t = await translator("pt-BR");
     const routine = {
