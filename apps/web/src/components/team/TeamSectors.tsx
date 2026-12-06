@@ -59,7 +59,8 @@ export function TeamSectors({ team, groups }: { team: Team; groups: AgentGroup[]
           {t("team.sectors.ask", { name: look.lodi.name })}
         </Button>
       )}
-      {arranges && (
+      {/* With none yet, the empty view's own button is the way in. */}
+      {arranges && groups.length > 0 && (
         <Button variant="primary" icon="plus" onClick={() => setDialog({ mode: "create" })}>
           {t("agentGroups.newGroup")}
         </Button>

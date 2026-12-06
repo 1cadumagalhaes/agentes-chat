@@ -83,6 +83,8 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
     await team();
     expect(view().textContent).toContain("Organize o time por área");
     expect(within(view()).getByRole("button", { name: "Criar setor" })).toBeTruthy();
+    // One way in: the bar's own "Novo setor" waits for the first one.
+    expect(within(view()).queryByRole("button", { name: "Novo setor" })).toBeNull();
   });
 
   test("each setor is a card; the agents in none are under Sem setor", async () => {
