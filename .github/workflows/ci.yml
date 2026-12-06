@@ -510,9 +510,11 @@ jobs:
           APP_VARIANT=production bunx expo export:embed --platform android --dev false --reset-cache \
             --entry-file "$entry" --bundle-output "$RUNNER_TEMP/store.bundle" --assets-dest "$RUNNER_TEMP/store-res" \
             --sourcemap-output "$RUNNER_TEMP/store.bundle.map"
-          jq -e 'any(.sources[]; endswith("apps/mobile/app/_layout.tsx"))' "$RUNNER_TEMP/store.bundle.map" > /dev/null
-          jq -r '.sources[] | select(test("apps/mobile/pictures/|apps/web/test/"))' "$RUNNER_TEMP/store.bundle.map" \
-            > "$RUNNER_TEMP/made-up.txt"
+          # Metro may write an indexed map (its sources under `sections`): every `sources` list, wherever it is.
+          jq -r '.. | .sources? | arrays | .[]' "$RUNNER_TEMP/store.bundle.map" > "$RUNNER_TEMP/sources.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/sources.txt") source files in the store bundle, such as $(head -1 "$RUNNER_TEMP/sources.txt")"
+          grep -q 'apps/mobile/app/_layout\.tsx$' "$RUNNER_TEMP/sources.txt"
+          grep -E 'apps/mobile/pictures/|apps/web/test/' "$RUNNER_TEMP/sources.txt" > "$RUNNER_TEMP/made-up.txt" || true
           if [ -s "$RUNNER_TEMP/made-up.txt" ]; then
             echo "::error::The phone's store bundle holds the made-up workspace:"; cat "$RUNNER_TEMP/made-up.txt"; exit 1
           fi
