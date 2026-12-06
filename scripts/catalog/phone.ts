@@ -228,11 +228,20 @@ if (import.meta.main) {
   } else {
     const shots = shotsOf(SHOTS, values.only);
     const byId = new Map(shots.map((s) => [s.id, {} as Record<string, Shot>]));
+    // The first launch after the install kept the splash up longer and laid the app out without the navigation
+    // bar's inset: it is opened once, unpictured.
+    const warmUp = shots[0];
+    if (warmUp) {
+      shell(`am start -W -a android.intent.action.VIEW -d '${linkOf(warmUp, warmUp.id)}' ${PACKAGE}`);
+      await sleep(15_000);
+      shell(`am force-stop ${PACKAGE}`);
+    }
     for (const mode of modes) {
       shell(`cmd uimode night ${mode.theme === "dark" ? "yes" : "no"}`);
-      // The status bar is the system's, not the app's, and its layout moves between two boots of the same emulator:
-      // its clock and icons are hidden, so the app draws under an empty bar.
-      shell("cmd statusbar send-disable-flag clock system-icons notification-icons");
+      // The system bars are the system's, not the app's: the status bar's layout moves between two boots of the same
+      // emulator and the home handle's shade follows what is under it, so the clock, the icons and the handle are
+      // hidden and the app draws under empty bars.
+      shell("cmd statusbar send-disable-flag clock system-icons notification-icons home recents");
       await sleep(2000);
       let running: string | null = null;
       for (const shot of shots) {
