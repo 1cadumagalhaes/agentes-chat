@@ -1,5 +1,6 @@
 import type { ApiClient, ArtifactContent } from "@agenteschat/client";
 import type { StoryObj } from "@storybook/react-vite";
+import { mermaidRunsApart } from "@/lib/mermaid";
 import type { FakeState } from "../../test/fake-api";
 import { ENG_ID, ORG_ID, screen } from "../app";
 
@@ -102,6 +103,9 @@ export function filesScreen(path: string, options: Options = {}): StoryObj {
     prepare: async (api) => {
       localStorage.setItem("code:betaSeen", "1");
       await englishFakes(api);
+      // A diagram's thumbnail says "Rendering…" until this answers (false under the catalog's fixed clock, then kept
+      // for the page load): asked before the page mounts, the picture never lands on either side of that change.
+      await mermaidRunsApart();
       await prepare?.(api);
     },
   });
