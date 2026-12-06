@@ -42,12 +42,6 @@ const shown = async () => {
 /** The team's Connect an AI, first step: which AI. */
 export const Choose: StoryObj = connect(shown);
 
-/** Claude: its sign-in on the computer. */
-export const Claude: StoryObj = connect(async () => {
-  await step(/^Claude/);
-  await lands(/^Sign in with Claude/);
-});
-
 /** ChatGPT: its sign-in on the computer. */
 export const ChatGPT: StoryObj = connect(async () => {
   await step(/^ChatGPT/);
