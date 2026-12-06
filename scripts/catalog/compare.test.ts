@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Manifest, Shot } from "./capture";
-import { compare, incomparable, merge, names, summary } from "./compare";
+import { compare, incomparable, kept, merge, names, summary } from "./compare";
 
 const ENV = { chrome: "HeadlessChrome/140.0.0.0", os: "linux-x64", fonts: "abc" };
 
@@ -133,5 +133,91 @@ describe("compare", () => {
     const b = manifest({ "B--y": { m: h("2") } });
     expect(merge([b, a]).stories.map((s) => s.id)).toEqual(["A--x", "B--y"]);
     expect(() => merge([a, manifest({}, { ...ENV, fonts: "other" })])).toThrow();
+  });
+});
+
+describe("a second take of what seems to have changed", () => {
+  const main = manifest({
+    "Pixels--Same": { m: h("s1") },
+    "Pixels--Main": { m: h("m1") },
+    "Pixels--Third": { m: h("t1") },
+    "Pixels--Shaky": { m: h("u1") },
+    "Pixels--Broken": { m: h("b1") },
+    "Pixels--Gone": { m: h("g1") },
+    "Pixels--Restless": { m: { unstable: true } },
+    "Pixels--Kept": { m: h("k1") },
+  });
+  const first = manifest({
+    "Pixels--Same": { m: h("S1") },
+    "Pixels--Main": { m: h("M1") },
+    "Pixels--Third": { m: h("T1") },
+    "Pixels--Shaky": { m: h("U1") },
+    "Pixels--Broken": { m: h("B1") },
+    "Pixels--Gone": { m: h("G1") },
+    "Pixels--Restless": { m: h("r1") },
+    "Pixels--Kept": { m: h("k1") },
+  });
+  const again = manifest({
+    "Pixels--Same": { m: h("S1") },
+    "Pixels--Main": { m: h("m1") },
+    "Pixels--Third": { m: h("T2") },
+    "Pixels--Shaky": { m: { unstable: true } },
+    "Pixels--Broken": { m: { error: "Capture failed: timeout" } },
+  });
+
+  test("changed only when it repeats; main's look again, another look, unstable, broken or missing: unstable", () => {
+    const d = compare(first, main, null, false, again);
+    expect(d.changed).toEqual([{ story: "Pixels--Same", mode: "m", before: "s1", after: "S1" }]);
+    expect(d.unstable.map((x) => x.story).sort()).toEqual([
+      "Pixels--Broken",
+      "Pixels--Gone",
+      "Pixels--Main",
+      "Pixels--Restless",
+      "Pixels--Shaky",
+      "Pixels--Third",
+    ]);
+    expect(d.added).toEqual([]);
+    expect(d.removed).toEqual([]);
+    expect(d.unlisted).toEqual([{ story: "Pixels--Same", mode: "m" }]);
+  });
+
+  test("a picture unstable on main is never compared, with or without a second take", () => {
+    const d = compare(first, main, null, false);
+    expect(d.unstable).toEqual([{ story: "Pixels--Restless", mode: "m" }]);
+    expect(d.changed).toHaveLength(6);
+    expect(d.added).toEqual([]);
+  });
+
+  test("a pull request whose only changes do not repeat changed nothing", () => {
+    const repeatsMain = manifest(Object.fromEntries(main.stories.map((s) => [s.id, s.shots])));
+    const d = compare(first, main, null, true, repeatsMain);
+    expect(d.changed).toEqual([]);
+    expect(d.state).toBe("none");
+    expect(summary(d, first, null, main)).toContain("No picture changed.");
+  });
+
+  test("main keeps no hash that did not repeat; the summary says why each picture is unstable", () => {
+    const head = manifest({
+      ...Object.fromEntries(first.stories.map((s) => [s.id, s.shots])),
+      "Spin--It": { m: { unstable: true } },
+    });
+    const d = compare(head, main, null, false, again);
+    const shots = Object.fromEntries(kept(head, d, main).stories.map((s) => [s.id, s.shots.m]));
+    expect(shots).toEqual({
+      "Pixels--Same": h("S1"),
+      "Pixels--Main": { unstable: true },
+      "Pixels--Third": { unstable: true },
+      "Pixels--Shaky": { unstable: true },
+      "Pixels--Broken": { unstable: true },
+      "Pixels--Gone": { unstable: true },
+      "Pixels--Restless": h("r1"),
+      "Pixels--Kept": h("k1"),
+      "Spin--It": { unstable: true },
+    });
+    const text = summary(d, head, null, main);
+    expect(text).toContain("1 pictures changed, 0 added, 0 removed, 7 unstable");
+    expect(text).toContain("- Kit/Pixels/Main (m): differs from one take to the next");
+    expect(text).toContain("- Kit/Pixels/Restless (m): unstable on main, not compared");
+    expect(text).toContain("- Kit/Spin/It (m): two pictures in a row differ");
   });
 });
