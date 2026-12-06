@@ -2767,6 +2767,8 @@ export const featureKeysEn = {
       tasksFull: "{{running}} running · full for now",
       /** An admin on someone else's computer: whether it helps the team's computer when that one is full or away. */
       helpTeam: "Help the team",
+      /** Under a computer's help while an admin has turned help off for the whole workspace. */
+      helpOffWorkspace: "Off for the workspace",
       /** Its owner lends its internet to the workspace's computer (ADR 0237). */
       lendInternet: "Lend its internet",
       lendOnly: "Use only this internet",

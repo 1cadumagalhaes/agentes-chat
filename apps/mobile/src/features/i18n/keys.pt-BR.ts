@@ -2600,6 +2600,7 @@ export const featureKeysPtBR = {
       tasksRoom: "{{running}} rodando · cabem mais {{more}}",
       tasksFull: "{{running}} rodando · cheio por agora",
       helpTeam: "Ajudar a equipe",
+      helpOffWorkspace: "Desligado para o workspace",
       lendInternet: "Emprestar a internet",
       lendOnly: "Usar só esta internet",
       wifiNear: "No mesmo Wi-Fi",

@@ -176,7 +176,7 @@ export function ComputerSection({ device: d, name }: { device: ComputerDevice; n
                     ? t("devices.spillWorkspaceOff")
                     : t(d.belongsToWorkspace ? "devices.helpUseTeamHint" : "devices.helpUseHint"),
                 }}
-                status={t(`devices.helpUses.${helpOff ? "off" : helpUse}`)}
+                status={helpOff ? t("mobile.settings.machine.helpOffWorkspace") : t(`devices.helpUses.${helpUse}`)}
                 menu
                 disabled={helpOff}
                 onPress={askUse}
@@ -192,6 +192,7 @@ export function ComputerSection({ device: d, name }: { device: ComputerDevice; n
                     ? t("devices.spillWorkspaceOff")
                     : t(d.belongsToWorkspace ? "devices.spillTeamHint" : "devices.spillOwnHint"),
                 }}
+                {...(helpOff ? { status: t("mobile.settings.machine.helpOffWorkspace") } : {})}
                 toggle={spillOn && !helpOff}
                 disabled={helpOff || !spillOn}
                 onPress={() =>

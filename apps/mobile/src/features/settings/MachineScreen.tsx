@@ -1423,8 +1423,5 @@ export function RenameMachineScreen({ machineId }: { machineId: string }) {
 const styles = StyleSheet.create({
   oneClicks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   missing: { paddingTop: 40 },
-  head: { alignItems: "center", gap: 8, paddingTop: 10, paddingBottom: 6, paddingHorizontal: 8 },
-  chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, paddingBottom: 2 },
-  center: { textAlign: "center" },
   error: { paddingTop: 8, paddingHorizontal: 16 },
 });
