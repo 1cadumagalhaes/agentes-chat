@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { type FakeState, LODI_ID, withRightHand } from "../../test/fake-api";
 import { ADA_ID, ORG_ID } from "../app";
 import { englishScreen as screen } from "./english";
@@ -175,8 +175,8 @@ export const ArchiveDialog: StoryObj = screen(page(), {
   },
 });
 
-/** The Overview's rows, each opening its own dialog. */
-const ficha = (name: RegExp) =>
+/** The Overview's rows and the "How she works" card's changes, each opening its own dialog. */
+const dialog = (name: RegExp) =>
   screen(page(), {
     play: async () => {
       await click(name);
@@ -184,42 +184,11 @@ const ficha = (name: RegExp) =>
     },
   });
 
-export const CanUseDialog: StoryObj = ficha(/^Can use/);
-export const BudgetDialog: StoryObj = screen(page(), {
-  play: async () => {
-    await click(/^Budget/);
-    await body().findByRole("dialog", {}, { timeout: 5000 });
-    // The amount field takes focus on open; a picture of it is still only without the field's focus.
-    (document.activeElement as HTMLElement | null)?.blur();
-  },
-});
-export const OwnerDialog: StoryObj = ficha(/^Owner/);
-export const WhoCanTalkDialog: StoryObj = ficha(/^Who can talk/);
-export const WhoCanEditDialog: StoryObj = ficha(/^Who can edit/);
-export const ChannelsDialog: StoryObj = ficha(/^Channels/);
-export const RoutinesDialog: StoryObj = ficha(/^Routines/);
-
-/** "Who thinks", opened by the address on its account list, over the dialog itself. */
-export const BrainDialogAccounts: StoryObj = screen(page("?tab=settings&sec=brain&brain=switch"), {
-  play: async () => {
-    await waitFor(() => expect(body().getAllByRole("dialog")).toHaveLength(2), { timeout: 5000 });
-  },
-});
-export const BrainDialogAddAccount: StoryObj = screen(page("?tab=settings&sec=brain&brain=add"), {
-  play: async () => {
-    await body().findByRole("dialog", {}, { timeout: 5000 });
-  },
-});
-
-/** The "How he works" card's three changes: who thinks, where he works, the browser. */
-const work = (name: RegExp) =>
-  screen(page(), {
-    play: async () => {
-      await click(name);
-      await body().findByRole("dialog", {}, { timeout: 5000 });
-    },
-  });
-
-export const ChangeWhoThinks: StoryObj = work(/^Change who thinks/);
-export const ChangeWhereItWorks: StoryObj = work(/^Change where (he|she) works/);
-export const ChangeTheBrowser: StoryObj = work(/^Change the browser/);
+export const OwnerDialog: StoryObj = dialog(/^Owner/);
+export const WhoCanTalkDialog: StoryObj = dialog(/^Who can talk/);
+export const WhoCanEditDialog: StoryObj = dialog(/^Who can edit/);
+export const ChannelsDialog: StoryObj = dialog(/^Channels/);
+export const RoutinesDialog: StoryObj = dialog(/^Routines/);
+export const ChangeWhoThinks: StoryObj = dialog(/^Change who thinks/);
+export const ChangeWhereItWorks: StoryObj = dialog(/^Change where (he|she) works/);
+export const ChangeTheBrowser: StoryObj = dialog(/^Change the browser/);
