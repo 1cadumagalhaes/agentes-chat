@@ -111,8 +111,15 @@ export function names(list: string[], max = 20) {
 export const titlesOf = (manifest: Manifest) =>
   new Map(manifest.stories.map((s) => [s.id, `${s.title}/${s.name}`] as const));
 
-/** What changed, in words: the changed stories, then the unstable and the broken ones. */
-export function details(diff: Diff, titles: Map<string, string>) {
+/** The head's pictures of one flat colour, but for stories tagged `renders-nothing`, whose author means it. */
+export const blankOf = (head: Manifest) =>
+  head.stories
+    .filter((s) => !s.tags.includes("renders-nothing"))
+    .flatMap((s) => Object.entries(s.shots).flatMap(([mode, shot]) => ("flat" in shot ? [{ story: s.id, mode }] : [])));
+
+/** What changed, in words: the changed stories, then the unstable, the broken and the blank ones. */
+export function details(diff: Diff, head: Manifest) {
+  const titles = titlesOf(head);
   const title = (x: { story: string }) => titles.get(x.story) ?? x.story;
   const lines: string[] = [];
   if (diff.changed.length) lines.push("", "Changed:", ...names(diff.changed.map(title)));
@@ -128,10 +135,18 @@ export function details(diff: Diff, titles: Map<string, string>) {
   if (diff.errors.length) {
     lines.push("", "Broken:", ...names(diff.errors.map((x) => `${title(x)} (${x.mode}): ${x.message.split("\n")[0]}`)));
   }
+  const blank = blankOf(head);
+  if (blank.length) {
+    lines.push(
+      "",
+      "Blank (one flat colour, the story draws nothing):",
+      ...names(blank.map((x) => `${title(x)} (${x.mode})`)),
+    );
+  }
   return lines;
 }
 
-export function summary(diff: Diff, titles: Map<string, string>, why: string | null) {
+export function summary(diff: Diff, head: Manifest, why: string | null) {
   const changed = storyCount(diff.changed);
   const headline = {
     none: "No picture changed.",
@@ -144,9 +159,9 @@ export function summary(diff: Diff, titles: Map<string, string>, why: string | n
     "",
     headline,
     "",
-    `${diff.changed.length} pictures changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable, ${diff.errors.length} broken.`,
-    ...(why ? ["", why] : []),
-    ...details(diff, titles),
+    `${diff.changed.length} pictures changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable, ${diff.errors.length} broken, ${blankOf(head).length} blank.`,
+    ...(why ? ["", why] : diff.base_commit ? ["", `Compared with main at \`${diff.base_commit.slice(0, 7)}\`.`] : []),
+    ...details(diff, head),
     ...(diff.changed.length && !diff.listed
       ? [
           "",
@@ -177,7 +192,7 @@ if (import.meta.main) {
   const base = values.base?.length ? merge(values.base.map(read)) : null;
   const listed = parseIntent(values.body ? readFileSync(values.body, "utf8") : null);
   const diff = compare(head, base, listed, values.kit === "true");
-  const text = summary(diff, titlesOf(head), incomparable(head, base));
+  const text = summary(diff, head, incomparable(head, base));
   mkdirSync(values.out, { recursive: true });
   writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
   writeFileSync(join(values.out, "summary.md"), text);

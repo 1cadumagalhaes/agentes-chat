@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest } from "./capture";
-import { type Diff, details, storyCount, titlesOf } from "./compare";
+import { type Diff, details, storyCount } from "./compare";
 import { parseIntent } from "./intent";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
@@ -82,7 +82,7 @@ export function commentHead(data: CommentData, description: string, note?: strin
 export function comment(diff: Diff, manifest: Manifest, data: CommentData, description: string) {
   return [
     commentHead(data, description),
-    ...details(diff, titlesOf(manifest)),
+    ...details(diff, manifest),
     ...(diff.changed.length && !diff.listed
       ? [
           "",
