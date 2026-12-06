@@ -427,6 +427,11 @@
       "taken": "这个问题已被回答或已关闭。",
       "closed": "未回答即已关闭。"
     },
+    "location": {
+      "denied": "未允许使用位置。轻点“共享”以允许。",
+      "blocked": "位置访问已关闭。请在设置中开启。",
+      "off": "此设备的定位服务已关闭。开启后才能共享。"
+    },
     "approvalPreview": "待审批的请求",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "一个智能体用 {{emoji}} 回应了",
