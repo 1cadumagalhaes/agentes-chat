@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { settingsScreen } from "./page";
 
 const meta = {
   title: "Web/Settings/Media",
@@ -8,4 +9,4 @@ const meta = {
 export default meta;
 
 /** Settings › Media, as the workspace's owner sees it. */
-export const Media: StoryObj = { ...screen(`/org/${ORG_ID}/settings/media`), tags: ["long-text"] };
+export const Media: StoryObj = { ...settingsScreen(`/org/${ORG_ID}/settings/media`), tags: ["long-text"] };

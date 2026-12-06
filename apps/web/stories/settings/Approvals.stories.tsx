@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { meWithRole } from "../../test/fake-api";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { settingsScreen } from "./page";
 
 const meta = {
   title: "Web/Settings/Approvals",
@@ -9,12 +9,4 @@ const meta = {
 export default meta;
 
 /** Settings › Approvals, as the workspace's owner sees it. */
-export const Approvals: StoryObj = { ...screen(`/org/${ORG_ID}/settings/approvals`), tags: ["long-text"] };
-
-/** The same section for a member with no extra permissions. */
-export const Member: StoryObj = screen(`/org/${ORG_ID}/settings/approvals`, {
-  state: (s) => {
-    meWithRole(s, []);
-    return s;
-  },
-});
+export const Approvals: StoryObj = { ...settingsScreen(`/org/${ORG_ID}/settings/approvals`), tags: ["long-text"] };

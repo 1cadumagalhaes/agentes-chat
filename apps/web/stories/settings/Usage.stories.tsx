@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { meWithRole } from "../../test/fake-api";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { asMember, settingsScreen } from "./page";
 
 const meta = {
   title: "Web/Settings/Usage",
@@ -9,12 +9,7 @@ const meta = {
 export default meta;
 
 /** Settings › Usage, as the workspace's owner sees it. */
-export const Usage: StoryObj = { ...screen(`/org/${ORG_ID}/settings/usage`), tags: ["long-text"] };
+export const Usage: StoryObj = { ...settingsScreen(`/org/${ORG_ID}/settings/usage`), tags: ["long-text"] };
 
 /** The same section for a member with no extra permissions. */
-export const Member: StoryObj = screen(`/org/${ORG_ID}/settings/usage`, {
-  state: (s) => {
-    meWithRole(s, []);
-    return s;
-  },
-});
+export const Member: StoryObj = settingsScreen(`/org/${ORG_ID}/settings/usage`, { state: asMember });

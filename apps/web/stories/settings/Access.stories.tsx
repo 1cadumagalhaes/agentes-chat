@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ORG_ID, screen } from "../app";
+import { ORG_ID } from "../app";
+import { settingsScreen } from "./page";
 
 const meta = {
   title: "Web/Settings/Access",
@@ -8,4 +9,4 @@ const meta = {
 export default meta;
 
 /** Settings › Access, as the workspace's owner sees it. */
-export const Access: StoryObj = { ...screen(`/org/${ORG_ID}/settings/access`), tags: ["long-text"] };
+export const Access: StoryObj = { ...settingsScreen(`/org/${ORG_ID}/settings/access`), tags: ["long-text"] };
