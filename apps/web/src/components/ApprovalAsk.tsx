@@ -72,16 +72,18 @@ const WARNING_ICON: Record<ApprovalWarning, IconName> = {
 
 /**
  * What a request will do, at a glance (ADR 0273): the action with its object, where it acts (the repository and the
- * service, or the mailbox an email goes from), the one warning worth saying, and the text it will write.
+ * service or the app's own tool, or the mailbox an email goes from), the one warning worth saying, and the text it
+ * will write.
  */
 export function useApprovalGlance(approval: Approval) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const via = useApprovalVia(approval);
   const title = approvalTitle(t, approval);
+  // Never empty: the read draws the service's mark before these words, and a mark alone says nothing.
   const where = approval.email
     ? t("approval.from", { mailbox: approval.email.from || approval.email.mailbox })
-    : [approvalPlace(approval), via.kind === "connector" ? via.name : null].filter(Boolean).join(" · ") || undefined;
+    : [approvalPlace(approval), via.name].filter(Boolean).join(" · ");
   const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const found = approvalWarning(approval);
   const warning = found
