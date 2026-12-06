@@ -45,7 +45,7 @@ export const CustomIcon: Story = {
     ],
   },
 };
-export const Empty: Story = { args: { facts: [] } };
+export const Empty: Story = { args: { facts: [] }, tags: ["renders-nothing"] };
 export const LongText: Story = {
   name: "Long text",
   decorators: [

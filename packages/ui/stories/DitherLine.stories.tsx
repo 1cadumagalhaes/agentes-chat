@@ -51,7 +51,11 @@ export const Interactive: Story = {
   args: { tip: label, label: "Spend by day", dot: true },
 };
 export const TwoPoints: Story = { name: "Two points", args: { values: [3, 9] } };
-export const OnePoint: Story = { name: "One point (nothing to draw)", args: { values: [5] } };
+export const OnePoint: Story = {
+  name: "One point (nothing to draw)",
+  args: { values: [5] },
+  tags: ["renders-nothing"],
+};
 export const Flat: Story = { args: { values: [7, 7, 7, 7, 7, 7] } };
 export const Narrow: Story = {
   name: "Narrow",
@@ -73,6 +77,7 @@ export const Tip: Story = {
 };
 export const TipHidden: Story = {
   name: "ChartTip hidden",
+  tags: ["renders-nothing"],
   render: () => (
     <div style={{ position: "relative", width: 240, height: 80 }}>
       <ChartTip tip={null} width={240} />

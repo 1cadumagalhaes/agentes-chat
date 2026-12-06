@@ -62,7 +62,11 @@ export const BarSingleLevel: Story = {
   name: "Bar, one level",
   render: () => <ToolLevelBar counts={{ read: 9 }} label="9 read" />,
 };
-export const BarEmpty: Story = { name: "Bar, no tools", render: () => <ToolLevelBar counts={{}} label="No tools" /> };
+export const BarEmpty: Story = {
+  name: "Bar, no tools",
+  tags: ["renders-nothing"],
+  render: () => <ToolLevelBar counts={{}} label="No tools" />,
+};
 export const Illustrations: Story = {
   render: () => (
     <div style={row}>

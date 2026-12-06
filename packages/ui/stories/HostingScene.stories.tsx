@@ -5,46 +5,67 @@ const meta = {
   title: "Kit/Scenes/HostingScene",
   component: HostingScene,
   subcomponents: { PlaceScene },
-  parameters: { layout: "padded" },
+  parameters: { layout: "centered" },
   args: { hosting: "cloud", shape: "band" },
-  decorators: [
-    (Story) => (
-      <div style={{ width: 520 }}>
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof HostingScene>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const CloudBand: Story = { name: "Cloud, band" };
-export const OwnServerBand: Story = { name: "Own server, band", args: { hosting: "own" } };
-export const CloudTall: Story = { name: "Cloud, tall", args: { shape: "tall" } };
-export const OwnServerTall: Story = { name: "Own server, tall", args: { hosting: "own", shape: "tall" } };
+// The scene is as tall as its parent (`height: 100%`) and has no height of its own: in a parent without one it is
+// 0 px tall and draws nothing. The app gives the band a hero 148 px tall in a small dialog (440 px wide).
+const band = { width: 440, height: 148 } as const;
+const tall = { width: 220, height: 300 } as const;
+
+export const CloudBand: Story = {
+  name: "Cloud, band",
+  render: (args) => (
+    <div style={band}>
+      <HostingScene {...args} />
+    </div>
+  ),
+};
+export const OwnServerBand: Story = { ...CloudBand, name: "Own server, band", args: { hosting: "own" } };
+export const CloudTall: Story = {
+  name: "Cloud, tall",
+  args: { shape: "tall" },
+  render: (args) => (
+    <div style={tall}>
+      <HostingScene {...args} />
+    </div>
+  ),
+};
+export const OwnServerTall: Story = { ...CloudTall, name: "Own server, tall", args: { hosting: "own", shape: "tall" } };
 export const Places: Story = {
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
-      <PlaceScene place="cloud" shape="band" />
-      <PlaceScene place="here" computer="mac" shape="band" />
-      <PlaceScene place="here" computer="windows" shape="band" />
-      <PlaceScene place="here" computer="linux" shape="band" />
-      <PlaceScene place="box" shape="band" />
+      {(
+        [
+          { place: "cloud" },
+          { place: "here", computer: "mac" },
+          { place: "here", computer: "windows" },
+          { place: "here", computer: "linux" },
+          { place: "box" },
+        ] as const
+      ).map((scene) => (
+        <div key={`${scene.place} ${"computer" in scene ? scene.computer : ""}`} style={band}>
+          <PlaceScene {...scene} shape="band" />
+        </div>
+      ))}
     </div>
   ),
 };
 export const PlaceTall: Story = {
   name: "Place, tall",
   render: () => (
-    <div style={{ width: 300 }}>
+    <div style={tall}>
       <PlaceScene place="cloud" shape="tall" />
     </div>
   ),
 };
 export const Narrow: Story = {
   render: () => (
-    <div style={{ width: 280 }}>
+    <div style={{ ...band, width: 280 }}>
       <HostingScene hosting="cloud" shape="band" />
     </div>
   ),

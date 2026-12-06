@@ -20,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WithContent: Story = { name: "With content" };
-export const Empty: Story = { args: { children: null } };
+export const Empty: Story = { args: { children: null }, tags: ["renders-nothing"] };
 export const Entering: Story = { args: { enter: true } };
 export const PanelPace: Story = { name: "Panel pace", args: { pace: "panel" } };
 export const SeveralParts: Story = {

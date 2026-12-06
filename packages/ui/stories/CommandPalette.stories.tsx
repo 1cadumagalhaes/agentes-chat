@@ -68,7 +68,7 @@ export const NothingFound: Story = {
   },
 };
 export const NoItems: Story = { name: "No items", args: { items: [] } };
-export const Closed: Story = { args: { open: false } };
+export const Closed: Story = { args: { open: false }, tags: ["renders-nothing"] };
 export const LongLabels: Story = {
   name: "Long labels",
   args: {
