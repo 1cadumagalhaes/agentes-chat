@@ -12724,10 +12724,11 @@ html:not([data-pointer]) .sidebar__more:focus-visible {
 }
 /* Wide enough that each tool's one-line description ends on a line of its own, not a word left alone
    ("…na hora / marcada"). */
-/* As wide as its longest line, so every description keeps one line. */
+/* As wide as its longest line, so every description keeps one line. Never wider than the room on its side: opened
+   beside the sidebar on a phone, it can't slide back over its trigger, so its lines wrap there instead. */
 .sidebar__more-menu {
   width: max-content;
-  max-width: min(400px, calc(100vw - 32px));
+  max-width: min(400px, var(--radix-popover-content-available-width, calc(100vw - 32px)));
 }
 .sidebar__more-item {
   text-decoration: none;
