@@ -2390,6 +2390,7 @@
     "phoneOpen": "Ouvrir",
     "mac": "App Mac",
     "macHelp": "Tant que l'app est ouverte, même en arrière-plan",
+    "macGet": "Télécharger",
     "on": "Activé",
     "failed": "Impossible d'enregistrer. Réessayez.",
     "loadFailed": "Impossible de charger vos choix pour le moment.",

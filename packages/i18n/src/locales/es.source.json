@@ -5722,6 +5722,9 @@
   "noticePrefs.macHelp": {
     "value": "While the app is open, even in the background"
   },
+  "noticePrefs.macGet": {
+    "value": "Download"
+  },
   "noticePrefs.on": {
     "value": "On"
   },

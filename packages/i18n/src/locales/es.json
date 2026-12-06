@@ -2385,6 +2385,7 @@
     "phoneOpen": "Abrir",
     "mac": "App de Mac",
     "macHelp": "Mientras la app está abierta, incluso en segundo plano",
+    "macGet": "Descargar",
     "on": "Activado",
     "failed": "No se pudo guardar. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar tus opciones ahora.",

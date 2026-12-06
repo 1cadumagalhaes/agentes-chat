@@ -2233,6 +2233,7 @@
     "phoneOpen": "打开",
     "mac": "Mac 应用",
     "macHelp": "应用打开时，即使在后台也会收到",
+    "macGet": "下载",
     "on": "开启",
     "failed": "无法保存。请重试。",
     "loadFailed": "暂时无法加载你的选择。",

@@ -188,6 +188,13 @@ describe("Configurações do workspace", () => {
     expect(screen().getByRole("dialog", { name: "Abrir em outro dispositivo" })).toBeTruthy();
   });
 
+  test("Notificações in a browser: the Mac app's row offers the app, on the apps tab", async () => {
+    await go(seedState(), "settings/notifications");
+    const row = document.getElementById("notice-mac-help")?.closest(".ac-setrow") as HTMLElement;
+    const get = within(row).getByRole("link", { name: "Baixar" });
+    expect(get.getAttribute("href")).toBe(`/org/${ORG_ID}/settings/download`);
+  });
+
   test("connected connectors are listed; disconnect asks first", async () => {
     const { state } = await go(
       seedState({ githubApp: { installable: true, installations: [] } }),
