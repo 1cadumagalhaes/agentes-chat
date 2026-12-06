@@ -1,5 +1,6 @@
 import type { EndedTask, ManagedTask, TaskManagerView, TaskSteps } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID, screen } from "../app";
 import { dialogOpen, openMenu, openMenuInView, press } from "../plays";
 
@@ -8,7 +9,7 @@ const meta = {
   parameters: {
     covers: {
       route: "/org/$orgId/task-manager",
-      files: ["components/tasks/TaskPanel.tsx"],
+      files: ["components/tasks/TaskPanel.tsx", "components/tasks/TaskBits.tsx"],
     },
   },
 } satisfies Meta;
@@ -190,3 +191,14 @@ export const TaskMenu: StoryObj = {
   }),
   parameters: menus,
 };
+
+/** Ada's card chosen, and "Stop everything of Ada" asking first: what happens, and a reason she reads. */
+export const StopEverythingConfirm: StoryObj = screen(`${path}?agent=${ADA_ID}`, {
+  state: { taskManager: busy() },
+  play: async () => {
+    const page = within(document.body);
+    const [stop] = await page.findAllByRole("button", { name: "Stop everything of Ada" }, { timeout: 5000 });
+    await userEvent.click(stop as HTMLElement);
+    await expect(await page.findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
+  },
+});
