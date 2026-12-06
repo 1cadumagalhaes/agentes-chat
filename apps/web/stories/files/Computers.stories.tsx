@@ -1,0 +1,139 @@
+import type { ApiClient, BrowserHandoff, BrowserHandoffStatus } from "@agenteschat/client";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ADA_ID, ENG_ID, fakeBrowserOf, fakeMachinesOf, NOW, ORG_ID } from "../../test/fake-api";
+import { screen } from "../app";
+import { dialogOpen, press } from "../plays";
+
+const meta = {
+  title: "Web/Files/Computers and browser",
+  parameters: {
+    covers: {
+      route: "/org/$orgId/agents/$agentId",
+      files: [
+        "components/AgentComputer.tsx",
+        "components/computer/ComputerDialog.tsx",
+        "components/browser/BrowserCard.tsx",
+        "components/browser/BrowserHandoffCard.tsx",
+        "components/browser/MachineBrowserCard.tsx",
+        "components/browser/BrowserProfiles.tsx",
+        "components/ComputerQueue.tsx",
+      ],
+    },
+  },
+} satisfies Meta;
+export default meta;
+
+const agent = `/org/${ORG_ID}/agents/${ADA_ID}`;
+
+const pairMac = (api: ApiClient, browser: boolean) =>
+  fakeMachinesOf.get(api)?.pair({
+    id: "machine_1",
+    name: "MacBook",
+    os: "darwin",
+    access: { folders: [], tools: { claude: true, codex: true, commands: true, browser } },
+    browser: { available: browser, version: browser ? "1" : null, chrome: null, reason: null },
+  });
+
+/** An agent with no computer: where it works, who thinks and the browser, as three cells. */
+export const AgentWithoutComputer: StoryObj = screen(agent, {});
+
+/** The same agent on a connected MacBook, with a browser. */
+export const AgentOnMac: StoryObj = screen(agent, { prepare: (api) => pairMac(api, true) });
+
+/** Change where the agent works. */
+export const ChangeComputerDialog: StoryObj = screen(agent, {
+  prepare: (api) => pairMac(api, true),
+  play: async () => {
+    await press(/Change where (he|she) works/);
+    await dialogOpen();
+  },
+});
+
+/** Change the browser: browse any site, some, or none. */
+export const ChangeBrowserDialog: StoryObj = screen(agent, {
+  prepare: (api) => pairMac(api, true),
+  play: async () => {
+    await press("Change the browser");
+    await dialogOpen();
+  },
+});
+
+/** Change the browser on a computer that has none yet: the steps to turn it on. */
+export const ChangeBrowserSteps: StoryObj = screen(agent, {
+  prepare: (api) => pairMac(api, false),
+  play: async () => {
+    await press("Change the browser");
+    await dialogOpen();
+  },
+});
+
+/** Change who thinks. */
+export const ChangeBrainDialog: StoryObj = screen(agent, {
+  prepare: (api) => pairMac(api, true),
+  play: async () => {
+    await press("Change who thinks");
+    await dialogOpen();
+  },
+});
+
+const HANDOFF_ID = "h-card";
+const inChannel = `/org/${ORG_ID}/c/${ENG_ID}`;
+
+const handoffOf = (status: BrowserHandoffStatus, expiresInMinutes: number): BrowserHandoff => ({
+  id: HANDOFF_ID,
+  agentId: ADA_ID,
+  runId: "r-ask",
+  machineId: "machine-1",
+  kind: "ask",
+  instructions: "Sign in to the dashboard with the test account",
+  status,
+  requestedForUserId: "u-walter",
+  controllerUserId: null,
+  note: null,
+  expiresAt: new Date(NOW.getTime() + expiresInMinutes * 60_000).toISOString(),
+  createdAt: NOW.toISOString(),
+  resolvedAt: status === "pending" ? null : NOW.toISOString(),
+});
+
+/** #eng shows Ada's request for help in its browser, the message and the server's copy of the request. */
+const requestIn = (status: BrowserHandoffStatus, minutes: number, play?: StoryObj["play"]) => {
+  const handoff = handoffOf(status, minutes);
+  return screen(inChannel, {
+    state: (state) => {
+      state.messages.push({
+        id: HANDOFF_ID,
+        channelId: ENG_ID,
+        threadId: null,
+        author: { type: "agent", id: ADA_ID },
+        body: `Help needed in the browser: ${handoff.instructions}`,
+        mentionedAgentIds: [],
+        agentRunId: "r-ask",
+        createdAt: NOW.toISOString(),
+        meta: {
+          browserHandoff: handoff,
+          bodyCode: "browser_handoff",
+          bodyParams: { instructions: handoff.instructions },
+        },
+      } as (typeof state.messages)[number]);
+      return state;
+    },
+    prepare: (api) => {
+      fakeBrowserOf.get(api)?.handoffs.set(HANDOFF_ID, handoff);
+    },
+    play,
+  });
+};
+
+/** Ada asks for help in its browser and waits for a person. */
+export const BrowserRequestWaiting: StoryObj = requestIn("pending", 10);
+
+/** Nobody opened it in time. */
+export const BrowserRequestExpired: StoryObj = requestIn("expired", -1);
+
+/** The person did what was asked and handed the browser back. */
+export const BrowserRequestDone: StoryObj = requestIn("done", 10);
+
+/** Open here: the browser opens in the card for the person to drive. */
+export const BrowserRequestOpen: StoryObj = requestIn("pending", 10, async () => {
+  await press("Open here");
+});
