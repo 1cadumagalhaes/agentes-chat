@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { bodyTones, drawAgent, idlePose, mixHex } from "../agent/engine.js";
 import { cx } from "../cx";
 import type { AgentColor, AgentEyes } from "./AgentLook";
-import { BAYER, reduced, token, useCanvas } from "./RunPixels";
+import { artTime, BAYER, reduced, token, useCanvas } from "./RunPixels";
 
 /**
  * The pixel pieces of a connector's tool review:
@@ -268,7 +268,7 @@ export function HappyAgent({
   size?: number;
   className?: string;
 }) {
-  const t0 = useRef(typeof performance !== "undefined" ? performance.now() / 1000 : 0);
+  const t0 = useRef(typeof performance !== "undefined" ? artTime() : 0);
   const ref = useCanvas((ctx, canvas, t) => {
     const dpr = Math.min(2, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1);
     const s = Math.round((canvas.clientWidth || size) * dpr);

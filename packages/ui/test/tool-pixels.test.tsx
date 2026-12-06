@@ -1,9 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { setupDom } from "../testing/dom";
 
 setupDom();
 
-import { render, within } from "@testing-library/react";
+import { act, render, within } from "@testing-library/react";
 import {
   AskPixels,
   HappyAgent,
@@ -14,6 +14,7 @@ import {
   ToolLevelSwatch,
   toolLevelTones,
 } from "../src";
+import { useCanvas } from "../src/components/RunPixels";
 
 describe("tool review pixels", () => {
   test("level tones: the agent's own body tones, approval in ink, one step lighter on dark", () => {
@@ -69,5 +70,53 @@ describe("tool review pixels", () => {
     expect(radios[3]?.getAttribute("aria-checked")).toBe("true");
     expect(radios[0]?.getAttribute("title")).toBe("help read");
     expect(radios[0]?.firstElementChild?.classList.contains("ac-toolpx-swatch")).toBe(true);
+  });
+});
+
+describe("the pixel art's clock", () => {
+  /** The times a moving art's draw function was handed: on mount, on a render, on a theme change. */
+  async function paintedTimes(reduce: boolean) {
+    const times: number[] = [];
+    let clock = 5000;
+    const context = spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      (() => ({})) as unknown as HTMLCanvasElement["getContext"],
+    );
+    const media = spyOn(globalThis, "matchMedia").mockImplementation(((query: string) => ({
+      matches: reduce && query.includes("reduce"),
+    })) as unknown as typeof matchMedia);
+    const now = spyOn(performance, "now").mockImplementation(() => (clock += 250));
+    function Art({ n }: { n: number }) {
+      const ref = useCanvas((_ctx, _canvas, t) => {
+        times.push(t);
+      }, true);
+      return <canvas ref={ref} data-n={n} />;
+    }
+    try {
+      const view = render(<Art n={1} />);
+      view.rerender(<Art n={2} />);
+      await act(async () => {
+        document.documentElement.dataset.theme = "dark";
+      });
+      view.unmount();
+      return times;
+    } finally {
+      delete document.documentElement.dataset.theme;
+      context.mockRestore();
+      media.mockRestore();
+      now.mockRestore();
+    }
+  }
+
+  test("with reduced motion every paint is the art's first frame (time 0), whenever the page got there", async () => {
+    const times = await paintedTimes(true);
+    expect(times.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(times)).toEqual(new Set([0]));
+  });
+
+  test("with motion allowed the time is the page's clock, and it moves on", async () => {
+    const times = await paintedTimes(false);
+    expect(times.length).toBeGreaterThanOrEqual(3);
+    expect(times[0]).toBeGreaterThan(5);
+    for (let i = 1; i < times.length; i++) expect(times[i]).toBeGreaterThan(times[i - 1] as number);
   });
 });
