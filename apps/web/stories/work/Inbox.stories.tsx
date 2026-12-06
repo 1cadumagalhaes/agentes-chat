@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { notification } from "../../test/fakes/notifications";
-import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID, screen } from "../app";
+import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID } from "../app";
+import { screen } from "./screen";
 
 const meta = {
   title: "Web/Work/Inbox",
