@@ -144,7 +144,7 @@ export function AgentRunDialog({
   const body = (
     <>
       {/* What the screen asked, on one line until opened: plain text, not the head's live line. */}
-      <div className="ext-run__ask">
+      <div className={showRequest ? "ext-run__ask ext-run__ask--open" : "ext-run__ask"}>
         {showRequest ? (
           <p className="ext-run__request">{request.text}</p>
         ) : (

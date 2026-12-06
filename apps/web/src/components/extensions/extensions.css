@@ -1059,8 +1059,7 @@ body:has(.ext-panel) .ac-menu {
 
 /* ── An agent working in place (ADR 0275) ───────────────────────────────────────────────────────────────────────── */
 
-/* What the screen asked, the body's first line: quiet text cut by its ellipsis, then "See request", which stays on its
-   first line once the whole request shows. */
+/* What the screen asked, the body's first line: quiet text cut by its ellipsis, then "See request". */
 .ext-run__ask {
   display: flex;
   align-items: baseline;
@@ -1080,10 +1079,16 @@ body:has(.ext-panel) .ac-menu {
 .ext-run__ask > .ac-link {
   flex: none;
 }
+/* Opened, all of it, with "Hide request" under its lines rather than beside them: the kit's place for a toggle that
+   opens more of the words (`.ac-actline`), and on a phone the words keep the width. */
+.ext-run__ask--open {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
 /* The whole request, as the screen wrote it: its lines kept. */
 .ext-run__request {
-  flex: 1 1 auto;
-  min-width: 0;
+  max-width: 100%;
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -170,9 +170,14 @@ describe("an agent working in place on a screen", () => {
     const ask = runDialog()?.querySelector(".ext-run__ask") as HTMLElement;
     expect(ask.textContent).toContain("Leia o chamado");
     expect(runDialog()?.querySelector(".ac-dialog__sub")).toBeNull();
+    expect(ask.classList.contains("ext-run__ask--open")).toBe(false);
     await click(within(ask).getByRole("button", { name: "Ver pedido" }));
     expect(runDialog()?.querySelector(".ext-run__request")?.textContent).toContain("escreva um rascunho");
-    expect(within(ask).getByRole("button", { name: "Ocultar pedido" }).getAttribute("aria-expanded")).toBe("true");
+    // Opened, "Ocultar pedido" goes under its lines, as the kit puts a toggle that opens more of the words.
+    const hide = within(ask).getByRole("button", { name: "Ocultar pedido" });
+    expect(hide.getAttribute("aria-expanded")).toBe("true");
+    expect(ask.classList.contains("ext-run__ask--open")).toBe(true);
+    expect(ask.querySelector(".ext-run__request")?.nextElementSibling).toBe(hide);
     // At work: the face wears its working sign, and Stop is the only button.
     expect(face()).toBe("thinking");
     expect(buttons()).toEqual(["Parar"]);
