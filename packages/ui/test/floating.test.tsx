@@ -19,7 +19,7 @@ import {
   timeOptions,
 } from "../src";
 import { TIP_OPEN_MS } from "../src/components/Tip";
-import { EDGE_ROOM, placeList, placeTip, pullToFit, TIP_GAP } from "../src/floating";
+import { EDGE_ROOM, fitsBeside, placeList, placeTip, pullToFit, TIP_GAP } from "../src/floating";
 import { HOVER_CLOSE_MS } from "../src/hooks/useHoverCard";
 
 const body = () => within(document.body);
@@ -123,6 +123,18 @@ describe("floating layers", () => {
     await act(() => new Promise((r) => setTimeout(r, 0)));
     expect(within(dialog).getByRole("combobox", { name: "Repetir" }).textContent).toContain("Toda semana");
   }, 10_000);
+
+  test("a card asked to open beside its trigger fits on either side, or on neither (a trigger as wide as a phone)", () => {
+    // A calendar event spanning a phone's day column: 67 px on its left, 18 on its right, for a 320 px card.
+    expect(fitsBeside({ left: 67, right: 372 }, 320, 6, 390)).toBe(false);
+    // The same event in a week's narrow column on a laptop: room on its right.
+    expect(fitsBeside({ left: 400, right: 520 }, 320, 6, 1280)).toBe(true);
+    // A trigger at the window's right edge: room on its left only.
+    expect(fitsBeside({ left: 1200, right: 1270 }, 320, 6, 1280)).toBe(true);
+    // Exactly the room it needs, gap and edge room included.
+    expect(fitsBeside({ left: 0, right: 40 }, 320, 6, 40 + 320 + 6 + EDGE_ROOM)).toBe(true);
+    expect(fitsBeside({ left: 0, right: 40 }, 320, 6, 40 + 320 + 6 + EDGE_ROOM - 1)).toBe(false);
+  });
 
   test("a card the room on its side cuts moves over its trigger by what it lacks, never past the window's edges", () => {
     const card = { scroll: 473, client: 420, height: 420, room: 420, base: 420, window: 900 };
