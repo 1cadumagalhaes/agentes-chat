@@ -7,6 +7,7 @@ import * as Linking from "expo-linking";
 import { usePathname, useSegments } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Keyboard } from "react-native";
+import { useLaunched } from "@/features/launch/launched";
 import { STORED, writeValueSync } from "@/lib/storage";
 import { NOW } from "../../web/test/fake-api";
 import { busy, current, shotOf } from "./world";
@@ -96,7 +97,7 @@ const FIRST_SHOT_MS = 1750;
 const QUIET_MS = 300;
 const frame = () => new Promise<void>((ok) => requestAnimationFrame(() => ok()));
 
-type Seen = { pathname: string; segments: string[] };
+type Seen = { pathname: string; segments: string[]; launched: boolean };
 
 /** Waits until the link's screen is on and still, then logs it; the capture script is the clock. */
 async function settle(url: string, seen: { current: Seen }, first: boolean) {
@@ -119,6 +120,8 @@ async function settle(url: string, seen: { current: Seen }, first: boolean) {
     else if (segments.at(-1) === "+not-found") why = "not found";
     else if (busy.calls > 0 || now - busy.last < QUIET_MS) why = `${busy.calls} calls in flight`;
     else if (first && now - loadedAt < FIRST_SHOT_MS) why = "waking";
+    // The first launch after an install can keep the splash up past the wait above.
+    else if (!seen.current.launched) why = "splash";
     else {
       await frame();
       await frame();
@@ -137,8 +140,9 @@ async function settle(url: string, seen: { current: Seen }, first: boolean) {
 export function PicturesHost() {
   const pathname = usePathname();
   const segments = useSegments() as string[];
-  const seen = useRef<Seen>({ pathname, segments });
-  seen.current = { pathname, segments };
+  const launched = useLaunched();
+  const seen = useRef<Seen>({ pathname, segments, launched });
+  seen.current = { pathname, segments, launched };
   useEffect(() => {
     let first = true;
     const start = (url: string | null) => {
