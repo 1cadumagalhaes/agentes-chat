@@ -6103,6 +6103,93 @@
   "settings.machine.toolsHowOwner": {
     "value": "Tap a tool to turn it on or off."
   },
+  "settings.machine.agents": {
+    "value": "Agents"
+  },
+  "settings.machine.seeScreen": {
+    "value": "View screen"
+  },
+  "settings.machine.specs": {
+    "value": "{{cpus}} CPUs · {{memoryGb}} GB · {{diskGb}} GB disk"
+  },
+  "settings.machine.folders": {
+    "value": "Folders"
+  },
+  "settings.machine.toolsOn": {
+    "value": {
+      "one": "{{count}} on",
+      "other": "{{count}} on"
+    }
+  },
+  "settings.machine.toolsNone": {
+    "value": "None on"
+  },
+  "settings.machine.proxyOn": {
+    "value": "On"
+  },
+  "settings.machine.proxyWorkspace": {
+    "value": "Workspace's"
+  },
+  "settings.machine.proxyNone": {
+    "value": "None"
+  },
+  "settings.machine.proxyNow": {
+    "value": "Now"
+  },
+  "settings.machine.proxyNoneLabel": {
+    "value": "No proxy"
+  },
+  "settings.machine.proxyWorks": {
+    "value": "It works"
+  },
+  "settings.machine.proxyFailed": {
+    "value": "It didn't work"
+  },
+  "settings.machine.proxyTesting": {
+    "value": "Testing…"
+  },
+  "settings.machine.proxyRemove": {
+    "value": "Remove proxy"
+  },
+  "settings.machine.tasksRoom": {
+    "value": "{{running}} running · room for {{more}} more"
+  },
+  "settings.machine.tasksFull": {
+    "value": "{{running}} running · full for now"
+  },
+  "settings.machine.helpTeam": {
+    "value": "Help the team"
+  },
+  "settings.machine.helpOffWorkspace": {
+    "value": "Off for the workspace"
+  },
+  "settings.machine.lendInternet": {
+    "value": "Lend its internet"
+  },
+  "settings.machine.lendOnly": {
+    "value": "Use only this internet"
+  },
+  "settings.machine.wifiNear": {
+    "value": "On the same Wi-Fi"
+  },
+  "settings.machine.pauseOutdated": {
+    "value": "Update its app to pause it"
+  },
+  "settings.machine.browserAny": {
+    "value": "Any site"
+  },
+  "settings.machine.browserOnly": {
+    "value": "Only {{sites}}"
+  },
+  "settings.machine.browserHelping": {
+    "value": "A person is in control"
+  },
+  "settings.machine.version": {
+    "value": "Version"
+  },
+  "settings.machine.disk": {
+    "value": "Disk"
+  },
   "settings.import.preparing": {
     "value": "Preparing the file…"
   },
