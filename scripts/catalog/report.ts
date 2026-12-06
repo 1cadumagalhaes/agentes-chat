@@ -5,18 +5,20 @@
  * GitHub: no picture ever goes there.
  *
  *   bun scripts/catalog/report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]...
- *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run]
+ *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run] [--suite web|phone]
  *
  * With `--diff` it reports a pull request (from GITHUB_EVENT_PATH); without, main's run with every picture and the
  * coverage. Changed pictures never fail it. `--part` does one half where the run is reported from several jobs: `blobs`
  * sends the pictures the service lacks (and the catalog, when given) and nothing else; `run` all the rest, no picture.
+ * `--suite phone` reports the phone app's pictures under their own status (`Phone pictures`) and comment.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest } from "./capture";
-import { type Diff, details, HINT, storyCount } from "./compare";
+import { type Diff, details, hint, storyCount } from "./compare";
 import { parseIntent } from "./intent";
+import { type Suite, suiteOf, WEB } from "./suites";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 type Env = Record<string, string | undefined>;
@@ -33,8 +35,9 @@ type PullRequest = {
   base: { repo: { full_name: string } };
 };
 
-export const MARKER = "<!-- pictures -->";
-const DETAILS = "<!-- pictures-details -->";
+const markerOf = (suite: Suite) => `<!-- ${suite.marker} -->`;
+const detailsOf = (suite: Suite) => `<!-- ${suite.marker}-details -->`;
+export const MARKER = markerOf(WEB);
 /** What a later decision needs to rewrite the comment's first lines: the counts and the page. */
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
@@ -65,38 +68,39 @@ export function statusOf(
 }
 
 /** The comment's first lines: what the status says, the page, and a sent-back note. */
-export function commentHead(data: CommentData, description: string, note?: string) {
+export function commentHead(data: CommentData, description: string, note?: string, suite: Suite = WEB) {
   return [
-    MARKER,
-    `<!-- pictures-data ${JSON.stringify(data)} -->`,
-    `**Pictures:** ${description}`,
+    markerOf(suite),
+    `<!-- ${suite.marker}-data ${JSON.stringify(data)} -->`,
+    `**${suite.heading}:** ${description}`,
     ...(note ? ["", `Note: ${note}`] : []),
     ...(data.fork
       ? ["", "Pictures are not available for pull requests from forks: names only."]
       : data.url
         ? ["", `[See the pictures](${data.url})`]
         : []),
-    DETAILS,
+    detailsOf(suite),
   ].join("\n");
 }
 
-export function comment(diff: Diff, manifest: Manifest, data: CommentData, description: string) {
+export function comment(diff: Diff, manifest: Manifest, data: CommentData, description: string, suite: Suite = WEB) {
   return [
-    commentHead(data, description),
+    commentHead(data, description, undefined, suite),
     ...details(diff, manifest),
-    ...(diff.changed.length && !diff.listed ? ["", HINT] : []),
+    ...(diff.changed.length && !diff.listed ? ["", hint(suite.example)] : []),
     "",
     `For commit ${data.commit.slice(0, 7)}.`,
   ].join("\n");
 }
 
 /** The data `commentHead` wrote, and the details after it. */
-export function parseComment(body: string) {
-  const data = /<!-- pictures-data (\{.*\}) -->/.exec(body)?.[1];
-  const at = body.indexOf(DETAILS);
+export function parseComment(body: string, suite: Suite = WEB) {
+  const data = new RegExp(`<!-- ${suite.marker}-data (\\{.*\\}) -->`).exec(body)?.[1];
+  const end = detailsOf(suite);
+  const at = body.indexOf(end);
   return {
     data: data ? (JSON.parse(data) as CommentData) : null,
-    rest: at < 0 ? "" : body.slice(at + DETAILS.length),
+    rest: at < 0 ? "" : body.slice(at + end.length),
   };
 }
 
@@ -117,7 +121,7 @@ async function call(fetch: Fetch, url: string, init: RequestInit) {
   return text ? JSON.parse(text) : null;
 }
 
-export function github(fetch: Fetch, env: Env) {
+export function github(fetch: Fetch, env: Env, suite: Suite = WEB) {
   const api = env.GITHUB_API_URL ?? "https://api.github.com";
   const headers = {
     authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -133,7 +137,7 @@ export function github(fetch: Fetch, env: Env) {
         id: number;
         body: string;
       }[];
-      const found = list.find((c) => c.body.includes(MARKER));
+      const found = list.find((c) => c.body.includes(markerOf(suite)));
       if (found || list.length < 100) return found ?? null;
     }
   };
@@ -141,7 +145,7 @@ export function github(fetch: Fetch, env: Env) {
     pull: (repo: string, pr: number) => req("GET", `/repos/${repo}/pulls/${pr}`) as Promise<PullRequest>,
     status: (repo: string, sha: string, s: { state: string; description: string }, url: string | null) =>
       req("POST", `/repos/${repo}/statuses/${sha}`, {
-        context: "Pictures",
+        context: suite.context,
         state: s.state,
         description: s.description,
         ...(url ? { target_url: url } : {}),
@@ -219,9 +223,13 @@ export type ReportInput = {
   catalog: Uint8Array | null;
   /** One half of the report; both when absent. */
   part?: "blobs" | "run";
+  suite?: Suite;
 };
 
 export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (line: string) => void) {
+  const suite = input.suite ?? WEB;
+  /** The site tells suites apart by this field; the web's runs go without it, as before suites. */
+  const named = suite.name === "web" ? {} : { suite: suite.name };
   const hasSite = !!(env.PICTURES_URL && env.PICTURES_TOKEN);
   const service = hasSite ? site(fetch, env) : null;
 
@@ -241,6 +249,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     if (!service) return log("Pictures: PICTURES_URL is not set, so main's pictures stay in CI.");
     const blobs = await send(hashesToSend(input.manifest, null));
     await service.json("POST", "/api/ci/main", {
+      ...named,
       commit: input.manifest.commit,
       manifest: input.manifest,
       coverage: input.coverage,
@@ -264,6 +273,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
   if (service) {
     const blobs = await send(hashesToSend(input.manifest, diff));
     const answer = (await service.json("POST", "/api/ci/runs", {
+      ...named,
       repo,
       pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
       commit: pr.head.sha,
@@ -290,10 +300,15 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     url: fork ? null : url,
     fork,
   };
-  const gh = github(fetch, env);
+  const gh = github(fetch, env, suite);
   try {
     await gh.status(repo, pr.head.sha, status, fork ? null : url);
-    await gh.putComment(repo, pr.number, comment(diff, input.manifest, data, status.description), state !== "none");
+    await gh.putComment(
+      repo,
+      pr.number,
+      comment(diff, input.manifest, data, status.description, suite),
+      state !== "none",
+    );
   } catch (e) {
     // A fork's token may only read: the job summary still has it all.
     if (e instanceof HttpError && e.status === 403)
@@ -313,6 +328,7 @@ if (import.meta.main) {
       coverage: { type: "string" },
       catalog: { type: "string" },
       part: { type: "string" },
+      suite: { type: "string" },
     },
   });
   if (values.part !== undefined && values.part !== "blobs" && values.part !== "run") {
@@ -333,6 +349,7 @@ if (import.meta.main) {
       coverage: json(values.coverage),
       catalog: values.catalog ? readFileSync(values.catalog) : null,
       part: values.part,
+      suite: suiteOf(values.suite),
     },
     process.env,
     fetch,

@@ -3,10 +3,10 @@
  * A pull request is then never blamed for what a commit before it changed while main's own run was still picturing,
  * nor for what main changed after it.
  *
- *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>]
+ *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>] [--suite web|phone]
  *   bun scripts/catalog/base.ts --from <runs.txt> [--from <runs.txt> ...] --out <dir>
  *
- * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
+ * Downloads that run's manifest artifact (`picture-manifest`, or the suite's) into <dir>, after waiting (10 minutes at most) while that run is still
  * going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a story
  * that draws one of a few looks at random may repeat. With no such run, a target that can't be resolved, or main's
  * runs that can't be listed, it says why and exits 0: every picture then counts as added. GitHub's compare API tells
@@ -20,6 +20,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { suiteOf } from "./suites";
 
 export type MainRun = { databaseId: number; headSha: string; status: string; conclusion: string | null };
 
@@ -67,6 +68,7 @@ if (import.meta.main) {
       from: { type: "string", multiple: true },
       out: { type: "string" },
       wait: { type: "string", default: "600" },
+      suite: { type: "string" },
     },
   });
   const repo = process.env.GITHUB_REPOSITORY;
@@ -75,10 +77,11 @@ if (import.meta.main) {
       "Usage: base.ts --target <revision> | --from <runs.txt>... --out <dir> [--wait <seconds>], with GITHUB_REPOSITORY set",
     );
   }
+  const suite = suiteOf(values.suite);
   const out = values.out;
   mkdirSync(out, { recursive: true });
   const download = (id: number, dir: string) =>
-    run("gh", ["run", "download", String(id), "-R", repo, "-n", "picture-manifest", "-D", dir]).status === 0;
+    run("gh", ["run", "download", String(id), "-R", repo, "-n", suite.manifest, "-D", dir]).status === 0;
   const done: (runs: number[]) => never = (runs) => {
     writeFileSync(`${out}/runs.txt`, `${runs.length ? runs.join(" ") : "none"}\n`);
     process.exit(0);
@@ -131,7 +134,7 @@ if (import.meta.main) {
       "-R",
       repo,
       "-w",
-      "catalog.yml",
+      suite.workflow,
       "-b",
       "main",
       "-e",

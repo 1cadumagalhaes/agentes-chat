@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Manifest, Shot } from "./capture";
 import { compare, incomparable, kept, merge, names, summary } from "./compare";
+import { suiteOf } from "./suites";
 
 const ENV = { chrome: "HeadlessChrome/140.0.0.0", os: "linux-x64", fonts: "abc" };
 
@@ -261,6 +262,13 @@ describe("the headline", () => {
     const text = summary(d, head, null, { base, pr: true });
     expect(text).toContain("\n3 changed, 3 of them not listed by the author.\n");
     expect(text).toContain("`Pictures: Kit/Actions/Button`");
+    expect(text).toStartWith("## Pictures\n");
+  });
+
+  test("the phone suite's has its own heading and example", () => {
+    const text = summary(d, head, null, { base, pr: true, suite: suiteOf("phone") });
+    expect(text).toStartWith("## Phone pictures\n");
+    expect(text).toContain("`Pictures: Phone/Chat/Conversation`");
   });
 
   test("a push's says what changed since the commit it was compared with, and nothing about listing", () => {

@@ -6,6 +6,7 @@ import type { Manifest } from "./capture";
 import type { Diff } from "./compare";
 import { fakeFetch } from "./fake-fetch";
 import { comment, hashesToSend, MARKER, parseComment, report, statusOf } from "./report";
+import { suiteOf } from "./suites";
 
 const dir = mkdtempSync(join(tmpdir(), "catalog-report-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -139,6 +140,28 @@ describe("report", () => {
     expect(posted.body).toContain("- Kit/Actions/Button/Primary");
     expect(posted.body).toContain("Kit/Chip/New (dark-1280)");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
+  });
+
+  test("the phone suite: its own status, its own comment beside the web's, and its name to the site", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": () => ({ missing: [] }),
+      "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
+      "GET /repos/acme/app/issues/7/comments": () => [{ id: 42, body: `${MARKER}\nthe web's` }],
+      "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+      "POST /repos/acme/app/issues/7/comments": () => ({}),
+    });
+    const phone = { ...input, suite: suiteOf("phone") };
+    await report(phone, { ...SITE, ...GH, GITHUB_EVENT_PATH: event("Pictures: none") }, fetch, () => {});
+    expect(calls.find((c) => c.url.endsWith("/api/ci/runs"))?.body).toMatchObject({ suite: "phone" });
+    expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toMatchObject({ context: "Phone pictures" });
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toStartWith("<!-- phone-pictures -->");
+    expect(posted.body).toContain("**Phone pictures:**");
+    expect(parseComment(posted.body, suiteOf("phone")).data).toMatchObject({ changed: 1 });
+    expect(parseComment(posted.body).data).toBeNull();
+    await report(input, { ...SITE, GITHUB_EVENT_PATH: event(null) }, fetch, () => {});
+    expect(calls.filter((c) => c.url.endsWith("/api/ci/runs")).at(-1)?.body).not.toHaveProperty("suite");
   });
 
   test("the comment is edited in place, and the page linked, when the service is set", async () => {
