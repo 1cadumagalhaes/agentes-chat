@@ -185,7 +185,14 @@ const ficha = (name: RegExp) =>
   });
 
 export const CanUseDialog: StoryObj = ficha(/^Can use/);
-export const BudgetDialog: StoryObj = ficha(/^Budget/);
+export const BudgetDialog: StoryObj = screen(page(), {
+  play: async () => {
+    await click(/^Budget/);
+    await body().findByRole("dialog", {}, { timeout: 5000 });
+    // The amount field takes focus on open; a picture of it is still only without the field's focus.
+    (document.activeElement as HTMLElement | null)?.blur();
+  },
+});
 export const OwnerDialog: StoryObj = ficha(/^Owner/);
 export const WhoCanTalkDialog: StoryObj = ficha(/^Who can talk/);
 export const WhoCanEditDialog: StoryObj = ficha(/^Who can edit/);
