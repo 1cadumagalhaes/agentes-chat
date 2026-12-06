@@ -324,7 +324,7 @@ function StartDialog({
         {
           value: "more-app",
           leading: (
-            <span className="onb-marks" aria-hidden="true">
+            <span className="ac-brand-stack" aria-hidden="true">
               {MORE_APPS.map((a) => (
                 <span key={a.card} className="onb-marks__plate">
                   <CardMark card={a.card} />

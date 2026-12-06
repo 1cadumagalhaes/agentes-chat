@@ -2171,28 +2171,6 @@ html:not([data-pointer]) .ac-msg__time--details:focus-visible {
   color: var(--faint);
   white-space: nowrap;
 }
-/* The talk line's state word, only while it isn't done: the agent's tone at work, amber waiting on you, red failed. */
-.ac-eventpill__state {
-  align-self: baseline;
-  flex: none;
-  font-weight: 600;
-  white-space: nowrap;
-}
-/* The agent at work: its own tone where the line is set in it (`--agent-tone`, the agent's face color). */
-.ac-eventpill__state--working {
-  color: var(--agent-tone, var(--ink2));
-}
-.ac-eventpill__state--waiting {
-  color: var(--warn);
-}
-.ac-eventpill__state--failed {
-  color: var(--danger);
-}
-/* The talk line: faces overlap a little, each the line's own small size. */
-.ac-eventpill--talk .ac-eventpill__mark {
-  gap: var(--space-1);
-  color: inherit;
-}
 /* The chevron drawn at 12px, a step under the action's words. */
 .ac-eventpill__chev {
   flex: none;
@@ -12535,11 +12513,14 @@ html:not([data-pointer]) .ac-optrow--link:has(.ac-optrow__hit:focus-visible) {
 /*
  * Flat rows (`OptionLinks flat`): a box's list of ways on, no card per row, no tint and no hairlines: rows 2 apart, as
  * a menu's. The row's own box is its hover plate and its focus ring, its words `--plate-px` in, so the plate never runs
- * past the column or touches what is around the list. The leading picture bare in its own column, centred on the
- * title's line; the description under the title only; the chevron on the whole row's middle.
+ * past the column or touches what is around the list. The leading picture bare in its own column, at its start (every
+ * mark on one line, the list's edge) and centred on the title's line, the words the kit's icon gap from it; the
+ * description under the title only; the chevron on the whole row's middle. A list with a stack of makers on a row sets
+ * its column to `--optlinks-deck`, the stack's width, on every row.
  */
 .ac-optlinks--flat {
   --optlinks-lead: 20px;
+  --optlinks-deck: calc(20px + 2 * var(--space-1));
   gap: 2px;
 }
 .ac-optlinks--flat > .ac-optrow--link {
@@ -12550,7 +12531,7 @@ html:not([data-pointer]) .ac-optrow--link:has(.ac-optrow__hit:focus-visible) {
     "title side go"
     "desc . .";
   align-items: center;
-  column-gap: 12px;
+  column-gap: var(--icon-gap);
   row-gap: 1px;
   min-height: 0;
   padding: var(--row-py) var(--plate-px);
@@ -12596,13 +12577,39 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
 }
 .ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead {
   grid-area: lead;
-  justify-self: center;
+  justify-self: start;
   align-items: center;
   min-height: 22px;
   color: var(--muted);
 }
 .ac-optlinks--flat > .ac-optrow--link > .ac-optrow__text {
   display: contents;
+}
+/*
+ * A stack of makers leading a row is a deck, a mark plus two small offsets wide (`--optlinks-deck`): the first in front
+ * on the column's start, as a single mark is, each next one a step behind and further on. A tile behind shows only its
+ * edge, its mark hidden rather than cut by the one in front (the makers ask for clear space around theirs).
+ */
+.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead > .ac-brand-stack > * {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--top);
+}
+.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead > .ac-brand-stack > * + * {
+  /* A 20px tile, a step (4px) past the one before. */
+  margin-inline-start: calc(-1 * var(--space-4));
+}
+.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead > .ac-brand-stack > :first-child {
+  z-index: var(--z-lifted);
+}
+.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead > .ac-brand-stack > :not(:first-child) > * {
+  visibility: hidden;
+}
+.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead > .ac-brand-stack > :nth-child(2) {
+  z-index: var(--z-raised);
+}
+.ac-optlinks--flat > .ac-optrow--link > .ac-optrow__lead > .ac-brand-stack > :nth-child(n + 4) {
+  display: none;
 }
 .ac-optlinks--flat > .ac-optrow--link .ac-optrow__title {
   grid-area: title;
@@ -12656,6 +12663,28 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
   grid-row: 1 / -1;
   align-self: center;
   margin-top: 0;
+}
+/*
+ * In a dialog (or a card in one) the rows run edge to edge: each spans the body's whole width (`--card-pad`, which
+ * the body sets to the dialog's padding), its words that far in, so the hover plate reaches both sides and a row's
+ * mark and chevron stand on the lines of the title and the footer. Square, as a plate cut by the box's sides; the
+ * keys' ring drawn inside it, since the body's scroll area clips past its edges.
+ */
+.ac-dialog__body .ac-optlinks--flat {
+  margin-inline: calc(-1 * var(--card-pad));
+}
+.ac-dialog__body .ac-optlinks--flat > .ac-optrow--link,
+.ac-dialog__body .ac-optlinks--flat > .ac-optrow--link::before {
+  border-radius: 0;
+}
+.ac-dialog__body .ac-optlinks--flat > .ac-optrow--link {
+  padding-inline: var(--card-pad);
+}
+html:not([data-pointer])
+  .ac-dialog__body
+  .ac-optlinks--flat
+  > .ac-optrow--link:has(.ac-optrow__hit:focus-visible)::before {
+  box-shadow: var(--focus-ring-inset);
 }
 .ac-optrow__more--cards {
   padding: 6px 0 0;
