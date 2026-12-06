@@ -6,6 +6,7 @@ import {
   agentAccess,
   answerShape,
   cleanLabel,
+  isContentId,
   LIMITS,
 } from "@agenteschat/ato";
 import { and, count, type Database, type Executor, eq, gte, lt, schema, sql } from "@agenteschat/db";
@@ -294,7 +295,9 @@ export async function startExtensionAgentRun(
 
   const access = await (deps.personAccess ?? personExtensionAccess)(db, membership, ext);
   if (record) {
-    if (!access.readsTable(record.table)) throw refuse.recordNotFound();
+    // A stored record's id is a UUID, a content table's its key in the package: anything else is no record of it.
+    const shaped = tableOf(ext.bundle, record.table).content === true ? isContentId(record.id) : UUID.test(record.id);
+    if (!shaped || !access.readsTable(record.table)) throw refuse.recordNotFound();
     const found = await queryRecords(db, ext, { table: record.table, id: record.id });
     if (!("record" in found) || !found.record) throw refuse.recordNotFound();
   }

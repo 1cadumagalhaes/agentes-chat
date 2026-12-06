@@ -4,6 +4,7 @@ import { answerShape, LIMITS, type TableSpec } from "@agenteschat/ato";
 import { and, eq, schema } from "@agenteschat/db";
 import {
   AGENT_RUN_DEADLINE_JOB,
+  buildScreenRunContext,
   continueExtensionAgentRun,
   executeRun,
   extensionAgentRunDeadline,
@@ -14,13 +15,17 @@ import {
   requireChannelAccess,
   SCREEN_STOPS,
   screenRoomKey,
+  screenRunOf,
+  setAgentExtension,
   setExtensionStatus,
+  startExtensionAgentRun,
   stopExtensionAgentRun,
   uninstallExtension,
 } from "../src";
 import { recordScreenAnswer, recordScreenFailure } from "../src/extensions/agent-run-ledger";
+import { getMessage } from "../src/messages";
 import { noticeText } from "../src/notices";
-import { exampleFiles } from "./extension-fixtures";
+import { editJson, exampleFiles } from "./extension-fixtures";
 import { addMember, type Fixture, setup } from "./fixtures";
 import {
   installFiles,
@@ -279,6 +284,59 @@ describe("starting", () => {
       code: "extension.agent_run.hidden_field",
     });
     expect(await f.db.select().from(schema.extensionAgentRuns)).toEqual([]);
+  });
+});
+
+describe("a content table's record (ADR 0275 §3.2)", () => {
+  test("a record that came with the package is asked about by its key: started, read by the run, its value now", async () => {
+    f = await setup();
+    const returns = { summary: "articles.summary" };
+    const files = exampleFiles("knowledge");
+    editJson(files, "views/article.json", (view) => {
+      (view.root as { actions: unknown[] }).actions.push({
+        type: "Button",
+        label: "Suggest a summary",
+        on: { press: { "agent.run": "Suggest a shorter summary", table: "articles", id: "=params.id", returns } },
+      });
+    });
+    const ext = await installFiles(f, files);
+    await setAgentExtension(f.db, { pubsub: f.pubsub }, f.owner.id, f.org.id, f.agent.id, ext.id, "read");
+    const start = (id: string) =>
+      startExtensionAgentRun(deps(), f.owner.id, f.org.id, ext.id, {
+        agentId: f.agent.id,
+        request: "Suggest a shorter summary",
+        returns,
+        record: { table: "articles", id },
+      });
+    const view = await start("first-week");
+    expect(view.status).toBe("running");
+    // A key it doesn't have, or an id no content table could have, is no record of it.
+    await expect(start("no-such-article")).rejects.toMatchObject({ code: "extension.record_not_found" });
+    await expect(start("First Week")).rejects.toMatchObject({ code: "extension.record_not_found" });
+    await expect(start(crypto.randomUUID())).rejects.toMatchObject({ code: "extension.record_not_found" });
+
+    // Its run is a screen's, and reads the record as the package wrote it.
+    const run = await runRow(f, view.runId);
+    const trigger = await getMessage(f.db, f.org.id, run?.triggerMessageId ?? "");
+    const meta = screenRunOf(trigger?.meta);
+    const [agent] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
+    if (!run || !trigger || !meta || !agent) throw new Error("not a screen's run");
+    expect(meta.record).toEqual({ table: "articles", id: "first-week" });
+    const context = await buildScreenRunContext(f.db, run, agent as never, meta, trigger);
+    const text = context.system.map((b) => b.text).join("\n");
+    expect(text).toContain("Your first week at Acme");
+    expect(text).not.toContain("It can't be read now");
+
+    // Answered: what the record holds now beside it.
+    const row = await ledgerRow(f, view.id);
+    if (!row) throw new Error("no ledger");
+    await recordScreenAnswer(deps(), row, { summary: "Your first week, day by day." }, null);
+    expect(await getExtensionAgentRun(deps(), f.owner.id, f.org.id, ext.id, view.id)).toMatchObject({
+      status: "answered",
+      current: {
+        summary: "What happens each day of your first week, who you'll meet and what to have ready by Friday.",
+      },
+    });
   });
 });
 

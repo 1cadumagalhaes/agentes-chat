@@ -39,6 +39,8 @@ export const SCREEN_ANSWER_TOOL = "answer_screen";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A table's name as a package's schema allows it (`@agenteschat/ato`). */
 const TABLE = /^[a-z][a-z0-9-]{0,39}$/;
+/** A content table's record id: its key in the package (`CONTENT_ID` in `@agenteschat/ato`, kept here as a leaf). */
+const CONTENT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** At most this many characters of a try again's note (`LIMITS.agentRunNoteChars`, checked when it starts). */
 const NOTE_CHARS = 500;
 
@@ -70,10 +72,12 @@ export function writtenReturns(stored: unknown): unknown {
   return Object.fromEntries(stored as [string, unknown][]);
 }
 
+/** The record: a stored one's id is a UUID, a content table's its key (which table it is the start checked). */
 function recordOf(raw: unknown): ScreenRunRecord | null | undefined {
   if (raw === null || raw === undefined) return null;
   if (!isObject(raw) || typeof raw.table !== "string" || typeof raw.id !== "string") return undefined;
-  return TABLE.test(raw.table) && UUID.test(raw.id) ? { table: raw.table, id: raw.id } : undefined;
+  const id = UUID.test(raw.id) || CONTENT_ID.test(raw.id);
+  return TABLE.test(raw.table) && id ? { table: raw.table, id: raw.id } : undefined;
 }
 
 function previousOf(raw: unknown): ScreenRunMeta["previous"] | null | undefined {
