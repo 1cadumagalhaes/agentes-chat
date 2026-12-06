@@ -7,8 +7,8 @@
  *
  * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
  * going. With no such run, a target that can't be resolved, or main's runs that can't be listed, it says why and
- * exits 0: every picture then counts as added. A pull request on another branch than main has no base: the checkout
- * stops at its first parent, which main's history does not reach.
+ * exits 0: every picture then counts as added. GitHub's compare API tells which commits the target descends from: a
+ * shallow checkout doesn't reach them, and a filtered fetch to deepen it crashes some git versions.
  */
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -45,16 +45,22 @@ if (import.meta.main) {
   }
   const out = values.out;
   const self = Number(process.env.GITHUB_RUN_ID) || undefined;
-  // Commits alone, far enough back to see which of main's recent runs the target descends from.
-  const fetched = run("git", ["fetch", "--no-tags", "--depth=300", "--filter=tree:0", "origin", "main"]);
-  if (fetched.status !== 0) console.log(`Could not fetch main's history: ${fetched.stderr.trim()}`);
   const resolved = run("git", ["rev-parse", "--verify", "--quiet", `${values.target}^{commit}`]);
-  const target = resolved.stdout.trim();
-  if (resolved.status !== 0 || !target) {
+  // A full sha the shallow checkout lacks (a push of several commits) is still known to GitHub.
+  const target =
+    resolved.status === 0 ? resolved.stdout.trim() : /^[0-9a-f]{40}$/.test(values.target) ? values.target : "";
+  if (!target || /^0+$/.test(target)) {
     console.log(`The commit to compare with (${values.target}) is not known here: every picture counts as added.`);
     process.exit(0);
   }
-  const isAncestor = (sha: string) => run("git", ["merge-base", "--is-ancestor", sha, target]).status === 0;
+  const known = new Map<string, boolean>();
+  const isAncestor = (sha: string) => {
+    if (!known.has(sha)) {
+      const got = run("gh", ["api", `repos/${repo}/compare/${sha}...${target}`, "--jq", ".status"]);
+      known.set(sha, got.status === 0 && ["ahead", "identical"].includes(got.stdout.trim()));
+    }
+    return known.get(sha) as boolean;
+  };
   const list = (): MainRun[] | null => {
     const got = run("gh", [
       "run",
