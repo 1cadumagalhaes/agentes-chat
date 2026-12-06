@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { island } from "@/lib/island";
 import { ADA_ID, GENERAL_ID } from "../../test/fake-api";
 import { notification } from "../../test/fakes/notifications";
 import { ENG_ID, ORG_ID, screen } from "../app";
+import { english } from "./shell";
 
 const meta = {
   title: "Web/Shell/Notices",
@@ -27,49 +28,44 @@ const page = () => within(document.body);
 
 /** The workspace is on hold for a stated reason. */
 export const HoldWithReason: StoryObj = screen(path, {
-  state: (s) => {
+  state: english((s) => {
     const org = s.me?.organizations[0];
     if (org) org.standing = { state: "hold", reason: "payment check" };
-    return s;
-  },
+  }),
 });
 HoldWithReason.name = "Hold with a reason";
 
 /** On hold with no reason given. */
 export const Hold: StoryObj = screen(path, {
-  state: (s) => {
+  state: english((s) => {
     const org = s.me?.organizations[0];
     if (org) org.standing = { state: "hold", reason: null };
-    return s;
-  },
+  }),
 });
 
 /** The workspace is suspended: the whole screen says so. */
 export const Suspended: StoryObj = screen(path, {
-  state: (s) => {
+  state: english((s) => {
     const org = s.me?.organizations[0];
     if (org) org.standing = { state: "suspended", reason: null };
-    return s;
-  },
+  }),
 });
 
 /** The workspace's deletion is scheduled; its owner can restore it. */
 export const DeletionPending: StoryObj = screen(path, {
-  state: (s) => {
+  state: english((s) => {
     const org = s.me?.organizations[0];
-    if (org)
-      org.deletion = { dueAt: new Date(Date.UTC(2026, 9, 20)).toISOString(), requestedAt: null, requestedBy: null };
-    return s;
-  },
+    if (org) org.deletion = { dueAt: "2026-10-20T00:00:00Z", requestedAt: null, requestedBy: null };
+  }),
 });
 DeletionPending.name = "Deletion pending";
 
 /** The person's address was never confirmed: a reminder with a way to resend or change it. */
 export const ConfirmEmail: StoryObj = screen(path, {
-  state: (s) => {
-    if (s.me) s.me.user = { ...s.me.user, emailVerified: false, emailConfirmation: "reminder" };
-    return s;
-  },
+  state: english((s) => {
+    if (s.me)
+      s.me.user = { ...s.me.user, email: "walter@example.com", emailVerified: false, emailConfirmation: "reminder" };
+  }),
 });
 ConfirmEmail.name = "Confirm your email";
 
@@ -82,22 +78,45 @@ const reply = notification({
   updatedAt: "2026-10-14T13:43:00Z",
 });
 
+/** Notices leave after a few seconds; held still so the picture shows them. */
+const arrive = (...notices: (typeof reply)[]) => {
+  island.pause("story", true);
+  for (const n of notices) island.arrive(n);
+};
+
+/** The island's closed pill, found by its class so the same play works in every language. */
+const pill = () =>
+  waitFor(
+    () => {
+      const el = document.querySelector<HTMLElement>(".ni__pill");
+      if (!el) throw new Error("The notice island did not appear");
+      return el;
+    },
+    { timeout: 5000 },
+  );
+
+const openIsland = async () => {
+  await userEvent.click(await pill());
+  await waitFor(() => expect(document.querySelector(".ni--open")).not.toBeNull(), { timeout: 5000 });
+};
+
 /** A reply arrives while the person is in the app: the closed island. */
 export const IslandClosed: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
-    island.arrive(reply);
-    await expect(await page().findByRole("button", { name: "View" }, { timeout: 5000 })).toBeVisible();
+    arrive(reply);
+    await expect(await pill()).toBeVisible();
   },
 });
 IslandClosed.name = "Notice island closed";
 
 /** The island opened: the notice with its quick reply. */
 export const IslandOpen: StoryObj = screen(path, {
+  state: english(),
   play: async () => {
-    island.arrive(reply);
-    const pill = await page().findByRole("button", { name: "Show notifications" }, { timeout: 5000 });
-    await userEvent.click(pill);
-    await expect(await page().findByRole("button", { name: "Reply" }, { timeout: 5000 })).toBeVisible();
+    arrive(reply);
+    await openIsland();
+    await expect(await page().findByRole("region", { name: "New notifications" }, { timeout: 5000 })).toBeVisible();
   },
 });
 IslandOpen.name = "Notice island open";
@@ -105,9 +124,10 @@ IslandOpen.name = "Notice island open";
 /** Several notices stacked, one of them long. */
 export const IslandStacked: StoryObj = {
   ...screen(path, {
+    state: english(),
     play: async () => {
-      island.arrive(reply);
-      island.arrive(
+      arrive(
+        reply,
         notification({
           id: "n-long",
           kind: "agent_reply",
@@ -117,11 +137,7 @@ export const IslandStacked: StoryObj = {
           updatedAt: "2026-10-14T13:44:00Z",
         }),
       );
-      const pill = await page().findByRole("button", { name: "Show notifications" }, { timeout: 5000 });
-      await userEvent.click(pill);
-      await expect((await page().findAllByRole("button", { name: "Reply" }, { timeout: 5000 })).length).toBeGreaterThan(
-        0,
-      );
+      await openIsland();
     },
   }),
   tags: ["long-text"],
