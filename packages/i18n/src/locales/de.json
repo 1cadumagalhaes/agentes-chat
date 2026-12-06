@@ -3724,6 +3724,27 @@
       "item": "Kann {{to}} nutzen",
       "line": "Nutzt heute {{from}}."
     },
+    "quality": {
+      "redo_one": "Diese Woche {{count}}-mal gebeten, die Arbeit neu zu machen",
+      "redo_other": "Diese Woche {{count}}-mal gebeten, die Arbeit neu zu machen",
+      "setbacks_one": "{{count}} Rückschlag diese Woche, etwa eine wieder geöffnete Aufgabe oder eine zurückgenommene Änderung",
+      "setbacks_other": "{{count}} Rückschläge diese Woche, etwa wieder geöffnete Aufgaben oder zurückgenommene Änderungen",
+      "failed": "{{now}} der Ausführungen sind diese Woche fehlgeschlagen",
+      "refused": "{{now}} der Freigabeanfragen wurden diese Woche abgelehnt",
+      "slow": "Brauchte diese Woche {{now}} für eine typische Ausführung",
+      "cost": "{{now}} pro erledigter Aufgabe diese Woche",
+      "usual": "Normal sind {{usual}}.",
+      "usualWeek": "Normal sind {{usual}} pro Woche.",
+      "fix": {
+        "instructions": "Anwenden bittet um eine Änderung der Anweisungen.",
+        "settings": "Anwenden bittet um eine Änderung der Einstellungen."
+      },
+      "action": "Änderung vorschlagen",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Finde den Grund und schlag eine Änderung der Anweisungen vor.",
+        "settings": "{{name}}: {{what}}. {{usual}} Finde den Grund und schlag eine Änderung der Einstellungen vor."
+      }
+    },
     "skip": "Verwerfen",
     "skipped": "Verworfen",
     "less": "Weniger davon",
@@ -6929,6 +6950,23 @@
         "everyoneIn": "Alle in #{{channel}}",
         "everyone": "Alle, die es sehen können"
       }
+    },
+    "performance": {
+      "title": "Leistung",
+      "hint": "Die letzten 7 Tage im Vergleich zur normalen Woche, dem Schnitt der 4 Wochen davor. Weicht eine Zahl stark ab, erfährt es die verantwortliche Person einmal.",
+      "week": "Letzte 7 Tage",
+      "runs_one": "{{count}} Ausführung in den letzten 7 Tagen erledigt",
+      "runs_other": "{{count}} Ausführungen in den letzten 7 Tagen erledigt",
+      "redo": "Bitten um Neumachen",
+      "failed": "Fehlgeschlagene Ausführungen",
+      "slow": "Dauer einer typischen Ausführung",
+      "refused": "Abgelehnte Freigaben",
+      "setbacks": "Rückschläge",
+      "cost": "Kosten pro erledigter Aufgabe",
+      "none": "Keine",
+      "noUsual": "Der Normalwert erscheint nach 2 Wochen Arbeit.",
+      "off": "Weit weg vom Normalen",
+      "empty": "Keine Ausführungen in den letzten 7 Tagen."
     },
     "activity": {
       "title": "Ausführungen",

@@ -16,6 +16,7 @@ import {
 } from "@agenteschat/db";
 import { serverText } from "@agenteschat/i18n";
 import { modelForTier, modelInfo } from "@agenteschat/providers";
+import { type QualityRow, qualityRows } from "./agent-quality";
 import { listApprovals } from "./approvals";
 import { DIGEST_FROM, digestWaitingOn } from "./approvals-digest";
 import { ownsAgentSql } from "./audience";
@@ -272,6 +273,11 @@ export type TeamWeekMoreRow =
    * the proposal's line holds). Counted like `retire`.
    */
   | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string }
+  /**
+   * One measure of an agent's week far off its own usual (`agent-quality.ts`), on its owner's card once. Applied, the
+   * person asks the right hand for a change to its instructions or settings (`text`, in their language).
+   */
+  | QualityRow
   /**
    * A number the reader named as telling them their week went well (`kpis.ts`), as it read at the slot and the week
    * before. It leads the card. "Stop tracking" puts it away for good.
@@ -572,7 +578,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
   // suggestion rides a card, it never posts one, and no proposal is made for a card nobody gets.
   const suggested = admin ? await suggestions(db, w, team, lately, wanted) : [];
   proposalIds.push(...suggested.map((r) => r.proposalId));
-  const moreRows = [...kpis, ...suggested];
+  const moreRows: TeamWeekMoreRow[] = [...kpis, ...suggested, ...(wanted("quality") ? await qualityRows(db, w) : [])];
   return {
     kind: TEAM_WEEK_CARD,
     forUserId: w.userId,
@@ -807,12 +813,13 @@ export function stuckCause(run: {
 }
 
 const isMoreRow = (r: TeamWeekRow | TeamWeekMoreRow): r is TeamWeekMoreRow =>
-  r.kind === "waiting" || r.kind === "stuck" || r.kind === "kpi";
+  r.kind === "waiting" || r.kind === "stuck" || r.kind === "kpi" || r.kind === "quality";
 
 /**
  * The day's card for this person and whether it rings, or null when there is nothing worth their time (or no team
  * yet). It posts only for something of theirs that is new (not on the card before, `seen`, or inside this card's
- * window): something waiting on them, a run of theirs that failed or is held, or a stalled step of a task they made.
+ * window): something waiting on them, a run of theirs that failed or is held, a stalled step of a task they made, or an
+ * agent of theirs far off its usual week (`agent-quality.ts`).
  * Work that only finished never posts it, and the card holds no counts: an agent's routine finishing every day is no
  * news. Their agents' how-tos ride on a card that goes out, and never post one. `quiet` (the pace slowed down, or not
  * this day): only what waits on them or stops their agents posts it. A kind they said "Less of this" to stays off,
@@ -948,6 +955,7 @@ export async function buildTeamDay(
   const wanted = (kind: TeamWeekRow["kind"] | TeamWeekMoreRow["kind"]) => wantedKind(w.weights, kind);
   const stalled = wanted("stalled") ? await stalledSteps(db, w, true) : null;
   const rest: TeamWeekRow[] = [...(wanted("howto") ? await provenHowTos(db, w) : []), ...(stalled ? [stalled] : [])];
+  const quality = wanted("quality") ? await qualityRows(db, w) : [];
 
   // Enough approvals for the summary of approvals, by its own count: that card lists them, and decides them.
   const digested =
@@ -963,14 +971,17 @@ export async function buildTeamDay(
   // A number they named that moved sharply on the week before: news whatever the pace, once each way it turns.
   const sharp = wanted("kpi") ? (w.kpis ?? []).filter(sharpKpi) : [];
   const newKpi = sharp.some((k) => !seen.has(kpiSeen(k)));
-  if (!(newWaiting || newHeld || newKpi || (!w.quiet && (failed || newStalled)))) return null;
   const shown = [
     ...kpiRows(sharp),
     ...(wanted("approvals") ? approvalRows(digested ? [] : approvals) : []),
     ...(wanted("waiting") ? waitingRow : []),
     ...(wanted("stuck") ? stuckRows : []),
+    ...quality,
     ...rest,
   ].slice(0, MAX_DAY_ROWS);
+  // A quality row is new only where it fits: one cut off is not marked shown, and would post a card each day.
+  const newQuality = shown.some((r) => r.kind === "quality");
+  if (!(newWaiting || newHeld || newKpi || (!w.quiet && (failed || newStalled || newQuality)))) return null;
   return {
     card: {
       kind: TEAM_WEEK_CARD,
@@ -1727,7 +1738,7 @@ export async function actOnTeamWeek(
       } else if (row.kind === "unanswered") await setLodiPrefs(db, orgId, actorId, { muted: [row.id] });
       // "Stop tracking": the number leaves every card of theirs from now on.
       else if (row.kind === "kpi") await stopKpi(db, orgId, actorId, row.kpiId);
-      else throw new ValidationError("This row is not put away alone", "team_week.no_skip");
+      else if (row.kind !== "quality") throw new ValidationError("This row is not put away alone", "team_week.no_skip");
       next.skipped = { ...card.skipped, [row.id]: stamp };
     } else if (row.kind === "routine") {
       const routine = await createRoutine(deps, actorId, orgId, {
@@ -1742,7 +1753,7 @@ export async function actOnTeamWeek(
         report: "always",
       });
       done.routineId = routine.id;
-    } else if (row.kind === "unanswered") {
+    } else if (row.kind === "unanswered" || row.kind === "quality") {
       if (!text) throw new ValidationError("Say what to ask");
       await postPersonMessage({ db, pubsub: deps.pubsub }, actorId, orgId, message.channelId, { body: text });
     } else if (row.kind === "stalled") {

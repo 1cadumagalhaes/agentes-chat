@@ -4143,6 +4143,33 @@ export const en = {
       item: "Can use {{to}}",
       line: "It uses {{from}} today.",
     },
+    /**
+     * One measure of an agent's week far off its own usual (the average of its 4 weeks before), under its face.
+     * `{{now}}` and `{{usual}}` come formatted: a percent, a time or an amount.
+     */
+    quality: {
+      redo_one: "Asked to redo its work {{count}} time this week",
+      redo_other: "Asked to redo its work {{count}} times this week",
+      setbacks_one: "{{count}} setback this week, like a task reopened or a change reverted",
+      setbacks_other: "{{count}} setbacks this week, like tasks reopened or changes reverted",
+      failed: "{{now}} of its runs failed this week",
+      refused: "{{now}} of its requests for approval were refused this week",
+      slow: "Took {{now}} for a typical run this week",
+      cost: "{{now}} for each task it finished this week",
+      usual: "Usually {{usual}}.",
+      usualWeek: "Usually {{usual}} a week.",
+      /** After the usual: what the row's button does. */
+      fix: {
+        instructions: "Applying asks for a change to its instructions.",
+        settings: "Applying asks for a change to its settings.",
+      },
+      action: "Propose a change",
+      /** Sent as the person to the right hand, in their DM with it: `{{what}}` and `{{usual}}` are the row's sentences. */
+      message: {
+        instructions: "{{name}}: {{what}}. {{usual}} Look into why and propose a change to its instructions.",
+        settings: "{{name}}: {{what}}. {{usual}} Look into why and propose a change to its settings.",
+      },
+    },
     /** Puts one suggestion away for good, and what its row says once it was. */
     skip: "Dismiss",
     skipped: "Dismissed",
@@ -7677,6 +7704,25 @@ export const en = {
         everyoneIn: "Everyone in #{{channel}}",
         everyone: "Everyone who can see it",
       },
+    },
+    /** Its last 7 days against its usual week, from stored data with no AI. Its owner and admins see it. */
+    performance: {
+      title: "Performance",
+      hint: "Its last 7 days against its usual week, the average of the 4 weeks before. When a number is far off its usual, its owner hears about it once.",
+      week: "Last 7 days",
+      runs_one: "{{count}} run done in the last 7 days",
+      runs_other: "{{count}} runs done in the last 7 days",
+      redo: "Asked to redo",
+      failed: "Runs that failed",
+      slow: "Time for a typical run",
+      refused: "Approvals refused",
+      setbacks: "Setbacks",
+      cost: "Cost per finished task",
+      /** In place of a number there is nothing to measure by. */
+      none: "None",
+      noUsual: "Its usual shows after 2 weeks of work.",
+      off: "Far off its usual",
+      empty: "No runs in the last 7 days.",
     },
     activity: {
       title: "Runs",

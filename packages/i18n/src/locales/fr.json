@@ -3884,6 +3884,29 @@
       "item": "Peut utiliser {{to}}",
       "line": "Utilise {{from}} aujourd'hui."
     },
+    "quality": {
+      "redo_one": "On lui a demandé de refaire son travail {{count}} fois cette semaine",
+      "redo_many": "On lui a demandé de refaire son travail {{count}} fois cette semaine",
+      "redo_other": "On lui a demandé de refaire son travail {{count}} fois cette semaine",
+      "setbacks_one": "{{count}} revers cette semaine, comme une tâche rouverte ou un changement annulé",
+      "setbacks_many": "{{count}} revers cette semaine, comme des tâches rouvertes ou des changements annulés",
+      "setbacks_other": "{{count}} revers cette semaine, comme des tâches rouvertes ou des changements annulés",
+      "failed": "{{now}} de ses exécutions ont échoué cette semaine",
+      "refused": "{{now}} de ses demandes d'approbation ont été refusées cette semaine",
+      "slow": "A mis {{now}} pour une exécution typique cette semaine",
+      "cost": "{{now}} par tâche terminée cette semaine",
+      "usual": "D'habitude {{usual}}.",
+      "usualWeek": "D'habitude {{usual}} par semaine.",
+      "fix": {
+        "instructions": "Appliquer demande un changement de ses instructions.",
+        "settings": "Appliquer demande un changement de ses réglages."
+      },
+      "action": "Proposer un changement",
+      "message": {
+        "instructions": "{{name}} : {{what}}. {{usual}} Regarde pourquoi et propose un changement de ses instructions.",
+        "settings": "{{name}} : {{what}}. {{usual}} Regarde pourquoi et propose un changement de ses réglages."
+      }
+    },
     "skip": "Ignorer",
     "skipped": "Ignorée",
     "less": "Moins de ça",
@@ -7193,6 +7216,24 @@
         "everyoneIn": "Tout le monde dans #{{channel}}",
         "everyone": "Tous ceux qui peuvent le voir"
       }
+    },
+    "performance": {
+      "title": "Performances",
+      "hint": "Ses 7 derniers jours face à sa semaine habituelle, la moyenne des 4 semaines d'avant. Quand un chiffre s'écarte beaucoup de l'habitude, la personne responsable de l'agent l'apprend une fois.",
+      "week": "7 derniers jours",
+      "runs_one": "{{count}} exécution faite ces 7 derniers jours",
+      "runs_many": "{{count}} exécutions faites ces 7 derniers jours",
+      "runs_other": "{{count}} exécutions faites ces 7 derniers jours",
+      "redo": "Demandes de refaire",
+      "failed": "Exécutions en échec",
+      "slow": "Durée d'une exécution typique",
+      "refused": "Approbations refusées",
+      "setbacks": "Revers",
+      "cost": "Coût par tâche terminée",
+      "none": "Aucun",
+      "noUsual": "L'habitude s'affiche après 2 semaines de travail.",
+      "off": "Loin de l'habitude",
+      "empty": "Aucune exécution ces 7 derniers jours."
     },
     "activity": {
       "title": "Exécutions",

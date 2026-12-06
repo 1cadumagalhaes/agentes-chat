@@ -120,7 +120,7 @@ test("its words in pt-BR, with the agent's gender", () => {
   expect(text[2]?.title).toBe("Colocar o Theo em #general");
   expect(text[3]?.line).toBe("6 perguntas ficaram sem resposta em #atendimento esta semana.");
   expect(text[4]?.line).toBe("Os passos #12, #13, #14 estão parados há 4 h esperando o #11.");
-  expect(teamWeekRowMessage(t, card.rows[4] as never, names)).toBe(
+  expect(teamWeekRowMessage(t, card.rows[4] as never, names, "pt-BR")).toBe(
     "@ada os passos #12, #13, #14 não precisam esperar o #11. Pode seguir com eles em paralelo.",
   );
   expect(teamWeekWhen(t, "pt-BR", { day: 5, weekHour: 17, dayHour: 9 }, "week")).toBe("Toda sexta às 17:00");
@@ -245,6 +245,45 @@ test("rows a newer server adds travel in moreRows: known kinds join the card, un
   for (const r of parsed?.rows ?? []) expect(teamWeekRowText(tOf("en"), "en", r, names).title).not.toBe("");
   // A card from before moreRows reads as it did.
   expect(teamWeekCardOf({ actionCard: card })?.rows).toEqual(card.rows);
+});
+
+test("an agent's week far off its usual: one row under its face, in every language, that asks the right hand", () => {
+  const rows: TeamWeekRow[] = [
+    { id: "quality:ada:w", kind: "quality", agentId: "ada", measure: "redo", now: 7, usual: 1, fix: "instructions" },
+    { id: "quality:theo:w", kind: "quality", agentId: "theo", measure: "slow", now: 720, usual: 90, fix: "settings" },
+    { id: "quality:caio:w", kind: "quality", agentId: "caio", measure: "cost", now: 3e9, usual: 1e9, fix: "settings" },
+  ];
+  const [redo] = rows as [TeamWeekRow];
+  const en = tOf("en");
+  expect(teamWeekRowText(en, "en", rows[0] as never, names)).toEqual({
+    title: "Asked to redo its work 7 times this week",
+    line: "Usually 1 a week. Applying asks for a change to its instructions.",
+    action: "Propose a change",
+  });
+  expect(teamWeekRowText(en, "en", rows[1] as never, names).title).toBe("Took 12 min for a typical run this week");
+  expect(teamWeekRowText(en, "en", rows[2] as never, names).line).toContain("$1.00");
+  expect(teamWeekRowMessage(en, rows[0] as never, names, "en")).toBe(
+    "Ada: Asked to redo its work 7 times this week. Usually 1 a week. Look into why and propose a change to its instructions.",
+  );
+  const pt = tOf("pt-BR");
+  expect(teamWeekRowText(pt, "pt-BR", rows[0] as never, names).title).toBe(
+    "Pediram para refazer o trabalho 7 vezes esta semana",
+  );
+  expect(skipsAlone(rows[0] as never)).toBe(true);
+  expect(markedAtFirst(rows[0] as never)).toBe(true);
+  for (const lng of LOCALE_CODES) {
+    const t = tOf(lng);
+    for (const r of rows) {
+      const { title, line, action } = teamWeekRowText(t, lng, r, names);
+      const message = teamWeekRowMessage(t, r, names, lng) ?? "";
+      for (const s of [title, line, action, message]) expect([lng, s.includes("teamWeek.")]).toEqual([lng, false]);
+    }
+  }
+  // A measure a newer server added is left off.
+  const parsed = teamWeekCardOf({
+    actionCard: { ...card, rows: [], moreRows: [rows[0], { ...rows[1], measure: "something_later" }] },
+  });
+  expect(parsed?.rows).toEqual([redo]);
 });
 
 test("the day's card: what waits and what is stuck lead it, in words, and open where they are", () => {

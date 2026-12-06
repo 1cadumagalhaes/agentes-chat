@@ -13,6 +13,7 @@ import type {
 import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@agenteschat/db";
 import { ACCOUNT_CONTACT_JOB, saveAccountContact } from "./account-contacts";
 import { AGENT_MEDIA_JOB, enqueueAgentMedia, maybeSendAgentMedia } from "./agent-media";
+import { AGENT_QUALITY_JOB, measureAgentQuality } from "./agent-quality";
 import { ACCOUNT_OPENED_JOB } from "./ai-accounts/serves";
 import { aiConnectIntent, type ConnectIntent } from "./ai-intent";
 import { orgHasAi } from "./ai-status";
@@ -1307,6 +1308,10 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     },
     [TEAM_DAY_JOB]: async (job) => {
       await postTeamWeek({ db: deps.db, pubsub: deps.pubsub, databases: deps.databases }, orgOf(job), job.payload);
+    },
+    // Each agent's week against its usual, for its owner's next card.
+    [AGENT_QUALITY_JOB]: async (job) => {
+      await measureAgentQuality(deps.db, orgOf(job), job.payload);
     },
     // What else the right hand does by itself: each lane's own jobs (`right-hand-lane.ts`).
     ...lodiLaneHandlers(deps),

@@ -422,3 +422,21 @@ Applied rows keep their Desfazer.
   get no card. A version refused once is not offered again.
 - The web (`RuleChoiceCardView`) and the phone (`SettingsCard.tsx`) draw the same card. No push, no inbox row: it waits
   in the DM.
+
+## Addendum (2026-12-05): each agent's week against its own usual
+
+The right hand watches how each agent works and speaks only of an outlier, never of counts.
+
+- Once a week (the UTC Monday), with no model call, `agent-quality.ts` measures each agent that worked: runs done and
+  failed, the median time of a run, approvals asked and refused, bad outcomes besides refused approvals (a task
+  reopened, a merge reverted, CI failed), people asking it to redo its work in the same conversation (a word list in
+  the app's languages, compared only with the agent's own usual), and cost per task it closed. Kept in
+  `agent_quality_weeks`, one row per agent and week.
+- Each measure is compared with its average over the four weeks before (two of them with work at least). One past its
+  threshold (at least twice its usual, with a floor per measure) is the week's flag: at most one per agent.
+- The flag is one row (`quality`, in `moreRows`) on the next card of the agent's owner (an agent with no owner: its
+  administrators'), once. Applying it sends the right hand, as the person, the numbers and a request to propose a change
+  to its instructions (redo asks, refusals, setbacks) or its settings (failures, slowness, cost): the change itself is
+  the usual `propose_instruction_change` or `propose_settings_change` card. Dismiss puts it away.
+- The agent's page (Atividade on the web, the profile on the phone) shows the same numbers as "Desempenho", to its
+  owner and who manages it (as its runs). Cost only to who may see usage.

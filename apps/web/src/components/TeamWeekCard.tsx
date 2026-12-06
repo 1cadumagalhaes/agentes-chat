@@ -131,7 +131,7 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
   const apply = (row: TeamWeekRow) =>
     act.mutateAsync({
       messageId: message.id,
-      act: { rowId: row.id, text: teamWeekRowMessage(t, row, names) },
+      act: { rowId: row.id, text: teamWeekRowMessage(t, row, names, locale) },
     });
   const applyMarked = async () => {
     setApplying(true);

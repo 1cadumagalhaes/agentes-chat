@@ -3712,6 +3712,27 @@
       "item": "{{to}} kullanabilir",
       "line": "Bugün {{from}} kullanıyor."
     },
+    "quality": {
+      "redo_one": "Bu hafta işini {{count}} kez yeniden yapması istendi",
+      "redo_other": "Bu hafta işini {{count}} kez yeniden yapması istendi",
+      "setbacks_one": "Bu hafta {{count}} aksilik, örneğin yeniden açılan bir görev ya da geri alınan bir değişiklik",
+      "setbacks_other": "Bu hafta {{count}} aksilik, örneğin yeniden açılan görevler ya da geri alınan değişiklikler",
+      "failed": "Bu hafta çalıştırmalarının {{now}} kadarı başarısız oldu",
+      "refused": "Bu hafta onay isteklerinin {{now}} kadarı reddedildi",
+      "slow": "Bu hafta sıradan bir çalıştırma {{now}} sürdü",
+      "cost": "Bu hafta biten görev başına {{now}}",
+      "usual": "Genelde {{usual}}.",
+      "usualWeek": "Genelde haftada {{usual}}.",
+      "fix": {
+        "instructions": "Uygulamak talimatlarında bir değişiklik ister.",
+        "settings": "Uygulamak ayarlarında bir değişiklik ister."
+      },
+      "action": "Değişiklik öner",
+      "message": {
+        "instructions": "{{name}}: {{what}}. {{usual}} Nedenine bak ve talimatlarında bir değişiklik öner.",
+        "settings": "{{name}}: {{what}}. {{usual}} Nedenine bak ve ayarlarında bir değişiklik öner."
+      }
+    },
     "skip": "Yok say",
     "skipped": "Yok sayıldı",
     "less": "Bunlardan daha az",
@@ -6895,6 +6916,23 @@
         "everyoneIn": "#{{channel}} kanalındaki herkes",
         "everyone": "Görebilen herkes"
       }
+    },
+    "performance": {
+      "title": "Performans",
+      "hint": "Son 7 günü, olağan haftasıyla (önceki 4 haftanın ortalaması) karşılaştırır. Bir sayı olağandan çok saparsa, ajandan sorumlu kişi bunu bir kez öğrenir.",
+      "week": "Son 7 gün",
+      "runs_one": "Son 7 günde {{count}} çalıştırma bitti",
+      "runs_other": "Son 7 günde {{count}} çalıştırma bitti",
+      "redo": "Yeniden yapma istekleri",
+      "failed": "Başarısız çalıştırmalar",
+      "slow": "Sıradan bir çalıştırmanın süresi",
+      "refused": "Reddedilen onaylar",
+      "setbacks": "Aksilikler",
+      "cost": "Biten görev başına maliyet",
+      "none": "Yok",
+      "noUsual": "Olağan değer 2 haftalık çalışmadan sonra görünür.",
+      "off": "Olağandan çok uzak",
+      "empty": "Son 7 günde çalıştırma yok."
     },
     "activity": {
       "title": "Çalıştırmalar",
