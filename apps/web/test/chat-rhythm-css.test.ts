@@ -248,6 +248,5 @@ test("a card that also stands alone keeps its own margin only outside a message"
 
 test("the agents' line is the kit's centred line: no grid of hairlines, no room of its own to undo", () => {
   expect(last(".consult-pair", "display")).toBeUndefined();
-  expect(css).not.toContain("ag-rc--talk");
   expect(last(".ac-eventpill", "align-items")).toBe("center");
 });

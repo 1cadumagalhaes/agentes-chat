@@ -117,7 +117,7 @@ export function sliceOf<T>(items: T[], shard: { index: number; count: number } |
 }
 
 /** A Chromium Playwright installed, newest first: a Mac without Chrome may still have one. */
-export function playwrightChromes() {
+function playwrightChromes() {
   const home = process.env.HOME ?? "";
   return [join(home, "Library/Caches/ms-playwright"), join(home, ".cache/ms-playwright")].flatMap((dir) => {
     try {

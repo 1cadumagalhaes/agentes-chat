@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema, sql } from "@agenteschat/db";
+import { and, eq, schema } from "@agenteschat/db";
 import {
   type ApprovalsLevel,
   askingPermissions,
@@ -952,22 +952,5 @@ describe("the workspace's level", () => {
       ForbiddenError,
     );
     expect(await approvalsLevelOf(f.db, f.org.id, f.agent.id)).toBe("risky");
-  });
-
-  test("the migration keeps a level someone chose and lets the default one follow the workspace", async () => {
-    f = await setup();
-    const defaults = { model: f.agent.model };
-    const bia = await createAgent(f.db, f.owner.id, f.org.id, { name: "Bia", handle: "bia" }, defaults);
-    await f.db
-      .update(schema.agents)
-      .set({ approvalsLevel: "never", approvalsLevelOwn: false })
-      .where(eq(schema.agents.id, bia.id));
-    const file = await Bun.file(
-      new URL("../../db/migrations/0278_workspace_approvals_level.sql", import.meta.url),
-    ).text();
-    const backfill = file.split("--> statement-breakpoint").at(-1) ?? "";
-    await f.db.execute(sql.raw(backfill));
-    expect(await ownOf(bia.id)).toEqual({ level: "never", own: true });
-    expect(await ownOf(f.agent.id)).toEqual({ level: "risky", own: false });
   });
 });

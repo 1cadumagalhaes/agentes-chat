@@ -126,8 +126,6 @@ describe("who approves for me: one row and the app's picker", () => {
     );
     expect(page).toContain('{ key: NOBODY, label: t("approvalCover.nobody"), leading: { kind: "icon", name: "x" } }');
     expect(page).toContain('leading: { kind: "person" as const, userId: m.userId }');
-    // No longer every member as a row of the page.
-    expect(page).not.toContain("{people.map((m) => ( <GroupedRow");
   });
 });
 

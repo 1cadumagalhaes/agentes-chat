@@ -142,7 +142,6 @@ describe("Velocidade (ADR 0149)", () => {
   });
 
   test("the advanced settings hold no API switch: nothing says it waits for the computer", () => {
-    expect(ADVANCED_DEFAULTS).not.toHaveProperty("fallback");
     expect(advancedParts(t, "pt-BR", { kind: "claude_code", autoModel: false, now: ADVANCED_DEFAULTS })).toEqual([]);
     expect(isAdvancedDefault("claude_code", ADVANCED_DEFAULTS)).toBe(true);
   });

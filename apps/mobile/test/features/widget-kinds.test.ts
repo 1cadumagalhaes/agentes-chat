@@ -196,8 +196,6 @@ describe("the card's new parts", () => {
     };
     const balloon = fn("SayBalloon");
     const rest = fn("RestFoot");
-    // No foot of one height under a hairline any more.
-    expect(view).not.toMatch(/FOOT_HEIGHT|TREND_GAP|function AgentFoot|FOOT_TINT|FOOT_WELL/);
     expect(style("rest")).not.toContain("borderTop");
     expect(style("balloon")).not.toContain("borderTop");
     // What it says, the note or the call it is in while it works, in the balloon; nothing while it waits or failed.

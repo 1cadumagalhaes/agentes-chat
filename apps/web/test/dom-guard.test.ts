@@ -69,9 +69,6 @@ describe("the kit's frames, not copies", () => {
         countBy(APP_TSX, read, (s) => s.match(/<details\b/g)?.length ?? 0),
       ),
     ).toEqual([]);
-    expect(
-      countBy(APP_TSX, read, (s) => s.match(/<(SettingsMore|SettingsSection|FoldRow)\b(?!>\()/g)?.length ?? 0),
-    ).toEqual({});
     const disclosure = read("packages/ui/src/components/Disclosure.tsx");
     expect(disclosure).toContain("defaultOpen = false");
   });

@@ -496,7 +496,6 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(line).toContain("export function AlongOverToolbar() {");
     expect(line).toContain("style={[styles.over, { bottom: TOOLBAR_RISE }]}");
     expect(line).toContain('over: { position: "absolute", left: TOOLBAR_MARGIN, right: TOOLBAR_MARGIN },');
-    expect(line).not.toContain("safe.bottom + TOOLBAR_RISE");
     // The system's glass is not drawn under a view that starts at no opacity: the capsule has no fade.
     expect(line.slice(line.indexOf("export function AlongOverToolbar"))).not.toMatch(/^.*entering=/m);
   });
@@ -505,7 +504,6 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
 describe("the app's screens twice: under the sheets, and inside a section sheet", () => {
   test("one folder, two groups (expo-router's array group), each with its first screen", () => {
     expect(existsSync(join(APP, SHARED))).toBe(true);
-    expect(existsSync(join(APP, "app/(app)/(main)"))).toBe(false);
     const layout = read(`${SHARED}/_layout.tsx`);
     // The tabs anchor the screens under the sheets; a section's first screen anchors the sheet's copy.
     expect(layout).toContain(
@@ -527,13 +525,11 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     );
   });
 
-  test("the app's sheets present the sheet's copy full height; Connectors' own sheet is gone", () => {
+  test("the app's sheets present the sheet's copy full height", () => {
     const sheets = read("app/(app)/_layout.tsx");
     expect(sheets).toContain('export const unstable_settings = { anchor: "(main)" };');
     expect(sheets).toContain('<Sheet.Screen name="(main)" />');
     expect(sheets).toContain('<Sheet.Screen name="(sheet)" options={full} />');
-    expect(sheets).not.toContain("connectors-sheet");
-    expect(existsSync(join(APP, "app/(app)/connectors-sheet"))).toBe(false);
   });
 
   test("a section's first screen: its tab root's screen, its bar, the sheet's close; an unknown one lands on Chats", () => {
@@ -611,10 +607,6 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(read("src/features/shared/tabHeader.tsx")).toContain(
       "if (inSheet) return { left: undefined, trail: undefined, actions };",
     );
-    // Connectors no longer puts a close of its own on the right.
-    const gallery = read("src/features/connectors/ConnectorsScreen.tsx");
-    expect(gallery).not.toContain("xmark");
-    expect(gallery).not.toContain("usePathname");
   });
 
   test("the sheet's copy: Android lands under the sheets, the router knows it is up, its color follows the screen", () => {

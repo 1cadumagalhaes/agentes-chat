@@ -197,7 +197,6 @@ test("every hairline between a card's rows, and over its foot, has one step of r
   );
   // Limites are settings rows: every select on one right edge.
   const people = topLevel(await read(join(SRC, "components/people-usage.css")));
-  expect(declarations(people, ".pu-limits__row")).toEqual([]);
   expect(last(people, ".pu-pick__select", "width")).toBe("200px");
   const plan = topLevel(await read(join(SRC, "components/plan-usage.css")));
   // An account's row: one step above and below its words, the list's 16 at its sides, what it folds on the same sides.

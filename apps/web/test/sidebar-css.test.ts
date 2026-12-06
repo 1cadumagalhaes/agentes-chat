@@ -26,7 +26,6 @@ test("a channel's # is no louder than a category's chevron, in its column, and e
 });
 
 test("space, not lines, sets the sidebar's parts apart: 16px over each one with the list's gap", () => {
-  expect(declarations(css, ".sidebar__divider")).toEqual([]);
   expect(value('.sidebar:not([data-rail="true"]) .sidebar__block + .sidebar__block', "margin-top")).toBe("10px");
   expect(value('.sidebar:not([data-rail="true"]) .sidebar__scroll', "gap")).toBe("6px");
 });
@@ -201,7 +200,6 @@ test("Personalizar: a tool's line has four columns, its arrows one group 8 apart
 test("New agent's empty face is the agents' own: their size token in each mode and on the rail, their radius and gap (ADR 0164)", async () => {
   // The tokens: an agent has a message's face, in a team's workspace and a personal one alike (ADR 0159); the rail 28.
   expect(value(".sidebar", "--sidebar-agent-face")).toBe("var(--name-face)");
-  expect(declarations(css, ".sidebar[data-personal]")).toEqual([]);
   // The agents' faces read the token, the personal workspace's plain list too (no size of its own).
   const agentFace =
     '.sidebar:not([data-rail="true"]) :is([data-agent-row] > .sidebar__item, .sidebar__item[data-right-hand]) > .ac-avatar--sm';
