@@ -11,11 +11,13 @@ import {
   executeRun,
   getExtensionAgentRun,
   grantScopes,
+  type PersonAccessReader,
   REFUSALS,
   runAuthorityById,
   SCREEN_HOW_YOU_WORK,
   SCREEN_STOPS,
   screenRunOf,
+  writeExtensionRecord,
 } from "../src";
 import { getMessage } from "../src/messages";
 import type { ToolSource } from "../src/tools/types";
@@ -51,8 +53,16 @@ const answer = (input: Record<string, unknown>): FakeReply => ({
   toolUses: [{ name: "answer_screen", input }],
 });
 
-/** The fixture with the extension's tools, `answer_screen`, and conversation tools a screen run must never get. */
-async function screenSetup(replies: FakeReply[], options: Parameters<typeof setup>[0] = {}, more: ToolSource[] = []) {
+/**
+ * The fixture with the extension's tools, `answer_screen`, and conversation tools a screen run must never get.
+ * `personAccess`: what the extension's tools take a screen's person to reach.
+ */
+async function screenSetup(
+  replies: FakeReply[],
+  options: Parameters<typeof setup>[0] = {},
+  more: ToolSource[] = [],
+  personAccess?: PersonAccessReader,
+) {
   const answerDeps: { pubsub?: PubSub } = {};
   const fixture = await setup({
     chatTools: true,
@@ -60,7 +70,11 @@ async function screenSetup(replies: FakeReply[], options: Parameters<typeof setu
     scheduleTools: true,
     ...options,
     reply: scripted(replies),
-    toolSources: [createExtensionToolSource({ pubsub: undefined }), createScreenAnswerToolSource(answerDeps), ...more],
+    toolSources: [
+      createExtensionToolSource({ pubsub: undefined, ...(personAccess ? { personAccess } : {}) }),
+      createScreenAnswerToolSource(answerDeps),
+      ...more,
+    ],
   });
   answerDeps.pubsub = fixture.pubsub;
   return fixture;
@@ -284,6 +298,56 @@ describe("a screen's run", () => {
       personAccess: async () => ({ readsTable: () => false, seesField: () => false }),
     });
     expect(none.system.map((b) => b.text).join("\n")).not.toContain("Rita Lima");
+  });
+
+  test("its finds never reach a table or a field its person can't see, nor filter or search through one", async () => {
+    const reach: PersonAccessReader = async () => ({
+      readsTable: (t) => t !== "messages",
+      seesField: (t, field) => !(t === "tickets" && field === "email"),
+    });
+    f = await screenSetup(
+      [
+        {
+          chunks: [],
+          toolUses: [
+            { name: "support_tickets_find", input: {} },
+            { name: "support_messages_find", input: {} },
+            { name: "support_tickets_find", input: { filters: { email: "rita@example.com" } } },
+            { name: "support_tickets_find", input: { search: "rita" } },
+          ],
+        },
+        answer({ answer: { priority: "low" } }),
+      ],
+      {},
+      [],
+      reach,
+    );
+    const { ext, ticket } = await installScreen(f, {
+      ticket: { subject: "Refund", customer: "Rita Lima", email: "rita@example.com" },
+    });
+    await writeExtensionRecord(f.db, { pubsub: f.pubsub }, f.owner.id, f.org.id, ext.id, {
+      op: "insert",
+      table: "messages",
+      values: { ticket: ticket.id, body: "My card ends in 4242", direction: "in" },
+    });
+    const view = await startOn(f, ext.id, ticket.id);
+    await executeRun(f.jobDeps, view.runId, { finalAttempt: true });
+
+    const [, second] = screenCalls();
+    const results = (second?.messages ?? []).flatMap((m) =>
+      typeof m.content === "string" ? [] : m.content.filter((b) => b.type === "tool_result"),
+    );
+    expect(results).toHaveLength(4);
+    const [tickets, messages, filtered, searched] = results;
+    // The ticket, without the field the person can't see.
+    expect(JSON.stringify(tickets)).toContain("Rita Lima");
+    expect(JSON.stringify(tickets)).not.toContain("rita@example.com");
+    // A table they can't read, and a filter or a search through that field, which would tell its value all the same.
+    for (const r of [messages, filtered, searched]) expect(r).toMatchObject({ isError: true });
+    expect(JSON.stringify(messages)).not.toContain("4242");
+    expect(JSON.stringify(filtered)).not.toContain("Rita Lima");
+    expect(JSON.stringify(searched)).not.toContain("Rita Lima");
+    expect(await ledgerRow(f, view.id)).toMatchObject({ status: "answered" });
   });
 
   test("hears the named values in the order the screen wrote them, though jsonb sorts an object's keys", async () => {
