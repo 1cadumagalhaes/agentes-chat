@@ -102,7 +102,13 @@ jobs:
             "$RUNNER_TEMP/pictures.bundle"
           # The images go into the native app's resources, so a changed image needs the native app built again.
           images=$(cd "$RUNNER_TEMP/res" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
-          fingerprint=$("$GITHUB_WORKSPACE/node_modules/.bin/fingerprint" fingerprint:generate --platform android | jq -r .hash)
+          # Expo's own fingerprint of what the native build is made from (app.config.ts, plugins, native modules).
+          fingerprint=$(node -e "
+            const path = require('path');
+            const at = require.resolve('@expo/fingerprint', { paths: [path.dirname(require.resolve('expo/package.json'))] });
+            require(at).createFingerprintAsync(process.cwd(), { platforms: ['android'] }).then((f) => console.log(f.hash));
+          ")
+          test -n "$fingerprint"
           echo "APK_KEY=phone-apk-$APK_BUILD-$fingerprint-$images" >> "$GITHUB_ENV"
 
       # The made-up workspace is not in a store build's module graph at all (metro.config.js), and a store build that
