@@ -1,6 +1,6 @@
 import { wikiSlug } from "@agenteschat/client/lib/wiki";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ORG_ID } from "../../test/fake-api";
 import { dialogOpen, press } from "../plays";
 import { filesScreen as screen } from "./page";
@@ -16,6 +16,10 @@ const meta = {
         "components/wiki/WikiImport.tsx",
         "components/WikiGraph.tsx",
         "components/WikiEditor.tsx",
+        "components/wiki/WikiAsk.tsx",
+        "components/wiki/WikiBulk.tsx",
+        "components/wiki/WikiProps.tsx",
+        "components/wiki/WikiRichEditor.tsx",
       ],
     },
   },
@@ -44,6 +48,39 @@ export const Editing: StoryObj = screen(`${wiki}/overview`, {
     await press(/^Edit/);
     await page().findAllByRole("textbox", { name: "Title" }, { timeout: 5000 });
   },
+});
+
+/** A page open for editing, then `after`. */
+const editing = (after: () => Promise<void>) =>
+  screen(`${wiki}/overview`, {
+    play: async () => {
+      await press(/^Edit/);
+      await page().findAllByRole("textbox", { name: "Title" }, { timeout: 5000 });
+      await after();
+    },
+  });
+
+/** The editor's block menu: paragraph, headings, lists, task, callout, code. */
+export const BlockMenu: StoryObj = editing(async () => {
+  const [block] = await waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLElement>(".wiki-bar__block")];
+    expect(found.length).toBeGreaterThan(0);
+    return found;
+  });
+  await userEvent.click(block as HTMLElement);
+  await page().findByRole("menu", {}, { timeout: 5000 });
+});
+
+/** Ask an agent to change the page. */
+export const AskAgent: StoryObj = editing(async () => {
+  await press("Ask an agent");
+  await dialogOpen("Ask an agent");
+});
+
+/** The page's folder, picked from a search. */
+export const FolderPicker: StoryObj = editing(async () => {
+  await press(/No folder/);
+  await dialogOpen("Folder (optional)");
 });
 
 /** A link to a page nobody wrote yet. */
@@ -103,6 +140,22 @@ export const Trash: StoryObj = screen(wiki, {
   play: async () => {
     await press(/Trash/);
     await expect((await page().findAllByText(/Trash/, {}, { timeout: 5000 }))[0]).toBeVisible();
+  },
+});
+
+/** Every page selected, and Delete asks to confirm. */
+export const DeleteSelected: StoryObj = screen(wiki, {
+  play: async () => {
+    const drawer = document.querySelector<HTMLElement>(".wiki__navbtn");
+    if (drawer?.getClientRects().length) {
+      await userEvent.click(drawer);
+      await expect(document.querySelector(".wiki-nav")).toHaveAttribute("data-open");
+    }
+    await press("Select");
+    await userEvent.click(await page().findByRole("checkbox", { name: "Select all" }, { timeout: 5000 }));
+    const bar = await page().findByRole("toolbar", { name: /selected$/ }, { timeout: 5000 });
+    await userEvent.click(await within(bar).findByRole("button", { name: "Delete" }));
+    await dialogOpen();
   },
 });
 
