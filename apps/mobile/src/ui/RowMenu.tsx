@@ -151,11 +151,16 @@ export function RowMenu({ label, title, items }: Omit<RowMenuProps, "onOpen">) {
   );
 }
 
+/**
+ * The room the "…" takes at a row's end on iOS: its 44 target, overhanging the 32 circle by 6, pulled back by as much
+ * at the end, so the circle's edge stands where the row's other marks end (16 from the row's end). A row keeps this
+ * room in its line and draws the menu over it from outside its own press (`GroupedRow`).
+ */
+export const ROW_MENU_ROOM = { width: TOUCH, height: TOUCH, marginRight: -(TOUCH - CIRCLE) / 2 } as const;
+
 const styles = StyleSheet.create({
   box: { width: TOUCH, height: TOUCH },
-  // The 44 target overhangs the 32 circle by 6: pulled back by as much at the end, the circle's edge stands where the
-  // row's other marks end (16 from the row's end).
-  ios: { marginRight: -(TOUCH - CIRCLE) / 2 },
+  ios: { marginRight: ROW_MENU_ROOM.marginRight },
   // Material's icon button (its 48 target around a 24 glyph), pulled back by its 12 at the end, as a list's trailing
   // icon stands.
   android: { marginRight: -12 },

@@ -60,4 +60,19 @@ describe("a person's row on Members", () => {
     // Android opens Material 3's menu from an icon button, as a bar's "…" does.
     expect(menu).toContain("<BarMenu");
   });
+
+  /*
+   * On the phone a tap on the "…" opened the person's conversation: the SwiftUI menu sat inside the row's press. On
+   * iOS the row now keeps only the "…"'s room, and the menu is drawn over that room as a sibling of the press.
+   */
+  test('on iOS the "…" lies over the row, outside its press', () => {
+    expect(row).toContain("const menuOver = !ANDROID && Boolean(actions?.items.length);");
+    expect(row).toContain(
+      "<View ref={menuRoom} onLayout={placeMenu} style={[styles.menu, buttonOnLine, ROW_MENU_ROOM]} />",
+    );
+    expect(row).toMatch(/<View ref=\{rowBox\} onLayout=\{placeMenu\}>\s*\{row\}\s*<View/);
+    expect(row).toContain("menuRoom.current?.measureLayout(box, (left, top) =>");
+    expect(row).toContain('pointerEvents={disabled || !menuAt ? "none" : "auto"}');
+    expect(menu).toContain("export const ROW_MENU_ROOM = { width: TOUCH, height: TOUCH, marginRight:");
+  });
 });
