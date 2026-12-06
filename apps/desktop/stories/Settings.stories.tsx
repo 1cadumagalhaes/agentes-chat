@@ -117,9 +117,6 @@ export const UpdateByHand: StoryObj = updates({
   },
 });
 
-/** An update went back to the version before. */
-export const ServerWentBack: StoryObj = settings("server", "&back=0.8.4");
-
 /** agentes.chat no longer runs here; its data is kept. */
 export const ServerNotRunHere: StoryObj = settings("server", "&run=0");
 

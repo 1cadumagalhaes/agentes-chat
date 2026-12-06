@@ -151,5 +151,16 @@ export const PauseMenu: StoryObj = desktopWindow("window=popover&scenario=selfho
 
 /** Quit while agentes.chat runs here: what it cuts off, asked first. */
 export const QuitConfirm: StoryObj = desktopWindow("window=popover&scenario=here&mac=ready&requests=0", {
-  play: () => press(words().tray.quit),
+  play: async () => {
+    // Its row's name ends with its shortcut: found by the words it starts with.
+    const quit = [...document.querySelectorAll<HTMLButtonElement>("button.dk-mi")].find((b) =>
+      b.textContent?.startsWith(words().tray.quit),
+    );
+    quit?.click();
+  },
 });
+
+/** An update of the server here didn't start, and it went back to the version before. */
+export const ServerHereWentBack: StoryObj = desktopWindow(
+  "window=popover&scenario=here&mac=ready&requests=0&back=0.8.4",
+);

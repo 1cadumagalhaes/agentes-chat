@@ -1,3 +1,4 @@
+import type { ControlStatus } from "@agenteschat/adapters/runner-control";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { FakeHost } from "../src/host/fake";
 import { desktopWindow } from "./window";
@@ -23,17 +24,29 @@ export const Open: StoryObj = desktopWindow(AT_WORK, {
   },
 });
 
-/** A folder request just came: the island drops for a few seconds. */
-export const NeedsYouDrop: StoryObj = desktopWindow(AT_WORK, {
-  play: async ({ loaded }) => {
-    const host = (loaded.window as { host: FakeHost }).host;
-    [...host.runners.values()][0]?.raiseRequest();
-  },
-  covers: ["notch/needs"],
-});
+/**
+ * An agent's browser waits for a person to type a code (`handoff`), which the fake runner's status has no word for. The
+ * status reaches the notch after its first draw: the island drops for a few seconds.
+ */
+function asking(host: FakeHost) {
+  const runner = [...host.runners.values()][0];
+  if (!runner) return;
+  const r = runner as unknown as { status(): ControlStatus };
+  const status = r.status.bind(runner);
+  r.status = () => {
+    const now = status();
+    const agentId = now.agents?.[0]?.id;
+    const handoff = { status: "pending" as const, request: "Type the code sent to the phone" };
+    return { ...now, browsers: agentId ? [{ agentId, open: true, host: "bank.example.com", handoff }] : [] };
+  };
+}
 
-/** The request still waits once the drop is over. */
-export const NeedsYou: StoryObj = desktopWindow("window=notch&scenario=selfhost&mac=ready", {
+/** The drop: who waits, and for what. */
+export const NeedsYouDrop: StoryObj = desktopWindow(AT_WORK, { setup: asking, covers: ["notch/needs"] });
+
+/** Still waiting once the drop is over. */
+export const NeedsYou: StoryObj = desktopWindow(AT_WORK, {
+  setup: asking,
   play: () => new Promise((ok) => setTimeout(ok, 7000)),
 });
 

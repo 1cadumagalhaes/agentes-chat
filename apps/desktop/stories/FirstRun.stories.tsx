@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { userEvent } from "storybook/test";
-import { desktopWindow, quiet, routeAt, type WindowOptions } from "./window";
+import { userEvent, within } from "storybook/test";
+import { desktopWindow, quiet, routeAt, type WindowOptions, words } from "./window";
 
 // The main window's first run (`src/layer/first-run`), each state on its card over the team's sky, as `?first=`
 // opens it (`src/dev/first-run-start.ts`).
@@ -79,37 +79,33 @@ export const ConnectLink: StoryObj = desktopWindow(`window=app&scenario=link&${r
 /** Tailscale waits for HTTPS to be allowed on its page: "One click left". */
 export const OneClickLeft: StoryObj = first("setup", "&approve=1", stepped);
 
-/** Types `text` in the field `selector` finds and presses Return, then waits for what follows to settle. */
-const typed =
-  (selector: string, text: string, settleMs = 2500) =>
-  async () => {
-    const field = document.querySelector<HTMLInputElement>(selector);
-    if (field) await userEvent.type(field, `${text}{Enter}`);
-    await quiet(settleMs);
-  };
+/** Types `text` in the field labelled `label` (the app's words) and presses Return, then waits for what follows. */
+const typed = (label: () => string, text: string) => async () => {
+  await userEvent.type(await within(document.body).findByLabelText(label()), `${text}{Enter}`);
+  await quiet(2500);
+};
+
+const ADDRESS = () => words().reach.addressLabel;
+const COMPANY = () => words().connect.label;
 
 /** Run here through an address of the person's own that doesn't answer: the setup ends on it. */
 export const AddressUnreachable: StoryObj = first("address", "&addr=unreachable", {
-  play: typed('input[type="url"]', "https://agentes.example.com"),
+  play: typed(ADDRESS, "https://agentes.example.com"),
 });
 
 /** An address that leads to another server. */
 export const AddressOtherServer: StoryObj = first("address", "&addr=other", {
-  play: typed('input[type="url"]', "https://agentes.example.com"),
+  play: typed(ADDRESS, "https://agentes.example.com"),
 });
-
-const COMPANY_FIELD = ".dk-first__address input";
 
 /** A company's server that speaks an older app API than this app. */
-export const CompanyServerTooOld: StoryObj = first("company", "", { play: typed(COMPANY_FIELD, "old.example.com") });
+export const CompanyServerTooOld: StoryObj = first("company", "", { play: typed(COMPANY, "old.example.com") });
 
 /** A company's server that doesn't answer. */
-export const CompanyUnreachable: StoryObj = first("company", "", { play: typed(COMPANY_FIELD, "chat.example.com") });
+export const CompanyUnreachable: StoryObj = first("company", "", { play: typed(COMPANY, "chat.example.com") });
 
 /** Something other than agentes.chat at the address. */
-export const CompanyNotAgentes: StoryObj = first("company", "", { play: typed(COMPANY_FIELD, "example.com") });
+export const CompanyNotAgentes: StoryObj = first("company", "", { play: typed(COMPANY, "example.com") });
 
-/** A server installed and waiting for its owner: this person can claim it. */
-export const CompanyWaitsForOwner: StoryObj = first("company", "", {
-  play: typed(COMPANY_FIELD, "noowner.tail1234.ts.net"),
-});
+/** A server installed and waiting for its owner. */
+export const CompanyWaitsForOwner: StoryObj = first("company", "", { play: typed(COMPANY, "noowner.tail1234.ts.net") });
