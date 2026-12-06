@@ -1,12 +1,13 @@
 /**
  * Compares a run's pictures with main's, by hash, and says whether the author listed what changed.
  *
- *   bun scripts/catalog/compare.ts --head <manifest> [--base <manifest>] [--again <manifest>] --out <dir>
- *     [--body <file>] [--kit true|false]
+ *   bun scripts/catalog/compare.ts --head <manifest> [--base <manifest>] [--again <manifest>] [--seen <manifest>]
+ *     --out <dir> [--body <file>] [--kit true|false]
  *
  * `--head`, `--base` and `--again` may each be given once per shard: the shards' manifests are read as one. `--again`
  * is a second take of the stories whose pictures differed from main's: a picture counts as changed only when the
- * second take repeats it. Writes `<out>/diff.json`, `<out>/summary.md` (text only) and `<out>/manifest.json` (the
+ * second take repeats it. `--seen` (once per manifest) is an earlier run of main: a look main drew there is no change.
+ * `--body` is a pull request's description: without it the run is not a pull request's. Writes `<out>/diff.json`, `<out>/summary.md` (text only) and `<out>/manifest.json` (the
  * head's shards as one, a picture the second take did not repeat recorded as unstable). Changed pictures never fail it.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -58,9 +59,19 @@ export function incomparable(head: Manifest, base: Manifest | null) {
 const shotsOf = (manifest: Manifest | null) =>
   new Map(manifest?.stories.flatMap((s) => Object.entries(s.shots).map(([mode, shot]) => [`${s.id} ${mode}`, shot])));
 
+/** Every look main's earlier runs drew of each picture, by `<story> <mode>`. */
+function looksOf(seen: Manifest[]) {
+  const looks = new Map<string, Set<string>>();
+  for (const [key, shot] of seen.flatMap((m) => [...shotsOf(m)])) {
+    if ("hash" in shot) looks.set(key, (looks.get(key) ?? new Set()).add(shot.hash));
+  }
+  return looks;
+}
+
 /**
  * By hash. With `again`, a picture that differs from main's is changed only when the second take has the same hash: a
- * picture that does not repeat is unstable, as is one that is unstable on main, which is never compared.
+ * picture that does not repeat is unstable, as is one that is unstable on main, which is never compared, and one whose
+ * look an earlier run of main (`seen`) drew.
  */
 export function compare(
   head: Manifest,
@@ -68,10 +79,15 @@ export function compare(
   listed: string[] | null,
   kit: boolean,
   again?: Manifest,
+  seen: Manifest[] = [],
 ): Diff {
+  if (again && JSON.stringify(again.environment) !== JSON.stringify(head.environment)) {
+    throw new Error("The second take comes from another environment than the first");
+  }
   const comparable = incomparable(head, base) === null;
   const before = new Map<string, Shot>(comparable ? shotsOf(base) : []);
   const second = shotsOf(again ?? null);
+  const looks = looksOf(seen);
   const diff: Diff = {
     base_commit: base?.commit ?? null,
     changed: [],
@@ -83,11 +99,11 @@ export function compare(
     unlisted: [],
     state: "none",
   };
-  const seen = new Set<string>();
+  const pictured = new Set<string>();
   for (const s of head.stories) {
     for (const [mode, shot] of Object.entries(s.shots)) {
       const key = `${s.id} ${mode}`;
-      seen.add(key);
+      pictured.add(key);
       if ("unstable" in shot) diff.unstable.push({ story: s.id, mode });
       else if ("error" in shot) diff.errors.push({ story: s.id, mode, message: shot.error });
       else {
@@ -96,6 +112,7 @@ export function compare(
         if (was && "unstable" in was) diff.unstable.push({ story: s.id, mode });
         else if (!was || !("hash" in was)) diff.added.push({ story: s.id, mode, after: shot.hash });
         else if (was.hash === shot.hash) continue;
+        else if (looks.get(key)?.has(shot.hash)) diff.unstable.push({ story: s.id, mode });
         else if (again && !(retake && "hash" in retake && retake.hash === shot.hash)) {
           diff.unstable.push({ story: s.id, mode });
         } else {
@@ -106,7 +123,7 @@ export function compare(
     }
   }
   for (const [key, shot] of before) {
-    if (seen.has(key) || !("hash" in shot)) continue;
+    if (pictured.has(key) || !("hash" in shot)) continue;
     const [story, mode] = key.split(" ") as [string, string];
     diff.removed.push({ story, mode, before: shot.hash });
   }
@@ -114,30 +131,58 @@ export function compare(
   return diff;
 }
 
-const RETAKE = "differs from one take to the next";
+const FIRST = "two pictures in a row differ";
+const MAIN = "unstable on main, not compared";
+const SEEN = "main drew this look before";
 
-/** Why a picture of the diff is unstable, in words, from the first take (`head`) and main's pictures. */
-export function unstableReason(head: Manifest, base: Manifest | null) {
+/**
+ * Why a picture of the diff is unstable, in words, from the first take (`head`), main's pictures, the second take and
+ * main's earlier runs.
+ */
+export function unstableReason(head: Manifest, base: Manifest | null, again?: Manifest, seen: Manifest[] = []) {
   const first = shotsOf(head);
   const main = shotsOf(base);
-  const unstable = (shot: Shot | undefined) => !!shot && "unstable" in shot;
+  const second = shotsOf(again ?? null);
+  const looks = looksOf(seen);
   return (x: { story: string; mode: string }) => {
     const key = `${x.story} ${x.mode}`;
-    if (unstable(first.get(key))) return "two pictures in a row differ";
-    return unstable(main.get(key)) ? "unstable on main, not compared" : RETAKE;
+    const shot = first.get(key);
+    if (!shot || "unstable" in shot) return FIRST;
+    const was = main.get(key);
+    if (was && "unstable" in was) return MAIN;
+    if ("hash" in shot && looks.get(key)?.has(shot.hash)) return SEEN;
+    const retake = second.get(key);
+    if (!retake) return "missing from the second take";
+    if ("error" in retake) return `broken in the second take: ${retake.error.split("\n")[0]}`;
+    if ("unstable" in retake) return "two pictures in a row differ in the second take";
+    return "differs from one take to the next";
   };
 }
 
-/** The head as main keeps it: a picture the second take did not repeat has no hash. */
-export function kept(head: Manifest, diff: Diff, base: Manifest | null): Manifest {
-  const reason = unstableReason(head, base);
-  const shaky = new Set(diff.unstable.filter((x) => reason(x) === RETAKE).map((x) => `${x.story} ${x.mode}`));
+/**
+ * The head as main keeps it: a picture the second take did not repeat has no hash, but for a blank one, which stays
+ * listed as blank.
+ */
+export function kept(
+  head: Manifest,
+  diff: Diff,
+  base: Manifest | null,
+  again?: Manifest,
+  seen: Manifest[] = [],
+): Manifest {
+  const reason = unstableReason(head, base, again, seen);
+  const shaky = new Set(
+    diff.unstable.filter((x) => ![FIRST, MAIN, SEEN].includes(reason(x))).map((x) => `${x.story} ${x.mode}`),
+  );
   return {
     ...head,
     stories: head.stories.map((s) => ({
       ...s,
       shots: Object.fromEntries(
-        Object.entries(s.shots).map(([mode, shot]) => [mode, shaky.has(`${s.id} ${mode}`) ? { unstable: true } : shot]),
+        Object.entries(s.shots).map(([mode, shot]) => [
+          mode,
+          shaky.has(`${s.id} ${mode}`) && !("flat" in shot) ? { unstable: true } : shot,
+        ]),
       ),
     })),
   };
@@ -177,7 +222,7 @@ export function details(diff: Diff, head: Manifest, reason?: (x: { story: string
   if (diff.unstable.length) {
     lines.push(
       "",
-      "Unstable (pictures that do not repeat, not compared):",
+      "Unstable (not counted as changed):",
       ...names(diff.unstable.map((x) => `${title(x)} (${x.mode})${reason ? `: ${reason(x)}` : ""}`)),
     );
   }
@@ -199,15 +244,27 @@ export function details(diff: Diff, head: Manifest, reason?: (x: { story: string
 export const HINT =
   "To list the stories you meant to change, add a line like `Pictures: Kit/Actions/Button` to the description.";
 
-/** `head` is the first take, as capture.ts wrote it. */
-export function summary(diff: Diff, head: Manifest, why: string | null, base: Manifest | null = null) {
+/**
+ * `head` is the first take, as capture.ts wrote it. `pr`: the run is a pull request's, whose author can list what they
+ * meant to change; a push has nobody to list anything.
+ */
+export function summary(
+  diff: Diff,
+  head: Manifest,
+  why: string | null,
+  takes: { base?: Manifest | null; again?: Manifest; seen?: Manifest[]; pr?: boolean } = {},
+) {
+  const { base = null, again, seen, pr = true } = takes;
   const changed = storyCount(diff.changed);
-  const headline = {
-    none: "No picture changed.",
-    listed: `${changed} changed, all listed by the author.`,
-    unlisted: `${changed} changed, ${storyCount(diff.unlisted)} of them not listed by the author.`,
-    needs_person: `${changed} changed in the kit. A person looks at kit changes.`,
-  }[diff.state];
+  const headline =
+    !pr && diff.changed.length
+      ? `${changed} changed since \`${diff.base_commit?.slice(0, 7)}\`.`
+      : {
+          none: "No picture changed.",
+          listed: `${changed} changed, all listed by the author.`,
+          unlisted: `${changed} changed, ${storyCount(diff.unlisted)} of them not listed by the author.`,
+          needs_person: `${changed} changed in the kit. A person looks at kit changes.`,
+        }[diff.state];
   return [
     "## Pictures",
     "",
@@ -215,8 +272,8 @@ export function summary(diff: Diff, head: Manifest, why: string | null, base: Ma
     "",
     `${diff.changed.length} pictures changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable, ${diff.errors.length} broken, ${blankOf(head).length} blank.`,
     ...(why ? ["", why] : diff.base_commit ? ["", `Compared with main at \`${diff.base_commit.slice(0, 7)}\`.`] : []),
-    ...details(diff, head, unstableReason(head, base)),
-    ...(diff.changed.length && !diff.listed ? ["", HINT] : []),
+    ...details(diff, head, unstableReason(head, base, again, seen)),
+    ...(pr && diff.changed.length && !diff.listed ? ["", HINT] : []),
     "",
   ].join("\n");
 }
@@ -227,6 +284,7 @@ if (import.meta.main) {
       head: { type: "string", multiple: true },
       base: { type: "string", multiple: true },
       again: { type: "string", multiple: true },
+      seen: { type: "string", multiple: true },
       out: { type: "string" },
       body: { type: "string" },
       kit: { type: "string" },
@@ -234,7 +292,7 @@ if (import.meta.main) {
   });
   if (!values.head?.length || !values.out) {
     throw new Error(
-      "Usage: compare.ts --head <manifest> [--base <manifest>] [--again <manifest>] --out <dir> [--body <file>] [--kit true|false]",
+      "Usage: compare.ts --head <manifest> [--base <manifest>] [--again <manifest>] [--seen <manifest>] --out <dir> [--body <file>] [--kit true|false]",
     );
   }
   const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
@@ -242,12 +300,13 @@ if (import.meta.main) {
   const base = values.base?.length ? merge(values.base.map(read)) : null;
   const listed = parseIntent(values.body ? readFileSync(values.body, "utf8") : null);
   const again = values.again?.length ? merge(values.again.map(read)) : undefined;
-  const diff = compare(head, base, listed, values.kit === "true", again);
-  const text = summary(diff, head, incomparable(head, base), base);
+  const seen = (values.seen ?? []).map(read);
+  const diff = compare(head, base, listed, values.kit === "true", again, seen);
+  const text = summary(diff, head, incomparable(head, base), { base, again, seen, pr: values.body !== undefined });
   mkdirSync(values.out, { recursive: true });
   writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
   writeFileSync(join(values.out, "summary.md"), text);
-  writeFileSync(join(values.out, "manifest.json"), `${JSON.stringify(kept(head, diff, base), null, 2)}\n`);
+  writeFileSync(join(values.out, "manifest.json"), `${JSON.stringify(kept(head, diff, base, again, seen), null, 2)}\n`);
   console.log(
     `Pictures: ${diff.state}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable`,
   );
