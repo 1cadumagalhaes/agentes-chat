@@ -440,11 +440,14 @@ test("a screen's run (ADR 0275) is a person's use, never a routine's, though it 
   expect((await runRow(f, view.runId))?.background).toBe(true);
   await spend(f.agent.id, view.runId, 20_000);
   await spend(atlas.id, await run(atlas.id, true), 30_000);
-  const pessoal = (await orgPlanUsage(f.db, f.owner.id, f.org.id)).accounts.find((a) => a.accountId === PESSOAL);
-  expect(Object.fromEntries((pessoal?.kinds ?? []).map((k) => [k.kind, k.tokens]))).toEqual({
-    routines: 30_000,
-    people: 20_000,
-  });
+  const kinds = async () => {
+    const pessoal = (await orgPlanUsage(f.db, f.owner.id, f.org.id)).accounts.find((a) => a.accountId === PESSOAL);
+    return Object.fromEntries((pessoal?.kinds ?? []).map((k) => [k.kind, k.tokens]));
+  };
+  expect(await kinds()).toEqual({ routines: 30_000, people: 20_000 });
+  // Its ledger goes a week after it ends, while the month still shows its use: still a person's.
+  await f.db.delete(schema.extensionAgentRuns).where(eq(schema.extensionAgentRuns.id, view.id));
+  expect(await kinds()).toEqual({ routines: 30_000, people: 20_000 });
 });
 
 test("no hint under 30 points of handoffs, or when they don't lead", async () => {
