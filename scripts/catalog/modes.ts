@@ -1,6 +1,9 @@
 /**
  * The ways every story is pictured: each theme on a desktop and on a phone. A story tagged `long-text` is also pictured
  * in German on a phone, the language whose words run longest.
+ *
+ * A story tagged `fixed-size` draws a window of its own size (the desktop app's), the same picture at every width: it is
+ * pictured on a desktop only, and in German there too when it is also `long-text`.
  */
 export type Mode = {
   id: string;
@@ -23,5 +26,11 @@ export const MODES: Mode[] = [
 ];
 
 export const LONG_TEXT: Mode = { id: "de-390", theme: "light", ...phone, locale: "de" };
+const LONG_TEXT_DESKTOP: Mode = { id: "de-1280", theme: "light", ...desktop, locale: "de" };
 
-export const modesFor = (tags: string[]) => (tags.includes("long-text") ? [...MODES, LONG_TEXT] : MODES);
+export function modesFor(tags: string[]) {
+  const fixed = tags.includes("fixed-size");
+  const modes = fixed ? MODES.filter((m) => m.width === desktop.width) : MODES;
+  if (!tags.includes("long-text")) return modes;
+  return [...modes, fixed ? LONG_TEXT_DESKTOP : LONG_TEXT];
+}
