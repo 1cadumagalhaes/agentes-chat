@@ -447,8 +447,15 @@ describe("the line in the conversation the work went on in", () => {
     expect(line?.icon).toBe("puzzle");
     // Uninstalled since: the name it came with.
     expect(eventLineOf(notice as never, { ...names, extensionName: () => null })?.values.extension).toBe("Support");
-    expect(src("features/chat/EventLine.tsx")).toContain(
-      "extensionName: (id) => extensions.data?.find((e) => e.id === id)?.name ?? null,",
-    );
+  });
+
+  test("only that line asks for the list of extensions: the conversation's other lines call no extra hook", () => {
+    const line = src("features/chat/EventLine.tsx");
+    expect(line).toContain('return noticeOf(message.meta)?.kind === "screen_run" ? (');
+    expect(line).toContain("<ScreenRunLine message={message} fold={fold} gap={gap} />");
+    const screenRun = fn(line, "ScreenRunLine");
+    expect(screenRun).toContain("useExtensions(orgId, i18n.language)");
+    expect(screenRun).toContain("extensionName={(id) => extensions.data?.find((e) => e.id === id)?.name ?? null}");
+    expect(fn(line, "Line")).not.toContain("useExtensions");
   });
 });
