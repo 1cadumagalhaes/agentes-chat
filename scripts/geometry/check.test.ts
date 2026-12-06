@@ -63,7 +63,7 @@ describe("geometry check", () => {
     expect([...edges]).toEqual(["root>ul.list", "ul.list>li.", "li.>input.x", "li.>b."]);
   });
 
-  test("an icon's tone is its look: the icon keeps its name, and its screen makes no new pair", () => {
+  test("an icon's tone is only its color: the icon keeps its name, and its screen makes no new pair", () => {
     const plain = '<p class="row"><svg class="ac-icon sk-a sk-b"></svg></p>';
     const toned = plain.replace("ac-icon ", "ac-icon ac-icon--faint ");
     expect([...edgesOf(toned)]).toEqual([...edgesOf(plain)]);
@@ -72,6 +72,16 @@ describe("geometry check", () => {
     const svg = (className: string) => ({ tagName: "SVG", className: { baseVal: className }, matches: () => false });
     expect(window.geometry?.sig(svg("ac-icon ac-icon--faint sk-a sk-b"))).toBe("svg.ac-icon.sk-a.sk-b");
     expect(window.geometry?.sig(svg("ac-btn ac-btn--sm sk-a sk-b"))).toBe("svg.ac-btn.ac-btn--sm.sk-a");
+    // A modifier that moves the icon is part of what it is.
+    expect(window.geometry?.sig(svg("ac-icon ac-icon--inline ac-icon--faint"))).toBe("svg.ac-icon.ac-icon--inline");
+    expect([...edgesOf('<p class="row"><svg class="ac-icon ac-icon--inline ac-icon--faint"></svg></p>')]).toEqual([
+      "root>p.row",
+      "p.row>svg.ac-icon ac-icon--inline",
+    ]);
+    expect([...edgesOf('<span class="ac-icon--orbit ac-pixspin"><i class="ac-icon--ok x"></i></span>')]).toEqual([
+      "root>span.ac-icon--orbit ac-pixspin",
+      "span.ac-icon--orbit ac-pixspin>i.x",
+    ]);
   });
 
   test("a screen that adds no new pair isn't laid out again, whatever order they came in", () => {
@@ -298,5 +308,20 @@ describe("the baseline only shrinks", () => {
     const now = [...base, "edge@320 a.b in c.d", "pad@320 span.x in div.y", "formfill@1280 div.x in div.y"];
     expect(unexplained(base, now, rules, accepted)).toEqual(["edge@320 a.b in c.d"]);
     expect(unexplained(now, base, rules, new Set())).toEqual([]);
+  });
+
+  test("an entry whose element only gained or lost a kit modifier is renamed, not added", async () => {
+    const { unexplained } = await import("./baseline-shrinks");
+    const rules = new Set(["captop", "edge"]);
+    const base = ["captop@1280 span.ac-avatar.ac-avatar--agent in a.team-who", "edge@320 a.b in c.d"];
+    const renamed = [
+      "captop@1280 span.ac-avatar.ac-avatar--agent.ac-avatar--fill in a.team-who",
+      "edge@320 a.b in c.d",
+    ];
+    expect(unexplained(base, renamed, rules, new Set())).toEqual([]);
+    // Kept beside the old entry, or moved to another box, it is a new offender.
+    expect(unexplained(base, [...base, renamed[0] as string], rules, new Set())).toEqual([renamed[0]]);
+    const moved = "captop@1280 span.ac-avatar.ac-avatar--fill in a.team-row";
+    expect(unexplained(base, [moved, "edge@320 a.b in c.d"], rules, new Set())).toEqual([moved]);
   });
 });

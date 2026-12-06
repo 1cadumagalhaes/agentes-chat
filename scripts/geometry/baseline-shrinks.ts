@@ -8,6 +8,8 @@
  * - its rule is new (not in the merge base's rules.js): what a new rule finds on the day it lands is its starting debt;
  * - a commit in the range says so on a line of its own, `geometry-accept: <entry, or a rule's name>`, for a false
  *   positive the owner agreed to accept.
+ * An entry that replaces a removed one whose element differs only in kit modifier classes (`ac-avatar--fill`) is the
+ * same offender renamed: a screen asked the kit for a variant.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -25,10 +27,24 @@ export const rulesIn = (source: string) => new Set([...source.matchAll(/^ {4}(\w
 export const acceptedIn = (messages: string) =>
   new Set([...messages.matchAll(/^geometry-accept:\s*(.+?)\s*$/gm)].map((m) => m[1] as string));
 
-/** The entries added that no new rule and no accept line covers. */
+/** An entry with its element's kit modifier classes left out: `a.ac-btn.ac-btn--sm in li` → `a.ac-btn in li`. */
+const unmodified = (entry: string) => {
+  const [rule, el, ...rest] = entry.split(" ");
+  return [rule, el?.replace(/\.ac-[\w-]+?--[\w-]+/g, ""), ...rest].join(" ");
+};
+
+/** The entries added that no new rule, no accept line and no removed entry it renames covers. */
 export function unexplained(base: string[], now: string[], baseRules: Set<string>, accepted: Set<string>) {
   const had = new Set(base);
-  return now.filter((e) => !had.has(e) && baseRules.has(ruleOf(e)) && !accepted.has(e) && !accepted.has(ruleOf(e)));
+  const kept = new Set(now);
+  const renamable = new Map<string, number>();
+  for (const e of base.filter((e) => !kept.has(e)).map(unmodified)) renamable.set(e, (renamable.get(e) ?? 0) + 1);
+  return now.filter((e) => {
+    if (had.has(e) || !baseRules.has(ruleOf(e)) || accepted.has(e) || accepted.has(ruleOf(e))) return false;
+    const left = renamable.get(unmodified(e)) ?? 0;
+    if (left) renamable.set(unmodified(e), left - 1);
+    return !left;
+  });
 }
 
 if (import.meta.main) {

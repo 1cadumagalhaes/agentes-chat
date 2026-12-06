@@ -56,11 +56,15 @@
     const classes = (typeof el.className === "string" ? el.className : (el.className?.baseVal ?? ""))
       .split(/\s+/)
       // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size. An
-      // icon's modifiers (`ac-icon--faint`) are its look: an icon keeps its name, and its baseline entry, when a screen
-      // asks the kit for its color. `edgesOf` in check.ts leaves them out of a screen's pairs the same way.
+      // icon's tone (`ac-icon--faint`) is only its color: an icon keeps its name, and its baseline entry, when a screen
+      // asks the kit for a tone. Other icon modifiers (`ac-icon--inline`) move the icon and stay in its name. `edgesOf`
+      // in check.ts leaves the same tones out of a screen's pairs.
       .filter(
         (c) =>
-          c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-|ac-icon--)|^ac-dialog--(sm|md|lg|full)$/.test(c),
+          c &&
+          !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-)|^ac-dialog--(sm|md|lg|full)$|^ac-icon--(faint|muted|ink|ink2|ok|warn|danger)$/.test(
+            c,
+          ),
       )
       .slice(0, 3);
     return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join("");
