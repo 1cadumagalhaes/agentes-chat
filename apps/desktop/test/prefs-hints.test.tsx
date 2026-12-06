@@ -248,8 +248,7 @@ describe("Settings › This computer › Overview", () => {
     pane(
       "selfhost",
       <Settings />,
-      (el) =>
-        el.querySelector(".dk-sx__head h2")?.textContent === "Ana's MacBook" && el.querySelector(".dk-sx__warn"),
+      (el) => el.querySelector(".dk-sx__head h2")?.textContent === "Ana's MacBook" && el.querySelector(".dk-sx__warn"),
       (el) => {
         // The three permissions are off on this Mac until allowed: one row, one thing that needs the person.
         expect(el.querySelector(".dk-sx__headtext > p")?.className).toBe("dk-sx__warn");
