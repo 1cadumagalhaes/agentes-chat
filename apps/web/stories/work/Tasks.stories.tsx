@@ -56,3 +56,16 @@ export const TaskDetailsDialog: StoryObj = screen(`${path}?open=131`, {
     await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();
   },
 });
+
+/** The details dialog's ⋯: its conversation, its own page, and Delete task. */
+export const TaskDetailsMenu: StoryObj = {
+  ...screen(`${path}?open=131`, {
+    play: async () => {
+      await page().findByRole("dialog", {}, { timeout: 5000 });
+      const [more] = await page().findAllByRole("button", { name: "More options" }, { timeout: 5000 });
+      await userEvent.click(more as HTMLElement);
+      await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
+    },
+  }),
+  parameters: { layout: "fullscreen", covers: { route: "/org/$orgId/issues/", files: ["pages/IssuePage.tsx"] } },
+};

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { screen } from "../app";
+import { ORG_ID, screen } from "../app";
 import { newcomer, settingUp, withoutAi } from "./setup";
 
 const meta = {
@@ -109,3 +109,12 @@ export const BringYourAiAskedToLeave: StoryObj = screen("/onboarding", {
 export const TeamPhoto: StoryObj = screen("/onboarding", {
   state: () => withoutAi(settingUp({ area: "support", step: "ai" })),
 });
+
+/** Back from the workspace's plan page (`/org/<id>/onboarding`): the onboarding again, where it was left. */
+export const BackFromThePlanPage: StoryObj = {
+  ...screen(`/org/${ORG_ID}/onboarding`, { state: () => settingUp({ cloud: true }) }),
+  parameters: { layout: "fullscreen", covers: { route: "/org/$orgId/onboarding" } },
+};
+
+/** The same address for a workspace set up meanwhile: it opens as it is. */
+export const BackWhenAlreadySetUp: StoryObj = screen(`/org/${ORG_ID}/onboarding`);

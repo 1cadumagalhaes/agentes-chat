@@ -123,7 +123,10 @@ export const BetaNotice: StoryObj = withSessions(code, SESSIONS, false);
 export const HomeEmpty: StoryObj = withSessions(code, []);
 
 /** A session that is running, with its plan on top. */
-export const SessionWorking: StoryObj = withSessions(`${code}/s-working`, SESSIONS);
+export const SessionWorking: StoryObj = {
+  ...withSessions(`${code}/s-working`, SESSIONS),
+  parameters: { layout: "fullscreen", covers: { route: "/org/$orgId/code/$sessionId" } },
+};
 
 /** A session waiting on the person, with a pull request open. */
 export const SessionWithPullRequest: StoryObj = withSessions(`${code}/s-pr`, SESSIONS);

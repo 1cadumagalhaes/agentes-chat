@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { screen } from "../app";
-import { press } from "../plays";
+import { dialogOpen, press } from "../plays";
 import { continueWith } from "./plays";
 import { HAS_PASSWORD, HAS_SOCIAL, INVITED, NEW_EMAIL, out, SIGN_UP_CLOSED } from "./setup";
 
@@ -122,3 +122,34 @@ export const Terms: StoryObj = screen("/login", {
     privacyUrl: "https://example.com/privacy",
   }),
 });
+
+const hosting = {
+  layout: "fullscreen",
+  covers: { route: "/login", files: ["pages/AuthPage.tsx", "components/HostingChoice.tsx"] },
+};
+
+/** Change, beside the server line: where the workspace lives, the Cloud picked. */
+export const ChangeServer: StoryObj = {
+  ...screen("/login", {
+    state: out(HAS_PASSWORD, BOTH),
+    play: async () => {
+      await press("Change server");
+      await dialogOpen("Where does your workspace live?");
+    },
+  }),
+  parameters: hosting,
+};
+
+/** The same, on one's own server: its address to type. */
+export const ChangeServerToOwn: StoryObj = {
+  ...screen("/login", {
+    state: out(HAS_PASSWORD, BOTH),
+    play: async () => {
+      await press("Change server");
+      const dialog = await dialogOpen("Where does your workspace live?");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /^On your own server/ }));
+      await within(dialog).findByLabelText("Server address", {}, { timeout: 5000 });
+    },
+  }),
+  parameters: hosting,
+};
