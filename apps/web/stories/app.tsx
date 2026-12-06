@@ -2,7 +2,7 @@ import type { ApiClient } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { shownWhole } from "@agenteschat/client/lib/message-length";
 import { isAppLocale } from "@agenteschat/i18n/locale";
-import { seededRandom } from "@agenteschat/ui";
+import { redrawSkies, seededRandom } from "@agenteschat/ui";
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { AppProviders, type AppServices } from "@/app/providers";
@@ -59,6 +59,8 @@ const seeded = (option: ScreenOptions["state"]) => {
 
 async function startApp(path: string, options: ScreenOptions, globals: StoryContext["globals"]) {
   fixClock();
+  // The previous story held it (`holdStill`); Storybook changes stories without reloading the page.
+  delete (performance as { now?: unknown }).now;
   // Seeded again for each story, after the catalog's own start drew a varying count: the skies place their pixel
   // agents with it, so they stand in the same places on every opening.
   Math.random = seededRandom(path);
@@ -116,6 +118,8 @@ type App = Awaited<ReturnType<typeof startApp>>;
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 // Taken before any story runs: a story may stop `performance.now` to hold its skies still.
 const clock = performance.now.bind(performance);
+/** Ten minutes in: past any fresh page's clock, so holding it there only moves it forward. */
+const STILL_AT = 600_000;
 
 /** A picture on screen still downloading (an `<img loading="lazy">` below the fold never starts). */
 const imageLoading = () =>
@@ -132,23 +136,47 @@ const imageLoading = () =>
 async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_000) {
   const until = clock() + timeoutMs;
   let quietSince = clock();
-  while (clock() < until) {
-    const { status, isLoading, location, resolvedLocation } = router.state;
-    const idle =
-      status === "idle" &&
-      !isLoading &&
-      resolvedLocation?.href === location.href &&
-      services.queryClient.isFetching() === 0 &&
-      services.queryClient.isMutating() === 0 &&
-      !imageLoading();
-    if (!idle) quietSince = clock();
-    else if (clock() - quietSince >= quietMs) return;
-    await frame();
+  // A smooth scroll to a section is a move too: it lands after the reads.
+  const moved = () => {
+    quietSince = clock();
+  };
+  document.addEventListener("scroll", moved, true);
+  try {
+    while (clock() < until) {
+      const { status, isLoading, location, resolvedLocation } = router.state;
+      const idle =
+        status === "idle" &&
+        !isLoading &&
+        resolvedLocation?.href === location.href &&
+        services.queryClient.isFetching() === 0 &&
+        services.queryClient.isMutating() === 0 &&
+        !imageLoading();
+      if (!idle) quietSince = clock();
+      else if (clock() - quietSince >= quietMs) return;
+      await frame();
+    }
+  } finally {
+    document.removeEventListener("scroll", moved, true);
   }
   const { status, location, resolvedLocation } = router.state;
   throw new Error(
     `The app did not settle at ${location.href}: router ${status}, at ${resolvedLocation?.href ?? "nothing yet"}, ${services.queryClient.isFetching()} reads in flight`,
   );
+}
+
+/**
+ * Holds the page still for its picture: what a dialog's opening animates has finished, and `performance.now` stands at
+ * one instant with the skies drawn again. The workspace's sky draws its clouds and stars at that clock on every redraw,
+ * and the capture's resize for a page taller than the window is one, so two pictures in a row came out different.
+ */
+async function holdStill() {
+  const ending = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+  await Promise.all(ending.map((a) => a.finished.catch(() => undefined)));
+  const still = Math.max(clock(), STILL_AT);
+  performance.now = () => still;
+  redrawSkies();
+  await frame();
+  await frame();
 }
 
 /**
@@ -176,6 +204,7 @@ export function screen(path: string, options: ScreenOptions = {}): StoryObj {
       await options.play?.(context);
       // What the play opened may load its data late: it is pictured loaded.
       await settled(app);
+      await holdStill();
     },
   };
 }

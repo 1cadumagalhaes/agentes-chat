@@ -1,5 +1,4 @@
 import type { ApiClient, ArtifactContent, SkillDetail, SkillPatch } from "@agenteschat/client";
-import { redrawSkies } from "@agenteschat/ui";
 import type { StoryObj } from "@storybook/react-vite";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
 import type { FakeState } from "../../test/fake-api";
@@ -162,14 +161,8 @@ async function englishFakes(api: ApiClient) {
   for (const page of WIKI) await api.wiki.create(ORG_ID, page);
 }
 
-const frame = () => new Promise((done) => requestAnimationFrame(done));
-/** Ten minutes in: past any fresh page's clock, so stopping it there only moves it forward. */
-const STILL_AT = 600_000;
-
 /**
- * `screen` on the fake workspace in English, with the Code page's beta notice
- * already seen, and the page held still once the story's play ended: animations finished, `performance.now` stopped
- * and the skies drawn again at that instant.
+ * `screen` on the fake workspace in English, with the Code page's beta notice already seen.
  *
  * Mermaid is never drawn: it asks whether its frame runs apart from the page by busy-waiting on `Date.now`, which the
  * catalog's fixed clock never moves, so the page would hang. The diagram file is taken out of the Drive for that.
@@ -188,21 +181,10 @@ export function filesScreen(path: string, options: Options = {}): StoryObj {
       await englishFakes(api);
       await prepare?.(api);
     },
-    play: async (context) => {
-      await options.play?.(context);
-      const ending = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
-      await Promise.all(ending.map((a) => a.finished.catch(() => undefined)));
-      const still = Math.max(performance.now(), STILL_AT);
-      performance.now = () => still;
-      redrawSkies();
-      await frame();
-      await frame();
-    },
   });
   return {
     ...story,
     beforeEach: () => () => {
-      delete (performance as { now?: unknown }).now;
       setMermaidRenderer(null);
     },
   };

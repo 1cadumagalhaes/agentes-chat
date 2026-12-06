@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ORG_ID, screen } from "../app";
-import { holdClock } from "./plays";
 import { out } from "./setup";
 
 const meta = {
@@ -61,6 +60,5 @@ export const HandoverNoToken: StoryObj = screen("/desktop/handover", { state: si
 export const ConnectorRefused: StoryObj = screen(`/desktop/connector?org=${ORG_ID}&error=access_denied`, {
   play: async () => {
     await page().findByText("The connection was cancelled. Nothing changed.", {}, { timeout: 5000 });
-    holdClock();
   },
 });
