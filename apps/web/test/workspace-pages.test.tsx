@@ -753,6 +753,13 @@ describe("Equipe (ADR 0148)", () => {
       await settle(2);
       expect(dialog().textContent).toContain("Atlas e Bento");
       expect(dialog().textContent).toContain("Bento fica como está. Só quem gerencia um agente muda o setor dele.");
+      // It starts where Atlas is: nothing to apply until another setor is picked.
+      const field = within(dialog()).getByRole("combobox", { name: "Setor" });
+      expect(field.textContent).toContain("Engenharia");
+      expect((within(dialog()).getByRole("button", { name: "Aplicar" }) as HTMLButtonElement).disabled).toBe(true);
+      field.focus();
+      await act(async () => fireEvent.keyDown(field, { key: "Enter" }));
+      await click(screen().getByRole("option", { name: "Suporte" }));
       await click(within(dialog()).getByRole("button", { name: "Aplicar a 1 agente" }));
       await settle(4);
       expect(state.calls.filter((c) => c.method === "agentGroups.move").map((c) => c.args.slice(1))).toEqual([
