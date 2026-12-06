@@ -118,8 +118,11 @@ type App = Awaited<ReturnType<typeof startApp>>;
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 // Taken before any story runs: a story may stop `performance.now` to hold its skies still.
 const clock = performance.now.bind(performance);
-/** Ten minutes in: past any fresh page's clock, so holding it there only moves it forward. */
-const STILL_AT = 600_000;
+/**
+ * One second in: the same instant on every run, and before any story's play ends. Never ahead of the page's frames: a
+ * sky that wakes compares their times with this clock, and one ahead of them never draws (blank after a resize).
+ */
+const STILL_AT = 1000;
 
 /** A picture on screen still downloading (an `<img loading="lazy">` below the fold never starts). */
 const imageLoading = () =>
@@ -172,7 +175,7 @@ async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_
 async function holdStill() {
   const ending = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
   await Promise.all(ending.map((a) => a.finished.catch(() => undefined)));
-  const still = Math.max(clock(), STILL_AT);
+  const still = Math.min(clock(), STILL_AT);
   performance.now = () => still;
   redrawSkies();
   await frame();
