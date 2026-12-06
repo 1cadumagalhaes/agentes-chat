@@ -58,7 +58,7 @@ test.each([3, 4])("every filter, %i channels, decodes back to the same pixels", 
   const height = 10;
   const pixels = new Uint8Array(width * height * channels).map((_, i) => (i * 37 + (i >> 3) * 11) & 0xff);
   const image = { width, height, channels, pixels };
-  for (const filterOf of [0, 1, 2, 3, 4].map((f) => () => f).concat((y: number) => y % 5)) {
+  for (const filterOf of [...[0, 1, 2, 3, 4].map((f) => () => f), (y: number) => y % 5]) {
     expect(decode(encode(image, filterOf))).toEqual(image);
   }
 });
