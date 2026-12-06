@@ -3,7 +3,7 @@
  * A pull request is then never blamed for what a commit before it changed while main's own run was still picturing,
  * nor for what main changed after it.
  *
- *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>]
+ *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>] [--strict]
  *   bun scripts/catalog/base.ts --from <runs.txt> [--from <runs.txt> ...] --out <dir>
  *
  * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
@@ -16,6 +16,10 @@
  * It writes the runs it brought to <dir>/runs.txt: main's run, then the earlier ones, or `none`. With `--from`, it
  * brings exactly the runs those files name, from jobs that each compared a part of one run's pictures; when they name
  * different runs, the parts were compared with different pictures of main's, and it says so and exits 1.
+ *
+ * With `--strict`, a call to GitHub that fails (main's runs not listed, a commit not compared, a run not downloaded)
+ * exits 1 instead: only a target with no run of main's to compare with counts every picture as added. A result read from
+ * main's code must not say "No picture changed" because GitHub was refusing calls.
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -67,6 +71,7 @@ if (import.meta.main) {
       from: { type: "string", multiple: true },
       out: { type: "string" },
       wait: { type: "string", default: "600" },
+      strict: { type: "boolean" },
     },
   });
   const repo = process.env.GITHUB_REPOSITORY;
@@ -77,8 +82,16 @@ if (import.meta.main) {
   }
   const out = values.out;
   mkdirSync(out, { recursive: true });
-  const download = (id: number, dir: string) =>
-    run("gh", ["run", "download", String(id), "-R", repo, "-n", "picture-manifest", "-D", dir]).status === 0;
+  const refused = (what: string) => {
+    if (!values.strict) return;
+    console.log(`Not compared: ${what}`);
+    process.exit(1);
+  };
+  const download = (id: number, dir: string) => {
+    const ok = run("gh", ["run", "download", String(id), "-R", repo, "-n", "picture-manifest", "-D", dir]).status === 0;
+    if (!ok) refused(`main's run ${id} could not be downloaded.`);
+    return ok;
+  };
   const done: (runs: number[]) => never = (runs) => {
     writeFileSync(`${out}/runs.txt`, `${runs.length ? runs.join(" ") : "none"}\n`);
     process.exit(0);
@@ -120,6 +133,7 @@ if (import.meta.main) {
   const isAncestor = (sha: string) => {
     if (!known.has(sha)) {
       const got = run("gh", ["api", `repos/${repo}/compare/${sha}...${target}`, "--jq", ".status"]);
+      if (got.status !== 0) refused(`GitHub did not compare ${sha.slice(0, 7)} with ${target.slice(0, 7)}.`);
       known.set(sha, got.status === 0 && ["ahead", "identical"].includes(got.stdout.trim()));
     }
     return known.get(sha) as boolean;
@@ -152,6 +166,7 @@ if (import.meta.main) {
   const deadline = Date.now() + Number(values.wait) * 1000;
   let runs = list();
   if (!runs) {
+    refused("main's runs could not be listed.");
     console.log("No pictures from main to compare with: every picture counts as added.");
     done([]);
   }

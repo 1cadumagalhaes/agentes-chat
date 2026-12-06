@@ -1,4 +1,8 @@
 import { expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { agreed, earlier, type MainRun, pickBase } from "./base";
 
 const run = (headSha: string, status = "completed", conclusion: string | null = "success"): MainRun => ({
@@ -61,4 +65,30 @@ test("the parts of one run compare with main's runs only when every part chose t
   expect(agreed(["47 45\n", "none\n"])).toBeNull();
   expect(agreed(["47 45\n", "46 45\n"])).toBeNull();
   expect(agreed(["47 45\n", "47\n"])).toBeNull();
+});
+
+test("GitHub refusing calls: no pictures from main, or with --strict a failure", () => {
+  const dir = mkdtempSync(join(tmpdir(), "catalog-base-"));
+  try {
+    const gh = join(dir, "gh");
+    writeFileSync(gh, "#!/bin/sh\necho 'API rate limit exceeded' >&2\nexit 1\n");
+    chmodSync(gh, 0o755);
+    const base = (out: string, ...more: string[]) =>
+      spawnSync(
+        "bun",
+        [join(import.meta.dir, "base.ts"), "--target", "a".repeat(40), "--out", join(dir, out), "--wait", "0", ...more],
+        {
+          encoding: "utf8",
+          env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: "acme/app" },
+        },
+      );
+    const loose = base("loose");
+    expect(loose.status).toBe(0);
+    expect(readFileSync(join(dir, "loose", "runs.txt"), "utf8")).toBe("none\n");
+    const strict = base("strict", "--strict");
+    expect(strict.status).toBe(1);
+    expect(strict.stdout).toContain("Not compared: main's runs could not be listed.");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

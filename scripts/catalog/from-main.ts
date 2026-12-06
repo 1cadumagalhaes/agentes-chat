@@ -333,7 +333,16 @@ if (import.meta.main) {
       if (!existsSync(baseDir)) {
         // After an edit, in seconds: main's run still picturing is not waited for.
         const wait = name === "pull_request_target" ? "0" : "600";
-        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", wait];
+        const args = [
+          join(import.meta.dir, "base.ts"),
+          "--target",
+          target,
+          "--out",
+          baseDir,
+          "--wait",
+          wait,
+          "--strict",
+        ];
         if (spawnSync("bun", args, { stdio: "inherit" }).status !== 0) throw new Error("base.ts failed");
       }
       const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
