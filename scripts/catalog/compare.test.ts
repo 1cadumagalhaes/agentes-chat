@@ -92,6 +92,35 @@ describe("compare", () => {
     expect(text).not.toContain("Compared with main at");
   });
 
+  test("main's first run, a push with no base: nothing changed, and the summary says there is nothing yet", () => {
+    const d = compare(head, null, null, false);
+    expect(d.state).toBe("none");
+    const text = summary(d, head, incomparable(head, null), { pr: false });
+    expect(text).toContain("No picture changed.");
+    expect(text).toContain("There are no pictures from main to compare with yet");
+  });
+
+  test.each([
+    ["no base", null, "it has no pictures for this commit"],
+    [
+      "a base from another environment",
+      manifest({ "Button--Primary": { "light-1280": h("a1") } }, { ...ENV, fonts: "other" }),
+      "its pictures were taken in another environment",
+    ],
+  ])("a pull request with %s is not compared, and never says that no picture changed", (_, other, why) => {
+    const d = compare(head, other, ["Kit/**"], true, undefined, [], true);
+    expect(d.state).toBe("not_compared");
+    expect(d.not_compared).toBe(why);
+    const text = summary(d, head, incomparable(head, other));
+    expect(text).toContain(`\nNot compared with main: ${why}.\n`);
+    expect(text).not.toContain("No picture changed");
+    expect(text).not.toContain("Compared with main at");
+  });
+
+  test("a pull request with a base it can compare with is compared as before", () => {
+    expect(compare(head, base, null, false, undefined, [], true).state).toBe("unlisted");
+  });
+
   test("the summary: titles people can paste into a Pictures line, and how to", () => {
     const d = compare(head, base, null, false);
     const text = summary(d, head, null);
