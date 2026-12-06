@@ -6,12 +6,14 @@
  * through the API). Main's pictures come from base.ts, the comparison from compare.ts. The run's own `diff.json` and
  * `summary.md` are not read.
  *
- *   bun scripts/catalog/from-main.ts --out <dir>
+ *   bun scripts/catalog/from-main.ts --out <dir> [--dry-run]
  *
  * After a Catalog run (`workflow_run`) it reports that run; after an edit of a pull request's description
  * (`pull_request_target`) it reports the last finished Catalog run of the pull request's head commit, with no new
- * pictures. It writes the commit status `Pictures (from main)` and the job summary, which also says whether the status
- * `Pictures` agrees. Needs GITHUB_EVENT_NAME, GITHUB_EVENT_PATH, GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
+ * pictures. It reports the run with `reportPull` (report.ts): to the review site when PICTURES_URL and PICTURES_TOKEN are
+ * set, then the commit statuses and the comment, and writes the job summary. `--dry-run` reads all it would read and
+ * prints what it would write instead, and never calls the review site. Needs GITHUB_EVENT_NAME, GITHUB_EVENT_PATH,
+ * GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
  */
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -19,23 +21,15 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
-import { compare, incomparable, storyCount, summary } from "./compare";
+import { compare, incomparable, summary } from "./compare";
 import { editMatters, parseIntent } from "./intent";
-import { github, statusOf } from "./report";
+import { contexts, github, type PullRequest, reportPull } from "./report";
 
-export const CONTEXT = "Pictures (from main)";
 /** The only workflow whose runs are reported: `workflow_run` matches workflows by name, which any pull request can take. */
 export const CATALOG = ".github/workflows/catalog.yml";
 
-type Status = { state: string; description: string };
 export type Get = (path: string) => Promise<unknown>;
-export type Pull = {
-  number: number;
-  state: string;
-  body: string | null;
-  head: { sha: string; repo: { full_name: string } | null };
-  base: { ref: string; repo: { full_name: string } };
-};
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 export type CatalogRun = {
   id: number;
   event: string;
@@ -50,7 +44,7 @@ export type CatalogRun = {
  * this one's default branch (`main`), which is what Catalog compares with. Found by branch, because for a fork's run
  * GitHub lists no pull request on the run.
  */
-export const pullsOfRun = (run: CatalogRun, pulls: Pull[], repo: string, main: string) =>
+export const pullsOfRun = (run: CatalogRun, pulls: PullRequest[], repo: string, main: string) =>
   run.path !== CATALOG || !run.head_repository
     ? []
     : pulls.filter(
@@ -63,7 +57,7 @@ export const pullsOfRun = (run: CatalogRun, pulls: Pull[], repo: string, main: s
       );
 
 /** The runs an edit may recompute from, newest first: catalog.yml's, of this pull request's head and repository. */
-export const runsForEdit = (runs: CatalogRun[], pr: Pull) =>
+export const runsForEdit = (runs: CatalogRun[], pr: PullRequest) =>
   runs.filter(
     (r) =>
       r.path === CATALOG &&
@@ -105,7 +99,7 @@ export function mergeParent(commit: { parents: { sha: string }[] } | null, head:
  * The commit main's pictures are taken from: the test merge's first parent when it is on the base branch, else the
  * merge base of the base branch and the head.
  */
-export async function targetOf(get: Get, repo: string, commit: string, pr: Pull) {
+export async function targetOf(get: Get, repo: string, commit: string, pr: PullRequest) {
   const merge = (await get(`/repos/${repo}/commits/${commit}`).catch(() => null)) as {
     parents: { sha: string }[];
   } | null;
@@ -120,12 +114,76 @@ export async function targetOf(get: Get, repo: string, commit: string, pr: Pull)
   return (await compared(pr.base.ref, pr.head.sha)).merge_base_commit.sha;
 }
 
-/** What the status `Pictures`, written by the pull request's own run, says against main's code. */
-export function agreement(mine: Status, theirs: Status | null) {
-  if (!theirs) return 'The status "Pictures" is not on this commit, so there is nothing to compare with.';
-  if (theirs.state === mine.state && theirs.description === mine.description)
-    return 'Agrees with the status "Pictures".';
-  return `Disagrees with the status "Pictures": that says "${theirs.description}" (${theirs.state}), main's code says "${mine.description}" (${mine.state}).`;
+/** A fetch for `--dry-run`: it reads, and prints every other call as what it would have sent, answering `{}`. */
+export const dryFetch =
+  (fetch: Fetch, log: (line: string) => void): Fetch =>
+  async (url, init) => {
+    const method = init?.method ?? "GET";
+    if (method === "GET") return fetch(url, init);
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : null;
+    log(`Would ${method} ${new URL(url).pathname}`);
+    log(typeof body?.body === "string" ? body.body : JSON.stringify(body));
+    return new Response("{}", { status: 200 });
+  };
+
+/**
+ * What an event asks to report: the Catalog run, its `picture-manifest` artifact and the open pull requests whose head
+ * it pictured, or why there is nothing to report. After a run of catalog.yml, that run; after an edit that changes the
+ * `Pictures:` line or the base, the newest finished run of the pull request's head that still has its artifact.
+ */
+export async function whatToReport(
+  name: string | undefined,
+  event: Parameters<typeof editMatters>[0] & {
+    repository: { default_branch: string };
+    workflow_run?: CatalogRun;
+    pull_request?: { number: number };
+  },
+  get: Get,
+  pull: (repo: string, number: number) => Promise<PullRequest>,
+  repo: string,
+): Promise<{ pulls: PullRequest[]; run: number; artifact: number } | string> {
+  const main = event.repository.default_branch;
+  const manifestOf = async (id: number) => {
+    const { artifacts } = (await get(`/repos/${repo}/actions/runs/${id}/artifacts?name=picture-manifest`)) as {
+      artifacts: { id: number; expired: boolean }[];
+    };
+    return artifacts.find((a) => !a.expired)?.id;
+  };
+  if (name === "workflow_run" && event.workflow_run) {
+    const run = event.workflow_run;
+    if (run.event !== "pull_request" || run.path !== CATALOG || !run.head_repository) {
+      return `Run ${run.id} is not a run of ${CATALOG} for a pull request: nothing to report.`;
+    }
+    const head = encodeURIComponent(`${run.head_repository.owner.login}:${run.head_branch}`);
+    const pulls = pullsOfRun(
+      run,
+      (await get(`/repos/${repo}/pulls?state=open&head=${head}&per_page=100`)) as PullRequest[],
+      repo,
+      main,
+    );
+    if (!pulls.length) return `No open pull request into ${main} has this run's commit as its head: nothing to report.`;
+    const artifact = await manifestOf(run.id);
+    if (artifact === undefined)
+      return "This Catalog run has no pictures' list (it failed before comparing): nothing to report.";
+    return { pulls, run: run.id, artifact };
+  }
+  if (name === "pull_request_target" && event.pull_request) {
+    const { number } = event.pull_request;
+    // Read again: the event's copy may be older than another edit or a push since.
+    const pr = editMatters(event) ? await pull(repo, number) : null;
+    if (pr?.state !== "open" || pr.base.ref !== main) {
+      return `#${number}: closed, not into ${main}, or the edit changes neither its base nor its \`Pictures:\` line. Nothing to redo.`;
+    }
+    const { workflow_runs } = (await get(
+      `/repos/${repo}/actions/workflows/catalog.yml/runs?head_sha=${pr.head.sha}&event=pull_request&status=completed&per_page=20`,
+    )) as { workflow_runs: CatalogRun[] };
+    for (const r of runsForEdit(workflow_runs, pr)) {
+      const artifact = await manifestOf(r.id);
+      if (artifact !== undefined) return { pulls: [pr], run: r.id, artifact };
+    }
+    return "No finished Catalog run of this commit still has its pictures' list: nothing to report.";
+  }
+  throw new Error(`from-main.ts runs on workflow_run or pull_request_target, not ${name}`);
 }
 
 /** The largest `manifest.json` read: a run of every story is about 1.2 MB. */
@@ -218,81 +276,32 @@ export function checkedManifest(value: unknown): Manifest {
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { out: { type: "string" } } });
+  const { values } = parseArgs({ options: { out: { type: "string" }, "dry-run": { type: "boolean" } } });
   const { GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: path, GITHUB_REPOSITORY: repo } = process.env;
   if (!values.out || !path || !repo || !process.env.GITHUB_TOKEN) {
-    throw new Error("Usage: from-main.ts --out <dir>, with GITHUB_EVENT_PATH, GITHUB_REPOSITORY and GITHUB_TOKEN set");
+    throw new Error(
+      "Usage: from-main.ts --out <dir> [--dry-run], with GITHUB_EVENT_PATH, GITHUB_REPOSITORY and GITHUB_TOKEN set",
+    );
   }
   // Nothing printed below is a workflow command, whatever a pull request wrote in its manifest.
   console.log(`::stop-commands::${randomUUID()}`);
   const out = values.out;
   mkdirSync(out, { recursive: true });
   const event = JSON.parse(readFileSync(path, "utf8"));
-  const main = event.repository.default_branch as string;
-  const gh = github(fetch, process.env);
   const say = (line: string) => {
     console.log(line);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
   };
-  const manifestOf = async (id: number) => {
-    const { artifacts } = (await gh.get(`/repos/${repo}/actions/runs/${id}/artifacts?name=picture-manifest`)) as {
-      artifacts: { id: number; expired: boolean }[];
-    };
-    return artifacts.find((a) => !a.expired)?.id;
-  };
-
-  let pulls: Pull[];
-  let runId: number | undefined;
-  let artifact: number | undefined;
-  if (name === "workflow_run") {
-    const run = event.workflow_run as CatalogRun;
-    if (run.event !== "pull_request" || run.path !== CATALOG || !run.head_repository) {
-      say(`Run ${run.id} is not a run of ${CATALOG} for a pull request: nothing to report.`);
-      process.exit(0);
-    }
-    const head = encodeURIComponent(`${run.head_repository.owner.login}:${run.head_branch}`);
-    pulls = pullsOfRun(
-      run,
-      (await gh.get(`/repos/${repo}/pulls?state=open&head=${head}&per_page=100`)) as Pull[],
-      repo,
-      main,
-    );
-    runId = run.id;
-    artifact = await manifestOf(run.id);
-  } else if (name === "pull_request_target") {
-    const pr = event.pull_request as Pull;
-    if (pr.state !== "open" || pr.base.ref !== main || !editMatters(event)) {
-      say(
-        `#${pr.number}: closed, not into ${main}, or the edit changes neither its base nor its \`Pictures:\` line. Nothing to redo.`,
-      );
-      process.exit(0);
-    }
-    pulls = [pr];
-    const { workflow_runs } = (await gh.get(
-      `/repos/${repo}/actions/workflows/catalog.yml/runs?head_sha=${pr.head.sha}&event=pull_request&status=completed&per_page=20`,
-    )) as { workflow_runs: CatalogRun[] };
-    for (const r of runsForEdit(workflow_runs, pr)) {
-      artifact = await manifestOf(r.id);
-      if (artifact !== undefined) {
-        runId = r.id;
-        break;
-      }
-    }
-  } else {
-    throw new Error(`from-main.ts runs on workflow_run or pull_request_target, not ${name}`);
-  }
-  if (!pulls.length) {
-    say(`No open pull request into ${main} has this run's commit as its head: nothing to report.`);
+  const dry = !!values["dry-run"];
+  const send = dry ? dryFetch(fetch, console.log) : fetch;
+  const env = dry ? { ...process.env, PICTURES_URL: undefined } : process.env;
+  const gh = github(send, env);
+  const found = await whatToReport(name, event, gh.get, gh.pull, repo);
+  if (typeof found === "string") {
+    say(found);
     process.exit(0);
   }
-  if (artifact === undefined) {
-    say(
-      name === "workflow_run"
-        ? "This Catalog run has no pictures' list (it compared nothing, as after an edit that changed nothing, or it failed first): nothing to report."
-        : "No finished Catalog run of this commit still has its pictures' list: nothing to report.",
-    );
-    process.exit(0);
-  }
+  const { pulls, run: runId, artifact } = found;
 
   // The zip is the pull request's to write: it is kept whole only up to the limit, and never extracted.
   const zip = join(out, `run-${runId}.zip`);
@@ -309,7 +318,9 @@ if (import.meta.main) {
     head = checkedManifest(readManifest(zip));
   } catch (e) {
     const status = { state: "error", description: "The run's list of pictures is out of shape" };
-    for (const pr of pulls) await gh.status(repo, pr.head.sha, status, runUrl, CONTEXT);
+    for (const pr of pulls) {
+      for (const context of contexts(env, pr.body)) await gh.status(repo, pr.head.sha, status, runUrl, context);
+    }
     throw e;
   }
 
@@ -339,31 +350,20 @@ if (import.meta.main) {
         : "none";
 
       const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen);
-      const status = statusOf(diff.state, storyCount(diff.changed), storyCount(diff.unlisted));
-      await gh.status(repo, pr.head.sha, status, runUrl, CONTEXT);
-      let against: string;
-      if (name === "pull_request_target") {
-        against =
-          'The status "Pictures" is not compared after an edit: the pull request\'s own run may still be redoing it.';
-      } else {
-        const statuses = (await gh.get(`/repos/${repo}/commits/${pr.head.sha}/statuses?per_page=100`)) as (Status & {
-          context: string;
-        })[];
-        against = agreement(status, statuses.find((s) => s.context === "Pictures") ?? null);
-      }
       writeFileSync(join(out, `diff-${pr.number}.json`), `${JSON.stringify(diff, null, 2)}\n`);
+      const lines: string[] = [];
+      const status = await reportPull({ pr, manifest: head, diff, kit }, env, send, (l) => lines.push(l), runUrl);
       say(
         [
           `# Pull request #${pr.number}, Catalog run ${runId}`,
           "",
-          `${CONTEXT}: ${status.description} (${status.state}). ${against}`,
+          `Pictures: ${status.description} (${status.state})${dry ? ", a dry run: nothing was written" : ""}.`,
+          "",
+          ...lines,
           "",
           `Main's pictures: commit \`${target.slice(0, 7)}\`, main's runs ${mainRuns} (the first is compared with, the others are looks main drew before).`,
           "",
-          summary(diff, head, incomparable(head, base), { base, seen }).replace(
-            /^## Pictures/,
-            "## Pictures (from main)",
-          ),
+          summary(diff, head, incomparable(head, base), { base, seen }),
         ].join("\n"),
       );
     } catch (e) {

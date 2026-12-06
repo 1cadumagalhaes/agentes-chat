@@ -4,19 +4,20 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  agreement,
   CATALOG,
   type CatalogRun,
   checkedManifest,
+  dryFetch,
   kitOf,
   mergeParent,
-  type Pull,
   pullsOfRun,
   readManifest,
   runsForEdit,
   targetOf,
   touchesKit,
+  whatToReport,
 } from "./from-main";
+import type { PullRequest } from "./report";
 
 const dir = mkdtempSync(join(tmpdir(), "catalog-from-main-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -30,10 +31,13 @@ const run: CatalogRun = {
   head_branch: "feat/rounder",
   head_repository: { full_name: "walter/app", owner: { login: "walter" } },
 };
-const pull = (number: number, over: Partial<Pull> = {}): Pull => ({
+const pull = (number: number, over: Partial<PullRequest> = {}): PullRequest => ({
   number,
   state: "open",
+  title: "Rounder buttons",
   body: null,
+  html_url: `https://github.com/acme/app/pull/${number}`,
+  user: { login: "walter" },
   head: { sha: HEAD, repo: { full_name: "walter/app" } },
   base: { ref: "main", repo: { full_name: "acme/app" } },
   ...over,
@@ -177,18 +181,141 @@ describe("the commit main's pictures are compared with", () => {
   });
 });
 
-describe("agreement with the status the pull request's run wrote", () => {
-  const mine = { state: "success", description: "2 changed that the author did not list" };
-  test("agrees", () => {
-    expect(agreement(mine, { ...mine })).toBe('Agrees with the status "Pictures".');
+describe("what an event asks to report", () => {
+  const repository = { default_branch: "main" };
+  const pulls = `/repos/acme/app/pulls?state=open&head=${encodeURIComponent("walter:feat/rounder")}&per_page=100`;
+  const artifacts = (id: number) => `/repos/acme/app/actions/runs/${id}/artifacts?name=picture-manifest`;
+  const runs = `/repos/acme/app/actions/workflows/catalog.yml/runs?head_sha=${HEAD}&event=pull_request&status=completed&per_page=20`;
+  const none = async () => {
+    throw new Error("not asked for");
+  };
+
+  test("a Catalog run: its pull requests and its manifest", async () => {
+    const { get, asked } = api({
+      [pulls]: [pull(7), pull(8, { state: "closed" })],
+      [artifacts(1)]: {
+        artifacts: [
+          { id: 50, expired: true },
+          { id: 51, expired: false },
+        ],
+      },
+    });
+    const found = await whatToReport("workflow_run", { repository, workflow_run: run }, get, none, "acme/app");
+    expect(found).toEqual({ pulls: [pull(7)], run: 1, artifact: 51 });
+    expect(asked).toEqual([pulls, artifacts(1)]);
   });
-  test("disagrees, and prints both", () => {
-    const said = agreement(mine, { state: "success", description: "No picture changed" });
-    expect(said).toContain('"No picture changed" (success)');
-    expect(said).toContain('"2 changed that the author did not list" (success)');
+
+  test.each([
+    ["a push's run", { ...run, event: "push" }, "not a run of"],
+    ["another workflow named Catalog", { ...run, path: ".github/workflows/x.yml" }, "not a run of"],
+  ])("nothing for %s, with no call", async (_, workflow_run, said) => {
+    const { get, asked } = api({});
+    expect(await whatToReport("workflow_run", { repository, workflow_run }, get, none, "acme/app")).toContain(said);
+    expect(asked).toEqual([]);
   });
-  test("no status to compare with", () => {
-    expect(agreement(mine, null)).toContain("not on this commit");
+
+  test("nothing for a run whose head is no open pull request's, or that left no manifest", async () => {
+    const empty = api({ [pulls]: [pull(7, { state: "closed" })] });
+    const event = { repository, workflow_run: run };
+    expect(await whatToReport("workflow_run", event, empty.get, none, "acme/app")).toContain("No open pull request");
+    expect(empty.asked).toEqual([pulls]);
+    const bare = api({ [pulls]: [pull(7)], [artifacts(1)]: { artifacts: [] } });
+    expect(await whatToReport("workflow_run", event, bare.get, none, "acme/app")).toContain("no pictures' list");
+  });
+
+  const edit = (from: string, to: string, number = 7) => ({
+    repository,
+    changes: { body: { from } },
+    pull_request: { number, body: to },
+  });
+
+  test("an edit of the Pictures line: the pull request read again, and its newest run that kept its manifest", async () => {
+    const { get, asked } = api({
+      [runs]: {
+        workflow_runs: [
+          { ...run, id: 3 },
+          { ...run, id: 2 },
+        ],
+      },
+      [artifacts(3)]: { artifacts: [] },
+      [artifacts(2)]: { artifacts: [{ id: 60, expired: false }] },
+    });
+    const now = pull(7, { body: "Pictures: Kit/*" });
+    const found = await whatToReport(
+      "pull_request_target",
+      edit("", "Pictures: Kit/*"),
+      get,
+      async () => now,
+      "acme/app",
+    );
+    expect(found).toEqual({ pulls: [now], run: 2, artifact: 60 });
+    expect(asked).toEqual([runs, artifacts(3), artifacts(2)]);
+  });
+
+  test("an edit that changes no Pictures line reads nothing", async () => {
+    const { get, asked } = api({});
+    const said = await whatToReport("pull_request_target", edit("Typo", "Typo fixed"), get, none, "acme/app");
+    expect(said).toContain("Nothing to redo");
+    expect(asked).toEqual([]);
+  });
+
+  test.each([
+    ["closed since", { state: "closed" }],
+    ["moved to another base since", { base: { ref: "release", repo: { full_name: "acme/app" } } }],
+  ])("nothing for an edit of a pull request %s", async (_, over) => {
+    const { get } = api({});
+    const said = await whatToReport(
+      "pull_request_target",
+      edit("", "Pictures: none"),
+      get,
+      async () => pull(7, over),
+      "acme/app",
+    );
+    expect(said).toContain("Nothing to redo");
+  });
+
+  test("nothing for an edit when no finished run kept its manifest", async () => {
+    const { get } = api({ [runs]: { workflow_runs: [] } });
+    const said = await whatToReport(
+      "pull_request_target",
+      edit("", "Pictures: none"),
+      get,
+      async () => pull(7),
+      "acme/app",
+    );
+    expect(said).toContain("No finished Catalog run");
+  });
+
+  test("any other event is refused", async () => {
+    await expect(whatToReport("pull_request", { repository }, api({}).get, none, "acme/app")).rejects.toThrow(
+      "not pull_request",
+    );
+  });
+});
+
+describe("a dry run", () => {
+  test("reads, and prints what it would write instead of writing it", async () => {
+    const sent: string[] = [];
+    const fetch = async (url: string, init?: RequestInit) => {
+      sent.push(`${init?.method ?? "GET"} ${url}`);
+      return new Response('[{"id":1}]');
+    };
+    const lines: string[] = [];
+    const dry = dryFetch(fetch, (l) => lines.push(l));
+    expect(await (await dry("https://api.github.com/repos/acme/app/pulls/7")).json()).toEqual([{ id: 1 }]);
+    const status = { context: "Pictures", state: "success", description: "No picture changed" };
+    await dry("https://api.github.com/repos/acme/app/statuses/abc", { method: "POST", body: JSON.stringify(status) });
+    await dry("https://api.github.com/repos/acme/app/issues/comments/4", {
+      method: "PATCH",
+      body: JSON.stringify({ body: "<!-- pictures -->\n**Pictures:** No picture changed" }),
+    });
+    expect(sent).toEqual(["GET https://api.github.com/repos/acme/app/pulls/7"]);
+    expect(lines).toEqual([
+      "Would POST /repos/acme/app/statuses/abc",
+      JSON.stringify(status),
+      "Would PATCH /repos/acme/app/issues/comments/4",
+      "<!-- pictures -->\n**Pictures:** No picture changed",
+    ]);
   });
 });
 
