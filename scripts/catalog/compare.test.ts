@@ -229,6 +229,32 @@ describe("a second take of what seems to have changed", () => {
     expect(text).toContain("- Kit/Spin/It (m): two pictures in a row differ");
   });
 
+  test("where the two takes of an unstable picture differ: in the summary, and kept in main's manifest", () => {
+    const box = { x: 243, y: 8, width: 4, height: 4, pixels: 16 };
+    const head = manifest({
+      ...Object.fromEntries(first.stories.map((s) => [s.id, s.shots])),
+      "Spin--It": { m: { unstable: true, differs: { x: 0, y: 1, width: 2, height: 3, pixels: 5 } } },
+    });
+    const second = manifest({
+      ...Object.fromEntries(again.stories.map((s) => [s.id, s.shots])),
+      "Pixels--Third": { m: { ...h("T2"), differs: box } },
+      "Pixels--Shaky": { m: { unstable: true, differs: box } },
+    });
+    const d = compare(head, main, null, false, second);
+    const shots = Object.fromEntries(kept(head, d, main, second).stories.map((s) => [s.id, s.shots.m]));
+    expect(shots["Pixels--Third"]).toEqual({ unstable: true, differs: box });
+    expect(shots["Pixels--Shaky"]).toEqual({ unstable: true, differs: box });
+    expect(shots["Pixels--Main"]).toEqual({ unstable: true });
+    const text = summary(d, head, null, { base: main, again: second });
+    expect(text).toContain(
+      "- Kit/Pixels/Third (m): differs from one take to the next: 16 pixels differ, in 4×4 at 243,8",
+    );
+    expect(text).toContain(
+      "- Kit/Pixels/Shaky (m): two pictures in a row differ in the second take: 16 pixels differ, in 4×4 at 243,8",
+    );
+    expect(text).toContain("- Kit/Spin/It (m): two pictures in a row differ: 5 pixels differ, in 2×3 at 0,1");
+  });
+
   test("a look an earlier run of main drew is no change, and is not pictured again", () => {
     const earlier = manifest({ "Pixels--Same": { m: h("S1") }, "Pixels--Main": { m: { unstable: true } } });
     const d = compare(first, main, null, true, undefined, [earlier]);

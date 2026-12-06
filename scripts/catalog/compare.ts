@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
 import { matches, parseIntent } from "./intent";
+import type { Difference } from "./png";
 
 export type Diff = {
   base_commit: string | null;
@@ -137,9 +138,13 @@ const FIRST = "two pictures in a row differ";
 const MAIN = "unstable on main, not compared";
 const SEEN = "main drew this look before";
 
+/** Where two takes differ, in words: how many pixels, in which box of the picture (its pixels, from the top left). */
+export const whereOf = (d: Difference | undefined) =>
+  d ? `: ${d.pixels} pixels differ, in ${d.width}×${d.height} at ${d.x},${d.y}` : "";
+
 /**
  * Why a picture of the diff is unstable, in words, from the first take (`head`), main's pictures, the second take and
- * main's earlier runs.
+ * main's earlier runs, and where its two takes differ when both were kept.
  */
 export function unstableReason(head: Manifest, base: Manifest | null, again?: Manifest, seen: Manifest[] = []) {
   const first = shotsOf(head);
@@ -149,17 +154,21 @@ export function unstableReason(head: Manifest, base: Manifest | null, again?: Ma
   return (x: { story: string; mode: string }) => {
     const key = `${x.story} ${x.mode}`;
     const shot = first.get(key);
-    if (!shot || "unstable" in shot) return FIRST;
+    if (!shot || "unstable" in shot) return `${FIRST}${whereOf(shot?.differs)}`;
     const was = main.get(key);
     if (was && "unstable" in was) return MAIN;
     if ("hash" in shot && looks.get(key)?.has(shot.hash)) return SEEN;
     const retake = second.get(key);
     if (!retake) return "missing from the second take";
     if ("error" in retake) return `broken in the second take: ${retake.error.split("\n")[0]}`;
-    if ("unstable" in retake) return "two pictures in a row differ in the second take";
-    return "differs from one take to the next";
+    if ("unstable" in retake) return `two pictures in a row differ in the second take${whereOf(retake.differs)}`;
+    return `differs from one take to the next${whereOf(retake.differs)}`;
   };
 }
+
+/** A picture kept as unstable, with where its takes differed when the second take says. */
+const unstableOf = (retake: Shot | undefined): Shot =>
+  retake && "differs" in retake && retake.differs ? { unstable: true, differs: retake.differs } : { unstable: true };
 
 /**
  * The head as main keeps it: a picture the second take did not repeat has no hash, but for a blank one, which stays
@@ -173,8 +182,9 @@ export function kept(
   seen: Manifest[] = [],
 ): Manifest {
   const reason = unstableReason(head, base, again, seen);
+  const second = shotsOf(again ?? null);
   const shaky = new Set(
-    diff.unstable.filter((x) => ![FIRST, MAIN, SEEN].includes(reason(x))).map((x) => `${x.story} ${x.mode}`),
+    diff.unstable.filter((x) => ![MAIN, SEEN].includes(reason(x))).map((x) => `${x.story} ${x.mode}`),
   );
   return {
     ...head,
@@ -183,7 +193,10 @@ export function kept(
       shots: Object.fromEntries(
         Object.entries(s.shots).map(([mode, shot]) => [
           mode,
-          shaky.has(`${s.id} ${mode}`) && !("flat" in shot) ? { unstable: true } : shot,
+          // One unstable in the first take already says so.
+          "hash" in shot && !shot.flat && shaky.has(`${s.id} ${mode}`)
+            ? unstableOf(second.get(`${s.id} ${mode}`))
+            : shot,
         ]),
       ),
     })),

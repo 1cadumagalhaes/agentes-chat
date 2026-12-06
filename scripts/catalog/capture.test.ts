@@ -3,7 +3,18 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findChrome, launch } from "../geometry/check";
-import { capture, type Manifest, openTab, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
+import {
+  capture,
+  type Manifest,
+  openTab,
+  pngSize,
+  type Shot,
+  serve,
+  storiesOf,
+  storyUrl,
+  takesOf,
+  trimmed,
+} from "./capture";
 import { compare } from "./compare";
 import { LONG_TEXT, MODES } from "./modes";
 import { contentBox, decode } from "./png";
@@ -112,7 +123,20 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
     }
     for (const mode of MODES) {
       expect(by["fixture-broken--throws"]?.[mode.id]).toEqual({ error: expect.stringContaining("Acme exploded") });
-      expect(by["fixture-motion--restless"]?.[mode.id]).toEqual({ unstable: true });
+      // Both pictures in a row are kept, and where they differ.
+      expect(by["fixture-motion--restless"]?.[mode.id]).toEqual({
+        unstable: true,
+        differs: {
+          x: expect.any(Number),
+          y: expect.any(Number),
+          width: expect.any(Number),
+          height: expect.any(Number),
+          pixels: expect.any(Number),
+        },
+      });
+      for (const take of takesOf(join(outs[0] as string, "pictures"), "fixture-motion--restless", mode.id)) {
+        expect(existsSync(take)).toBe(true);
+      }
     }
     expect(hash("fixture-plain--plain", "light-1280")).not.toBe(hash("fixture-plain--plain", "dark-1280"));
     expect(Object.keys(by["fixture-plain--plain"] ?? {})).toContain("de-390");
@@ -261,10 +285,30 @@ test("a story that looks different on every load seems changed, and a slowed sec
     expect(new Set(first.changed.map((x) => x.story))).toEqual(new Set(["fixture-phase--now"]));
     expect(first.unstable).toEqual([]);
 
-    const again = await capture({ site: SITE, out: againOut, ids, slow: 4, browsers: 2 });
+    const again = await capture({
+      site: SITE,
+      out: againOut,
+      ids,
+      slow: 4,
+      browsers: 2,
+      first: join(headOut, "manifest.json"),
+    });
     expect(again.stories.map((s) => s.id)).toEqual(["fixture-part--small", "fixture-phase--now"]);
     // A slower CPU leaves a steady picture as it was.
     expect(again.stories[0]?.shots).toEqual(head.stories.find((s) => s.id === "fixture-part--small")?.shots);
+    // The take that differs from the first says where, and both are kept, the first take's first.
+    const phase = head.stories.find((s) => s.id === "fixture-phase--now")?.shots ?? {};
+    let kept = 0;
+    for (const [mode, shot] of Object.entries(again.stories[1]?.shots ?? {})) {
+      const before = phase[mode] as Extract<Shot, { hash: string }>;
+      if (!("hash" in shot) || shot.hash === before.hash) continue;
+      expect(shot.differs?.pixels).toBeGreaterThan(0);
+      const [one, two] = takesOf(join(againOut, "pictures"), "fixture-phase--now", mode);
+      expect(readFileSync(one)).toEqual(readFileSync(join(headOut, "pictures", `${before.hash}.png`)));
+      expect(readFileSync(two)).toEqual(readFileSync(join(againOut, "pictures", `${shot.hash}.png`)));
+      kept++;
+    }
+    expect(kept).toBeGreaterThan(0);
     const d = compare(head, base, null, true, again);
     expect(d.changed).toEqual([]);
     expect(d.unstable).toEqual(first.changed.map(({ story, mode }) => ({ story, mode })));

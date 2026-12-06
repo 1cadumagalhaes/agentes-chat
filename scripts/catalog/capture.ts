@@ -4,32 +4,40 @@
  * found on the machine, over plain DevTools Protocol.
  *
  *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
- *     [--slow n] [--browsers n]
+ *     [--slow n] [--browsers n] [--first <manifest>]
  *
  * `--ids` names a file of exact story ids, one per line: only those stories are pictured. `--slow` runs the pages on a
  * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
  * `performance.now()`, a race with a load) then looks different, where a steady one doesn't.
  *
  * A story that throws, shows Storybook's error screen, logs an uncaught exception or stops answering gets `{ error }`
- * instead of a picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
+ * instead of a picture; one whose two pictures differ, twice, gets `{ unstable: true }` and where they differ
+ * (`differs`). Neither fails the run.
+ *
+ * `--first` names the manifest of a first take of the same stories (its pictures beside it): a picture that differs
+ * from the first take's records where (`differs`). Two takes that differ are both kept, never under a hash:
+ * `<out>/pictures/takes/<story id>.<mode>.1.png` and `.2.png`, the earlier take first.
  *
  * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
  * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
-import { basename, join, resolve, sep } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { findChrome, launch, parseShard, sliceOf } from "../geometry/check";
 import { type Mode, modesFor } from "./modes";
-import { contentBox, decode } from "./png";
+import { contentBox, type Difference, decode, difference } from "./png";
 
-/** `flat`: the picture is one colour, the story draws nothing. */
+/**
+ * `flat`: the picture is one colour, the story draws nothing. `differs`: where two takes differ, in picture pixels: the
+ * two pictures in a row of an unstable one, or this take and the first take (`--first`).
+ */
 export type Shot =
-  | { hash: string; width: number; height: number; flat?: true }
-  | { unstable: true }
+  | { hash: string; width: number; height: number; flat?: true; differs?: Difference }
+  | { unstable: true; differs?: Difference }
   | { error: string };
 
 export type Manifest = {
@@ -283,11 +291,18 @@ export function trimmed(clip: Clip, box: ReturnType<typeof contentBox>, scale: n
   return saved >= 8 ? { x: left, y: top, width: right - left, height: bottom - top } : null;
 }
 
+/** Where a story's two takes that differ are kept: never named by a hash, so never taken for a picture. */
+export const takesOf = (pictures: string, story: string, mode: string) =>
+  [1, 2].map((n) => join(pictures, "takes", `${story}.${mode}.${n}.png`)) as [string, string];
+
 /**
  * The same picture twice (or after one retry) of what is painted, trimmed to what is drawn, and whether it is one flat
- * colour. Null when the two never agree.
+ * colour; else the last two, which differ.
  */
-async function stablePicture(tab: Tab, mode: Mode) {
+async function stablePicture(
+  tab: Tab,
+  mode: Mode,
+): Promise<{ png: Buffer; flat: boolean } | { takes: [Buffer, Buffer] }> {
   // A focused field wider than the window scrolls the page sideways, and the box starts at the page's left edge.
   const { whole, ...painted } = await tab.run<Clip & { whole: boolean }>(`(async () => {
     scrollTo(0, 0);
@@ -306,27 +321,27 @@ async function stablePicture(tab: Tab, mode: Mode) {
         captureBeyondViewport,
       })
     ).data;
-  const twice = async (clip: Clip) => {
+  const twice = async (clip: Clip): Promise<{ same: string } | { takes: [Buffer, Buffer] }> => {
     let a = await shot(clip);
     let b = await shot(clip);
     if (a !== b) {
       a = b;
       b = await shot(clip);
     }
-    return a === b ? a : null;
+    return a === b ? { same: a } : { takes: [Buffer.from(a, "base64"), Buffer.from(b, "base64")] };
   };
   // Measured on a settled picture only: a late image or font would otherwise be cut by the trimmed clip.
   const full = await twice(painted);
-  if (!full) return null;
+  if ("takes" in full) return full;
   let box: ReturnType<typeof contentBox> = null;
   try {
-    box = contentBox(decode(Buffer.from(full, "base64")));
+    box = contentBox(decode(Buffer.from(full.same, "base64")));
   } catch {
     // A PNG the decoder doesn't read is pictured untrimmed.
   }
   const clip = whole ? null : trimmed(painted, box, mode.scale);
   const png = clip ? await twice(clip) : full;
-  return png ? { png: Buffer.from(png, "base64"), flat: box === "flat" } : null;
+  return "takes" in png ? png : { png: Buffer.from(png.same, "base64"), flat: box === "flat" };
 }
 
 function environment(chrome: string) {
@@ -386,12 +401,28 @@ export async function capture(opts: {
   ids?: string[];
   slow?: number;
   browsers: number;
+  first?: string;
 }) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
+  const firstTake = opts.first ? (JSON.parse(readFileSync(opts.first, "utf8")) as Manifest) : null;
+  const firstShots = new Map(
+    firstTake?.stories.flatMap((s) => Object.entries(s.shots).map(([mode, shot]) => [`${s.id} ${mode}`, shot])),
+  );
+  const keep = (story: string, mode: string, takes: [Uint8Array, Uint8Array]) => {
+    const [one, two] = takesOf(join(opts.out, "pictures"), story, mode);
+    writeFileSync(one, takes[0]);
+    writeFileSync(two, takes[1]);
+    try {
+      return difference(decode(takes[0]), decode(takes[1]));
+    } catch {
+      // Kept without a box when the decoder doesn't read them.
+      return null;
+    }
+  };
   const stories = sliceOf(storiesOf(index, opts.only, opts.ids), parseShard(opts.shard));
   const jobs = stories.flatMap((story) => modesFor(story.tags ?? []).map((mode) => ({ story, mode })));
   const shots = new Map<string, Record<string, Shot>>(stories.map((s) => [s.id, {}]));
-  mkdirSync(join(opts.out, "pictures"), { recursive: true });
+  mkdirSync(join(opts.out, "pictures", "takes"), { recursive: true });
 
   const server = serve(opts.site);
   const base = `http://127.0.0.1:${server.port}`;
@@ -414,10 +445,22 @@ export async function capture(opts: {
       const error = await settle(tab, storyUrl(base, story.id, mode));
       if (error) return { shot: { error } };
       const taken = await stablePicture(tab, mode);
-      if (!taken) return { shot: { unstable: true } };
+      if ("takes" in taken) {
+        const where = keep(story.id, mode.id, taken.takes);
+        return { shot: { unstable: true, ...(where ? { differs: where } : {}) } };
+      }
       const { png, flat } = taken;
       const hash = createHash("sha256").update(png).digest("hex");
-      return { shot: { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) }, png };
+      const before = firstShots.get(`${story.id} ${mode.id}`);
+      let where: Difference | null = null;
+      if (before && "hash" in before && before.hash !== hash && opts.first) {
+        const earlier = join(dirname(opts.first), "pictures", `${before.hash}.png`);
+        if (existsSync(earlier)) where = keep(story.id, mode.id, [readFileSync(earlier), png]);
+      }
+      return {
+        shot: { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}), ...(where ? { differs: where } : {}) },
+        png,
+      };
     };
     // A page that stops answering (a script that never yields, a navigation that never ends) would hold its worker
     // for good: each picture gets a limit, past which its tab is thrown away, and its Chrome too when that no longer
@@ -512,11 +555,12 @@ if (import.meta.main) {
       ids: { type: "string" },
       slow: { type: "string" },
       browsers: { type: "string" },
+      first: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n] [--first <manifest>]",
     );
   }
   const started = Date.now();
@@ -533,6 +577,7 @@ if (import.meta.main) {
       : undefined,
     slow: Number(values.slow) || 1,
     browsers: Number(values.browsers) || 2,
+    first: values.first,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));
   const count = (test: (s: Shot) => boolean) => all.filter(test).length;

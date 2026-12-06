@@ -155,6 +155,21 @@ pictures there (`scripts/catalog/report.ts`), and what a reviewer decides comes 
 (`scripts/catalog/decisions.ts`). A quarter whose pictures did not reach the site says so in the summary, and the run
 is still compared. Forks get the summary and the sealed pictures only.
 
+### An unstable picture's two takes
+
+A picture is unstable when two takes of it differ: two pictures in a row, or the first take and the second take on a
+slowed CPU. Both takes are kept, sealed with the run's pictures in `takes/`, named by story and mode and never by a
+hash, so neither can pass for a picture: `takes/<story id>.<mode>.1.png` is the earlier take, `.2.png` the later.
+The manifest records where they differ (`differs`: the box around the differing pixels, in the picture's own pixels
+from its top left, and how many differ), and the summary's "Unstable" list says it:
+
+```
+- Web/Shell/Sidebar/Member (dark-1280): differs from one take to the next: 16 pixels differ, in 4×4 at 243,8
+```
+
+Open the two files of that story and mode side by side at that box: what differs there is what the story does not
+hold still.
+
 ## Coverage and twins
 
 `scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, and its
