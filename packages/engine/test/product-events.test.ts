@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import type { AnalyticsCall, ProductAnalyticsSender } from "@agenteschat/adapters";
-import { asc, type Database, eq, schema } from "@agenteschat/db";
+import { asc, type Database, type Executor, eq, schema, sql } from "@agenteschat/db";
 import { createTestDatabase } from "@agenteschat/db/testing";
 import {
   createOrganization,
@@ -122,6 +122,31 @@ test("a check that fails never fails what the event describes", async () => {
   await expect(
     productEvent(db, { orgId: organization.id, userId: owner.id, event: "routine_created", first: broken }),
   ).resolves.toBeUndefined();
+});
+
+test("a statement that fails inside the change's transaction leaves the change to commit", async () => {
+  const db = await start();
+  enableProductEvents();
+  const owner = await addUser(db, "owner");
+  const { organization } = await createOrganization(db, owner.id, { name: "Team" });
+  const failing = {
+    event: "first_routine_created" as const,
+    is: async (tx: Executor): Promise<boolean> => {
+      await tx.execute(sql`select 1 / 0`);
+      return true;
+    },
+  };
+  await db.transaction(async (tx) => {
+    await productEvent(tx, { orgId: organization.id, userId: owner.id, event: "routine_created", first: failing });
+    await tx.update(schema.organizations).set({ name: "Renamed" }).where(eq(schema.organizations.id, organization.id));
+  });
+  const [row] = await db
+    .select({ name: schema.organizations.name })
+    .from(schema.organizations)
+    .where(eq(schema.organizations.id, organization.id));
+  expect(row?.name).toBe("Renamed");
+  // The event went with its savepoint; the workspace's own stays.
+  expect((await queuedEvents(db)).map((e) => e.item.event)).toEqual(["workspace_created"]);
 });
 
 test("the first member is the first one in after whoever made the workspace", async () => {

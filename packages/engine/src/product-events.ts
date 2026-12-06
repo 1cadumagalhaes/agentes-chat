@@ -91,16 +91,21 @@ export async function productEvent(db: Executor, input: ProductEventInput): Prom
   const userId = input.userId;
   if (!enabled || !userId) return;
   try {
-    const at = new Date().toISOString();
-    const props: ProductEventProps = { ...input.props, ...(input.orgId ? { workspace: input.orgId } : {}) };
-    // A key makes the outbox keep one job for it (`once`, a workspace's first).
-    const job = (event: ProductEvent, key: string | null): EnqueueInput => ({
-      ...jobOf(input.orgId, { userId, items: [{ type: "track", id: crypto.randomUUID(), event, props, at }] }),
-      ...(key ? { dedupeKey: `${PRODUCT_EVENT_JOB}:${event}:${key}` } : {}),
+    // A savepoint inside the change's transaction (a transaction of its own outside one): a statement that fails here
+    // rolls back to it and leaves the change's transaction as it was. Without it, Postgres would refuse every later
+    // statement of that transaction, and its commit would end as a rollback.
+    await db.transaction(async (tx) => {
+      const at = new Date().toISOString();
+      const props: ProductEventProps = { ...input.props, ...(input.orgId ? { workspace: input.orgId } : {}) };
+      // A key makes the outbox keep one job for it (`once`, a workspace's first).
+      const job = (event: ProductEvent, key: string | null): EnqueueInput => ({
+        ...jobOf(input.orgId, { userId, items: [{ type: "track", id: crypto.randomUUID(), event, props, at }] }),
+        ...(key ? { dedupeKey: `${PRODUCT_EVENT_JOB}:${event}:${key}` } : {}),
+      });
+      const jobs = [job(input.event, input.once ?? null)];
+      if (input.first && input.orgId && (await input.first.is(tx))) jobs.push(job(input.first.event, input.orgId));
+      await enqueueBatch(tx, jobs);
     });
-    const jobs = [job(input.event, input.once ?? null)];
-    if (input.first && input.orgId && (await input.first.is(db))) jobs.push(job(input.first.event, input.orgId));
-    await enqueueBatch(db, jobs);
   } catch {
     // Analytics never fails what it describes.
   }
