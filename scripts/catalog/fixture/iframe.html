@@ -97,6 +97,11 @@
           // What a browser does to show the caret when the field is focused by a person or a play function.
           scrollTo(document.documentElement.scrollWidth, 0);
         },
+        // Drawn once from the page's own clock, which the capture can't fix: steady on the page, another look on every
+        // load.
+        "fixture-phase--now": () => {
+          root.innerHTML = `<p>Frame ${(performance.timeOrigin + performance.now()).toFixed(1)}</p>`;
+        },
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
         },

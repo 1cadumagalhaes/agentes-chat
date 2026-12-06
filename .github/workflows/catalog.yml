@@ -197,9 +197,37 @@ jobs:
         run: |
           args=(--head catalog-out/head/manifest.json --out catalog-out/result)
           if [ -f catalog-out/base/manifest.json ]; then args+=(--base catalog-out/base/manifest.json); fi
+          for seen in catalog-out/base/seen/*/manifest.json; do
+            if [ -f "$seen" ]; then args+=(--seen "$seen"); fi
+          done
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then args+=(--body catalog-out/body.txt --kit "$KIT"); fi
+          printf '%s\n' "${args[@]}" > catalog-out/compare-args.txt
           bun scripts/catalog/compare.ts "${args[@]}"
           echo "compared=true" >> "$GITHUB_OUTPUT"
+      # Some stories draw from a clock the capture can't fix, or a file that loads or fails at its own pace: their
+      # pictures agree within a run and differ between runs, on machines of another speed. A picture counts as changed
+      # only when a second take on a slowed CPU repeats it: on this machine at full speed the same look tends to come
+      # back. The second compare rewrites catalog-out/result, which every step after this one reads.
+      - name: Picture again what seems to have changed
+        run: |
+          changed=$(jq '.changed | length' catalog-out/result/diff.json)
+          if [ "$changed" -eq 0 ]; then
+            echo "No picture seems to have changed."
+            exit 0
+          fi
+          if [ "$changed" -gt 1500 ]; then
+            printf '\n%s pictures changed: a sweeping change, so they were not pictured a second time.\n' "$changed" \
+              | tee -a catalog-out/result/summary.md
+            exit 0
+          fi
+          jq -r '.changed[].story' catalog-out/result/diff.json | sort -u > catalog-out/again-ids.txt
+          start=$SECONDS
+          bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/again \
+            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" | tee catalog-out/again.txt
+          echo "Pictured again what seemed to have changed: $(cat catalog-out/again.txt) (the second take added $((SECONDS - start)) s)" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          mapfile -t args < catalog-out/compare-args.txt
+          bun scripts/catalog/compare.ts "${args[@]}" --again catalog-out/again/manifest.json
       - name: Stories and coverage
         run: |
           args=(--out catalog-out/result/coverage.json)
@@ -226,7 +254,7 @@ jobs:
           # Main's list is the base of every run after it: it must outlive a quiet spell on main.
           retention-days: ${{ github.event_name == 'pull_request' && 14 || 90 }}
 
-      # On a pull request the pictures that changed or were added; on main every picture.
+      # On a pull request the pictures that changed (and repeated) or were added; on main every picture.
       - name: Seal the pictures
         id: seal
         run: |

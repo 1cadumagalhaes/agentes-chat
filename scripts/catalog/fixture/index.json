@@ -97,6 +97,14 @@
       "tags": ["dev", "test"],
       "type": "story"
     },
+    "fixture-phase--now": {
+      "id": "fixture-phase--now",
+      "title": "Fixture/Phase",
+      "name": "Now",
+      "importPath": "./fixture/phase.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
     "fixture-field--focused": {
       "id": "fixture-field--focused",
       "title": "Fixture/Field",

@@ -6,9 +6,11 @@
  *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--wait <seconds>]
  *
  * Downloads that run's `picture-manifest` into <dir>, after waiting (10 minutes at most) while that run is still
- * going. With no such run, a target that can't be resolved, or main's runs that can't be listed, it says why and
- * exits 0: every picture then counts as added. GitHub's compare API tells which commits the target descends from: a
- * shallow checkout doesn't reach them, and a filtered fetch to deepen it crashes some git versions.
+ * going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a story
+ * that draws one of a few looks at random may repeat. With no such run, a target that can't be resolved, or main's
+ * runs that can't be listed, it says why and exits 0: every picture then counts as added. GitHub's compare API tells
+ * which commits the target descends from: a shallow checkout doesn't reach them, and a filtered fetch to deepen it
+ * crashes some git versions.
  */
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -31,6 +33,16 @@ export function pickBase(
     if (run.conclusion === "success") return run;
   }
   return null;
+}
+
+/** Up to `max` of main's successful runs before `base`, newest first, of commits the target descends from. */
+export function earlier(runs: MainRun[], isAncestor: (sha: string) => boolean, base: MainRun, max = 10) {
+  const found: MainRun[] = [];
+  for (const run of runs.slice(runs.indexOf(base) + 1)) {
+    if (found.length === max) break;
+    if (run.conclusion === "success" && isAncestor(run.headSha)) found.push(run);
+  }
+  return found;
 }
 
 const run = (command: string, args: string[]) => spawnSync(command, args, { encoding: "utf8" });
@@ -110,21 +122,14 @@ if (import.meta.main) {
   if (!pick || pick === "wait") {
     console.log("No pictures from main to compare with yet: every picture counts as added.");
   } else {
-    const got = run("gh", [
-      "run",
-      "download",
-      String(pick.databaseId),
-      "-R",
-      repo,
-      "-n",
-      "picture-manifest",
-      "-D",
-      out,
-    ]);
+    const download = (id: number, dir: string) =>
+      run("gh", ["run", "download", String(id), "-R", repo, "-n", "picture-manifest", "-D", dir]).status === 0;
     console.log(
-      got.status === 0
+      download(pick.databaseId, out)
         ? `Comparing with main's run ${pick.databaseId} (${pick.headSha.slice(0, 7)})`
         : `Main's run ${pick.databaseId} no longer has its pictures' list: every picture counts as added.`,
     );
+    const seen = earlier(runs, isAncestor, pick).filter((r) => download(r.databaseId, `${out}/seen/${r.databaseId}`));
+    console.log(`Looks main drew before, from ${seen.length} earlier runs`);
   }
 }

@@ -2,21 +2,27 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { capture, type Manifest, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
+import { findChrome, launch } from "../geometry/check";
+import { capture, type Manifest, openTab, pngSize, type Shot, serve, storiesOf, storyUrl, trimmed } from "./capture";
+import { compare } from "./compare";
 import { LONG_TEXT, MODES } from "./modes";
 import { contentBox, decode } from "./png";
 
 const SITE = join(import.meta.dir, "fixture");
 
-test("the stories of an index: no docs pages, narrowed by id or by title and name", () => {
+test("the stories of an index: no docs pages, narrowed by id or by title and name, or to exact ids", () => {
   const index = JSON.parse(readFileSync(join(SITE, "index.json"), "utf8"));
   expect(storiesOf(index).map((s) => s.id)).not.toContain("fixture-plain--docs");
-  expect(storiesOf(index)).toHaveLength(12);
+  expect(storiesOf(index)).toHaveLength(13);
   expect(storiesOf(index, "Fixture/Motion/*").map((s) => s.id)).toEqual([
     "fixture-motion--animated",
     "fixture-motion--restless",
   ]);
   expect(storiesOf(index, "fixture-menu--*").map((s) => s.id)).toEqual(["fixture-menu--open"]);
+  expect(
+    storiesOf(index, undefined, ["fixture-menu--open", "fixture-plain--docs", "fixture-menu"]).map((s) => s.id),
+  ).toEqual(["fixture-menu--open"]);
+  expect(storiesOf(index, "Fixture/Motion/*", ["fixture-motion--animated", "fixture-menu--open"])).toHaveLength(1);
 });
 
 test("a story's page carries its theme, and its language when it isn't English", () => {
@@ -71,7 +77,9 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
       `${pictures} pictures in ${Date.now() - started} ms, ${Math.round((Date.now() - started) / pictures)} ms each`,
     );
     const b = await capture({ site: SITE, out: outs[1] as string, browsers: 2 });
-    const shots = (m: Manifest) => Object.fromEntries(m.stories.map((s) => [s.id, s.shots]));
+    // But for the story drawn from the page's clock, another look on every load.
+    const shots = (m: Manifest) =>
+      Object.fromEntries(m.stories.filter((s) => s.id !== "fixture-phase--now").map((s) => [s.id, s.shots]));
     expect(shots(b)).toEqual(shots(a));
 
     const by = shots(a);
@@ -142,3 +150,49 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
     for (const out of outs) rmSync(out, { recursive: true, force: true });
   }
 }, 240_000);
+
+test("a story that looks different on every load seems changed, and a slowed second take says unstable", async () => {
+  const outs = ["base-", "head-", "again-"].map((p) => mkdtempSync(join(tmpdir(), `catalog-${p}`)));
+  const [baseOut, headOut, againOut] = outs as [string, string, string];
+  try {
+    const ids = ["fixture-phase--now", "fixture-part--small"];
+    const base = await capture({ site: SITE, out: baseOut, ids, browsers: 2 });
+    const head = await capture({ site: SITE, out: headOut, ids, browsers: 2 });
+    const first = compare(head, base, null, true);
+    expect(new Set(first.changed.map((x) => x.story))).toEqual(new Set(["fixture-phase--now"]));
+    expect(first.unstable).toEqual([]);
+
+    const again = await capture({ site: SITE, out: againOut, ids, slow: 4, browsers: 2 });
+    expect(again.stories.map((s) => s.id)).toEqual(["fixture-part--small", "fixture-phase--now"]);
+    // A slower CPU leaves a steady picture as it was.
+    expect(again.stories[0]?.shots).toEqual(head.stories.find((s) => s.id === "fixture-part--small")?.shots);
+    const d = compare(head, base, null, true, again);
+    expect(d.changed).toEqual([]);
+    expect(d.unstable).toEqual(first.changed.map(({ story, mode }) => ({ story, mode })));
+    expect(d.state).toBe("none");
+  } finally {
+    for (const out of outs) rmSync(out, { recursive: true, force: true });
+  }
+}, 120_000);
+
+test("a slowed tab runs the same work several times slower", async () => {
+  const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));
+  const browser = await launch(findChrome(), profile);
+  try {
+    const busy = `(() => {
+      const start = performance.now();
+      let x = 0;
+      for (let i = 0; i < 2e7; i++) x = (x + i * 7) % 1009;
+      return performance.now() - start + x * 0;
+    })()`;
+    const time = async (slow: number) => {
+      const tab = await openTab(browser, slow);
+      await tab.run(busy);
+      return Math.min(await tab.run<number>(busy), await tab.run<number>(busy));
+    };
+    expect((await time(4)) / (await time(1))).toBeGreaterThan(2);
+  } finally {
+    browser.close();
+    rmSync(profile, { recursive: true, force: true });
+  }
+}, 60_000);

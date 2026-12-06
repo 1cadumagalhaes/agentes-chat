@@ -3,7 +3,12 @@
  * pictures' hashes to a manifest and each picture to a file named by its hash. Chrome comes from CHROME_BIN, or one
  * found on the machine, over plain DevTools Protocol.
  *
- *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]
+ *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
+ *     [--slow n] [--browsers n]
+ *
+ * `--ids` names a file of exact story ids, one per line: only those stories are pictured. `--slow` runs the pages on a
+ * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
+ * `performance.now()`, a race with a load) then looks different, where a steady one doesn't.
  *
  * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
  * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
@@ -51,12 +56,14 @@ const SETTLE_MS = Number(process.env.CATALOG_SETTLE_MS) || 20_000;
 const MARGIN = 24;
 const MAX_HEIGHT = 4000;
 
-/** The stories in a Storybook `index.json`, docs pages left out. */
-export function storiesOf(index: { entries: Record<string, Entry> }, only?: string) {
+/** The stories in a Storybook `index.json`, docs pages left out, narrowed by a glob and by exact ids. */
+export function storiesOf(index: { entries: Record<string, Entry> }, only?: string, ids?: string[]) {
   const glob = only ? new Bun.Glob(only) : null;
+  const named = ids ? new Set(ids) : null;
   return Object.values(index.entries)
     .filter((e) => (e.type ?? "story") === "story")
     .filter((e) => !glob || glob.match(e.id) || glob.match(`${e.title}/${e.name}`))
+    .filter((e) => !named || named.has(e.id))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -194,7 +201,7 @@ function paintedBox(margin: number, maxHeight: number) {
 
 type Browser = Awaited<ReturnType<typeof launch>>;
 
-async function openTab(browser: Browser) {
+export async function openTab(browser: Browser, slow = 1) {
   const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
   const call = <T = Record<string, never>>(method: string, params: object = {}) =>
@@ -210,13 +217,17 @@ async function openTab(browser: Browser) {
   await call("Page.enable");
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  return { call, run };
+  if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
+  return { call, run, slow };
 }
 
 type Tab = Awaited<ReturnType<typeof openTab>>;
 type Settled = { done: boolean; rendered: boolean; errors: string[]; errorScreen: boolean } | null;
 
-/** Opens the story and waits until it rendered and its `play` function finished or threw. */
+/**
+ * Opens the story and waits until it rendered and its `play` function finished or threw, on a slowed CPU for as many
+ * times longer.
+ */
 async function settle(tab: Tab, url: string) {
   await tab.run("window.__catalog && (window.__catalog.stale = true)");
   await tab.call("Page.navigate", { url });
@@ -226,7 +237,8 @@ async function settle(tab: Tab, url: string) {
     const errorScreen = !!document.body && document.body.classList.contains("sb-show-errordisplay");
     return { done: s.finished || errorScreen || s.errors.length > 0, rendered: s.rendered, errors: s.errors, errorScreen };
   })()`;
-  const until = Date.now() + SETTLE_MS;
+  const budget = SETTLE_MS * tab.slow;
+  const until = Date.now() + budget;
   let last: Settled = null;
   while (Date.now() < until) {
     last = await tab.run<Settled>(ask);
@@ -236,7 +248,7 @@ async function settle(tab: Tab, url: string) {
   if (last?.errors.length) return last.errors.join("\n");
   if (last?.errorScreen) return "Storybook showed its error screen";
   // A Storybook without `storyFinished` says no more than that the story rendered.
-  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${SETTLE_MS / 1000} s`;
+  if (!last?.done && !last?.rendered) return `The story did not finish rendering in ${budget / 1000} s`;
   return null;
 }
 
@@ -344,9 +356,17 @@ export function serve(site: string) {
   });
 }
 
-export async function capture(opts: { site: string; out: string; shard?: string; only?: string; browsers: number }) {
+export async function capture(opts: {
+  site: string;
+  out: string;
+  shard?: string;
+  only?: string;
+  ids?: string[];
+  slow?: number;
+  browsers: number;
+}) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
-  const stories = sliceOf(storiesOf(index, opts.only), parseShard(opts.shard));
+  const stories = sliceOf(storiesOf(index, opts.only, opts.ids), parseShard(opts.shard));
   const jobs = stories.flatMap((story) => modesFor(story.tags ?? []).map((mode) => ({ story, mode })));
   const shots = new Map<string, Record<string, Shot>>(stories.map((s) => [s.id, {}]));
   mkdirSync(join(opts.out, "pictures"), { recursive: true });
@@ -366,7 +386,7 @@ export async function capture(opts: { site: string; out: string; shard?: string;
     let next = 0;
     await Promise.all(
       browsers.map(async (browser) => {
-        const tab = await openTab(browser);
+        const tab = await openTab(browser, opts.slow);
         let size = "";
         for (let job = jobs[next++]; job; job = jobs[next++]) {
           const { story, mode } = job;
@@ -430,12 +450,14 @@ if (import.meta.main) {
       out: { type: "string" },
       shard: { type: "string" },
       only: { type: "string" },
+      ids: { type: "string" },
+      slow: { type: "string" },
       browsers: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n]",
     );
   }
   const started = Date.now();
@@ -444,6 +466,13 @@ if (import.meta.main) {
     out: values.out,
     shard: values.shard,
     only: values.only,
+    ids: values.ids
+      ? readFileSync(values.ids, "utf8")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+      : undefined,
+    slow: Number(values.slow) || 1,
     browsers: Number(values.browsers) || 2,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));
