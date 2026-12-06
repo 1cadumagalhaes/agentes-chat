@@ -12,7 +12,7 @@ import {
   useSurfaceLinks,
 } from "@agenteschat/client";
 import { errorCode, errorText } from "@agenteschat/client/lib/errors";
-import { type RightHandWords, rightHandName, rightHandWords } from "@agenteschat/client/lib/right-hand";
+import { rightHandName, rightHandSays } from "@agenteschat/client/lib/right-hand";
 import {
   codeDeadline,
   DAY_HOURS,
@@ -70,12 +70,11 @@ export function SurfaceLinkRow() {
   const row = surfaceRowOf(links.data, now);
   if (row.kind === "hidden") return null;
   const assistant = rightHandName(agents.data);
-  const words = rightHandWords(t, assistant);
   const text = surfaceRowText(t, row, assistant);
   const unlink = (link: SurfaceLink) =>
     confirmAction({
       title: t("surface.row.unlinkTitle", { surface: row.surface }),
-      text: t("surface.row.unlinkText", { assistant: words.start }),
+      text: rightHandSays(t, "surface.row.unlinkText", assistant),
       action: t("surface.row.unlink"),
       cancel: t("mobile.common.cancel"),
       onConfirm: () =>
@@ -110,7 +109,7 @@ export function SurfaceLinkRow() {
             onPress={() => setPinOpen(true)}
           />
         ) : null}
-        {row.kind === "active" && <NudgeRows link={row.link} surface={row.surface} assistant={words.inside} />}
+        {row.kind === "active" && <NudgeRows link={row.link} surface={row.surface} assistant={assistant} />}
       </GroupedList>
       <SurfaceLinkSheet open={open} onClose={() => setOpen(false)} row={row} />
       <SurfacePinSheet
@@ -212,7 +211,7 @@ function SurfacePinSheet({
  * The unread nudge under the linked surface, as on the web (ADR 0234): its switch, then its delay and quiet hours,
  * each picked in the app's sheet and saved at once.
  */
-function NudgeRows({ link, surface, assistant }: { link: SurfaceLink; surface: string; assistant: string }) {
+function NudgeRows({ link, surface, assistant }: { link: SurfaceLink; surface: string; assistant: string | null }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const save = useSetSurfaceNudge();
@@ -242,7 +241,10 @@ function NudgeRows({ link, surface, assistant }: { link: SurfaceLink; surface: s
         icon="bell"
         label={title}
         labelLines={0}
-        hint={{ name: t("common.about", { label: title }), text: t("surface.nudge.hint", { assistant, surface }) }}
+        hint={{
+          name: t("common.about", { label: title }),
+          text: rightHandSays(t, "surface.nudge.hint", assistant, { surface }),
+        }}
         toggle={nudge.on}
         disabled={save.isPending}
         onPress={() => change({ on: !nudge.on })}
@@ -326,7 +328,7 @@ function LinkSteps({
   const step = linkStep(row, Boolean(linked));
   // The link answers in its own workspace, which may not be the one the phone is in (a code made elsewhere).
   const linkOrg = (linked ?? (row.kind === "pending" ? row.link : null))?.orgId ?? orgId;
-  const assistant = linkAssistant(useAgents(linkOrg), t);
+  const assistant = linkAssistant(useAgents(linkOrg));
   // The failure of the last action, said in whichever step follows it (a refused confirm lands back on the code).
   const [error, setError] = useState<string | null>(null);
   // A confirm step that ran out falls back to a fresh code, saying why.
@@ -352,7 +354,7 @@ function LinkSteps({
       <View style={styles.col}>
         <Text variant="title">{t("surface.link.doneTitle", { surface: row.surface })}</Text>
         <Text variant="body" tone="muted">
-          {t("surface.link.doneText", { assistant: (assistant ?? rightHandWords(t, null)).start })}
+          {rightHandSays(t, "surface.link.doneText", assistant ?? null)}
         </Text>
         <Button variant="primary" wide label={t("mobile.common.done")} onPress={onClose} />
       </View>
@@ -378,7 +380,7 @@ function CodeStep({
   setError,
 }: {
   surface: string;
-  assistant: RightHandWords | null;
+  assistant: string | null | undefined;
   error: string | null;
   setError: (error: string | null) => void;
 }) {
@@ -409,9 +411,7 @@ function CodeStep({
 
   return (
     <View style={styles.col}>
-      <Text variant="title">
-        {t("surface.link.title", { assistant: (assistant ?? rightHandWords(t, null)).inside, surface })}
-      </Text>
+      <Text variant="title">{rightHandSays(t, "surface.link.title", assistant ?? null, { surface })}</Text>
       <Text variant="body" tone="muted">
         {t("mobile.surface.codeText")}
       </Text>
@@ -479,7 +479,7 @@ function ConfirmStep({
 }: {
   surface: string;
   link: SurfaceLink;
-  assistant: RightHandWords | null;
+  assistant: string | null | undefined;
   error: string | null;
   setError: (error: string | null) => void;
   onLinked: (link: SurfaceLink) => void;
@@ -544,9 +544,9 @@ function ConfirmStep({
           {error}
         </Text>
       ) : null}
-      {assistant ? (
+      {assistant !== undefined ? (
         <Text variant="small" tone="muted">
-          {t("surface.link.consent", { assistant: assistant.start, surface })}
+          {rightHandSays(t, "surface.link.consent", assistant, { surface })}
         </Text>
       ) : (
         <ActivityIndicator color={c.muted} />
@@ -556,7 +556,7 @@ function ConfirmStep({
         wide
         label={t("surface.link.confirm")}
         loading={confirm.isPending}
-        disabled={!assistant || remove.isPending}
+        disabled={assistant === undefined || remove.isPending}
         onPress={yes}
       />
       <Button
