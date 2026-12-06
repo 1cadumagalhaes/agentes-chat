@@ -155,6 +155,39 @@ pictures there (`scripts/catalog/report.ts`), and what a reviewer decides comes 
 (`scripts/catalog/decisions.ts`). A quarter whose pictures did not reach the site says so in the summary, and the run
 is still compared. Forks get the summary and the sealed pictures only.
 
+## The result from main's code
+
+The status `Pictures` and the comment come from the pull request's own run, which runs the workflow and the scripts
+as the pull request has them: a pull request that edits them can make them say anything. So a second workflow,
+`.github/workflows/catalog-report.yml`, works the result out again with main's code. GitHub starts it after every
+Catalog run (`workflow_run`) and when a pull request's description is edited (`pull_request_target`), and always runs
+it from the default branch, which is all it checks out. `scripts/catalog/from-main.ts` then:
+
+- reports only runs of `.github/workflows/catalog.yml` (`workflow_run` matches workflows by name, and any pull
+  request can add one named Catalog), and finds the open pull requests into the default branch whose head is the
+  run's commit (by branch, so forks are found too);
+- reads only `manifest.json` from the run's `picture-manifest`, streamed out of the zip with nothing extracted, refuses
+  it when it is larger than 32 MB, out of shape or holds a control character in a text, and keeps only the fields
+  `compare.ts` reads. The run's own `diff.json` and `summary.md` are never read;
+- reads the description and the changed files through the API (the kit flag: a path under `packages/ui/src/` or
+  `packages/tokens/`, a rename's old path included; more than the 3,000 files the API lists counts as the kit);
+- finds main's pictures with `base.ts` for the commit the run's test merge sits on (the merge base when the manifest
+  names no test merge of this head), and compares with `compare.ts`;
+- writes the commit status `Pictures (from main)`, linked to its job summary, and says in that summary which of main's
+  runs it compared with and whether the status `Pictures` agrees, printing both.
+
+An edit that changes the `Pictures:` line is recomputed from the last finished Catalog run of the head commit, with no
+new pictures. The status `Pictures` is not compared then: the pull request's own run may still be redoing it. Forks
+get the status too, with names only.
+
+What a pull request can still fake: its whole manifest, because its own run writes it. That is the hashes, which
+pictures are marked unstable or broken, the story ids and titles, the environment (another one makes every picture
+count as added, so that nothing changed) and the commit it names. A change can be hidden that way. Each of these takes
+an edit to `catalog.yml` or to the picture scripts, which the diff shows to whoever reviews it. What it cannot fake:
+the kit flag, the `Pictures:` line, main's pictures, the comparison and the wording. That is accepted: taking the
+pictures means running the pull request's code, and running it in a job that holds a token able to write is exactly
+what `workflow_run` and `pull_request_target` must never do.
+
 ## Coverage and twins
 
 `scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, and its

@@ -26,10 +26,10 @@ import { findChrome, launch, parseShard, sliceOf } from "../geometry/check";
 import { type Mode, modesFor } from "./modes";
 import { contentBox, decode } from "./png";
 
-/** `flat`: the picture is one colour, the story draws nothing. */
+/** `flat`: the picture is one colour, the story draws nothing (on an unstable one: it was, in the first take). */
 export type Shot =
   | { hash: string; width: number; height: number; flat?: true }
-  | { unstable: true }
+  | { unstable: true; flat?: true }
   | { error: string };
 
 export type Manifest = {

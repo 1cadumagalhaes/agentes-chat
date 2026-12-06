@@ -162,8 +162,9 @@ export function unstableReason(head: Manifest, base: Manifest | null, again?: Ma
 }
 
 /**
- * The head as main keeps it: a picture the second take did not repeat has no hash, but for a blank one, which stays
- * listed as blank.
+ * The head as main keeps it: a picture the second take did not repeat is unstable, with no hash. A blank one keeps its
+ * `flat`, so that it stays listed as blank. Comparing this without a second take gives what comparing the head with it
+ * gave.
  */
 export function kept(
   head: Manifest,
@@ -183,7 +184,7 @@ export function kept(
       shots: Object.fromEntries(
         Object.entries(s.shots).map(([mode, shot]) => [
           mode,
-          shaky.has(`${s.id} ${mode}`) && !("flat" in shot) ? { unstable: true } : shot,
+          shaky.has(`${s.id} ${mode}`) ? { unstable: true, ...("flat" in shot ? { flat: true } : {}) } : shot,
         ]),
       ),
     })),
