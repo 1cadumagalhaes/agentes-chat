@@ -492,7 +492,11 @@ export function useListPlacement({
     if (appended.length === 0) return;
     const byKey = new Map(scrollRows.map((r) => [r.key, r]));
     // Your own message goes to the end as always; what was waiting to be read before it no longer jumps.
-    const next = readFromTop(appended.flatMap((key) => byKey.get(key) ?? []), landedRef.current, openedAt.current);
+    const next = readFromTop(
+      appended.flatMap((key) => byKey.get(key) ?? []),
+      landedRef.current,
+      openedAt.current,
+    );
     if (next !== undefined) toReadRef.current = next;
   }, [rowKeys, scrollRows, toReadRef, openedAt]);
   // Taller than the room it shows in (under the bar, over the dock and the keyboard). The list says the new size before
