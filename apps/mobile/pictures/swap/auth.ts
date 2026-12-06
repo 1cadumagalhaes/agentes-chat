@@ -1,7 +1,20 @@
 import { current } from "../world";
-import { missing } from "./api";
 
 export { appHeaders } from "@/lib/auth";
+
+/**
+ * A part of the sign-in client the made-up workspace has no answer for: logged, and refused as a server's error would
+ * be, so the screen shows its own failure where the picture can see it.
+ */
+function missing(path: string): unknown {
+  return new Proxy(() => {}, {
+    get: (_target, key) => (typeof key === "symbol" || key === "then" ? undefined : missing(`${path}.${key}`)),
+    apply: () => {
+      console.log(`[pictures] auth-missing ${path}`);
+      return Promise.reject(new Error(`Not in the made-up workspace: ${path}`));
+    },
+  });
+}
 
 const refused = { data: null, error: { message: "Not in the made-up workspace", status: 404 } };
 
@@ -35,7 +48,7 @@ const proxied = new Proxy(client, {
   get: (target, key) => {
     if (typeof key === "symbol") return undefined;
     if (key in target) return target[key];
-    return missing("auth", key);
+    return missing(key);
   },
 });
 

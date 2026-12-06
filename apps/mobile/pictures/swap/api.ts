@@ -1,42 +1,51 @@
 import type { ApiClient } from "@agenteschat/client";
 import { busy, current } from "../world";
 
+const absent = new Set<string>();
+
 /**
- * A call the made-up workspace has no answer for: logged, and refused as a server's error would be, so the screen shows
- * its own failure where the picture can see it. Reading further into it gives more of the same.
+ * A part the made-up workspace lacks reads as absent, as on the web tests' fake (the client checks for some, such as
+ * `orgs.boot`), and the log says which were asked for.
  */
-export function missing(kind: string, path: string): unknown {
-  return new Proxy(() => {}, {
-    get: (_target, key) => (typeof key === "symbol" || key === "then" ? undefined : missing(kind, `${path}.${key}`)),
-    apply: () => {
-      console.log(`[pictures] ${kind}-missing ${path}`);
-      return Promise.reject(new Error(`Not in the made-up workspace: ${path}`));
-    },
-  });
+function lacking(path: string) {
+  if (absent.has(path)) return;
+  absent.add(path);
+  console.log(`[pictures] api-missing ${path}`);
 }
 
-/** Counts every call in flight, at any depth, so the settle probe knows when the screen has its data. */
+const counted = new WeakMap<object, unknown>();
+
+/**
+ * Counts every call in flight, at any depth, so the settle probe knows when the screen has its data. The same part
+ * gives the same wrapper every time it is read.
+ */
 function watched<T extends object>(target: T, path: string): T {
-  return new Proxy(target, {
+  const known = counted.get(target);
+  if (known) return known as T;
+  const proxy = new Proxy(target, {
     get(object, key, receiver) {
       const value = Reflect.get(object, key, receiver);
       if (typeof key === "symbol") return value;
       const at = path ? `${path}.${key}` : key;
-      if (value === undefined && key !== "then") return missing("api", at);
+      if (value === undefined && key !== "then") lacking(at);
       if (typeof value === "function") {
-        return (...args: unknown[]) => {
-          const out = value.apply(object, args);
-          if (!(out instanceof Promise)) return out;
-          busy.calls++;
-          return out.finally(() => {
-            busy.calls--;
-            busy.last = performance.now();
+        if (!counted.has(value))
+          counted.set(value, (...args: unknown[]) => {
+            const out = value.apply(object, args);
+            if (!(out instanceof Promise)) return out;
+            busy.calls++;
+            return out.finally(() => {
+              busy.calls--;
+              busy.last = performance.now();
+            });
           });
-        };
+        return counted.get(value);
       }
       return value && typeof value === "object" ? watched(value, at) : value;
     },
   });
+  counted.set(target, proxy);
+  return proxy;
 }
 
 let api: ApiClient | null = null;
