@@ -102,10 +102,14 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
       Object.fromEntries(m.stories.filter((s) => s.id !== "fixture-phase--now").map((s) => [s.id, s.shots]));
     // A restless story is unstable each time, its two pictures in a row differing somewhere else each time.
     const alike = (m: Manifest) =>
-      Object.entries(shots(m)).map(([id, by]) => [
-        id,
-        Object.entries(by).map(([mode, shot]) => [mode, "unstable" in shot ? { unstable: true } : shot]),
-      ]);
+      Object.fromEntries(
+        Object.entries(shots(m)).map(([id, by]) => [
+          id,
+          Object.fromEntries(
+            Object.entries(by).map(([mode, shot]) => [mode, "unstable" in shot ? { unstable: true } : shot]),
+          ),
+        ]),
+      );
     expect(alike(b)).toEqual(alike(a));
     expect(shots(a)["fixture-where--host"]?.["light-1280"]).toHaveProperty("hash");
 

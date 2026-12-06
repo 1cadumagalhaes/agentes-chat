@@ -72,8 +72,8 @@ function looksOf(seen: Manifest[]) {
 }
 
 /**
- * By hash. With `again`, a picture that differs from main's is changed only when the second take has the same hash: a
- * picture that does not repeat is unstable, as is one that is unstable on main, which is never compared, and one whose
+ * By hash. With `again`, a picture that differs from main's is changed only when the second take has the same hash, and
+ * the same as main's when the second take has main's hash: a picture that repeats neither is unstable, as is one that is unstable on main, which is never compared, and one whose
  * look an earlier run of main (`seen`) drew.
  */
 export function compare(
@@ -116,6 +116,8 @@ export function compare(
         else if (!was || !("hash" in was)) diff.added.push({ story: s.id, mode, after: shot.hash });
         else if (was.hash === shot.hash) continue;
         else if (looks.get(key)?.has(shot.hash)) diff.unstable.push({ story: s.id, mode });
+        // The second take drew main's picture: the first take's look was a passing one.
+        else if (retake && "hash" in retake && retake.hash === was.hash) continue;
         else if (again && !(retake && "hash" in retake && retake.hash === shot.hash)) {
           diff.unstable.push({ story: s.id, mode });
         } else {
@@ -183,6 +185,7 @@ export function kept(
 ): Manifest {
   const reason = unstableReason(head, base, again, seen);
   const second = shotsOf(again ?? null);
+  const main = shotsOf(base);
   const shaky = new Set(
     diff.unstable.filter((x) => ![MAIN, SEEN].includes(reason(x))).map((x) => `${x.story} ${x.mode}`),
   );
@@ -191,13 +194,18 @@ export function kept(
     stories: head.stories.map((s) => ({
       ...s,
       shots: Object.fromEntries(
-        Object.entries(s.shots).map(([mode, shot]) => [
-          mode,
+        Object.entries(s.shots).map(([mode, shot]) => {
+          const key = `${s.id} ${mode}`;
+          const retake = second.get(key);
+          const was = main.get(key);
+          // Main's picture, which the second take drew: the next run compares with the look that repeats.
+          if (retake && "hash" in retake && was && "hash" in was && retake.hash === was.hash) {
+            const { differs: _, ...same } = retake;
+            return [mode, same];
+          }
           // One unstable in the first take already says so.
-          "hash" in shot && !shot.flat && shaky.has(`${s.id} ${mode}`)
-            ? unstableOf(second.get(`${s.id} ${mode}`))
-            : shot,
-        ]),
+          return [mode, "hash" in shot && !shot.flat && shaky.has(key) ? unstableOf(retake) : shot];
+        }),
       ),
     })),
   };
@@ -253,6 +261,31 @@ export function details(diff: Diff, head: Manifest, reason?: (x: { story: string
     );
   }
   return lines;
+}
+
+/**
+ * More than this share of a run's pictures unstable in its own takes fails the run, which then compared too few. Main
+ * runs at about 0.2% (a few kit stories whose art moves); a busy runner with a story that does not hold still went
+ * past 2%.
+ */
+export const UNSTABLE_SHARE = 0.01;
+
+/**
+ * A sentence and the pictures' names when more than `UNSTABLE_SHARE` of the run's pictures are unstable in its own
+ * takes (those unstable on main are main's to fix), else null.
+ */
+export function tooUnstable(diff: Diff, head: Manifest, why: (x: { story: string; mode: string }) => string) {
+  const own = diff.unstable.filter((x) => why(x) !== MAIN);
+  const total = head.stories.reduce((n, s) => n + Object.keys(s.shots).length, 0);
+  if (own.length <= total * UNSTABLE_SHARE) return null;
+  const titles = titlesOf(head);
+  return [
+    `${own.length} of ${total} pictures are unstable, more than ${UNSTABLE_SHARE * 100}% of them: each drew another picture on another take, so none of them was compared. Make them hold still (tools/catalog/README.md, "An unstable picture's two takes").`,
+    ...names(
+      own.map((x) => `${titles.get(x.story) ?? x.story} (${x.mode})`),
+      100,
+    ),
+  ];
 }
 
 /** How an author lists the stories they meant to change. */
@@ -318,9 +351,12 @@ if (import.meta.main) {
   const seen = (values.seen ?? []).map(read);
   const diff = compare(head, base, listed, values.kit === "true", again, seen);
   const text = summary(diff, head, incomparable(head, base), { base, again, seen, pr: values.body !== undefined });
+  const shaky = tooUnstable(diff, head, unstableReason(head, base, again, seen));
   mkdirSync(values.out, { recursive: true });
   writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
-  writeFileSync(join(values.out, "summary.md"), text);
+  writeFileSync(join(values.out, "summary.md"), shaky ? `${text}\n**${shaky[0]}**\n` : text);
+  // Read by the workflow, which fails the run on it.
+  if (shaky) writeFileSync(join(values.out, "unstable.txt"), `${shaky.join("\n")}\n`);
   writeFileSync(join(values.out, "manifest.json"), `${JSON.stringify(kept(head, diff, base, again, seen), null, 2)}\n`);
   console.log(
     `Pictures: ${diff.state}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable`,

@@ -233,10 +233,13 @@ jobs:
             exit 0
           fi
           jq -r '.changed[].story' catalog-out/result/diff.json | sort -u > catalog-out/again-ids.txt
+          # A second take that repeats neither the first take nor main's picture is taken again, twice at most: one
+          # that lands on either of two looks by the CPU's pace mostly lands on one of them by then.
+          again=(--first catalog-out/head/manifest.json --retakes 2)
+          if [ -f catalog-out/base/manifest.json ]; then again+=(--base catalog-out/base/manifest.json); fi
           start=$SECONDS
           bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/again \
-            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" --first catalog-out/head/manifest.json \
-            | tee catalog-out/again.txt
+            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" "${again[@]}" | tee catalog-out/again.txt
           echo "Pictured again what seemed to have changed: $(cat catalog-out/again.txt) (the second take added $((SECONDS - start)) s)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           mapfile -t args < catalog-out/compare-args.txt
@@ -467,6 +470,18 @@ jobs:
             echo "::error file=$file::$message"
           done < catalog-out/broken.txt
           test ! -s catalog-out/broken.txt
+
+      # A run that could compare too few pictures says so and fails, on main only in its summary: a failed run of main's
+      # is no base for the pull requests after it.
+      - name: Few enough unstable pictures
+        if: ${{ !cancelled() && steps.compare.outputs.compared == 'true' }}
+        run: |
+          f=catalog-out/result/unstable.txt
+          if [ ! -s "$f" ]; then exit 0; fi
+          cat "$f"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then echo "::warning::$(head -n 1 "$f")"; exit 0; fi
+          echo "::error::$(head -n 1 "$f")"
+          exit 1
 
   # The status and the comment, from the text the catalog job uploaded. The only job that may write.
   comment:

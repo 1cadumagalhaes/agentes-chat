@@ -128,9 +128,9 @@ the line in the description is read without a new push.
 Nothing here blocks a merge. The Catalog check fails when an install does not match its lockfile, the catalog does
 not build or type-check, a story file is missing from its index, a story's `covers` names a route or a file that does
 not exist, a picture script crashes or its tests fail, a quarter of the stories could not be pictured, main's pictures
-to compare with could not be fetched, or the pull request has a broken story: in a story file it touched, or a story
-that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for). A changed picture
-never fails it. When a part's props or a screen's words change, fix their stories in the same pull request: the
+to compare with could not be fetched, the pull request has a broken story: in a story file it touched, or a story
+that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for), or more than 1% of
+the run's pictures are unstable (the run then compared too few: the log names them). A changed picture never fails it. When a part's props or a screen's words change, fix their stories in the same pull request: the
 check's log names the story and the error.
 
 ## Pictures stay private
@@ -157,8 +157,10 @@ is still compared. Forks get the summary and the sealed pictures only.
 
 ### An unstable picture's two takes
 
-A picture is unstable when two takes of it differ: two pictures in a row, or the first take and the second take on a
-slowed CPU. Both takes are kept, sealed with the run's pictures in `takes/`, named by story and mode and never by a
+A picture that differs from main's is taken a second time on a CPU slowed four times. It counts as changed when the
+second take repeats the first, and as unchanged when the second take draws main's picture. A second take that does
+neither is taken again, twice at most. A picture is unstable when two takes of it still differ: two pictures in a row,
+or the first take and the last second take. Both takes are kept, sealed with the run's pictures in `takes/`, named by story and mode and never by a
 hash, so neither can pass for a picture: `takes/<story id>.<mode>.1.png` is the earlier take, `.2.png` the later.
 The manifest records where they differ (`differs`: the box around the differing pixels, in the picture's own pixels
 from its top left, and how many differ), and the summary's "Unstable" list says it:

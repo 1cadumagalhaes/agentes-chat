@@ -4,7 +4,7 @@
  * found on the machine, over plain DevTools Protocol.
  *
  *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
- *     [--slow n] [--browsers n] [--first <manifest>]
+ *     [--slow n] [--browsers n] [--first <manifest> [--base <manifest>] [--retakes n]]
  *
  * `--ids` names a file of exact story ids, one per line: only those stories are pictured. `--slow` runs the pages on a
  * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
@@ -16,7 +16,8 @@
  *
  * `--first` names the manifest of a first take of the same stories (its pictures beside it): a picture that differs
  * from the first take's records where (`differs`). Two takes that differ are both kept, never under a hash:
- * `<out>/pictures/takes/<story id>.<mode>.1.png` and `.2.png`, the earlier take first.
+ * `<out>/pictures/takes/<story id>.<mode>.1.png` and `.2.png`, the earlier take first. `--retakes n`: a picture that
+ * repeats neither the first take nor main's (`--base`) is taken again, up to n times, before it is kept as it is.
  *
  * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
  * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
@@ -402,12 +403,18 @@ export async function capture(opts: {
   slow?: number;
   browsers: number;
   first?: string;
+  base?: string;
+  retakes?: number;
 }) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
-  const firstTake = opts.first ? (JSON.parse(readFileSync(opts.first, "utf8")) as Manifest) : null;
-  const firstShots = new Map(
-    firstTake?.stories.flatMap((s) => Object.entries(s.shots).map(([mode, shot]) => [`${s.id} ${mode}`, shot])),
-  );
+  const shotsIn = (file?: string) =>
+    new Map(
+      (file ? (JSON.parse(readFileSync(file, "utf8")) as Manifest) : null)?.stories.flatMap((s) =>
+        Object.entries(s.shots).map(([mode, shot]) => [`${s.id} ${mode}`, shot]),
+      ),
+    );
+  const firstShots = shotsIn(opts.first);
+  const baseShots = shotsIn(opts.base);
   const keep = (story: string, mode: string, takes: [Uint8Array, Uint8Array]) => {
     const [one, two] = takesOf(join(opts.out, "pictures"), story, mode);
     writeFileSync(one, takes[0]);
@@ -442,16 +449,25 @@ export async function capture(opts: {
         await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
         await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
       }
-      const error = await settle(tab, storyUrl(base, story.id, mode));
-      if (error) return { shot: { error } };
-      const taken = await stablePicture(tab, mode);
+      const key = `${story.id} ${mode.id}`;
+      const before = firstShots.get(key);
+      const was = baseShots.get(key);
+      // A take that repeats neither the first take nor main's picture is taken again, up to `retakes` times.
+      const repeats = new Set([before, was].flatMap((x) => (x && "hash" in x ? [x.hash] : [])));
+      let taken: Awaited<ReturnType<typeof stablePicture>>;
+      for (let n = 0; ; n++) {
+        const error = await settle(tab, storyUrl(base, story.id, mode));
+        if (error) return { shot: { error } };
+        taken = await stablePicture(tab, mode);
+        const last = n >= (repeats.size ? (opts.retakes ?? 0) : 0);
+        if (last || ("png" in taken && repeats.has(createHash("sha256").update(taken.png).digest("hex")))) break;
+      }
       if ("takes" in taken) {
         const where = keep(story.id, mode.id, taken.takes);
         return { shot: { unstable: true, ...(where ? { differs: where } : {}) } };
       }
       const { png, flat } = taken;
       const hash = createHash("sha256").update(png).digest("hex");
-      const before = firstShots.get(`${story.id} ${mode.id}`);
       let where: Difference | null = null;
       if (before && "hash" in before && before.hash !== hash && opts.first) {
         const earlier = join(dirname(opts.first), "pictures", `${before.hash}.png`);
@@ -465,7 +481,7 @@ export async function capture(opts: {
     // A page that stops answering (a script that never yields, a navigation that never ends) would hold its worker
     // for good: each picture gets a limit, past which its tab is thrown away, and its Chrome too when that no longer
     // answers.
-    const limit = SETTLE_MS * (opts.slow ?? 1) + 30_000;
+    const limit = (SETTLE_MS * (opts.slow ?? 1) + 30_000) * (1 + (opts.retakes ?? 0));
     const freshTab = async (i: number, dead: Tab) => {
       const browser = browsers[i] as Browser;
       const closed = await within(
@@ -556,11 +572,13 @@ if (import.meta.main) {
       slow: { type: "string" },
       browsers: { type: "string" },
       first: { type: "string" },
+      base: { type: "string" },
+      retakes: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n] [--first <manifest>]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n] [--first <manifest> [--base <manifest>] [--retakes n]]",
     );
   }
   const started = Date.now();
@@ -578,6 +596,8 @@ if (import.meta.main) {
     slow: Number(values.slow) || 1,
     browsers: Number(values.browsers) || 2,
     first: values.first,
+    base: values.base,
+    retakes: Number(values.retakes) || 0,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));
   const count = (test: (s: Shot) => boolean) => all.filter(test).length;
