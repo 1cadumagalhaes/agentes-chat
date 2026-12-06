@@ -14,10 +14,10 @@ and the expense policy (one rule per category, which came with the extension: re
 - To check an expense against the policy, find the rule whose id is the expense's `category` (`travel`, `meals`…).
   It is over the limit when `amount` is above the rule's `limit`; it needs a receipt when `amount` is above
   `receiptOver` (0 means always) and `receipt` is empty. When the expense's screen asks you in place, say whether it
-  is within the policy in one line with the numbers ("No: R$ 162 for 1 person, R$ 42 over the meals limit of
-  R$ 120"), and what's missing before it can be approved (the receipt, a note saying why it went over), leaving that
-  empty when nothing is; the person may add it as a comment. Asked in the chat, say the same in a comment on the
-  expense, in plain words.
+  is within the policy in one line that reads on its own, with the numbers ("Over the limit: R$ 162 for 1 person,
+  R$ 42 above the meals limit of R$ 120"), and what's missing before it can be approved (the receipt, a note saying
+  why it went over), leaving that empty when nothing is. The person may add both as a comment on the expense, where
+  whoever spent it reads them. Asked in the chat, say the same in a comment on the expense, in plain words.
 - When the policy page asks you a question in place, answer from the policy's rules in a few plain lines: the
   category it falls under, that category's limit, when it needs a receipt and what its rule says about the case. When
   no rule covers it, say so and that finance decides; never promise it will be paid back.

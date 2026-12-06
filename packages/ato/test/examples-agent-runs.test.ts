@@ -408,7 +408,7 @@ describe("expenses: the policy checked on the expense and asked on its own page,
     );
   const policyPage = (locale = "en") =>
     open("expenses", { view: "policy", params: {} }, { policy: rules(locale) }, locale, NAMES);
-  const VERDICT = "No: $162 for 1 person, $42 over the meals limit of $120.";
+  const VERDICT = "Over the limit: $162 for 1 person, $42 above the meals limit of $120.";
   const MISSING = "The receipt, and a note saying who was at the table.";
 
   test("the check answers what an approver decides on, and becomes a comment only when the person adds it", async () => {
@@ -455,7 +455,7 @@ describe("expenses: the policy checked on the expense and asked on its own page,
     expect(s.m.toasts).toEqual([]);
 
     await press(() => menuItem(s.c, "Check against the policy").press());
-    const verdict = "Yes: $96, within the meals limit of $120, with its receipt.";
+    const verdict = "Within the policy: $96, under the meals limit of $120, with its receipt.";
     expect(await s.request().apply?.({ verdict, missing: null })).toEqual({ ok: true });
     expect(s.m.writes).toEqual([{ op: "insert", table: "comments", values: { expense: "e1", body: verdict } }]);
     s.c.dispose();
@@ -529,13 +529,13 @@ describe("expenses: the policy checked on the expense and asked on its own page,
     expect(r.fields.map((f) => f.label)).toEqual(["Dentro da política?", "O que falta"]);
     expect(r.applyLabel).toBe("Adicionar como comentário");
     const answer = {
-      verdict: "Não: passa do limite de refeições.",
+      verdict: "Acima do limite: US$ 42 além do limite de refeições.",
       missing: "O recibo e uma nota dizendo quem estava à mesa.",
     };
     expect(await r.apply?.(answer)).toEqual({ ok: true });
     expect(s.m.writes[0]?.values).toEqual({
       expense: "e1",
-      body: "Não: passa do limite de refeições.\nO que falta: O recibo e uma nota dizendo quem estava à mesa.",
+      body: "Acima do limite: US$ 42 além do limite de refeições.\nO que falta: O recibo e uma nota dizendo quem estava à mesa.",
     });
     expect(s.m.toasts).toEqual(["Comentário adicionado"]);
     s.c.dispose();
