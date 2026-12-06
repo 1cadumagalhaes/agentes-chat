@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { ENG_ID, ORG_ID, screen } from "../app";
 
 const meta = {
@@ -18,5 +19,9 @@ export const Messages: StoryObj = screen(`/org/${ORG_ID}/c/${ENG_ID}`, {
     for (const channel of state.channels) if (channel.id === ENG_ID) channel.topic = "Code, bugs and deploys";
     for (const message of state.messages) message.body = ENGLISH[message.id] ?? message.body;
     return state;
+  },
+  play: async () => {
+    const [answer] = await within(document.body).findAllByText(/^Found it:/);
+    await expect(answer).toBeVisible();
   },
 });
