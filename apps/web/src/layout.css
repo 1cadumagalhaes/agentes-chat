@@ -13265,18 +13265,6 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
   box-shadow: var(--focus-ring);
   border-radius: 4px;
 }
-.ac-typing__hint {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--faint);
-}
-@media (hover: none) {
-  .ac-typing__hint {
-    display: none;
-  }
-}
 
 /* Arquivos on the agent's page: the Drive's preview, title, one line, Abrir. */
 .agp-file {
