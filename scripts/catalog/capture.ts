@@ -3,7 +3,10 @@
  * pictures' hashes to a manifest and each picture to a file named by its hash. Chrome comes from CHROME_BIN, or one
  * found on the machine, over plain DevTools Protocol.
  *
- *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]
+ *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
+ *     [--browsers n]
+ *
+ * `--ids` names a file of exact story ids, one per line: only those stories are pictured.
  *
  * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
  * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
@@ -51,12 +54,14 @@ const SETTLE_MS = Number(process.env.CATALOG_SETTLE_MS) || 20_000;
 const MARGIN = 24;
 const MAX_HEIGHT = 4000;
 
-/** The stories in a Storybook `index.json`, docs pages left out. */
-export function storiesOf(index: { entries: Record<string, Entry> }, only?: string) {
+/** The stories in a Storybook `index.json`, docs pages left out, narrowed by a glob and by exact ids. */
+export function storiesOf(index: { entries: Record<string, Entry> }, only?: string, ids?: string[]) {
   const glob = only ? new Bun.Glob(only) : null;
+  const named = ids ? new Set(ids) : null;
   return Object.values(index.entries)
     .filter((e) => (e.type ?? "story") === "story")
     .filter((e) => !glob || glob.match(e.id) || glob.match(`${e.title}/${e.name}`))
+    .filter((e) => !named || named.has(e.id))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -344,9 +349,16 @@ export function serve(site: string) {
   });
 }
 
-export async function capture(opts: { site: string; out: string; shard?: string; only?: string; browsers: number }) {
+export async function capture(opts: {
+  site: string;
+  out: string;
+  shard?: string;
+  only?: string;
+  ids?: string[];
+  browsers: number;
+}) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
-  const stories = sliceOf(storiesOf(index, opts.only), parseShard(opts.shard));
+  const stories = sliceOf(storiesOf(index, opts.only, opts.ids), parseShard(opts.shard));
   const jobs = stories.flatMap((story) => modesFor(story.tags ?? []).map((mode) => ({ story, mode })));
   const shots = new Map<string, Record<string, Shot>>(stories.map((s) => [s.id, {}]));
   mkdirSync(join(opts.out, "pictures"), { recursive: true });
@@ -430,12 +442,13 @@ if (import.meta.main) {
       out: { type: "string" },
       shard: { type: "string" },
       only: { type: "string" },
+      ids: { type: "string" },
       browsers: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--browsers n]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--browsers n]",
     );
   }
   const started = Date.now();
@@ -444,6 +457,12 @@ if (import.meta.main) {
     out: values.out,
     shard: values.shard,
     only: values.only,
+    ids: values.ids
+      ? readFileSync(values.ids, "utf8")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+      : undefined,
     browsers: Number(values.browsers) || 2,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));
