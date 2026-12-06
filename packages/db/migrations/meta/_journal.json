@@ -2773,6 +2773,13 @@
       "when": 1796513522803,
       "tag": "0400_agent_quality_weeks",
       "breakpoints": true
+    },
+    {
+      "idx": 398,
+      "version": "7",
+      "when": 1796523522803,
+      "tag": "0401_product_analytics",
+      "breakpoints": true
     }
   ]
 }

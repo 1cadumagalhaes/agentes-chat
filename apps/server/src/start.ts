@@ -26,6 +26,7 @@ import {
   createPostgresPubSub,
   createPostgresRateLimiter,
   createPostgresSearchResolver,
+  createProductAnalyticsSender,
   createRelayPushSender,
   createS3BlobStore,
   createSmtpEmailSender,
@@ -40,7 +41,14 @@ import {
   postgresJsNotifier,
   type WebPushSender,
 } from "@agenteschat/adapters";
-import { type Config, ConfigError, composioAuthConfigs, loadConfig, redactConfig } from "@agenteschat/config";
+import {
+  type Config,
+  ConfigError,
+  composioAuthConfigs,
+  loadConfig,
+  productAnalyticsOf,
+  redactConfig,
+} from "@agenteschat/config";
 import {
   createDatabase,
   type Database,
@@ -65,6 +73,7 @@ import {
   enableAccountContacts,
   enableCaches,
   enableOperatorEvents,
+  enableProductEvents,
   enableSvgRasterizer,
   ensureRightHands,
   friendlyMachineNames,
@@ -345,6 +354,8 @@ async function boot(
         source,
       ]),
     ),
+    // Product analytics' collector (ADR 0274): the apps' events and the workspaces' own, only with `ANALYTICS_API_URL`.
+    productAnalytics: createProductAnalyticsSender(productAnalyticsOf(config)),
   };
   log.info("platform file storage", { kind: defaults.platformBlobs.kind });
   log.info("transactional email", { sender: defaults.email.id });
@@ -448,6 +459,8 @@ async function boot(
   enableOpenRouterModels(fetch);
   applyBootSwitches(config, log);
   enableAccountContacts(config.PUBLIC_URL, adapters.email);
+  // Product analytics: queued only with a collector to send it to.
+  enableProductEvents(Boolean(adapters.productAnalytics));
   if (config.OPERATOR_API_TOKEN) {
     // Before the API serves a page: a caller restarting after a restore must find these rows first.
     const adopted = await adoptRestoredOperatorEvents(database.db);

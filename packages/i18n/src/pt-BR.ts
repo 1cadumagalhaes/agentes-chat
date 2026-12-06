@@ -1041,6 +1041,13 @@ export const ptBR = {
       },
       account: "Sua conta",
       switchNote: "Dá para trocar depois, sem perder nada.",
+      /** `\u2060` (word joiner) keeps "e-mail" on one line. */
+      usage: {
+        on: "Para melhorar o app, registramos como você o usa, junto com o seu e-\u2060mail. Nunca o que você escreve.",
+        off: "Registro de uso desativado.",
+        turnOff: "Desativar",
+        turnOn: "Ativar",
+      },
     },
     back: "Voltar",
     leaveLater: "Voltar para {{name}} e terminar depois",
@@ -20008,6 +20015,9 @@ export const ptBR = {
       activityHelp:
         "As ferramentas que usaram e quanto tempo levou. Enquanto trabalham, você continua vendo o que estão fazendo.",
       activityFailed: "Não deu para salvar. Tente de novo.",
+      usage: "Enviar dados de uso",
+      usageHelp:
+        "Ajuda a melhorar o app: como você o usa, junto com o seu e-\u2060mail, nunca o que você escreve. Vale em todos os seus aparelhos.",
       /** Yours in this workspace, for every agent (ADR 0147). */
       chat: {
         title: "Conversa",

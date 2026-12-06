@@ -1,4 +1,13 @@
-import { ApiError, keys, useApi, useMe, useSettings, useSignIns, useUnlinkSignIn } from "@agenteschat/client";
+import {
+  ApiError,
+  keys,
+  useAnalyticsSwitch,
+  useApi,
+  useMe,
+  useSettings,
+  useSignIns,
+  useUnlinkSignIn,
+} from "@agenteschat/client";
 import {
   emailChangeRefusal,
   errorCode,
@@ -236,6 +245,7 @@ export function AccountPage() {
         </Text>
       ) : null}
       <SignInRows />
+      <UsageRow />
       <View style={styles.gapBig} />
       <GroupedList>
         <GroupedRow
@@ -265,6 +275,34 @@ export function AccountPage() {
  * and GitHub to link through the server's GitHub App (so the person's comments on GitHub wake agents). Linking Google or
  * Apple goes through their own sign-in in a browser session, which the phone doesn't have: on the web.
  */
+/**
+ * Product analytics, about the person on every device (ADR 0274): a switch, only where the server sends it, as the web's
+ * Settings › Account.
+ */
+function UsageRow() {
+  const { t } = useTranslation();
+  const usage = useAnalyticsSwitch();
+  if (!usage.shown) return null;
+  return (
+    <>
+      <View style={styles.gapBig} />
+      <GroupedList>
+        <GroupedRow
+          icon="chart"
+          label={t("settings.account.usage")}
+          hint={{
+            name: t("common.about", { label: t("settings.account.usage") }),
+            text: t("settings.account.usageHelp"),
+          }}
+          toggle={usage.on}
+          disabled={usage.saving}
+          onPress={() => usage.set(!usage.on)}
+        />
+      </GroupedList>
+    </>
+  );
+}
+
 function SignInRows() {
   const { t } = useTranslation();
   const c = useColors();

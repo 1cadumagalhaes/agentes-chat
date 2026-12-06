@@ -932,6 +932,8 @@ export function buildEngine(o: EngineOptions) {
     email: adapters.email,
     emailArt: o.emailArt ?? emailArtAt(config.PUBLIC_URL),
     push: adapters.push,
+    // Product analytics' collector (ADR 0274), only with `ANALYTICS_API_URL`.
+    productAnalytics: adapters.productAnalytics,
     // Browsers (ADR 0071): full text, encrypted to the browser.
     webPush: adapters.webPush,
     // A push not waiting on the person holds while they have the app open (ADR 0071 §7).

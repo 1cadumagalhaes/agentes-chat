@@ -1003,7 +1003,13 @@
         "connectNow": "Connecter maintenant"
       },
       "account": "Votre compte",
-      "switchNote": "Vous pourrez changer plus tard sans rien perdre."
+      "switchNote": "Vous pourrez changer plus tard sans rien perdre.",
+      "usage": {
+        "on": "Pour améliorer l'app, nous enregistrons la façon dont vous l'utilisez, avec votre e-⁠mail. Jamais ce que vous écrivez.",
+        "off": "Les données d'utilisation sont désactivées.",
+        "turnOff": "Désactiver",
+        "turnOn": "Activer"
+      }
     },
     "back": "Retour",
     "leaveLater": "Retour à {{name}}, terminer plus tard",
@@ -19881,6 +19887,8 @@
       "activity": "Montrer ce que les agents ont fait sous chaque réponse",
       "activityHelp": "Les outils utilisés et le temps que cela a pris. Pendant qu'ils travaillent, vous voyez toujours ce qu'ils font.",
       "activityFailed": "Impossible d'enregistrer. Réessayez.",
+      "usage": "Envoyer les données d'utilisation",
+      "usageHelp": "Aide à améliorer l'app : la façon dont vous l'utilisez, avec votre e-⁠mail, jamais ce que vous écrivez. S'applique sur tous vos appareils.",
       "chat": {
         "title": "Discussions",
         "density": "Densité de la conversation",

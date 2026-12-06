@@ -24,9 +24,9 @@ export const BUDGET = {
   chunk: 225,
   /**
    * One language's words (loaded with the app, the person's language only; 365: the widgets' six kinds, ADR 0135; 366:
-   * an AI account its provider put on hold, a state of its own; 367: the numbers a person names to lead their right
-   * hand's weekly card, and the one question asking for them; 368: an agent's week against its usual, its card row and
-   * its page's Desempenho, ADR 0177).
+   * an AI account its provider put on hold, a state of its own, and product analytics' note and switch, ADR 0274; 367:
+   * the numbers a person names to lead their right hand's weekly card, and the one question asking for them; 368: an
+   * agent's week against its usual, its card row and its page's Desempenho, ADR 0177).
    */
   locale: 368,
 } as const;

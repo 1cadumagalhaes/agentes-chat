@@ -107,6 +107,7 @@ import {
 } from "./machines";
 import { recordAccountFailure } from "./operator-events";
 import { can, requirePermission } from "./organizations";
+import { firstIn, productEvent } from "./product-events";
 import { runState } from "./run-state";
 import { runnerUpdateWay } from "./runner-update";
 import { queueTeamWatch } from "./team-watch";
@@ -932,6 +933,19 @@ async function settleAccount(
       target: { type: "machine_account", id: row.id },
       details: { machineId: machine.id, kind: row.kind, plan, ...(row.provider ? { provider: row.provider } : {}) },
     });
+    // Product analytics: a plan signed in for good (the guarded update above lets one path through).
+    if (done.status === "active")
+      await productEvent(db, {
+        orgId,
+        userId: row.createdBy,
+        event: "ai_account_connected",
+        props: {
+          kind: row.kind,
+          ...(row.provider ? { provider: row.provider } : {}),
+          ...(plan ? { plan } : {}),
+        },
+        first: { event: "first_ai_account_connected", is: firstIn.aiAccount(orgId) },
+      });
     return { row: done, released: [], changed: true };
   }
   const same =
