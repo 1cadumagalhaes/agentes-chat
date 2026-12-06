@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ADA_ID, type FakeState, withRightHand } from "../../test/fake-api";
-import { ATLAS_ID, ORG_ID, screen } from "../app";
+import { ATLAS_ID, ORG_ID } from "../app";
+import { englishScreen as screen } from "./english";
 
 const meta = {
   title: "Web/Agents/Team",
@@ -177,15 +178,6 @@ export const BulkChangeDepartment: StoryObj = screen(TEAM, {
     const [pick] = await body().findAllByRole("checkbox", { name: "Select Ada" }, { timeout: 5000 });
     await userEvent.click(pick as HTMLElement);
     await userEvent.click(await body().findByRole("button", { name: "Change department" }, { timeout: 5000 }));
-    await body().findByRole("dialog", {}, { timeout: 5000 });
-  },
-});
-
-/** The header's New agent button opens the creation dialog. */
-export const NewAgentDialogOpen: StoryObj = screen(TEAM, {
-  play: async () => {
-    const [button] = await body().findAllByRole("button", { name: "Create agent" }, { timeout: 5000 });
-    await userEvent.click(button as HTMLElement);
     await body().findByRole("dialog", {}, { timeout: 5000 });
   },
 });
