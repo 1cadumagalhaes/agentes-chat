@@ -193,8 +193,10 @@ export function screen(path: string, options: ScreenOptions = {}): StoryObj {
     render: (_args, { loaded }) => {
       const { services, router } = loaded.app as App;
       return (
-        // A screen is pictured as the window shows it: the capture never trims a page that carries this mark.
-        <div data-whole-window="" style={{ display: "contents" }}>
+        // A screen is pictured as the window shows it: the capture never trims a page that carries this mark. Held to
+        // the window, so that nothing makes the catalog's page taller than it: the capture grows the window for a
+        // taller page, and the skies redraw on that resize.
+        <div data-whole-window="" style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
           <AppProviders services={services}>
             <RouterProvider router={router} />
           </AppProviders>
