@@ -9833,10 +9833,11 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   width: 100%;
   height: 100%;
 }
-/* The face over the cover's bottom edge, who it is beside it: the page's text starts a face-height sooner. */
+/* The face over the cover's bottom edge, who it is beside it: the page's text starts a face-height sooner. The face
+   keeps its place on the edge however many lines the name and role take, and the name keeps clear of the cover. */
 .agp-idrow {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 14px;
   padding: 0 var(--agp-gutter);
 }
@@ -9848,7 +9849,8 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   flex: none;
   width: 76px;
   height: 76px;
-  margin-top: -38px;
+  /* Its foot level with a one-line name and handle's (the name, its padding, the handle line). */
+  margin-top: calc(-1 * var(--space-4));
   /* The avatar's own tile (radius 30%) is the face: the ring follows it. */
   border-radius: 30%;
   box-shadow: 0 0 0 6px var(--bg);
@@ -9869,7 +9871,7 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   align-items: center;
   gap: 2px var(--space-2);
   min-width: 0;
-  padding-bottom: 2px;
+  padding: var(--space-2) 0 2px;
 }
 .agp-name {
   flex-basis: 100%;
