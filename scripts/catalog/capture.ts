@@ -10,8 +10,8 @@
  * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
  * `performance.now()`, a race with a load) then looks different, where a steady one doesn't.
  *
- * A story that throws, shows Storybook's error screen or logs an uncaught exception gets `{ error }` instead of a
- * picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
+ * A story that throws, shows Storybook's error screen, logs an uncaught exception or stops answering gets `{ error }`
+ * instead of a picture; one whose two pictures differ, twice, gets `{ unstable: true }`. Neither fails the run.
  *
  * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
  * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
@@ -218,7 +218,20 @@ export async function openTab(browser: Browser, slow = 1) {
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
-  return { call, run, slow };
+  return { call, run, slow, targetId };
+}
+
+/** What `work` gives, or null when it takes longer than `ms`: the work is then left behind, never awaited again. */
+async function within<T>(ms: number, work: Promise<T>): Promise<T | null> {
+  let timer: Timer | undefined;
+  const late = new Promise<null>((ok) => {
+    timer = setTimeout(ok, ms, null);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 type Tab = Awaited<ReturnType<typeof openTab>>;
@@ -383,38 +396,60 @@ export async function capture(opts: {
       browsers.push(await launch(bin, profile));
     }
     const { product } = await (browsers[0] as Browser).send<{ product: string }>("Browser.getVersion");
+    const take = async (tab: Tab, story: Entry, mode: Mode, resize: boolean): Promise<{ shot: Shot; png?: Buffer }> => {
+      if (resize) {
+        const { width, height, scale: deviceScaleFactor, touch } = mode;
+        await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
+        await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
+      }
+      const error = await settle(tab, storyUrl(base, story.id, mode));
+      if (error) return { shot: { error } };
+      const taken = await stablePicture(tab, mode);
+      if (!taken) return { shot: { unstable: true } };
+      const { png, flat } = taken;
+      const hash = createHash("sha256").update(png).digest("hex");
+      return { shot: { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) }, png };
+    };
+    // A page that stops answering (a script that never yields, a navigation that never ends) would hold its worker
+    // for good: each picture gets a limit, past which its tab is thrown away, and its Chrome too when that no longer
+    // answers.
+    const limit = SETTLE_MS * (opts.slow ?? 1) + 30_000;
+    const freshTab = async (i: number, dead: Tab) => {
+      const browser = browsers[i] as Browser;
+      const closed = await within(5_000, browser.send("Target.closeTarget", { targetId: dead.targetId }));
+      const tab = closed && (await within(10_000, openTab(browser, opts.slow)));
+      if (tab) return tab;
+      browser.close(9);
+      const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));
+      profiles.push(profile);
+      browsers[i] = await launch(bin, profile);
+      return openTab(browsers[i] as Browser, opts.slow);
+    };
     let next = 0;
     await Promise.all(
-      browsers.map(async (browser) => {
-        const tab = await openTab(browser, opts.slow);
+      browsers.map(async (_, i) => {
+        let tab = await openTab(browsers[i] as Browser, opts.slow);
         let size = "";
         for (let job = jobs[next++]; job; job = jobs[next++]) {
           const { story, mode } = job;
           const record = shots.get(story.id) as Record<string, Shot>;
-          try {
-            if (size !== mode.id.replace(/^\w+-/, "")) {
-              size = mode.id.replace(/^\w+-/, "");
-              const { width, height, scale: deviceScaleFactor, touch } = mode;
-              await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
-              await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
-            }
-            const error = await settle(tab, storyUrl(base, story.id, mode));
-            if (error) {
-              record[mode.id] = { error };
-              continue;
-            }
-            const taken = await stablePicture(tab, mode);
-            if (!taken) {
-              record[mode.id] = { unstable: true };
-              continue;
-            }
-            const { png, flat } = taken;
-            const hash = createHash("sha256").update(png).digest("hex");
-            writeFileSync(join(opts.out, "pictures", `${hash}.png`), png);
-            record[mode.id] = { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}) };
-          } catch (e) {
-            record[mode.id] = { error: `Capture failed: ${(e as Error).message}` };
+          const resize = size !== mode.id.replace(/^\w+-/, "");
+          size = mode.id.replace(/^\w+-/, "");
+          const done = await within<{ shot: Shot; png?: Buffer }>(
+            limit,
+            take(tab, story, mode, resize).catch((e) => ({
+              shot: { error: `Capture failed: ${(e as Error).message}` },
+            })),
+          );
+          if (!done) {
+            record[mode.id] = { error: `The page stopped answering: no picture after ${limit / 1000} s` };
+            tab = await freshTab(i, tab);
+            size = "";
+            continue;
           }
+          if ("hash" in done.shot && done.png)
+            writeFileSync(join(opts.out, "pictures", `${done.shot.hash}.png`), done.png);
+          record[mode.id] = done.shot;
         }
       }),
     );

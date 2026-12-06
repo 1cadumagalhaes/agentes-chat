@@ -105,6 +105,13 @@
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
         },
+        // Renders, then a script that never yields takes the page: nothing asked of it answers again.
+        "fixture-hang--forever": () => {
+          root.innerHTML = "<p>Ada is thinking</p>";
+          setTimeout(() => {
+            while (true) {}
+          }, 30);
+        },
       };
 
       await new Promise((ok) => setTimeout(ok, 20));

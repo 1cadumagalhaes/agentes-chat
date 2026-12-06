@@ -112,6 +112,14 @@
       "importPath": "./fixture/field.stories.tsx",
       "tags": ["dev", "test"],
       "type": "story"
+    },
+    "fixture-hang--forever": {
+      "id": "fixture-hang--forever",
+      "title": "Fixture/Hang",
+      "name": "Forever",
+      "importPath": "./fixture/hang.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
     }
   }
 }

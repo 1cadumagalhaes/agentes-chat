@@ -9,11 +9,16 @@ import { LONG_TEXT, MODES } from "./modes";
 import { contentBox, decode } from "./png";
 
 const SITE = join(import.meta.dir, "fixture");
+const HANG = "fixture-hang--forever";
+/** Every fixture story but the one that hangs, which has a test of its own. */
+const STEADY = storiesOf(JSON.parse(readFileSync(join(SITE, "index.json"), "utf8")))
+  .map((s) => s.id)
+  .filter((id) => id !== HANG);
 
 test("the stories of an index: no docs pages, narrowed by id or by title and name, or to exact ids", () => {
   const index = JSON.parse(readFileSync(join(SITE, "index.json"), "utf8"));
   expect(storiesOf(index).map((s) => s.id)).not.toContain("fixture-plain--docs");
-  expect(storiesOf(index)).toHaveLength(13);
+  expect(storiesOf(index)).toHaveLength(14);
   expect(storiesOf(index, "Fixture/Motion/*").map((s) => s.id)).toEqual([
     "fixture-motion--animated",
     "fixture-motion--restless",
@@ -71,12 +76,12 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
   const outs = [mkdtempSync(join(tmpdir(), "catalog-a-")), mkdtempSync(join(tmpdir(), "catalog-b-"))];
   try {
     const started = Date.now();
-    const a = await capture({ site: SITE, out: outs[0] as string, browsers: 2 });
+    const a = await capture({ site: SITE, out: outs[0] as string, ids: STEADY, browsers: 2 });
     const pictures = a.stories.reduce((n, s) => n + Object.keys(s.shots).length, 0);
     console.log(
       `${pictures} pictures in ${Date.now() - started} ms, ${Math.round((Date.now() - started) / pictures)} ms each`,
     );
-    const b = await capture({ site: SITE, out: outs[1] as string, browsers: 2 });
+    const b = await capture({ site: SITE, out: outs[1] as string, ids: STEADY, browsers: 2 });
     // But for the story drawn from the page's clock, another look on every load.
     const shots = (m: Manifest) =>
       Object.fromEntries(m.stories.filter((s) => s.id !== "fixture-phase--now").map((s) => [s.id, s.shots]));
@@ -150,6 +155,56 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
     for (const out of outs) rmSync(out, { recursive: true, force: true });
   }
 }, 240_000);
+
+test("a story that hangs its page is broken in every mode, and every other story still gets its picture", async () => {
+  // Its own temporary folder: the Chrome profiles in it tell this run's Chromes from any other on the machine.
+  const tmp = mkdtempSync(join(tmpdir(), "catalog-hang-"));
+  try {
+    const started = Date.now();
+    const run = Bun.spawn(
+      [
+        process.execPath,
+        join(import.meta.dir, "capture.ts"),
+        "--site",
+        SITE,
+        "--out",
+        join(tmp, "out"),
+        "--browsers",
+        "4",
+      ],
+      { env: { ...process.env, TMPDIR: tmp, CATALOG_SETTLE_MS: "2000" }, stdout: "pipe", stderr: "inherit" },
+    );
+    expect(await run.exited).toBe(0);
+    const took = Date.now() - started;
+    console.log(`${(await new Response(run.stdout).text()).trim()}; the whole run took ${took} ms`);
+    // Two seconds to settle and 30 more for the page to answer: one limit, as the four modes hang side by side.
+    expect(took).toBeLessThan(90_000);
+
+    const manifest = JSON.parse(readFileSync(join(tmp, "out", "manifest.json"), "utf8")) as Manifest;
+    const hang = manifest.stories.find((s) => s.id === HANG);
+    expect(Object.keys(hang?.shots ?? {})).toHaveLength(MODES.length);
+    for (const shot of Object.values(hang?.shots ?? {})) {
+      expect(shot).toEqual({ error: "The page stopped answering: no picture after 32 s" });
+    }
+    for (const s of manifest.stories.filter(
+      (s) => !["fixture-broken--throws", "fixture-motion--restless", HANG].includes(s.id),
+    )) {
+      for (const shot of Object.values(s.shots)) expect(shot).toHaveProperty("hash");
+    }
+
+    // No Chrome of this run is left, the one killed for not answering included.
+    let left: string[] = [];
+    for (let i = 0; i < 50; i++) {
+      const ps = Bun.spawnSync(["ps", "-axo", "pid,command"]).stdout.toString();
+      left = ps.split("\n").filter((line) => line.includes(tmp));
+      if (!left.length) break;
+      await Bun.sleep(100);
+    }
+    expect(left).toEqual([]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}, 120_000);
 
 test("a story that looks different on every load seems changed, and a slowed second take says unstable", async () => {
   const outs = ["base-", "head-", "again-"].map((p) => mkdtempSync(join(tmpdir(), `catalog-${p}`)));
