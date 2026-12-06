@@ -284,9 +284,9 @@ test("a story that hangs its page is broken in every mode, its Chrome is replace
   }
 }, 180_000);
 
-test("a story that looks different on every load seems changed, and a slowed second take says unstable", async () => {
-  const outs = ["base-", "head-", "again-"].map((p) => mkdtempSync(join(tmpdir(), `catalog-${p}`)));
-  const [baseOut, headOut, againOut] = outs as [string, string, string];
+test("a story that looks different on every load seems changed, a slowed second take says unstable, and retakes don't change that", async () => {
+  const outs = ["base-", "head-", "again-", "retaken-"].map((p) => mkdtempSync(join(tmpdir(), `catalog-${p}`)));
+  const [baseOut, headOut, againOut, retakenOut] = outs as [string, string, string, string];
   try {
     const ids = ["fixture-phase--now", "fixture-part--small"];
     const base = await capture({ site: SITE, out: baseOut, ids, browsers: 2 });
@@ -323,10 +323,32 @@ test("a story that looks different on every load seems changed, and a slowed sec
     expect(d.changed).toEqual([]);
     expect(d.unstable).toEqual(first.changed.map(({ story, mode }) => ({ story, mode })));
     expect(d.state).toBe("none");
+
+    // A take that repeats the first is not taken again; one that never repeats is, as many times as asked, and is
+    // kept with the first take's picture.
+    const retaken = await capture({
+      site: SITE,
+      out: retakenOut,
+      ids,
+      browsers: 2,
+      first: join(headOut, "manifest.json"),
+      retakes: 2,
+    });
+    expect(retaken.stories[0]?.shots).toEqual(head.stories.find((s) => s.id === "fixture-part--small")?.shots);
+    for (const [mode, shot] of Object.entries(retaken.stories[1]?.shots ?? {})) {
+      const before = phase[mode] as Extract<Shot, { hash: string }>;
+      expect(shot).toMatchObject({ retakes: 2, differs: { pixels: expect.any(Number) } });
+      const [one, two] = takesOf(join(retakenOut, "pictures"), "fixture-phase--now", mode);
+      expect(readFileSync(one)).toEqual(readFileSync(join(headOut, "pictures", `${before.hash}.png`)));
+      expect(existsSync(two)).toBe(true);
+    }
+    const r = compare(head, base, null, true, retaken);
+    expect(r.changed).toEqual([]);
+    expect(r.unstable).toEqual(d.unstable);
   } finally {
     for (const out of outs) rmSync(out, { recursive: true, force: true });
   }
-}, 120_000);
+}, 180_000);
 
 test("a slowed tab runs the same work several times slower", async () => {
   const profile = mkdtempSync(join(tmpdir(), "catalog-chrome-"));

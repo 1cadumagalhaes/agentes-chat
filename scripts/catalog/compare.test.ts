@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Manifest, Shot } from "./capture";
-import { compare, incomparable, kept, merge, names, summary, tooUnstable } from "./compare";
+import { compare, incomparable, kept, merge, names, summary, tooUnstable, unstableReason } from "./compare";
 
 const ENV = { chrome: "HeadlessChrome/140.0.0.0", os: "linux-x64", fonts: "abc" };
 
@@ -168,12 +168,13 @@ describe("a second take of what seems to have changed", () => {
     "Pixels--Broken": { m: { error: "Capture failed: timeout" } },
   });
 
-  test("changed only when it repeats, the same when main's look comes again; another look, unstable, broken or missing: unstable", () => {
+  test("changed only when it repeats; main's look again, another look, unstable, broken or missing: unstable", () => {
     const d = compare(first, main, null, false, again);
     expect(d.changed).toEqual([{ story: "Pixels--Same", mode: "m", before: "s1", after: "S1" }]);
     expect(d.unstable.map((x) => x.story).sort()).toEqual([
       "Pixels--Broken",
       "Pixels--Gone",
+      "Pixels--Main",
       "Pixels--Restless",
       "Pixels--Shaky",
       "Pixels--Third",
@@ -207,8 +208,7 @@ describe("a second take of what seems to have changed", () => {
     const shots = Object.fromEntries(kept(head, d, main, again).stories.map((s) => [s.id, s.shots.m]));
     expect(shots).toEqual({
       "Pixels--Same": h("S1"),
-      // Main's look, which the second take drew, is what the next run compares with.
-      "Pixels--Main": h("m1"),
+      "Pixels--Main": { unstable: true },
       "Pixels--Third": { unstable: true },
       "Pixels--Shaky": { unstable: true },
       "Pixels--Broken": { unstable: true },
@@ -218,9 +218,9 @@ describe("a second take of what seems to have changed", () => {
       "Spin--It": { unstable: true },
     });
     const text = summary(d, head, null, { base: main, again });
-    expect(text).toContain("1 pictures changed, 0 added, 0 removed, 6 unstable");
+    expect(text).toContain("1 pictures changed, 0 added, 0 removed, 7 unstable");
     expect(text).toContain("Unstable (not counted as changed):");
-    expect(text).not.toContain("Kit/Pixels/Main");
+    expect(text).toContain("- Kit/Pixels/Main (m): the second take drew main's picture, the first another");
     expect(text).toContain("- Kit/Pixels/Third (m): differs from one take to the next");
     expect(text).toContain("- Kit/Pixels/Shaky (m): two pictures in a row differ in the second take");
     expect(text).toContain("- Kit/Pixels/Broken (m): broken in the second take: Capture failed: timeout");
@@ -237,6 +237,7 @@ describe("a second take of what seems to have changed", () => {
     });
     const second = manifest({
       ...Object.fromEntries(again.stories.map((s) => [s.id, s.shots])),
+      "Pixels--Main": { m: { ...h("m1"), differs: box } },
       "Pixels--Third": { m: { ...h("T2"), differs: box } },
       "Pixels--Shaky": { m: { unstable: true, differs: box } },
     });
@@ -244,8 +245,11 @@ describe("a second take of what seems to have changed", () => {
     const shots = Object.fromEntries(kept(head, d, main, second).stories.map((s) => [s.id, s.shots.m]));
     expect(shots["Pixels--Third"]).toEqual({ unstable: true, differs: box });
     expect(shots["Pixels--Shaky"]).toEqual({ unstable: true, differs: box });
-    expect(shots["Pixels--Main"]).toEqual(h("m1"));
+    expect(shots["Pixels--Main"]).toEqual({ unstable: true, differs: box });
     const text = summary(d, head, null, { base: main, again: second });
+    expect(text).toContain(
+      "- Kit/Pixels/Main (m): the second take drew main's picture, the first another: 16 pixels differ, in 4×4 at 243,8",
+    );
     expect(text).toContain(
       "- Kit/Pixels/Third (m): differs from one take to the next: 16 pixels differ, in 4×4 at 243,8",
     );
@@ -299,21 +303,46 @@ describe("a second take of what seems to have changed", () => {
   });
 });
 
-test("too many unstable pictures: their share of the run, main's own and main's earlier looks left out", () => {
+test("too many unstable pictures: more than 1% and more than 5 of the run's own; main's, and main's earlier looks, left out", () => {
   const many = (n: number, shot: (i: number) => Shot) =>
     manifest(Object.fromEntries(Array.from({ length: n }, (_, i) => [`S--n${i}`, { m: shot(i) }])));
-  const why = () => "two pictures in a row differ";
-  const head = many(200, (i) => (i < 2 ? { unstable: true } : h(`x${i}`)));
-  expect(tooUnstable(compare(head, null, null, false), head, why)).toBeNull();
-  const worse = many(200, (i) => (i < 3 ? { unstable: true } : h(`x${i}`)));
-  expect(tooUnstable(compare(worse, null, null, false), worse, why)).toEqual([
-    expect.stringMatching(/^3 of 200 pictures are unstable, more than 1% of them/),
-    "- Kit/S/n0 (m)",
-    "- Kit/S/n1 (m)",
-    "- Kit/S/n2 (m)",
+  const check = (head: Manifest, base: Manifest | null, again?: Manifest, seen: Manifest[] = []) =>
+    tooUnstable(compare(head, base, null, false, again, seen), head, unstableReason(head, base, again, seen));
+  const steady = many(200, (i) => h(`x${i}`));
+  expect(
+    check(
+      many(200, (i) => (i < 5 ? { unstable: true } : h(`x${i}`))),
+      steady,
+    ),
+  ).toBeNull();
+  const six = many(200, (i) => (i < 6 ? { unstable: true } : h(`x${i}`)));
+  expect(check(six, steady)).toEqual([
+    expect.stringMatching(/^6 of 200 pictures are unstable, more than 1% of them: .* does not block the merge\./),
+    ...[0, 1, 2, 3, 4, 5].map((i) => `- Kit/S/n${i} (m)`),
   ]);
-  expect(tooUnstable(compare(worse, null, null, false), worse, () => "unstable on main, not compared")).toBeNull();
-  expect(tooUnstable(compare(worse, null, null, false), worse, () => "main drew this look before")).toBeNull();
+  expect(
+    check(
+      many(1000, (i) => (i < 10 ? { unstable: true } : h(`x${i}`))),
+      null,
+    ),
+  ).toBeNull();
+  expect(
+    check(
+      many(1000, (i) => (i < 11 ? { unstable: true } : h(`x${i}`))),
+      null,
+    ),
+  ).not.toBeNull();
+  // Unstable on main as well as in this run's first take: main's.
+  expect(
+    check(
+      six,
+      many(200, (i) => (i === 0 ? { unstable: true } : h(`x${i}`))),
+    ),
+  ).toBeNull();
+  // A sixth that seems changed: no more than a look main drew before, or the run's own when its second take drew main's.
+  const changed = many(200, (i) => (i < 5 ? { unstable: true } : i === 5 ? h("y5") : h(`x${i}`)));
+  expect(check(changed, steady, undefined, [many(200, (i) => h(i === 5 ? "y5" : `x${i}`))])).toBeNull();
+  expect(check(changed, steady, manifest({ "S--n5": { m: h("x5") } }))).toHaveLength(7);
 });
 
 describe("the headline", () => {
@@ -336,8 +365,9 @@ describe("the headline", () => {
 test("the command: a push's second take, read from files", () => {
   const dir = mkdtempSync(join(tmpdir(), "catalog-compare-"));
   try {
+    const shaky = Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`U--u${i}`, { m: { unstable: true as const } }]));
     const files = {
-      head: manifest({ "A--x": { m: h("A1") }, "B--y": { m: h("B1") }, "C--z": { m: h("C1") } }),
+      head: manifest({ "A--x": { m: h("A1") }, "B--y": { m: h("B1") }, "C--z": { m: h("C1") }, ...shaky }),
       base: manifest({ "A--x": { m: h("a1") }, "B--y": { m: h("b1") }, "C--z": { m: h("c1") } }),
       again: manifest({ "A--x": { m: h("A1") }, "B--y": { m: h("B2") }, "C--z": { m: h("c1") } }),
     };
@@ -347,17 +377,17 @@ test("the command: a push's second take, read from files", () => {
     expect(run.exitCode).toBe(0);
     const diff = JSON.parse(readFileSync(join(dir, "out", "diff.json"), "utf8"));
     expect(diff.changed).toEqual([{ story: "A--x", mode: "m", before: "a1", after: "A1" }]);
-    expect(diff.unstable).toEqual([{ story: "B--y", mode: "m" }]);
+    expect(diff.unstable.map((x: { story: string }) => x.story)).toEqual(["B--y", "C--z", ...Object.keys(shaky)]);
     const shots = JSON.parse(readFileSync(join(dir, "out", "manifest.json"), "utf8")).stories.map(
       (s: Manifest["stories"][number]) => s.shots.m,
     );
-    expect(shots).toEqual([h("A1"), { unstable: true }, h("c1")]);
+    expect(shots.slice(0, 3)).toEqual([h("A1"), { unstable: true }, { unstable: true }]);
     const text = readFileSync(join(dir, "out", "summary.md"), "utf8");
     expect(text).toContain("1 changed since `c0ffee`.");
-    // One of three is far more than the share a run may leave uncompared.
-    expect(text).toContain("**1 of 3 pictures are unstable, more than 1% of them");
+    // Seven of eight is far more than a run may leave uncompared.
+    expect(text).toContain("**7 of 8 pictures are unstable, more than 1% of them");
     expect(readFileSync(join(dir, "out", "unstable.txt"), "utf8")).toMatch(
-      /^1 of 3 pictures are unstable.*\n- Kit\/B\/y \(m\)\n$/,
+      /^7 of 8 pictures are unstable.*\n- Kit\/B\/y \(m\)\n- Kit\/C\/z \(m\)\n(- Kit\/U\/u\d \(m\)\n){5}$/,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

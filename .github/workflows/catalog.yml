@@ -233,13 +233,12 @@ jobs:
             exit 0
           fi
           jq -r '.changed[].story' catalog-out/result/diff.json | sort -u > catalog-out/again-ids.txt
-          # A second take that repeats neither the first take nor main's picture is taken again, twice at most: one
-          # that lands on either of two looks by the CPU's pace mostly lands on one of them by then.
-          again=(--first catalog-out/head/manifest.json --retakes 2)
-          if [ -f catalog-out/base/manifest.json ]; then again+=(--base catalog-out/base/manifest.json); fi
+          # A second take that does not repeat the first is taken again, twice at most: one that lands on either of two
+          # looks by the CPU's pace mostly lands on the first take's by then.
           start=$SECONDS
           bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/again \
-            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" "${again[@]}" | tee catalog-out/again.txt
+            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" \
+            --first catalog-out/head/manifest.json --retakes 2 | tee catalog-out/again.txt
           echo "Pictured again what seemed to have changed: $(cat catalog-out/again.txt) (the second take added $((SECONDS - start)) s)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           mapfile -t args < catalog-out/compare-args.txt
@@ -251,7 +250,12 @@ jobs:
         run: |
           takes=catalog-out/head/pictures/takes
           mkdir -p "$takes"
-          if [ -d catalog-out/again/pictures/takes ]; then cp -R catalog-out/again/pictures/takes/. "$takes/"; fi
+          # The second take's beside the first's of the same story and mode: <story id>.<mode>.again.1.png and .2.png.
+          for f in catalog-out/again/pictures/takes/*.png; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f" .png)
+            cp "$f" "$takes/${name%.*}.again.${name##*.}.png"
+          done
           echo "Unstable pictures whose two takes were kept: $(( $(find "$takes" -type f | wc -l) / 2 ))"
           src=catalog-out/head/pictures
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then

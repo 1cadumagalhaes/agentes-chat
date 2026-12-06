@@ -4,7 +4,7 @@
  * found on the machine, over plain DevTools Protocol.
  *
  *   bun scripts/catalog/capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>]
- *     [--slow n] [--browsers n] [--first <manifest> [--base <manifest>] [--retakes n]]
+ *     [--slow n] [--browsers n] [--first <manifest> [--retakes n]]
  *
  * `--ids` names a file of exact story ids, one per line: only those stories are pictured. `--slow` runs the pages on a
  * CPU n times slower, as a slower machine would: a story drawn from how long the page took (a phase from
@@ -17,7 +17,7 @@
  * `--first` names the manifest of a first take of the same stories (its pictures beside it): a picture that differs
  * from the first take's records where (`differs`). Two takes that differ are both kept, never under a hash:
  * `<out>/pictures/takes/<story id>.<mode>.1.png` and `.2.png`, the earlier take first. `--retakes n`: a picture that
- * repeats neither the first take nor main's (`--base`) is taken again, up to n times, before it is kept as it is.
+ * does not repeat the first take is taken again, up to n times, before it is kept as it is (`retakes`: how many).
  *
  * A picture on a plain page is trimmed to what is drawn on it. A story that shows a whole window (a sign-in card on one
  * colour) marks any element with `data-whole-window`: its picture keeps the window, and where the card sits in it.
@@ -35,11 +35,11 @@ import { contentBox, type Difference, decode, difference } from "./png";
 /**
  * `flat`: the picture is one colour, the story draws nothing (on an unstable one: it was, in the first take). `differs`:
  * where two takes differ, in picture pixels: the two pictures in a row of an unstable one, or this take and the first
- * take (`--first`).
+ * take (`--first`). `retakes`: how many times it was taken again because it did not repeat the first take.
  */
 export type Shot =
-  | { hash: string; width: number; height: number; flat?: true; differs?: Difference }
-  | { unstable: true; flat?: true; differs?: Difference }
+  | { hash: string; width: number; height: number; flat?: true; differs?: Difference; retakes?: number }
+  | { unstable: true; flat?: true; differs?: Difference; retakes?: number }
   | { error: string };
 
 export type Manifest = {
@@ -404,7 +404,6 @@ export async function capture(opts: {
   slow?: number;
   browsers: number;
   first?: string;
-  base?: string;
   retakes?: number;
 }) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
@@ -415,7 +414,6 @@ export async function capture(opts: {
       ),
     );
   const firstShots = shotsIn(opts.first);
-  const baseShots = shotsIn(opts.base);
   const keep = (story: string, mode: string, takes: [Uint8Array, Uint8Array]) => {
     const [one, two] = takesOf(join(opts.out, "pictures"), story, mode);
     writeFileSync(one, takes[0]);
@@ -444,7 +442,16 @@ export async function capture(opts: {
       browsers.push(await launch(bin, profile));
     }
     const { product } = await (browsers[0] as Browser).send<{ product: string }>("Browser.getVersion");
-    const take = async (tab: Tab, story: Entry, mode: Mode, resize: boolean): Promise<{ shot: Shot; png?: Buffer }> => {
+    // A page that stops answering (a script that never yields, a navigation that never ends) would hold its worker
+    // for good: each take gets a limit, past which its tab is thrown away, and its Chrome too when that no longer
+    // answers.
+    const limit = SETTLE_MS * (opts.slow ?? 1) + 30_000;
+    const take = async (
+      tab: Tab,
+      story: Entry,
+      mode: Mode,
+      resize: boolean,
+    ): Promise<{ shot: Shot; png?: Buffer } | null> => {
       if (resize) {
         const { width, height, scale: deviceScaleFactor, touch } = mode;
         await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
@@ -452,20 +459,34 @@ export async function capture(opts: {
       }
       const key = `${story.id} ${mode.id}`;
       const before = firstShots.get(key);
-      const was = baseShots.get(key);
-      // A take that repeats neither the first take nor main's picture is taken again, up to `retakes` times.
-      const repeats = new Set([before, was].flatMap((x) => (x && "hash" in x ? [x.hash] : [])));
-      let taken: Awaited<ReturnType<typeof stablePicture>>;
-      for (let n = 0; ; n++) {
-        const error = await settle(tab, storyUrl(base, story.id, mode));
-        if (error) return { shot: { error } };
-        taken = await stablePicture(tab, mode);
-        const last = n >= (repeats.size ? (opts.retakes ?? 0) : 0);
-        if (last || ("png" in taken && repeats.has(createHash("sha256").update(taken.png).digest("hex")))) break;
+      // Only the first take's picture is a repeat: a story that races may draw main's on one take and another on the
+      // next, and must stay unstable.
+      const repeat = before && "hash" in before ? before.hash : null;
+      let taken: Awaited<ReturnType<typeof stablePicture>> | undefined;
+      let retakes = 0;
+      for (let n = 0; n <= (repeat ? (opts.retakes ?? 0) : 0); n++) {
+        const one = await within(
+          limit,
+          (async () => {
+            const error = await settle(tab, storyUrl(base, story.id, mode));
+            return error ? { error } : await stablePicture(tab, mode);
+          })(),
+        );
+        if (!one) return null;
+        // A retake that breaks (a timeout on the slowed CPU) leaves the last good take.
+        if ("error" in one) {
+          if (!taken) return { shot: { error: one.error } };
+          break;
+        }
+        taken = one;
+        retakes = n;
+        if ("png" in one && createHash("sha256").update(one.png).digest("hex") === repeat) break;
       }
+      if (!taken) throw new Error("No take");
+      const again = retakes ? { retakes } : {};
       if ("takes" in taken) {
         const where = keep(story.id, mode.id, taken.takes);
-        return { shot: { unstable: true, ...(where ? { differs: where } : {}) } };
+        return { shot: { unstable: true, ...(where ? { differs: where } : {}), ...again } };
       }
       const { png, flat } = taken;
       const hash = createHash("sha256").update(png).digest("hex");
@@ -475,14 +496,16 @@ export async function capture(opts: {
         if (existsSync(earlier)) where = keep(story.id, mode.id, [readFileSync(earlier), png]);
       }
       return {
-        shot: { hash, ...pngSize(png), ...(flat ? { flat: true as const } : {}), ...(where ? { differs: where } : {}) },
+        shot: {
+          hash,
+          ...pngSize(png),
+          ...(flat ? { flat: true as const } : {}),
+          ...(where ? { differs: where } : {}),
+          ...again,
+        },
         png,
       };
     };
-    // A page that stops answering (a script that never yields, a navigation that never ends) would hold its worker
-    // for good: each picture gets a limit, past which its tab is thrown away, and its Chrome too when that no longer
-    // answers.
-    const limit = (SETTLE_MS * (opts.slow ?? 1) + 30_000) * (1 + (opts.retakes ?? 0));
     const freshTab = async (i: number, dead: Tab) => {
       const browser = browsers[i] as Browser;
       const closed = await within(
@@ -519,8 +542,9 @@ export async function capture(opts: {
           const record = shots.get(story.id) as Record<string, Shot>;
           const resize = size !== mode.id.replace(/^\w+-/, "");
           size = mode.id.replace(/^\w+-/, "");
-          const done = await within<{ shot: Shot; png?: Buffer }>(
-            limit,
+          // Past every take's limit, for what a take's own limit doesn't cover (the resize).
+          const done = await within<{ shot: Shot; png?: Buffer } | null>(
+            limit * (2 + (opts.retakes ?? 0)),
             take(tab, story, mode, resize).catch((e) => ({
               shot: { error: `Capture failed: ${(e as Error).message}` },
             })),
@@ -573,13 +597,12 @@ if (import.meta.main) {
       slow: { type: "string" },
       browsers: { type: "string" },
       first: { type: "string" },
-      base: { type: "string" },
       retakes: { type: "string" },
     },
   });
   if (!values.site || !values.out) {
     throw new Error(
-      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n] [--first <manifest> [--base <manifest>] [--retakes n]]",
+      "Usage: capture.ts --site <built catalog dir> --out <dir> [--shard i/n] [--only <glob>] [--ids <file>] [--slow n] [--browsers n] [--first <manifest> [--retakes n]]",
     );
   }
   const started = Date.now();
@@ -597,13 +620,12 @@ if (import.meta.main) {
     slow: Number(values.slow) || 1,
     browsers: Number(values.browsers) || 2,
     first: values.first,
-    base: values.base,
     retakes: Number(values.retakes) || 0,
   });
   const all = manifest.stories.flatMap((s) => Object.values(s.shots));
   const count = (test: (s: Shot) => boolean) => all.filter(test).length;
   console.log(
-    `${manifest.stories.length} stories, ${all.length} pictures: ${count((s) => "hash" in s)} taken, ${count((s) => "unstable" in s)} unstable, ${count((s) => "error" in s)} broken, in ${Math.round((Date.now() - started) / 1000)} s`,
+    `${manifest.stories.length} stories, ${all.length} pictures: ${count((s) => "hash" in s)} taken, ${count((s) => "unstable" in s)} unstable, ${count((s) => "error" in s)} broken, ${all.reduce((n, s) => n + ("retakes" in s ? (s.retakes ?? 0) : 0), 0)} retakes, in ${Math.round((Date.now() - started) / 1000)} s`,
   );
   // A killed Chrome's helpers (a crash reporter, an updater) may still hold its log's pipe, which keeps this process
   // waiting on it after the work is done.
