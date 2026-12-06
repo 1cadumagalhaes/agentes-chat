@@ -103,9 +103,17 @@ type App = Awaited<ReturnType<typeof startApp>>;
 
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 
+/** A picture on screen still downloading (an `<img loading="lazy">` below the fold never starts). */
+const imageLoading = () =>
+  [...document.images].some((img) => {
+    if (img.complete) return false;
+    const box = img.getBoundingClientRect();
+    return img.loading !== "lazy" || (box.bottom > 0 && box.top < window.innerHeight);
+  });
+
 /**
- * Waits until the router has arrived at the path and no read or write has been in flight for `quietMs`: a page's
- * code split off or a dialog loaded on demand leaves a gap between one read and the next.
+ * Waits until the router has arrived at the path and no read, write or picture has been in flight for `quietMs`: a
+ * page's code split off or a dialog loaded on demand leaves a gap between one read and the next.
  */
 async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_000) {
   const until = performance.now() + timeoutMs;
@@ -117,7 +125,8 @@ async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_
       !isLoading &&
       resolvedLocation?.href === location.href &&
       services.queryClient.isFetching() === 0 &&
-      services.queryClient.isMutating() === 0;
+      services.queryClient.isMutating() === 0 &&
+      !imageLoading();
     if (!idle) quietSince = performance.now();
     else if (performance.now() - quietSince >= quietMs) return;
     await frame();
