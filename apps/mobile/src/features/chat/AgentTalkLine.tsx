@@ -1,25 +1,25 @@
 import { namesText } from "@agenteschat/client/lib/format";
-import type { AgentTalkState } from "@agenteschat/client/lib/talk-line";
-import type { ReactNode } from "react";
+import { type AgentTalkState, talkSideParts } from "@agenteschat/client/lib/talk-line";
+import { gradientOf } from "@agenteschat/ui/agent/engine";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import { LineIcon, Text } from "@/ui";
-import { AgentFace } from "../shared/Face";
+import Animated from "react-native-reanimated";
+import { LineIcon, Text, usePulse } from "@/ui";
+import { AgentWho } from "../shared/Face";
 import { useColors } from "../shared/hooks";
+import { agentLook } from "../shared/logic";
 import { useRowDirectory } from "./row-data";
 
-/** The line's faces, the web's `xs`. */
-const FACE = 18;
 /** The arrows between the two sides, the web's. */
 const ARROWS = 16;
-/** How many faces each side shows; the names say the rest. */
-const FACES = 3;
 
 /**
- * One agent asking another, as the web's `AgentTalkLine` (`talk-line.ts`): the faces, then "Theo ⇄ Atlas" (the
- * kit's arrows icon), centred, with no verb, subject, place, time, preview or hairlines, and a state word only while it
- * isn't done (the agent's colour at work, amber when it waits on the reader, red when it failed). A tap opens the two
- * agents' conversation (`onOpen`).
+ * One agent asking another, as the web's `AgentTalkLine` (`talk-line.ts`): "[face] Theo ⇄ [face] Atlas", each face
+ * right before its own name, centred, with no verb, subject, place, time, preview or hairlines. The arrows carry the
+ * state while it isn't done: the working agent's colour with a soft pulse (still when the phone asks for less motion),
+ * amber when it waits on the reader, red when it failed; the label says it in words. A tap opens the two agents'
+ * conversation (`onOpen`).
  */
 export function AgentTalkLine({
   askers,
@@ -37,7 +37,7 @@ export function AgentTalkLine({
   hint?: string | null;
   below?: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dir = useRowDirectory();
   const c = useColors();
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("mobile.chat.someone");
@@ -45,21 +45,26 @@ export function AgentTalkLine({
   const to = namesText(t, asked.map(nameOf), 2);
   const talking = t("agentTalk.talking", { from, to });
   const word = state ? t(state.key as "chat.consultPair.asking", state.values) : null;
-  const tone = state?.tone === "failed" ? c.danger : state?.tone === "waiting" ? c.amberInk : c.agent;
-  const faces = (ids: readonly string[], live: boolean) => (
-    <View style={styles.faces}>
-      {ids.slice(0, FACES).map((id, i) => (
-        <View key={id} style={i > 0 ? [styles.stacked, { borderColor: c.bg }] : undefined}>
-          <AgentFace
-            agentId={id}
-            size={FACE}
-            live={false}
-            mode={live && state?.tone === "working" ? "think" : "idle"}
-          />
-        </View>
-      ))}
-    </View>
-  );
+  const worker = dir.agentById.get(asked[0] ?? "");
+  const tone =
+    state?.tone === "failed"
+      ? c.danger
+      : state?.tone === "waiting"
+        ? c.amberInk
+        : state?.tone === "working"
+          ? worker
+            ? gradientOf(agentLook(worker).color)[1]
+            : c.agent
+          : c.faint;
+  const side = (ids: readonly string[]) =>
+    talkSideParts(i18n.language, ids, (count) => t("notifications.namesMore", { count })).map((p, k) =>
+      typeof p === "string" ? (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a list's words have no identity of their own
+        <Fragment key={k}>{p}</Fragment>
+      ) : (
+        <AgentWho key={p.agentId} agentId={p.agentId} name={nameOf(p.agentId)} lead={k === 0} />
+      ),
+    );
   return (
     <View style={styles.line}>
       <Pressable
@@ -70,26 +75,33 @@ export function AgentTalkLine({
         accessibilityHint={hint || undefined}
         style={({ pressed }) => [styles.row, pressed && { backgroundColor: c.plate }]}
       >
-        {faces(askers, false)}
-        {faces(asked, true)}
         <View style={styles.words}>
           <Text variant="footnote" tone="ink2" style={styles.name}>
-            {from}
+            {side(askers)}
           </Text>
-          <LineIcon variant="footnote" name="swap" size={ARROWS} color={c.faint} />
+          {state?.tone === "working" ? (
+            <Pulsing>
+              <LineIcon variant="footnote" name="swap" size={ARROWS} color={tone} />
+            </Pulsing>
+          ) : (
+            <View style={styles.arrows}>
+              <LineIcon variant="footnote" name="swap" size={ARROWS} color={tone} />
+            </View>
+          )}
           <Text variant="footnote" tone="ink2" style={styles.name}>
-            {to}
-            {word ? (
-              <Text variant="footnote" style={[styles.word, { color: tone }]}>
-                {`  ${word}`}
-              </Text>
-            ) : null}
+            {side(asked)}
           </Text>
         </View>
       </Pressable>
       {below}
     </View>
   );
+}
+
+/** The arrows at work: the kit's soft pulse, a clock running only while one is at work. */
+function Pulsing({ children }: { children: ReactNode }) {
+  const pulse = usePulse();
+  return <Animated.View style={[styles.arrows, pulse]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
@@ -104,16 +116,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 8,
   },
-  faces: { flexDirection: "row", alignItems: "center" },
-  stacked: { marginLeft: -4, borderLeftWidth: 1.5, borderRadius: 5 },
   words: {
     flexDirection: "row",
     flexWrap: "wrap",
     flexShrink: 1,
     justifyContent: "center",
     alignItems: "flex-start",
-    columnGap: 4,
   },
   name: { textAlign: "center" },
-  word: { fontWeight: "600" },
+  arrows: { marginHorizontal: 4 },
 });

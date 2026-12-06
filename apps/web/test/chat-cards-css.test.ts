@@ -134,10 +134,15 @@ test("one agent asking another is one centred line: no hairlines, no cut words, 
   expect(css).not.toContain(".consult-pair::before");
   expect(css).not.toContain(".consult-pair__row");
   expect(css).not.toContain(".handed-line");
-  // Its words wrap whole; the button's press area covers the faces and the state word too.
+  // Its words wrap whole; the button's press area covers the faces and the arrows too.
   expect(value(".ac-eventpill__text", "text-overflow")).toBeUndefined();
   expect(value(".talk-line__open::after", "inset")).toBe("0");
   expect(value(".talk-line--opens .ac-eventpill__frame", "position")).toBe("relative");
+  // At work the arrows pulse only where motion is welcome, by opacity and scale alone.
+  expect(value(".talk-line__arrows--working", "animation")).toContain("talk-line-pulse");
+  expect(css).toMatch(/prefers-reduced-motion:\s*no-preference\)\s*\{\s*\.talk-line__arrows--working/);
+  const pulse = css.slice(css.indexOf("@keyframes talk-line-pulse"));
+  expect(pulse.slice(0, pulse.indexOf("}}") + 2)).not.toMatch(/width|height|margin|padding/);
 });
 
 test("a select's list keeps room under its last row once scrolled to the bottom", () => {

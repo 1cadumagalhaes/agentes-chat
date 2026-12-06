@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "../src/components/Button";
-import { Dialog, DialogBody, DialogFooter } from "../src/components/Dialog";
+import { Dialog, DialogBody, DialogFooter, DialogSearchList, DialogSections } from "../src/components/Dialog";
 import { Field, Input } from "../src/components/Field";
 
 const footer = (
@@ -14,7 +14,7 @@ const footer = (
 const meta = {
   title: "Kit/Overlays/Dialog",
   component: Dialog,
-  subcomponents: { DialogBody, DialogFooter },
+  subcomponents: { DialogBody, DialogFooter, DialogSearchList, DialogSections },
   parameters: { layout: "fullscreen" },
   args: {
     open: true,
@@ -70,6 +70,129 @@ export const LongBody: Story = {
         </DialogBody>
         {footer}
       </>
+    ),
+  },
+};
+export const BusyFooter: Story = {
+  name: "Footer busy",
+  args: {
+    children: (
+      <>
+        <DialogBody>
+          <Field label="Database address">
+            <Input defaultValue="db.example.com" />
+          </Field>
+        </DialogBody>
+        <DialogFooter note="Not tested yet" busyNote="Testing the connection...">
+          <Button>Cancel</Button>
+          <Button variant="primary" loading>
+            Connect
+          </Button>
+        </DialogFooter>
+      </>
+    ),
+  },
+};
+export const WithSubtitleAndLeading: Story = {
+  name: "Subtitle and actions",
+  args: {
+    subtitle: "3 of 5 steps done",
+    actions: <Button size="sm">Help</Button>,
+    size: "sm",
+  },
+};
+export const Bare: Story = { args: { bare: true } };
+export const Unsaved: Story = {
+  args: { unsaved: true },
+  play: async () => {
+    await userEvent.keyboard("{Escape}");
+    await expect(await within(document.body).findByRole("alert")).toBeVisible();
+  },
+};
+
+const people = ["Walter", "João", "Ada", "Atlas", "Lodi"];
+
+export const SearchList: Story = {
+  name: "Search list",
+  args: {
+    title: "Add people",
+    children: (
+      <DialogSearchList
+        query=""
+        onQueryChange={fn()}
+        searchLabel="Search people"
+        searchPlaceholder="Search people"
+        emptyText="Nobody matches."
+        isEmpty={false}
+        listLabel="People"
+      >
+        {people.map((name) => (
+          <p key={name} style={{ margin: 0, padding: "8px 16px" }}>
+            {name}
+          </p>
+        ))}
+      </DialogSearchList>
+    ),
+  },
+};
+export const SearchListEmpty: Story = {
+  name: "Search list empty",
+  args: {
+    title: "Add people",
+    children: (
+      <DialogSearchList
+        query="Zed"
+        onQueryChange={fn()}
+        searchLabel="Search people"
+        emptyText="Nobody matches “Zed”."
+        isEmpty
+      >
+        {null}
+      </DialogSearchList>
+    ),
+  },
+};
+export const SearchListNoSearch: Story = {
+  name: "Search list without search",
+  args: {
+    title: "Pick a role",
+    children: (
+      <DialogSearchList
+        query=""
+        onQueryChange={fn()}
+        searchLabel="Search roles"
+        emptyText="No roles."
+        isEmpty={false}
+        search={false}
+      >
+        {["Owner", "Admin", "Member"].map((role) => (
+          <p key={role} style={{ margin: 0, padding: "8px 16px" }}>
+            {role}
+          </p>
+        ))}
+      </DialogSearchList>
+    ),
+  },
+};
+export const Sections: Story = {
+  args: {
+    size: "lg",
+    title: "Settings",
+    children: (
+      <DialogSections
+        label="Settings"
+        value="general"
+        onValueChange={fn()}
+        sections={[
+          { value: "general", label: "General" },
+          { value: "members", label: "Members" },
+          { value: "billing", label: "Billing and a very long section name that keeps going" },
+        ]}
+      >
+        <Field label="Workspace name">
+          <Input defaultValue="Acme" />
+        </Field>
+      </DialogSections>
     ),
   },
 };
