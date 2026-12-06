@@ -171,7 +171,7 @@ export function desktopLooks(root: string) {
 /** What a story's `covers: { desktop: [...] }` names. */
 export function desktopCovers(source: string): string[] {
   const names: string[] = [];
-  for (const [, list] of source.matchAll(/\bdesktop:\s*\[((?:\s*(?:"[^"]*"|'[^']*'|`[^`]*`)\s*,?)*)\s*\]/g))
+  for (const [, list] of source.matchAll(/\bdesktop:\s*\[\s*((?:(?:"[^"]*"|'[^']*'|`[^`]*`)\s*(?:,\s*)?)*)\]/g))
     for (const [, , name] of (list ?? "").matchAll(/(["'`])(.*?)\1/g)) names.push(name as string);
   return names;
 }

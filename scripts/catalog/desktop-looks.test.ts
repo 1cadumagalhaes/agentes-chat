@@ -136,6 +136,11 @@ test("a story's desktop names, brackets in them included", () => {
     ),
   ).toEqual(["main.tsx", "css/html[data-desktop] .a", "css/(max-width: 760px) b"]);
   expect(desktopCovers(`covers: { files: ["a.tsx"] }`)).toEqual([]);
+  expect(desktopCovers(`desktop: [ ]`)).toEqual([]);
+  // A list that never closes is no list, and saying so takes no time.
+  const started = performance.now();
+  expect(desktopCovers(`desktop: [${' "" '.repeat(40)}`)).toEqual([]);
+  expect(performance.now() - started).toBeLessThan(100);
 });
 
 test("every name the unseen list gives is one the web app still has", () => {
