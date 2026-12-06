@@ -215,11 +215,6 @@
 .arrival .ac-dialog__foot-note {
   line-height: 18px;
 }
-.arrival .ac-dialog__foot-note .ac-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--faint);
-}
 
 /* ---------- Connect an AI, with the team on its stage ---------- */
 .ac-dialog.arrival-connect {

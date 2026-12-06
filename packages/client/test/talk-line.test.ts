@@ -175,4 +175,20 @@ describe("a side of the line: each agent where its name goes, the language's lis
   test("the language's own words", () => {
     expect(talkSideParts("en", ["theo", "iris"], more)).toEqual([{ agentId: "theo" }, " and ", { agentId: "iris" }]);
   });
+  test("the same line where Intl.ListFormat is missing (the phone's Hermes), never a throw", () => {
+    const listFormat = Object.getOwnPropertyDescriptor(Intl, "ListFormat") as PropertyDescriptor;
+    Reflect.deleteProperty(Intl, "ListFormat");
+    try {
+      expect(talkSideParts("pt-BR", ["theo", "iris", "ada", "bia"], more)).toEqual([
+        { agentId: "theo" },
+        ", ",
+        { agentId: "iris" },
+        " e ",
+        "mais 2",
+      ]);
+      expect(talkSideParts("en", ["theo", "iris"], more)).toEqual([{ agentId: "theo" }, " and ", { agentId: "iris" }]);
+    } finally {
+      Object.defineProperty(Intl, "ListFormat", listFormat);
+    }
+  });
 });
