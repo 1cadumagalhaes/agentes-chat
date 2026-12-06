@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { Button } from "../src/components/Button";
+import { Button, SwapLabel } from "../src/components/Button";
 
 const meta = {
   title: "Kit/Actions/Button",
   component: Button,
+  subcomponents: { SwapLabel },
   parameters: { layout: "centered" },
   args: { children: "Save changes", onClick: fn() },
 } satisfies Meta<typeof Button>;
@@ -188,4 +189,17 @@ export const UnbreakableLabel: Story = {
     </div>
   ),
   args: { children: "walter.joao.ada.atlas.lodi@example.com" },
+};
+export const SwapLabels: Story = {
+  name: "Swap label",
+  render: () => (
+    <div style={{ display: "flex", gap: 12 }}>
+      <Button>
+        <SwapLabel label="Copy link" alt="Copied" showAlt={false} icon="copy" altIcon="check" />
+      </Button>
+      <Button>
+        <SwapLabel label="Copy link" alt="Copied" showAlt icon="copy" altIcon="check" />
+      </Button>
+    </div>
+  ),
 };

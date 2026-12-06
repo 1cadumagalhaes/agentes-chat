@@ -24,7 +24,7 @@ const inLook = (value: MessageLook) => (Story: () => ReactNode) => (
 const meta = {
   title: "Kit/Chat/Message",
   component: Message,
-  subcomponents: { MessageText, DayDivider },
+  subcomponents: { MessageText, DayDivider, MessageLookContext },
   parameters: { layout: "padded" },
   decorators: [
     (Story) => (

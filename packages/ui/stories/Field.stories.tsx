@@ -6,6 +6,7 @@ import {
   FormActions,
   FormStack,
   Input,
+  LimitLine,
   Locked,
   PickerHeading,
   SearchInput,
@@ -16,7 +17,7 @@ import {
 const meta = {
   title: "Kit/Forms/Field",
   component: Field,
-  subcomponents: { Input, Textarea, AffixInput, SearchInput, FormStack, FormActions, Locked, PickerHeading },
+  subcomponents: { Input, Textarea, LimitLine, AffixInput, SearchInput, FormStack, FormActions, Locked, PickerHeading },
   args: { label: "Workspace name", children: <Input defaultValue="Acme" /> },
   decorators: [
     (Story) => (

@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Field } from "../src/components/Field";
-import { Select } from "../src/components/Select";
+import { ChosenValue, Select } from "../src/components/Select";
 
 const meta = {
   title: "Kit/Forms/Select",
   component: Select,
+  subcomponents: { ChosenValue },
   parameters: { layout: "padded" },
   args: {
     value: "member",

@@ -6,6 +6,7 @@ import {
   BrowserStrip,
   CriteriaPixels,
   MonthRuns,
+  PageSilhouette,
   PlanStrip,
   type PlanStripCell,
   RunKey,
@@ -13,6 +14,7 @@ import {
   RunMark,
   type RunPixel,
   RunStrip,
+  SkyStrip,
 } from "../src/components/RunPixels";
 
 const row = { display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" } as const;
@@ -36,7 +38,18 @@ const CELLS: PlanStripCell[] = ["done", "done", "doing", "waiting", "stopped", "
 const meta = {
   title: "Kit/Pixels/RunPixels",
   component: RunStrip,
-  subcomponents: { RunLane, RunMark, RunKey, MonthRuns, BrowserStrip, BrowserMark, CriteriaPixels, PlanStrip },
+  subcomponents: {
+    RunLane,
+    RunMark,
+    RunKey,
+    MonthRuns,
+    BrowserStrip,
+    BrowserMark,
+    CriteriaPixels,
+    PlanStrip,
+    SkyStrip,
+    PageSilhouette,
+  },
   parameters: { layout: "centered" },
   args: { runs: MIXED },
 } satisfies Meta<typeof RunStrip>;
@@ -190,6 +203,29 @@ export const Plan: Story = {
       />
       <PlanStrip cells={["todo"]} label="0 of 1 item done" color="violet" />
       <PlanStrip cells={Array.from({ length: 40 }, (_, i) => (i < 25 ? "done" : "todo"))} label="25 of 40 items done" />
+    </div>
+  ),
+};
+export const SkyStrips: Story = {
+  name: "Sky strip",
+  render: () => (
+    <div style={{ display: "grid", gap: 12, width: 360 }}>
+      <SkyStrip moving={false} />
+      <SkyStrip color="violet" moving={false} />
+      <SkyStrip color="violet" muted moving={false} />
+    </div>
+  ),
+};
+export const PageSilhouettes: Story = {
+  name: "Page silhouette",
+  render: () => (
+    <div style={row}>
+      <div style={{ width: 264, height: 136 }}>
+        <PageSilhouette />
+      </div>
+      <div style={{ width: 264, height: 136 }}>
+        <PageSilhouette color="violet" />
+      </div>
     </div>
   ),
 };
