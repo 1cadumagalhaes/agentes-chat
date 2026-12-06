@@ -19221,10 +19221,10 @@
     "value": "Connect {{plan}}"
   },
   "newAgent.brainPick.connectText": {
-    "value": "Needs a {{plan}} key. You add it right after creating the agent."
+    "value": "Needs a key for {{plan}}. You add it right after creating the agent."
   },
   "newAgent.brainPick.needsKey": {
-    "value": "Needs a {{plan}} key"
+    "value": "Needs a key for {{plan}}"
   },
   "newAgent.brainPick.other": {
     "value": "Choose another"
@@ -28619,7 +28619,7 @@
     "value": "{{plan}} key"
   },
   "aiAccounts.add.keyShape": {
-    "value": "That doesn't look like a {{plan}} key. Copy the whole key."
+    "value": "That doesn't look like a key for {{plan}}. Copy the whole key."
   },
   "aiAccounts.add.keySafe": {
     "value": "The key goes encrypted to {{computer}} and stays only there."
@@ -29574,10 +29574,10 @@
     "value": "On the server's computer"
   },
   "voice.local.textHere": {
-    "value": "Parakeet, a {{size}} download. Voice stays on this computer. 25 European languages."
+    "value": "Parakeet, {{size}} to download. Voice stays on this computer. 25 European languages."
   },
   "voice.local.textServer": {
-    "value": "Parakeet, a {{size}} download. Voice stays on this server. 25 European languages."
+    "value": "Parakeet, {{size}} to download. Voice stays on this server. 25 European languages."
   },
   "voice.local.download": {
     "value": "Download and turn on"
@@ -29709,10 +29709,10 @@
     "value": "Your own server"
   },
   "voiceSetup.here.textServer": {
-    "value": "Parakeet, a {{size}} download. Voice stays on this server. 25 European languages."
+    "value": "Parakeet, {{size}} to download. Voice stays on this server. 25 European languages."
   },
   "voiceSetup.here.textHere": {
-    "value": "Parakeet, a {{size}} download. Voice stays on this computer. 25 European languages."
+    "value": "Parakeet, {{size}} to download. Voice stays on this computer. 25 European languages."
   },
   "voiceSetup.here.tooSmall": {
     "value": "Needs 8 GB of memory, and this computer has {{memory}}."
