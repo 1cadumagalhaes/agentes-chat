@@ -40,7 +40,8 @@ const state = (s: FakeState) => {
 const openMore = async () => {
   const read = await waitFor(
     () => {
-      const open = document.querySelector<HTMLElement>(".ib-read");
+      const open = document.querySelector<HTMLElement>(".ib-read:not(.ib-read--none)");
+      // The list keeps an empty pane beside it until an item opens.
       if (!open) throw new Error("no request open yet");
       return open;
     },
