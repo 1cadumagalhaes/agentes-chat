@@ -18,12 +18,15 @@ export default meta;
 const wiki = `/org/${ORG_ID}/wiki`;
 const page = () => within(document.body);
 
-/** A link to another page, hovered: that page's first lines. */
+/** A link to another page, focused: that page's first lines. */
 export const LinkPreview: StoryObj = screen(`${wiki}/overview`, {
   play: async () => {
     const links = await page().findAllByRole("link", { name: "Onboarding" }, { timeout: 5000 });
     const link = links.find((a) => a.classList.contains("wiki-link")) ?? (links[0] as HTMLElement);
-    await userEvent.hover(link);
+    // Reached by the keys, as a person tabbing to it: a hover card closes once the pointer leaves for the picture.
+    await userEvent.keyboard("{Tab>}");
+    link.focus();
+    await userEvent.keyboard("{/Tab}");
     await page().findByRole("dialog", { name: "Preview of Onboarding" }, { timeout: 5000 });
     await page().findByText(/The first week's steps/, {}, { timeout: 5000 });
   },
