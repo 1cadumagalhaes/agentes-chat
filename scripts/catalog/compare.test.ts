@@ -280,7 +280,7 @@ describe("a second take of what seems to have changed", () => {
   });
 });
 
-test("too many unstable pictures: their share of the run, main's own left out", () => {
+test("too many unstable pictures: their share of the run, main's own and main's earlier looks left out", () => {
   const many = (n: number, shot: (i: number) => Shot) =>
     manifest(Object.fromEntries(Array.from({ length: n }, (_, i) => [`S--n${i}`, { m: shot(i) }])));
   const why = () => "two pictures in a row differ";
@@ -294,6 +294,7 @@ test("too many unstable pictures: their share of the run, main's own left out", 
     "- Kit/S/n2 (m)",
   ]);
   expect(tooUnstable(compare(worse, null, null, false), worse, () => "unstable on main, not compared")).toBeNull();
+  expect(tooUnstable(compare(worse, null, null, false), worse, () => "main drew this look before")).toBeNull();
 });
 
 describe("the headline", () => {

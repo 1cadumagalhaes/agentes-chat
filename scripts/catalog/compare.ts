@@ -272,10 +272,11 @@ export const UNSTABLE_SHARE = 0.01;
 
 /**
  * A sentence and the pictures' names when more than `UNSTABLE_SHARE` of the run's pictures are unstable in its own
- * takes (those unstable on main are main's to fix), else null.
+ * takes, else null. Those unstable on main, or on a look main drew before, are main's to fix: a pull request that
+ * steadies a picture main drew in several looks lands on one of them.
  */
 export function tooUnstable(diff: Diff, head: Manifest, why: (x: { story: string; mode: string }) => string) {
-  const own = diff.unstable.filter((x) => why(x) !== MAIN);
+  const own = diff.unstable.filter((x) => ![MAIN, SEEN].includes(why(x)));
   const total = head.stories.reduce((n, s) => n + Object.keys(s.shots).length, 0);
   if (own.length <= total * UNSTABLE_SHARE) return null;
   const titles = titlesOf(head);
