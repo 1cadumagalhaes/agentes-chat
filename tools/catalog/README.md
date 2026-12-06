@@ -163,3 +163,33 @@ files that open a dialog, a menu, a popover or a sheet. The run's summary prints
 `scripts/catalog/parity.ts` knows which components the phone app re-implements from the web (`twins.json` holds the
 pairs a shared name cannot find). A pull request that changes one side of a twin is told so. A line `Phone: <why>` or
 `Web: <why>` in its description answers it.
+
+## Phone pictures
+
+The phone app's screens are pictured on an Android emulator by `.github/workflows/phone.yml`, a suite of its own: its
+own manifest (`phone-picture-manifest`), sealed pictures (`phone-pictures-sealed`), status (`Phone pictures`) and
+comment. The same `Pictures:` line opts a pull request in to both; phone stories are titled `Phone/<Area>/<Screen>`.
+
+How a run goes: this commit's JavaScript is bundled with `EXPO_PUBLIC_PICTURES=1`, which makes Metro swap the app's
+api, auth and socket modules for the made-up workspace in `apps/mobile/pictures` (the web tests' fake server, inside
+the app, signed in as Walter of Acme, in English, with a fixed clock). The native app is built only when its fingerprint
+or its images change (about 25 minutes) and is otherwise taken from the cache; the bundle goes into it.
+`scripts/catalog/phone.ts` then opens each shot as a link, waits for the app's `[pictures] settled` line and takes two
+screencaps a second apart, at 390 x 844 points, 2x, in light and then dark. The same run proves that a store bundle
+holds none of the made-up workspace and that a store build with the flag set is refused.
+
+- Add a screen or a state: a row in `apps/mobile/pictures/screens.ts` (its area, screen, state, the route file, the path
+  with ids from the made-up workspace, and its world). What the seed lacks goes in a world in
+  `apps/mobile/pictures/worlds.ts` (`state` changes the seed, `prepare` wraps the fake's parts, `live` pushes realtime
+  frames). Never change a screen to reach a state.
+- A broken shot: the summary names it with the reason (`stuck: path /…`, `2 errors: …`, `did not settle`, `the app
+  closed`), its picture is sealed with the others, and `log.txt` in the manifest artifact holds the app's `[pictures]`
+  lines with the device's last log lines after each broken shot. `api-missing <path>` there is a call the made-up
+  workspace has no answer for: add it to the web fake (`apps/web/test/fake-api.ts`) or to the world.
+- What they cannot show: motion (the device runs with animations off, so in reduced motion), the iPhone, anything that
+  needs a tap or typing (a menu open, the keyboard up), a tablet's layout, the largest text size and other languages.
+
+```
+gh run download <run id> -R agentes-chat/agentes-chat -n phone-pictures-sealed
+bun scripts/catalog/seal.ts open --in pictures.sealed --out pictures --key <private key>
+```
