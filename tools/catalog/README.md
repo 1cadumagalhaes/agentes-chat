@@ -128,26 +128,36 @@ export const Paused: StoryObj = desktopWindow("window=popover&scenario=selfhost&
 - A story is a design address: the one `bun run dev` takes in a browser (`?window=popover&scenario=here&phase=failing`),
   every option listed in `src/host/fake.ts`, `src/dev/DevFrame.tsx` and `src/dev/first-run-start.ts`.
   `desktopWindow(address)` (`apps/desktop/stories/window.tsx`) draws that window at its real size (the popover 424
-  wide, the notch 480 × 420, the main window 1240 × 800 with a stand-in of the site behind its sheets), waits until
-  nothing on it has changed for a moment, and holds it still. `routeAt(route)` writes an app layer route into the
-  address. `cover(address)` (`cover.tsx`) runs the cover's own page and script, answered by `src/dev/fake-cover.ts`.
-- Tag every desktop story `fixed-size`: a window of its own size gives the same picture at any width, so it is pictured
-  at 1280 only, light and dark, and in German at 1280 when it is also `long-text`. A story that draws the same in both
-  themes (the cover's own sky; the cover's report panel, which follows the system's dark mode, not the app's theme) is
-  also tagged `one-theme`, and pictured light only.
+  wide, the notch's island alone, the main window 1240 × 800 with a stand-in of the site behind its sheets), waits
+  until nothing on it has changed for a moment, and holds it still. `routeAt(route)` writes an app layer route into
+  the address. `cover(address)` (`cover.tsx`) runs the cover's own page and script in a 1240 × 800 box, answered by
+  `src/dev/fake-cover.ts`, and waits until the cover says something (`data-showing` on its root).
+- What an address has no word for: `answers` (what a path answers past the catalog's own address: a release at
+  `/api/desktop/latest`, a server's `/api/instance`), `setup(host)` (the fake host before the window draws: a runner's
+  iPhone setup, a download held halfway) and `play` (a click, a word typed, `scrollToEnd()` for what a section shows
+  below the fold). Each story puts back what it replaced on the page (`fetch`, `Math.random`, `performance.now`).
+- Every desktop story is tagged `fixed-size` (a test reads each file's meta): a window of its own size gives the same
+  picture at any width, so it is pictured at 1280 only, light and dark, and in German at 1280 when it is also
+  `long-text`. A story that draws the same in both themes (the cover's own sky, the notch's black island) is also
+  tagged `one-theme`, and pictured light only. The dark pictures set the system's dark mode too, which the cover's
+  report panel follows.
 - `covers: [...]` names what the story shows: `window/<name>`, `layer/<screen>`, `settings/<section>`,
-  `first-run/<state>`, `popover/<head line>`, `cover/<state>`. Coverage lists every one the desktop's code has
-  (`desktopStates` in `scripts/catalog/coverage.ts`) and fails on a name that does not exist.
+  `first-run/<state>`, `popover/<head line>`, `notch/<state>`, `essential/<id>` (one of this computer's essentials
+  shown off), `cover/<state>`. Coverage lists every one the desktop's code has (`desktopStates` in
+  `scripts/catalog/coverage.ts`, from the typed names it lists there) and fails on a name that does not exist. A
+  state with no such name (an error a sheet shows, a menu open) has a story all the same, but nothing counts it.
 - The fake host's sample data is the app's: the workspaces Acme and Horizonte, their agents, Ana Souza's Mac.
-- The catalog's preview loads the web app's base sheet for every story. Under the desktop's own sheet it changes
-  little (headings and paragraphs wrap long words anywhere), but a word that overflows in the app may wrap here.
+- The catalog's preview loads the web app's base sheet for every story. Its layer wraps long words anywhere in headings
+  and paragraphs, which the desktop app doesn't: `apps/desktop/stories/story.css` puts that back for the desktop's
+  windows.
 
 ## The pictures
 
 `scripts/catalog/capture.ts` opens every story in a pinned Chrome in four modes: light and dark, 1280 wide and 390
-wide (plus German at 390 for `long-text`). A `fixed-size` story is pictured at 1280 only (plus German at 1280). Each is pictured twice. Two equal pictures give the story's hash for that
-mode. Two that still differ after one retry mark it `unstable`. A story that throws is `broken`. A picture of one flat colour is
-`blank`. None of these fails the run on its own: the run's summary lists them.
+wide (plus German at 390 for `long-text`). A `fixed-size` story is pictured at 1280 only (plus German at 1280). Each
+is pictured twice. Two equal pictures give the story's hash for that mode. Two that still differ after one retry mark
+it `unstable`. A story that throws is `broken`. A picture of one flat colour is `blank`. None of these fails the run on
+its own: the run's summary lists them.
 
 A picture on a plain page is trimmed to what is drawn, with 24 px of page around it. A story that shows a whole
 window marks any element with `data-whole-window` and is pictured as the window shows it.

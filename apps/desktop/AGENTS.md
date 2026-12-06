@@ -27,8 +27,10 @@ desktop-only change is not checked by them, and the next web pull request fails 
 - Outside Tauri the app runs on a fake host, for designing a window in a browser:
   `?window=popover|app|notch&scenario=first|windows|linux|cloud|selfhost|link|here` (`src/dev/address.ts`, `src/host/fake.ts`).
 
-The catalog pictures every window and its states in Chrome, light and dark, on every pull request that touches the app
-(`apps/desktop/stories`, `tools/catalog/README.md`): a new window or state gets a story there.
+The catalog pictures each window and its main states in Chrome, light and dark, on every pull request that touches
+what draws them (`apps/desktop/stories`, `tools/catalog/README.md`): a new window or state gets a story there.
+`scripts/catalog/coverage.ts` lists the typed states with no story; an error or a menu with no typed name is counted
+by nothing.
 
 What nothing checks: no layout (geometry) or layout-shift check lays the desktop's windows out. How they look on
 WebKit, WebView2 and WebKitGTK is checked by a person on a build of the Desktop workflow
