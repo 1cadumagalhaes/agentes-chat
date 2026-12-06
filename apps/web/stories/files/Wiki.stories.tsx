@@ -2,8 +2,8 @@ import { wikiSlug } from "@agenteschat/client/lib/wiki";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ORG_ID } from "../../test/fake-api";
-import { screen } from "../app";
 import { dialogOpen, press } from "../plays";
+import { filesScreen as screen } from "./page";
 
 const meta = {
   title: "Web/Files/Wiki",
@@ -36,13 +36,13 @@ export const Empty: StoryObj = screen(wiki, {
 });
 
 /** A page, with its outline and the pages that mention it. */
-export const Article: StoryObj = screen(`${wiki}/visao-geral`, {});
+export const Article: StoryObj = screen(`${wiki}/overview`, {});
 
 /** A page opened for editing. */
-export const Editing: StoryObj = screen(`${wiki}/visao-geral`, {
+export const Editing: StoryObj = screen(`${wiki}/overview`, {
   play: async () => {
-    await press("Edit");
-    await page().findByRole("textbox", {}, { timeout: 5000 });
+    await press(/^Edit/);
+    await page().findAllByRole("textbox", { name: "Title" }, { timeout: 5000 });
   },
 });
 
@@ -52,7 +52,7 @@ export const MissingPage: StoryObj = screen(`${wiki}/not-written-yet`, {});
 /** The graph of linked pages. */
 export const Graph: StoryObj = screen(wiki, {
   play: async () => {
-    await press("Graph");
+    await press(/^(Graph|See the graph)/);
     await page().findByRole("img", { name: /Graph with/ }, { timeout: 5000 });
   },
 });
@@ -68,23 +68,32 @@ export const NoMatch: StoryObj = screen(wiki, {
   },
 });
 
-/** New page, asked for its title. */
+/** New page: the editor, its title still to write. */
 export const NewPage: StoryObj = screen(wiki, {
   play: async () => {
-    await press("New page");
-    await dialogOpen();
+    await press(/^New page/);
+    await page().findAllByRole("textbox", { name: "Title" }, { timeout: 5000 });
   },
 });
 
-/** New page asked by a link to a page that does not exist (`?new=`). */
+/** New page asked by a link to a page that does not exist (`?new=`): the editor with its title filled in. */
 export const NewPageFromLink: StoryObj = screen(`${wiki}?new=Release%20checklist`, {
   play: async () => {
-    await dialogOpen();
+    await page().findByDisplayValue("Release checklist", {}, { timeout: 5000 });
   },
 });
 
-/** The trash. */
+/** The trash, with a page deleted earlier. */
 export const Trash: StoryObj = screen(wiki, {
+  prepare: async (api) => {
+    const old = await api.wiki.create(ORG_ID, {
+      title: "Old onboarding",
+      folder: "",
+      tags: [],
+      body: "# Old onboarding\n\nReplaced by [[Onboarding]].",
+    });
+    await api.wiki.remove(ORG_ID, old.slug);
+  },
   play: async () => {
     await press(/Trash/);
     await expect((await page().findAllByText(/Trash/, {}, { timeout: 5000 }))[0]).toBeVisible();

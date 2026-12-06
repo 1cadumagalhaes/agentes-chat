@@ -3,8 +3,8 @@ import { SYSTEM, writeDocument } from "@agenteschat/live";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, waitFor, within } from "storybook/test";
 import { fakeLiveOf, ORG_ID } from "../../test/fake-api";
-import { screen } from "../app";
 import { dialogOpen, press } from "../plays";
+import { filesScreen as screen } from "./page";
 
 const meta = {
   title: "Web/Files/Live files",

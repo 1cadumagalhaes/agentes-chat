@@ -1,7 +1,7 @@
 import type { CodeSession } from "@agenteschat/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ADA_ID, ATLAS_ID, ENG_ID, NOW, ORG_ID } from "../../test/fake-api";
-import { screen } from "../app";
+import { filesScreen, inEng } from "./page";
 
 const meta = {
   title: "Web/Files/Code",
@@ -80,10 +80,26 @@ const SESSIONS: CodeSession[] = [
 ];
 
 /** Starts the Code page with agents that can code and the sessions above. */
-const withSessions = (path: string, sessions: CodeSession[], play?: StoryObj["play"]) =>
-  screen(path, {
-    state: { codeWork: true },
+const withSessions = (path: string, sessions: CodeSession[], seen = true) =>
+  filesScreen(path, {
+    state: (s) => {
+      s.codeWork = true;
+      s.messages.push(
+        inEng(
+          "root-1",
+          { type: "person", id: "u-walter" },
+          "@ada the cart total is wrong after a coupon is removed",
+          at(120),
+        ),
+        {
+          ...inEng("reply-1", { type: "agent", id: ADA_ID }, "On it: I reproduced it in a test first.", at(118)),
+          threadId: "root-1",
+        },
+      );
+      return s;
+    },
     prepare: (api) => {
+      if (!seen) localStorage.removeItem("code:betaSeen");
       api.code.list = async () => sessions;
       api.code.start = async () => ({
         agents: [
@@ -97,11 +113,13 @@ const withSessions = (path: string, sessions: CodeSession[], play?: StoryObj["pl
         return found;
       };
     },
-    play,
   });
 
 /** The home: the field in the agents' sky, with the sessions beside it. */
 export const Home: StoryObj = withSessions(code, SESSIONS);
+
+/** The beta notice, the first time a person opens Code. */
+export const BetaNotice: StoryObj = withSessions(code, SESSIONS, false);
 
 /** No session yet. */
 export const HomeEmpty: StoryObj = withSessions(code, []);

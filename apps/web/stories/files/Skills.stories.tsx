@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { ADA_ID, ORG_ID } from "../../test/fake-api";
-import { screen } from "../app";
 import { dialogOpen, press } from "../plays";
+import { filesScreen as screen } from "./page";
 
 const meta = {
   title: "Web/Files/Skills",
@@ -38,7 +38,7 @@ export const ForAgent: StoryObj = screen(`${skills}?for=${ADA_ID}`, {});
 /** A search that finds nothing. */
 export const NoResults: StoryObj = screen(skills, {
   play: async () => {
-    const [search] = await page().findAllByRole("textbox", { name: "Search skills" }, { timeout: 5000 });
+    const [search] = await page().findAllByRole("searchbox", { name: "Search skills" }, { timeout: 5000 });
     await userEvent.type(search as HTMLElement, "zzzz-nothing");
     await page().findByText(/No skill matches/, {}, { timeout: 5000 });
   },
@@ -51,10 +51,10 @@ export const Teach: StoryObj = screen(`${skills}?teach=1`, {
   },
 });
 
-/** The install dialog, from its button. */
+/** Install a skill someone already wrote, from its GitHub link. */
 export const Install: StoryObj = screen(skills, {
   play: async () => {
-    await press(/Install skill|Teach/);
+    await press("Bring it from a GitHub link");
     await dialogOpen();
   },
 });
@@ -62,18 +62,19 @@ export const Install: StoryObj = screen(skills, {
 /** One skill: its text, files, versions, the agents that use it and an update waiting from its link. */
 export const Detail: StoryObj = screen(skills, {
   play: async () => {
-    const [first] = await page().findAllByRole("link", { name: /Revisão de PR/ }, { timeout: 5000 });
+    const [first] = await page().findAllByRole("link", { name: /PR review/ }, { timeout: 5000 });
     await userEvent.click(first as HTMLElement);
-    await page().findAllByText(/Revisão de PR/, {}, { timeout: 5000 });
+    await page().findByText("How to do it", {}, { timeout: 5000 });
   },
 });
 
 /** The agents dialog on a skill. */
 export const DetailAgents: StoryObj = screen(skills, {
   play: async () => {
-    const [first] = await page().findAllByRole("link", { name: /Revisão de PR/ }, { timeout: 5000 });
+    const [first] = await page().findAllByRole("link", { name: /PR review/ }, { timeout: 5000 });
     await userEvent.click(first as HTMLElement);
-    await press("Choose agents");
+    await page().findByText("How to do it", {}, { timeout: 5000 });
+    await press("Change");
     await dialogOpen();
   },
 });
