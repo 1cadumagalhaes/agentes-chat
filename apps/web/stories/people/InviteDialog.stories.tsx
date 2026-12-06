@@ -12,7 +12,7 @@ export default meta;
 export const Open: StoryObj = screen(`/org/${ORG_ID}/settings/members`, {
   play: async () => {
     const page = within(document.body);
-    const [invite] = await page.findAllByRole("button", { name: "Invite people" });
+    const [invite] = await page.findAllByRole("button", { name: "Invite people" }, { timeout: 5000 });
     await userEvent.click(invite as HTMLElement);
     await expect(await page.findByRole("dialog", { name: "Invite to Acme" })).toBeVisible();
   },

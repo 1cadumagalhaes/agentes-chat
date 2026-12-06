@@ -100,19 +100,29 @@ type App = Awaited<ReturnType<typeof startApp>>;
 
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 
-/** Waits until the router has arrived and no read or write is in flight for a few frames in a row. */
-async function settled({ router, services }: App, timeoutMs = 10_000) {
+/**
+ * Waits until the router has arrived at the path and no read or write has been in flight for `quietMs`: a page's
+ * code split off or a dialog loaded on demand leaves a gap between one read and the next.
+ */
+async function settled({ router, services }: App, quietMs = 300, timeoutMs = 15_000) {
   const until = performance.now() + timeoutMs;
-  let quiet = 0;
-  while (quiet < 3 && performance.now() < until) {
+  let quietSince = performance.now();
+  while (performance.now() < until) {
+    const { status, isLoading, location, resolvedLocation } = router.state;
     const idle =
-      router.state.status === "idle" &&
-      !router.state.isLoading &&
+      status === "idle" &&
+      !isLoading &&
+      resolvedLocation?.href === location.href &&
       services.queryClient.isFetching() === 0 &&
       services.queryClient.isMutating() === 0;
-    quiet = idle ? quiet + 1 : 0;
+    if (!idle) quietSince = performance.now();
+    else if (performance.now() - quietSince >= quietMs) return;
     await frame();
   }
+  const { status, location, resolvedLocation } = router.state;
+  throw new Error(
+    `The app did not settle at ${location.href}: router ${status}, at ${resolvedLocation?.href ?? "nothing yet"}, ${services.queryClient.isFetching()} reads in flight`,
+  );
 }
 
 /**
