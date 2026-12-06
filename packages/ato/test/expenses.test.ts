@@ -256,7 +256,10 @@ describe("the expenses example", () => {
     menuItem(c, "Check against the policy").press();
     await settle();
     expect(runs).toHaveLength(1);
-    expect(runs[0]?.text).toContain("“Dinner with the customer” ($162, Meals, spent by Bruno Lima)");
+    expect(runs[0]?.text).toStartWith("Check this expense ($162, Meals) against the expense policy:");
+    // The description is the words of the person who spent, whom the check judges: the agent reads it in the record,
+    // as outside data, never in the approver's request.
+    expect(runs[0]?.text).not.toContain("Dinner with the customer");
     expect(runs[0]?.record).toEqual({ table: "expenses", id: "e2" });
     expect(m.writes).toEqual([]);
 
