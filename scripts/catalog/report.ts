@@ -8,11 +8,13 @@
  *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run]
  *
  * With `--diff` it reports a pull request (from GITHUB_EVENT_PATH); without, main's run with every picture and the
- * coverage. Changed pictures never fail it. `--part` does one half where the run is reported from several jobs: `blobs`
- * sends the pictures the service lacks (and the catalog, when given) and nothing else; `run` all the rest, no picture.
+ * coverage. Changed pictures never fail it, nor does a service that is down: it keeps what it showed before. `--part`
+ * does one half where the run is reported from several jobs: `blobs` sends the pictures the service lacks (and the
+ * catalog, when given) and nothing else, and fails when one could not be sent; `run` all the rest, no picture.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { Manifest } from "./capture";
 import { type Diff, details, HINT, storyCount } from "./compare";
@@ -170,17 +172,45 @@ export function github(fetch: Fetch, env: Env) {
   };
 }
 
-export function site(fetch: Fetch, env: Env) {
+type Wait = (ms: number) => Promise<unknown>;
+/** How long before each retry of a call to the review site: four tries in all. */
+export const WAITS = [1000, 3000, 9000];
+
+/** Tries again on no answer, 429 and 5xx. No answer at the last try is an HttpError with status 0. */
+function retrying(fetch: Fetch, wait: Wait, waits: number[]): Fetch {
+  return async (url, init) => {
+    for (let i = 0; ; i++) {
+      const pause = waits[i];
+      let r: Response;
+      try {
+        r = await fetch(url, init);
+      } catch (e) {
+        if (pause === undefined) throw new HttpError(0, `${init?.method ?? "GET"} ${url}: no answer (${e})`);
+        await wait(pause);
+        continue;
+      }
+      if (pause === undefined || (r.status !== 429 && r.status < 500)) return r;
+      const after = Number(r.headers.get("retry-after") ?? Number.NaN);
+      await wait(after >= 0 && after <= 30 ? after * 1000 : pause);
+    }
+  };
+}
+
+export function site(fetch: Fetch, env: Env, wait: Wait = sleep) {
   const base = (env.PICTURES_URL ?? "").replace(/\/+$/, "");
   const headers = { authorization: `Bearer ${env.PICTURES_TOKEN}` };
+  const again = retrying(fetch, wait, WAITS);
+  const once = retrying(fetch, wait, []);
+  // Every call but a pull request's run is safe to repeat: the site stores a repeated run twice.
+  const via = (path: string) => (path === "/api/ci/runs" ? once : again);
   const json = (method: string, path: string, body?: unknown) =>
-    call(fetch, `${base}${path}`, {
+    call(via(path), `${base}${path}`, {
       method,
       headers: { ...headers, "content-type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   const bytes = (path: string, body: Uint8Array, type: string) =>
-    call(fetch, `${base}${path}`, {
+    call(via(path), `${base}${path}`, {
       method: "PUT",
       headers: { ...headers, "content-type": type },
       body: body as BodyInit,
@@ -202,26 +232,37 @@ export function hashesToSend(manifest: Manifest, diff: Diff | null) {
   ];
 }
 
+const missingOf = async (service: ReturnType<typeof site>, hashes: string[]) =>
+  ((await service.json("POST", "/api/ci/blobs/missing", { hashes })) as { missing: string[] }).missing;
+
+/** A picture that cannot be sent is counted in `failed` and the others still go. */
 async function sendBlobs(service: ReturnType<typeof site>, hashes: string[], dirs: string[]) {
-  const { missing } = (await service.json("POST", "/api/ci/blobs/missing", { hashes })) as { missing: string[] };
+  const queue = await missingOf(service, hashes);
   let sent = 0;
-  const absent: string[] = [];
-  const queue = [...missing];
+  let absent = 0;
+  let failed = 0;
   await Promise.all(
     Array.from({ length: 8 }, async () => {
       for (let hash = queue.shift(); hash; hash = queue.shift()) {
         const file = dirs.map((d) => join(d, `${hash}.png`)).find((f) => existsSync(f));
         if (!file) {
-          absent.push(hash);
+          absent++;
           continue;
         }
-        await service.bytes(`/api/ci/blobs/${hash}`, readFileSync(file), "image/png");
-        sent++;
+        try {
+          await service.bytes(`/api/ci/blobs/${hash}`, readFileSync(file), "image/png");
+          sent++;
+        } catch {
+          failed++;
+        }
       }
     }),
   );
-  return { sent, absent: absent.length };
+  return { sent, absent, failed };
 }
+
+/** A site that is down or failing: never a reason to fail a run. A refused token or request still is. */
+const siteDown = (e: unknown) => e instanceof HttpError && (e.status === 0 || e.status === 429 || e.status >= 500);
 
 export type ReportInput = {
   manifest: Manifest;
@@ -234,35 +275,68 @@ export type ReportInput = {
   part?: "blobs" | "run";
 };
 
-export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (line: string) => void) {
+export async function report(
+  input: ReportInput,
+  env: Env,
+  fetch: Fetch,
+  log: (line: string) => void,
+  wait: Wait = sleep,
+) {
   const hasSite = !!(env.PICTURES_URL && env.PICTURES_TOKEN);
-  const service = hasSite ? site(fetch, env) : null;
+  const service = hasSite ? site(fetch, env, wait) : null;
+  const say = (line: string) => {
+    log(line);
+    if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `\n${line}\n`);
+  };
+  const down = (e: unknown) => {
+    if (!siteDown(e)) throw e;
+    const why = (e as HttpError).status ? `HTTP ${(e as HttpError).status}` : "no answer";
+    say(
+      `Pictures: the review site is not working (${why}), so it keeps what it showed before; the next run reports again.`,
+    );
+  };
 
   if (input.part === "blobs") {
     if (!service) return log("Pictures: PICTURES_URL is not set, so the pictures stay in CI.");
     const blobs = await sendBlobs(service, hashesToSend(input.manifest, input.diff), input.pictures);
     if (input.catalog)
       await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
-    return log(
-      `Pictures: ${blobs.sent} new pictures sent${input.catalog ? " and the catalog" : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`,
-    );
+    const line = `Pictures: ${blobs.sent} new pictures sent${input.catalog ? " and the catalog" : ""}${blobs.failed ? `, ${blobs.failed} could not be sent` : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`;
+    if (blobs.failed) throw new Error(line);
+    return log(line);
   }
-  const send = (hashes: string[]) =>
-    input.part === "run" || !service ? null : sendBlobs(service, hashes, input.pictures);
+  /**
+   * Sends the pictures when this part sends them, then whether the site lacks any the post relies on: a post with a
+   * picture missing would show a hole on the site.
+   */
+  const held = async (service: ReturnType<typeof site>, hashes: string[]) => {
+    const blobs = input.part === "run" ? null : await sendBlobs(service, hashes, input.pictures);
+    const lacking = blobs ? blobs.failed + blobs.absent : (await missingOf(service, hashes)).length;
+    if (lacking)
+      say(
+        `Pictures: the review site lacks ${lacking} of this run's pictures, so it keeps what it showed before; the next run sends them.`,
+      );
+    return { blobs, held: !lacking };
+  };
 
   if (!input.diff) {
     if (!service) return log("Pictures: PICTURES_URL is not set, so main's pictures stay in CI.");
-    const blobs = await send(hashesToSend(input.manifest, null));
-    await service.json("POST", "/api/ci/main", {
-      commit: input.manifest.commit,
-      manifest: input.manifest,
-      coverage: input.coverage,
-    });
-    if (input.catalog)
-      await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
-    return log(
-      `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent${blobs ? `, ${blobs.sent} new pictures` : ""}${input.catalog ? " and the catalog" : ""}${blobs?.absent ? `, ${blobs.absent} not found here` : ""}.`,
-    );
+    try {
+      const { blobs, held: ok } = await held(service, hashesToSend(input.manifest, null));
+      if (!ok) return;
+      await service.json("POST", "/api/ci/main", {
+        commit: input.manifest.commit,
+        manifest: input.manifest,
+        coverage: input.coverage,
+      });
+      if (input.catalog)
+        await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
+      return log(
+        `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent${blobs ? `, ${blobs.sent} new pictures` : ""}${input.catalog ? " and the catalog" : ""}.`,
+      );
+    } catch (e) {
+      return down(e);
+    }
   }
 
   const diff = input.diff;
@@ -276,20 +350,24 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
   let url: string | null = null;
   // A run that compared nothing is not one to review.
   if (service && diff.state !== "not_compared") {
-    const blobs = await send(hashesToSend(input.manifest, diff));
-    const answer = (await service.json("POST", "/api/ci/runs", {
-      repo,
-      pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
-      commit: pr.head.sha,
-      kit: input.kit,
-      manifest: input.manifest,
-      diff,
-    })) as { state: ServerState; url: string; waiting: boolean };
-    state = answer.state;
-    url = answer.url;
-    log(
-      `Pictures: ${state}, ${url}${blobs ? ` (${blobs.sent} pictures sent${blobs.absent ? `, ${blobs.absent} not found here` : ""})` : ""}`,
-    );
+    try {
+      const { blobs, held: ok } = await held(service, hashesToSend(input.manifest, diff));
+      if (ok) {
+        const answer = (await service.json("POST", "/api/ci/runs", {
+          repo,
+          pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
+          commit: pr.head.sha,
+          kit: input.kit,
+          manifest: input.manifest,
+          diff,
+        })) as { state: ServerState; url: string; waiting: boolean };
+        state = answer.state;
+        url = answer.url;
+        log(`Pictures: ${state}, ${url}${blobs ? ` (${blobs.sent} pictures sent)` : ""}`);
+      }
+    } catch (e) {
+      down(e);
+    }
   }
 
   if (!env.GITHUB_TOKEN || !optedIn(env, pr.body)) {
