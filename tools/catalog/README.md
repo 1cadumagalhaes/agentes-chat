@@ -13,6 +13,7 @@ install and build never pay for it.
 | Storybook's settings | `tools/catalog/.storybook` |
 | Kit stories | `packages/ui/stories/<Component>.stories.tsx`, title `Kit/<Group>/<Name>` |
 | Screen stories | `apps/web/stories/<area>/<Screen>.stories.tsx`, title `Web/<Area>/<Screen>` |
+| Email stories | `apps/web/stories/emails/<Area>.stories.tsx`, title `Email/<Area>`, rendered by `scripts/catalog/emails.ts` |
 | The harness screens mount in | `apps/web/stories/app.tsx` (`screen()`), `apps/web/stories/english.ts` |
 | Picture, compare, coverage, seal, report | `scripts/catalog/*.ts` (each file starts with its usage) |
 | Web and phone twins | `scripts/catalog/parity.ts`, `scripts/catalog/twins.json` |
@@ -100,6 +101,32 @@ To picture one area while you write its stories, start the workflow by hand with
 ```
 gh workflow run catalog.yml --ref <your branch> -f only='Web/Settings/**'
 ```
+
+## Emails
+
+Every email the server sends is a story too, titled `Email/<Area>/<Kind>` (`apps/web/stories/emails`). The email code
+is server code, so the catalog never imports it: `scripts/catalog/emails.ts` renders every email with it, in every
+language, into `tools/catalog/emails/<locale>/<id>.html` (`catalog:build` and `catalog:dev` run it first), and each
+story loads its file into a frame, at the story's width. The emails' pictures and font are the server's own
+(`apps/web/public/email/`), which the catalog serves too: nothing loads from the network.
+
+```ts
+// scripts/catalog/emails.ts: the made-up data
+"budget-exhausted": { kind: "budget", level: "exhausted", agentName: "Atlas", orgName: "Acme", percent: 100, url },
+
+// apps/web/stories/emails/Workspace.stories.tsx: its story
+export const BudgetExhausted = email("budget-exhausted");
+```
+
+- A new kind of email needs both: `scripts/catalog/emails.test.ts` fails on a kind the server can send (each kind has
+  a sample in `packages/engine/test/email-samples.ts`) with no email here, and on an email with no story.
+- One story per kind, plus one for each state that changes the layout (many items, a long name, no inviter).
+- `typecheck:stories` type-checks the made-up data too (`scripts/catalog/tsconfig.emails.json`), so a field the
+  server renames or makes required fails there instead of drawing an email the server cannot send.
+- Every email story is tagged `long-text`, so its German picture is taken at 390.
+- Dark: the frame gets `color-scheme: dark`, which a frame's document reads as `prefers-color-scheme: dark`, the
+  design the emails declare for mail apps that honour it (Apple Mail, Outlook.com through its own hooks). The Gmail
+  apps darken the light design themselves instead, which no picture here shows. A feedback email has no dark design.
 
 ## The web app inside the desktop app
 
