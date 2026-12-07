@@ -88,17 +88,20 @@ export function ApprovalRead({
         {` · ${whenAt(t, i18n.language, approval.createdAt)}`}
       </p>
       <h1 className="ib-read__title">{glance.title}</h1>
-      <p className="rqp__target">
-        <span className="rqp__logo">
-          <ConnectorMark approval={approval} />
-        </span>
-        {glance.where && <span>{glance.where}</span>}
-        {link && (
-          <a className="rqp__open" href={link} target="_blank" rel="noreferrer">
-            {t("approval.openIn", { service: "GitHub" })}
-          </a>
-        )}
-      </p>
+      {/* The mark only leads the words of where it acts: alone on its line it says nothing. */}
+      {(glance.where || link) && (
+        <p className="rqp__target">
+          <span className="rqp__logo">
+            <ConnectorMark approval={approval} />
+          </span>
+          {glance.where && <span>{glance.where}</span>}
+          {link && (
+            <a className="rqp__open" href={link} target="_blank" rel="noreferrer">
+              {t("approval.openIn", { service: "GitHub" })}
+            </a>
+          )}
+        </p>
+      )}
       {pending && glance.warning && (
         <p className="rq__warning rqp__warning ac-iconline" data-tone={glance.warning.tone}>
           <Icon name={glance.warning.icon} size={14} />
