@@ -88,6 +88,7 @@ import {
   onceParts,
   routineHookUrl,
   timezoneName,
+  zoneOf,
 } from "@agenteschat/client/lib/routines";
 import { formatDuration } from "@agenteschat/client/lib/work";
 import {
@@ -659,7 +660,7 @@ function useNextText() {
         when: m ? t("routines.hoursMinutes", { h, m }) : t("format.inHours", { count: h }),
       });
     }
-    return t("routines.next", { when: nextLabel(i18n.language, r.nextRunAt) });
+    return t("routines.next", { when: nextLabel(i18n.language, r.nextRunAt, zoneOf(r)) });
   };
 }
 
@@ -1556,7 +1557,7 @@ function RoutineDetails({
                 !done && (
                   <div className="routine-details__nexts">
                     {nexts.map((iso) => (
-                      <span key={iso}>{nextLabel(i18n.language, iso)}</span>
+                      <span key={iso}>{nextLabel(i18n.language, iso, zoneOf(r))}</span>
                     ))}
                   </div>
                 )
@@ -1606,7 +1607,7 @@ function RoutineDetails({
                         </Link>
                         <small>
                           {t(a.status === "approved" ? "routines.ahead.approved" : "routines.ahead.pending", {
-                            when: nextLabel(i18n.language, a.runAt),
+                            when: nextLabel(i18n.language, a.runAt, zoneOf(r)),
                           })}
                         </small>
                       </span>
@@ -1637,7 +1638,7 @@ function RoutineDetails({
                   {t("routines.noRuns")}
                   {nexts[0] &&
                     !done &&
-                    ` ${t("routines.panel.firstRun", { when: nextLabel(i18n.language, nexts[0]) })}`}
+                    ` ${t("routines.panel.firstRun", { when: nextLabel(i18n.language, nexts[0], zoneOf(r)) })}`}
                 </p>
               )}
             </DetailsSection>
@@ -2597,8 +2598,6 @@ function ruleOf(r: Routine | undefined, zone: string): RecurrenceRule {
     count: null,
   };
 }
-const zoneOf = (r: Routine | undefined) =>
-  r && (r.trigger.type === "schedule" || r.trigger.type === "once") ? r.trigger.timezone || "UTC" : "";
 
 /** The email trigger a routine has (new, or another kind: none picked yet, the inbox). */
 const emailDraftOf = (r: Routine | undefined): EmailTriggerDraft =>
@@ -2881,7 +2880,9 @@ function RoutineDialog({
             const next = (saved as Routine | undefined)?.nextRunAt;
             toast.show(
               next
-                ? t("routines.form.saved", { next: t("routines.next", { when: nextLabel(i18n.language, next) }) })
+                ? t("routines.form.saved", {
+                    next: t("routines.next", { when: nextLabel(i18n.language, next, zoneOf(saved as Routine)) }),
+                  })
                 : t("routines.form.savedNoNext"),
             );
             onSaved?.();

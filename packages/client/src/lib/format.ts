@@ -297,14 +297,15 @@ export function sentAtLine(t: TFunction, locale: string, iso: string, now = new 
   });
 }
 
-/** A time ahead, weekday and time on this device's clock: "seg 20 out, 09:00". */
-export const nextLabel = (locale: string, iso: string) =>
+/** A time ahead, weekday and time, on this device's clock or in `timeZone`: "seg 20 out, 09:00". */
+export const nextLabel = (locale: string, iso: string, timeZone?: string) =>
   dateFormat(locale, {
     weekday: "short",
     day: "numeric",
     month: "short",
     hour: clockHour(locale),
     minute: "2-digit",
+    ...(timeZone ? { timeZone } : {}),
   })
     .format(new Date(iso))
     .replace(/\./g, "")

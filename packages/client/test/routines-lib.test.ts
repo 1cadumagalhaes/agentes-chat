@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { Message } from "../src/index";
+import type { Message, Routine } from "../src/index";
+import { nextLabel } from "../src/lib/format";
 import {
   connectionReader,
   hookCurl,
@@ -12,6 +13,7 @@ import {
   timezoneName,
   triggerChoices,
   zoneDisplayName,
+  zoneOf,
 } from "../src/lib/routines";
 import { buildTimeline } from "../src/lib/timeline";
 
@@ -86,6 +88,17 @@ describe("time zones", () => {
     } finally {
       Intl.DateTimeFormat.prototype.formatToParts = real;
     }
+  });
+
+  test("a routine's next runs read in the routine's zone, whatever the device's, so they match its schedule", () => {
+    const routine = (type: "schedule" | "once" | "event", timezone?: string) =>
+      ({ trigger: type === "event" ? { type, event: "issue_opened" } : { type, timezone } }) as unknown as Routine;
+    expect(zoneOf(routine("schedule", "America/Sao_Paulo"))).toBe("America/Sao_Paulo");
+    expect(zoneOf(routine("once"))).toBe("UTC");
+    expect(zoneOf(routine("event"))).toBe("");
+    const monday9 = "2026-10-19T12:00:00.000Z";
+    expect(nextLabel("en-US", monday9, "America/Sao_Paulo")).toMatch(/^Mon, Oct 19\b.*\b9:00\sAM$/);
+    expect(nextLabel("en-US", monday9, "Asia/Tokyo")).toMatch(/^Mon, Oct 19\b.*\b9:00\sPM$/);
   });
 });
 
