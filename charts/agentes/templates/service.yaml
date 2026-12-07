@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "agentes.fullname" . }}
+  labels: {{- include "agentes.labels" . | nindent 4 }}
+spec:
+  type: {{ if .Values.nodePort.enabled }}NodePort{{ else }}ClusterIP{{ end }}
+  selector:
+    app.kubernetes.io/name: {{ include "agentes.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      {{- if .Values.nodePort.enabled }}
+      nodePort: {{ .Values.nodePort.port }}
+      {{- end }}

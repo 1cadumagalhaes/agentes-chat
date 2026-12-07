@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "agentes.fullname" . }}
+  labels: {{- include "agentes.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "agentes.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "agentes.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.runAsUser }}
+        runAsGroup: {{ .Values.runAsGroup }}
+        fsGroup: {{ .Values.runAsGroup }}
+      containers:
+        - name: agentes
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - {name: http, containerPort: 3000}
+          env:
+            - name: DATABASE_URL
+              value: "postgres://{{ .Values.database.user }}:$(POSTGRES_PASSWORD)@{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}"
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.database.existingSecret }}, key: {{ .Values.database.passwordKey }}}}
+            - name: AGENTES_SECRET
+              valueFrom: {secretKeyRef: {name: {{ .Values.secretKeyRef }}, key: AGENTES_SECRET}}
+            - name: FILES_DIR
+              value: /data/files
+            - name: PUBLIC_URL
+              value: {{ .Values.publicUrl | quote }}
+            - name: EXTRA_TRUSTED_ORIGINS
+              value: {{ .Values.extraTrustedOrigins | quote }}
+            - name: HOST_PORT
+              value: "3000"
+            - name: NODE_ENV
+              value: production
+            - name: TELEMETRY
+              value: "on"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: files, mountPath: {{ .Values.persistence.mountPath }}}
+            - {name: tmp, mountPath: /tmp}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 5
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: files
+          persistentVolumeClaim: {claimName: {{ include "agentes.fullname" . }}-files}
+        - name: tmp
+          emptyDir: {sizeLimit: 1Gi}

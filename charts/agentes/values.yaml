@@ -1,0 +1,50 @@
+image:
+  repository: ghcr.io/agentes-chat/agentes
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# Endereço público: o Ingress do Tailscale serve este nome.
+publicUrl: https://agentes.tail2f4647.ts.net
+extraTrustedOrigins: http://127.0.0.1:3000
+
+# Postgres continua na VM (compose), publicado só no IP da VCN.
+database:
+  host: 10.0.1.11
+  port: 5432
+  name: agentes
+  user: agentes
+  # A senha vem do Secret, nunca daqui.
+  existingSecret: agentes-secrets
+  passwordKey: POSTGRES_PASSWORD
+
+# AGENTES_SECRET também vive no Secret criado fora do chart.
+secretKeyRef: agentes-secrets
+
+persistence:
+  size: 50Gi
+  storageClass: oci-bv
+  mountPath: /data/files
+
+# O runner (na VM) fala com o app por NodePort durante a migração; depois pode
+# usar o nome do tailnet.
+nodePort:
+  enabled: true
+  port: 30300
+
+ingress:
+  enabled: true
+  className: tailscale
+  hostname: agentes
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 4Gi
+
+runAsUser: 1000
+runAsGroup: 1000

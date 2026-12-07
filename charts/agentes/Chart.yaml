@@ -1,0 +1,6 @@
+apiVersion: v2
+name: agentes
+description: agentes.chat (só o app) no OKE — Postgres e o runner ficam na VM
+type: application
+version: 0.1.0
+appVersion: "latest"

@@ -1,0 +1,15 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "agentes.fullname" . }}-ts
+  labels: {{- include "agentes.labels" . | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  defaultBackend:
+    service:
+      name: {{ include "agentes.fullname" . }}
+      port: {number: 3000}
+  tls:
+    - hosts: [{{ .Values.ingress.hostname }}]
+{{- end }}
