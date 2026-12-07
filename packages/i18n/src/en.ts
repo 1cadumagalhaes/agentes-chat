@@ -15429,7 +15429,7 @@ export const en = {
       /** The one line a screen shows, with `help` behind its ⓘ. */
       short: "In these repositories a merge runs with no approval card.",
       dialogTitle: "Where {{name}} merges without asking",
-      dialogDesc: "Only repositories it already uses. A merge anywhere else asks for approval.",
+      dialogDesc: "Only repositories {{name}} already uses. A merge anywhere else asks for approval.",
     },
     label: "Which repositories",
     all: "All repositories",

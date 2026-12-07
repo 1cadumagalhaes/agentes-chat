@@ -142,9 +142,9 @@ export function MergeReposScreen({ agentId }: { agentId: string }) {
           {/* What the switches do, under them: the search stays first under the title. With nothing it uses yet, the
               same words say why the page is empty. */}
           {choices.length === 0 ? (
-            <EmptyState icon="code" title={t("repos.none")} subtitle={t("repos.merge.dialogDesc")} />
+            <EmptyState icon="code" title={t("repos.none")} subtitle={t("repos.merge.dialogDesc", agentGrammar(name))} />
           ) : shown.length > 0 ? (
-            <GroupedFooter>{t("repos.merge.dialogDesc")}</GroupedFooter>
+            <GroupedFooter>{t("repos.merge.dialogDesc", agentGrammar(name))}</GroupedFooter>
           ) : null}
           {q.trim() && shown.length === 0 ? (
             // A search that names nothing says so, and offers to clear it.

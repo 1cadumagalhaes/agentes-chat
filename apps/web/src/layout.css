@@ -10956,6 +10956,13 @@ html:not([data-pointer]) .agp-asks__see:focus-visible {
   align-items: center;
   gap: var(--space-1) var(--space-2);
 }
+.agp-repos__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
 .agp-repos__label {
   color: var(--muted);
   font-weight: 600;
