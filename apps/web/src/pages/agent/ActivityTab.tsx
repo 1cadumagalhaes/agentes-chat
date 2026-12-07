@@ -132,14 +132,14 @@ function MonthStrip({
         </dt>
         <dd>{formatInt(locale, failures)}</dd>
         <dt>
-          <Icon name="document" size={14} />
+          <Icon name="document" size={14} tone="faint" />
           {t("agentPage.activity.tokens")}
         </dt>
         <dd>{tokens}</dd>
         {money && (
           <>
             <dt>
-              <Icon name="wallet" size={14} />
+              <Icon name="wallet" size={14} tone="faint" />
               {"spent" in money ? t("agentPage.activity.spent") : t("agentPage.stats.budget")}
             </dt>
             <dd>

@@ -317,7 +317,7 @@ function PageMeta({
         : t("wiki.access.everyoneHint");
   const accessInner = (
     <>
-      <Icon name={access.limited ? "eye" : "audienceEveryone"} size={14} />
+      <Icon name={access.limited ? "eye" : "audienceEveryone"} size={14} tone={access.limited ? "ink2" : "faint"} />
       {access.label}
     </>
   );

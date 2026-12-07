@@ -512,15 +512,15 @@ export function BudgetEditor() {
         )}
         <ul className="agp-spent__stats">
           <li>
-            <Icon name="bolt" size={14} />
+            <Icon name="bolt" size={14} tone="faint" />
             {t("agent.runsCount", { count: detail.data?.runsThisMonth ?? 0 })}
           </li>
           <li>
-            <Icon name="coin" size={14} />
+            <Icon name="coin" size={14} tone="faint" />
             {t("agent.tokensCount", { tokens: formatTokensShort(t, locale, detail.data?.tokensThisMonth ?? 0) })}
           </li>
           <li>
-            <Icon name="bell" size={14} />
+            <Icon name="bell" size={14} tone="faint" />
             {t("agentPage.settings.budgetAlert", { who: ownerLabel ?? t("agentPage.settings.theAdmins") })}
           </li>
         </ul>

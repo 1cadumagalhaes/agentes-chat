@@ -106,6 +106,7 @@ import { KeyMismatch, KeyRefused, KeySite, ProviderKeySelect } from "@/component
 import { ReportProblem, useProblemReports } from "@/components/ReportProblem";
 import { RolesSection } from "@/components/roles/RolesSection";
 import { SettingsHeadActions, SettingsHeadSlot } from "@/components/SettingsHead";
+import { SettingsLinkIcon } from "@/components/SettingsLinkIcon";
 import { StorageSection } from "@/components/StorageSettings";
 import { TeamMemoryCard } from "@/components/TeamMemory";
 import { OpenThisMacButton, ThisDeviceSettingsGroup, useLocalServerHere } from "@/components/ThisMac";
@@ -235,7 +236,7 @@ function Settings({
         className="settings__link"
         aria-current={s.id === marked ? "page" : undefined}
       >
-        {s.id === "account" ? <MyFace size="xs" /> : <Icon name={s.icon} size={18} />}
+        {s.id === "account" ? <MyFace size="xs" /> : <SettingsLinkIcon name={s.icon} current={s.id === marked} />}
         {s.label}
       </Link>
     </li>
@@ -337,7 +338,7 @@ function Settings({
                     aria-expanded={advanced}
                     onClick={() => setOpened(!advanced)}
                   >
-                    <Icon name={advanced ? "chevronDown" : "chevronRight"} size={18} />
+                    <SettingsLinkIcon name={advanced ? "chevronDown" : "chevronRight"} />
                     {t("settings.advanced")}
                   </button>
                 </li>

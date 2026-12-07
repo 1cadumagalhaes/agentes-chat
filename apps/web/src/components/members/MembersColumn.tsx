@@ -273,7 +273,7 @@ function MembersList({ channelId, people, agents, onAdd, pending }: Lists) {
       {onAdd && (
         <button type="button" className="members-side__add" onClick={onAdd}>
           <span className="member-row__plus" aria-hidden="true">
-            <Icon name="plus" />
+            <Icon name="plus" size={14} />
           </span>
           {t("channelMembers.addRow")}
         </button>

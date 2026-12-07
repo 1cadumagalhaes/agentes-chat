@@ -644,7 +644,7 @@ export function ServiceDialog({
             <ul className="store-caps">
               {entry.can.map((c) => (
                 <li key={c.text} className="ac-iconline" data-asks={c.asks || undefined}>
-                  <Icon name={c.asks ? "shield" : "check"} size={14} />
+                  <Icon name={c.asks ? "shield" : "check"} size={14} tone={c.asks ? "warn" : "faint"} />
                   <span>{c.text}</span>
                 </li>
               ))}

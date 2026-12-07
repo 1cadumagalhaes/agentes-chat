@@ -1418,9 +1418,6 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   font-size: 14px;
   line-height: 20px;
 }
-.evidence .ac-icon {
-  color: var(--ink-muted);
-}
 
 /* Gallery (dev only) */
 .gallery-section {
@@ -4344,10 +4341,6 @@ html:not([data-pointer]) .sidebar__org-button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.sidebar__org-button > .ac-icon {
-  color: var(--ink-muted);
-  flex: none;
-}
 /*
  * You and the bell in one raised card, each with its own plate: the card's corner less its padding, so the plates
  * follow its curve. The rail sets them apart again as two of its tiles.
@@ -4452,9 +4445,6 @@ html:not([data-pointer]) .sidebar__org-button:focus-visible {
 .settings__link > .ac-avatar:first-child {
   line-height: inherit;
 }
-.settings__link > .ac-icon {
-  color: var(--ink-muted);
-}
 /* A personal workspace's Advanced row (ADR 0159) is a button that shows the other sections: a row like its links, none
    of the browser's button look. */
 button.settings__link {
@@ -4478,9 +4468,6 @@ button.settings__link {
   box-shadow: var(--e1), var(--top);
   color: var(--ink);
   font-weight: 600;
-}
-.settings__link[aria-current="page"] > .ac-icon {
-  color: var(--ink);
 }
 html:not([data-pointer]) .settings__link:focus-visible {
   outline: none;
@@ -7679,7 +7666,6 @@ html:not([data-pointer]) .sky-welcome__close:focus-visible {
 
 /* Sidebar: the workspace's header, working agents, the horizon */
 .sidebar__org .sidebar__org-button,
-.sidebar__org .sidebar__org-button > .ac-icon,
 .sidebar__org .ac-btn {
   color: var(--ink);
 }
@@ -11162,9 +11148,6 @@ html:not([data-pointer]) .agp-chipbtn:focus-visible {
   gap: 8px;
   color: var(--muted);
 }
-.agp-month__legend dt .ac-icon {
-  color: var(--faint);
-}
 .agp-month__legend dd {
   margin: 0;
   text-align: right;
@@ -12020,9 +12003,6 @@ html:not([data-pointer]) button.agp-roletag:focus-visible .agp-roletag__pen {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.agp-spent__stats .ac-icon {
-  color: var(--faint);
 }
 /* A full-screen menu is open (MenuOverlay): the app sinks behind it. */
 html[data-menu-overlay] .shell {
@@ -14724,12 +14704,6 @@ html:not([data-pointer]) .store-back:focus-visible {
 .store-caps {
   color: var(--ink2);
 }
-.store-caps .ac-icon {
-  color: var(--faint);
-}
-.store-caps li[data-asks] .ac-icon {
-  color: var(--warn);
-}
 .store-after {
   color: var(--muted);
 }
@@ -15075,10 +15049,6 @@ html:not([data-pointer]) .store-back:focus-visible {
   transition:
     background-color 0.15s,
     color 0.15s;
-}
-.sidebar__tile > .ac-icon {
-  width: var(--control-icon-md);
-  height: var(--control-icon-md);
 }
 .sidebar__tile:hover,
 .sidebar__tile[data-state="open"] {

@@ -9,6 +9,7 @@ import {
   EmptyState,
   GroupHeading,
   Icon,
+  type IconName,
   Kbd,
   MenuItem,
   MoreMenu,
@@ -210,6 +211,11 @@ export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string 
 }
 
 /** Left pane: search, home and graph, pinned pages, the folder tree, tags, Obsidian import. */
+/** A nav row's glyph (`.wiki-row`): faint, and ink2 on the page shown. */
+function RowIcon({ name, current = false, className }: { name: IconName; current?: boolean; className?: string }) {
+  return <Icon name={name} size={14} tone={current ? "ink2" : "faint"} className={className} />;
+}
+
 function WikiNav({
   pages,
   loading,
@@ -311,7 +317,7 @@ function WikiNav({
     selecting ? (
       <label key={p.slug} className="wiki-row wiki-row--pick" htmlFor={`${uid}-${p.id}`}>
         <Checkbox id={`${uid}-${p.id}`} checked={selected.has(p.id)} onCheckedChange={() => toggle(p.id)} />
-        <Icon name={p.locked ? "lock" : "document"} size={14} />
+        <RowIcon name={p.locked ? "lock" : "document"} />
         <span className="wiki-row__t">{p.title}</span>
       </label>
     ) : (
@@ -324,7 +330,7 @@ function WikiNav({
           onClick={onClose}
           {...rowMenu(p)}
         >
-          <Icon name={p.locked ? "lock" : "document"} size={14} />
+          <RowIcon name={p.locked ? "lock" : "document"} current={p.slug === current} />
           <span className="wiki-row__t">{p.title}</span>
           {isFresh(p) && <span className="wiki-row__new">{t("wiki.fresh")}</span>}
         </Link>
@@ -348,8 +354,8 @@ function WikiNav({
               setClosed(next);
             }}
           >
-            <Icon name="chevronDown" size={14} className="wiki-row__car" />
-            <Icon name="drive" size={14} />
+            <RowIcon name="chevronDown" className="wiki-row__car" />
+            <RowIcon name="drive" />
             <span className="wiki-row__t">{f.name}</span>
             <span className="wiki-row__n ac-num">{count(f)}</span>
           </button>
@@ -453,7 +459,7 @@ function WikiNav({
           aria-current={view === "home" && !current ? "page" : undefined}
           onClick={onHome}
         >
-          <Icon name="book" size={14} />
+          <RowIcon name="book" current={view === "home" && !current} />
           <span className="wiki-row__t">{t("wiki.home")}</span>
         </button>
         <button
@@ -462,7 +468,7 @@ function WikiNav({
           aria-current={view === "graph" ? "page" : undefined}
           onClick={onGraph}
         >
-          <Icon name="diagram" size={14} />
+          <RowIcon name="diagram" current={view === "graph"} />
           <span className="wiki-row__t">{t("wiki.graph")}</span>
           <span className="wiki-row__n ac-num">{pages.length}</span>
         </button>
@@ -473,7 +479,7 @@ function WikiNav({
             aria-current={view === "trash" ? "page" : undefined}
             onClick={onTrash}
           >
-            <Icon name="trash" size={14} />
+            <RowIcon name="trash" current={view === "trash"} />
             <span className="wiki-row__t">{t("wiki.trash.title")}</span>
             {trashed > 0 && <span className="wiki-row__n ac-num">{trashed}</span>}
           </button>

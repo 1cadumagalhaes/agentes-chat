@@ -58,9 +58,9 @@ export function WikiFolderPicker({
       className="wiki-folders-pop"
       trigger={
         <button type="button" className="wiki-chip wiki-chip--line" title={t("wiki.props.folderHint")}>
-          <Icon name="drive" size={14} />
+          <Icon name="drive" size={14} tone="faint" />
           {value || t("wiki.props.noFolder")}
-          <Icon name="chevronDown" size={14} />
+          <Icon name="chevronDown" size={14} tone="faint" />
         </button>
       }
     >

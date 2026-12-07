@@ -414,6 +414,7 @@ import {
 } from "@/components/RequestCard";
 import { ReturnLine } from "@/components/ReturnLine";
 import { SectorSelect } from "@/components/SectorSelect";
+import { SettingsLinkIcon } from "@/components/SettingsLinkIcon";
 import { SidePanel } from "@/components/SidePanel";
 import { ChannelWelcome, colorOf } from "@/components/Sky";
 import { isStoppable, StopButton, useContinueRun, useStopRun, useWasContinued } from "@/components/StopRun";
@@ -6094,7 +6095,7 @@ function ChannelDetails({
                       aria-current={section === s.id ? "page" : undefined}
                       onClick={() => setSection(s.id)}
                     >
-                      <Icon name={s.icon} size={18} />
+                      <SettingsLinkIcon name={s.icon} current={section === s.id} />
                       {t(`channel.settingsNav.${s.id}`)}
                     </button>
                   </li>

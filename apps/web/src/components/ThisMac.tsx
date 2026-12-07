@@ -1,8 +1,9 @@
 import { useConfirmDevice, useMe } from "@agenteschat/client";
-import { Alert, Button, Icon, type IconName, SettingNote } from "@agenteschat/ui";
+import { Alert, Button, type IconName, SettingNote } from "@agenteschat/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SettingsLinkIcon } from "@/components/SettingsLinkIcon";
 import {
   desktopHasSettingsLayer,
   desktopPlatform,
@@ -233,7 +234,7 @@ export function ThisDeviceSettingsGroup() {
               className="settings__link"
               onClick={() => void thisMac.openSettings(id).catch(() => {})}
             >
-              <Icon name={icon(id)} size={18} />
+              <SettingsLinkIcon name={icon(id)} />
               {t(`settings.thisDevice.section.${id}`)}
               {id === "overview" && health.needs > 0 && (
                 <span

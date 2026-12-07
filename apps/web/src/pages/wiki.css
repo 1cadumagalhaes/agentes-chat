@@ -120,13 +120,6 @@ html:not([data-pointer]) .wiki-row:focus-visible {
   color: var(--ink);
   font-weight: 600;
 }
-.wiki-row .ac-icon {
-  flex: none;
-  color: var(--faint);
-}
-.wiki-row[aria-current="page"] .ac-icon {
-  color: var(--ink2);
-}
 .wiki-row__t {
   flex: 1;
   min-width: 0;
@@ -871,9 +864,6 @@ button.wiki-chip:hover {
 }
 button.wiki-chip--line:hover {
   background: var(--plate);
-}
-.wiki-chip--line .ac-icon {
-  color: var(--faint);
 }
 .wiki-chip--line[data-limited] .ac-icon {
   color: var(--ink2);

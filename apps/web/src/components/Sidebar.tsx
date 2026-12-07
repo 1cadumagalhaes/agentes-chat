@@ -348,7 +348,7 @@ export function Sidebar() {
         }
         data-mark={mark?.kind}
       >
-        <Icon name={SIDEBAR_TOOLS[id].icon} />
+        <TileIcon name={SIDEBAR_TOOLS[id].icon} />
         {mark &&
           (mark.kind === "dot" ? (
             <span className="sidebar__tile-dot" aria-hidden="true" />
@@ -1000,11 +1000,11 @@ export function Sidebar() {
               title={`${t("palette.jump")} (${modKey()} K)`}
               onClick={openPalette}
             >
-              <Icon name="search" />
+              <TileIcon name="search" />
             </button>
             <hr className="sidebar__col-line" />
             <Link to="/org/$orgId/home" params={{ orgId }} className="sidebar__tile" aria-label={t("shell.home")}>
-              <Icon name="home" />
+              <TileIcon name="home" />
             </Link>
             <ToolList items={listed} row={toolTile} />
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
@@ -1178,6 +1178,10 @@ function SectionAdd({ label, entries }: { label: string; entries: MenuEntry[] })
       <MenuEntries entries={entries} />
     </Menu>
   );
+}
+
+function TileIcon({ name }: { name: IconName }) {
+  return <Icon name={name} size={18} />;
 }
 
 /** A button over a row's end on hover or focus (`.sidebar__row-acts`), in place of its count or role. */
@@ -1742,7 +1746,7 @@ function MoreTools({
         trigger={
           tile ? (
             <button ref={trigger} type="button" className="sidebar__tile sidebar__more" aria-label={t("shell.more")}>
-              <Icon name="more" />
+              <TileIcon name="more" />
             </button>
           ) : (
             <button ref={trigger} type="button" className="sidebar__item sidebar__more" title={t("shell.more")}>
@@ -2373,7 +2377,7 @@ function AccountMenu({ personal = false }: { personal?: boolean }) {
               <span className="sidebar__org-text">
                 <span className="sidebar__org-name">{me.user.name}</span>
               </span>
-              <Icon name="chevronDown" size={16} />
+              <Icon name="chevronDown" size={16} tone="ink" />
             </button>
           ) : (
             <button
@@ -2715,7 +2719,7 @@ function WorkspaceMenu({ summary }: { summary: string | null }) {
             summary && <span className="sidebar__org-line sidebar__org-meta">{summary}</span>
           )}
         </span>
-        <Icon name="chevronDown" size={16} />
+        <Icon name="chevronDown" size={16} tone="ink" />
       </button>
       <MenuOverlay
         open={open}
@@ -2987,7 +2991,7 @@ function SettingsEntry({ inline = false }: { inline?: boolean }) {
     "aria-label": label,
     title: label,
   };
-  const face = <Icon name="cog" />;
+  const face = <TileIcon name="cog" />;
   if (!desktopHasSettingsLayer())
     return (
       <Link to="/org/$orgId/settings" params={{ orgId: org.id }} {...look}>

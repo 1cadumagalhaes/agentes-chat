@@ -58,10 +58,7 @@
   margin: 0 0 18px 70px;
 }
 
-/* The address a step is about: its mark muted, green once its code proved it; without Trocar, even padding. */
-.invite .auth__who > .ac-icon {
-  color: var(--muted);
-}
+/* The address a step is about: its mark green once its code proved it; without Trocar, even padding. */
 .invite .auth__who--ok > .ac-icon {
   color: var(--ok);
 }

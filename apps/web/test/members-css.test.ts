@@ -58,7 +58,11 @@ test("the column's add row: a 24px plus tile and 13px text, so it fits one line 
   expect(last(".members-side__add", "gap")).toBe("8px");
   expect(last(".members-side__add .member-row__plus", "width")).toBe("24px");
   expect(last(".members-side__add .member-row__plus", "height")).toBe("24px");
-  expect(last(".members-side__add .member-row__plus .ac-icon", "width")).toBe("14px");
+  // Its plus glyph is 14 px, by the Icon's own size.
+  const column = await Bun.file(
+    new URL("../src/components/members/MembersColumn.tsx", import.meta.url).pathname,
+  ).text();
+  expect(column).toContain('<Icon name="plus" size={14} />');
   // The dialogs' add rows keep the 32px tile beside their 32px avatars.
   expect(last(".member-row__plus", "width")).toBe("32px");
 });

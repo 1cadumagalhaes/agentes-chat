@@ -639,10 +639,6 @@ a.dv-row__detail {
   color: var(--agent);
   font-variant-numeric: tabular-nums;
 }
-.dv-setting__tap > .ac-icon {
-  width: 14px;
-  height: 14px;
-}
 .dv-setting__switch {
   position: relative;
   flex: none;

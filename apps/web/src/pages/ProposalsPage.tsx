@@ -176,7 +176,7 @@ export function ProposalsPage({ agentId }: { agentId?: string }) {
                     <ul className="evidence">
                       {current.evidence.map((e) => (
                         <li key={`${e.where}-${e.what}`} className="ac-iconline">
-                          <Icon name="message" size={16} />
+                          <Icon name="message" size={16} tone="muted" />
                           <span>
                             {whereOf(e)} <span className="muted">· {e.what}</span>
                           </span>
