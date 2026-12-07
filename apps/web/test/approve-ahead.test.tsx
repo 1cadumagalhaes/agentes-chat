@@ -243,7 +243,8 @@ describe("an action approved ahead, on its routine's page", () => {
     const panel = screen().getByRole("dialog", { name: "Post de lançamento" });
     const section = within(panel).getByText("Preparado para depois").closest("section") as HTMLElement;
     expect(section.textContent).toContain(SHOWN);
-    expect(section.textContent).toContain(`Aprovada · roda ${WHEN}`);
+    // On its routine's page, in the routine's zone like the rest of its times.
+    expect(section.textContent).toContain(`Aprovada · roda ${nextLabel("pt-BR", RUN_AT, "America/Sao_Paulo")}`);
     // A ghost at the row's end, in an actions row: its word on the box's padding line, as the tile's on the left.
     const cancel = within(section).getByRole("button", { name: "Cancelar" });
     expect(cancel.parentElement?.classList.contains("ac-acts")).toBe(true);
