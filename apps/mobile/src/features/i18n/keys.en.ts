@@ -492,6 +492,15 @@ export const featureKeysEn = {
       taken: "This question was already answered or closed.",
       closed: "Closed without an answer.",
     },
+    /**
+     * Why the phone can't give the person's location to an agent's request (`ask_location`, ADR 0277): one line under
+     * the agent's words. The card's other words are the shared `question.location`.
+     */
+    location: {
+      denied: "Location wasn't allowed. Tap Share to allow it.",
+      blocked: "Location access is off. Turn it on in Settings.",
+      off: "Location is off on this device. Turn it on to share.",
+    },
     approvalPreview: "Request to approve",
     reactionLabel: "{{emoji}} {{count}}",
     agentReacted: "An agent reacted with {{emoji}}",

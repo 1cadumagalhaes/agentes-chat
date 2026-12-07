@@ -56,7 +56,9 @@
     const classes = (typeof el.className === "string" ? el.className : (el.className?.baseVal ?? ""))
       .split(/\s+/)
       // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size.
-      .filter((c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c))
+      .filter(
+        (c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|ac-lay-|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c),
+      )
       .slice(0, 3);
     return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join("");
   };
@@ -2182,6 +2184,9 @@
         );
         const [only] = buttons;
         if (buttons.length !== 1 || !only.matches(".ac-btn--primary")) continue;
+        // An agent's request keeps its capsule in the agent's tone at its words' width on every screen, as the phone app
+        // does (ADR 0277).
+        if (only.matches(".ac-btn--tint")) continue;
         const s = style(box);
         const inside =
           box.getBoundingClientRect().width -
@@ -2696,6 +2701,27 @@
       for (const d of document.querySelectorAll("[role=dialog][aria-modal=true],[role=alertdialog]")) {
         if (!seen(d) || d.matches(".ac-dialog,.ac-details")) continue;
         out.push({ rule: "dialogshell", node: d, el: sig(d) });
+      }
+    },
+    /** A layout piece (`Stack`, `Row`) holds its children: none runs past its box. A row with no room wraps (`wrap`). */
+    pieceout(out) {
+      for (const piece of document.body.querySelectorAll(".ac-lay-stack, .ac-lay-row")) {
+        const s = style(piece);
+        if (!seen(piece) || s.overflowX !== "visible" || s.overflowY !== "visible") continue;
+        const p = piece.getBoundingClientRect();
+        for (const kid of flow(piece)) {
+          const k = kid.getBoundingClientRect();
+          const px = Math.max(p.left - k.left, k.right - p.right, p.top - k.top, k.bottom - p.bottom);
+          if (px > 0.5)
+            out.push({
+              rule: "pieceout",
+              node: kid,
+              el: sig(kid),
+              box: sig(piece),
+              px: +px.toFixed(1),
+              text: words(kid),
+            });
+        }
       }
     },
     strayend(out) {

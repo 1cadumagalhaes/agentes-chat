@@ -478,6 +478,7 @@ export function questionOf(meta: Message["meta"]): AgentQuestion | null {
   const q = obj(meta?.question);
   if (!q || !str(q.id) || !str(q.text) || !str(q.agentId)) return null;
   const choices = Array.isArray(q.choices) ? q.choices.filter((c): c is string => typeof c === "string" && !!c) : [];
+  const shared = obj(q.sharedLocation);
   return {
     id: str(q.id),
     agentId: str(q.agentId),
@@ -493,6 +494,11 @@ export function questionOf(meta: Message["meta"]): AgentQuestion | null {
     ...(str(q.requestedForUserId) ? { requestedForUserId: str(q.requestedForUserId) } : {}),
     ...(q.withdrawn === true ? { withdrawn: true as const } : {}),
     ...(q.dismissed === true ? { dismissed: true as const } : {}),
+    // A request for the person's location (`ask_location`): Share and Decline on its card, never choices.
+    ...(q.kind === "location" ? { kind: "location" as const } : {}),
+    ...(shared
+      ? { sharedLocation: { address: str(shared.address) || null, approximate: shared.approximate === true } }
+      : {}),
   };
 }
 

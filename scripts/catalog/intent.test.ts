@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { glob, matches, parseIntent } from "./intent";
+import { editMatters, glob, matches, parseIntent } from "./intent";
 
 describe("intent", () => {
   test.each([
@@ -69,5 +69,30 @@ describe("intent", () => {
     expect(matches(["Web/Settings/*"], { ...member, title: "Web/Settings", name: "Members" })).toBe(true);
     expect(matches(["Kit/Actions/Button"], member)).toBe(false);
     expect(matches(parseIntent("Pictures: none") ?? [], member)).toBe(false);
+  });
+
+  test.each([
+    [
+      "a ticked checkbox",
+      {
+        changes: { body: { from: "- [ ] Tests\nPictures: Kit/*" } },
+        pull_request: { body: "- [x] Tests\nPictures: Kit/*" },
+      },
+      false,
+    ],
+    ["a new title", { changes: { title: { from: "Old" } }, pull_request: { body: "Pictures: Kit/*" } }, false],
+    [
+      "a Pictures line added",
+      { changes: { body: { from: "Fixes it." } }, pull_request: { body: "Fixes it.\nPictures: Kit/*" } },
+      true,
+    ],
+    [
+      "a Pictures line changed",
+      { changes: { body: { from: "Pictures: Kit/*" } }, pull_request: { body: "Pictures: none" } },
+      true,
+    ],
+    ["another base branch", { changes: { base: { ref: { from: "next" } } }, pull_request: { body: "" } }, true],
+  ])("an edit, %s, matters: %p", (_, event, want) => {
+    expect(editMatters(event)).toBe(want);
   });
 });

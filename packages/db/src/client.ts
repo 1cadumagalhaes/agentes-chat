@@ -59,6 +59,8 @@ export interface DatabaseHandle {
   migrate: () => Promise<void>;
   /** Cheap connectivity check for health endpoints. */
   ping: () => Promise<void>;
+  /** `select 1` on a new connection of its own, outside the pool: whether the database answers whatever the pool's state. */
+  probe: () => Promise<void>;
   close: () => Promise<void>;
 }
 
@@ -156,6 +158,19 @@ export function createDatabase(options: DatabaseOptions): DatabaseHandle {
     ping: async () => {
       await client`select 1`;
     },
+    probe: async () => {
+      const alone = postgres(options.url, {
+        max: 1,
+        connect_timeout: 5,
+        onnotice: () => {},
+        connection: { application_name: name(":probe") },
+      });
+      try {
+        await alone`select 1`;
+      } finally {
+        await alone.end({ timeout: 1 });
+      }
+    },
     close: () => client.end({ timeout: 5 }),
   };
 }
@@ -186,6 +201,10 @@ function createPgliteDatabase(folder: string): DatabaseHandle {
       await ready;
       await pg.query("select 1");
     },
+    probe: async () => {
+      await ready;
+      await pg.query("select 1");
+    },
     close: async () => {
       await ready.catch(() => {});
       await pg.close();
@@ -209,4 +228,24 @@ export async function ensureMessagePartitions(db: Database, monthsAhead = 2): Pr
 /** Rows of a raw `db.execute` result, whatever the driver (postgres.js returns an array, PGlite `{ rows }`). */
 export function rowsOf<T>(result: unknown): T[] {
   return (Array.isArray(result) ? result : (result as { rows: T[] }).rows) as T[];
+}
+
+/** How many times `tryXactLock` looks, `TRY_LOCK_PAUSE_MS` apart: its holders keep it for a few short queries. */
+export const TRY_LOCK_TRIES = 4;
+export const TRY_LOCK_PAUSE_MS = 25;
+
+/**
+ * Takes the transaction's advisory lock on `key` if it is free within a few short looks (under 100 ms, so a gate that
+ * merely raced another one isn't turned away for its whole retry); false when another transaction still holds it.
+ * Never waits on the lock itself. Same key space as `pg_advisory_xact_lock(hashtext(key))`, so it excludes those too.
+ */
+export async function tryXactLock(tx: Executor, key: string): Promise<boolean> {
+  for (let tries = 1; ; tries++) {
+    const [row] = rowsOf<{ ok: boolean }>(
+      await tx.execute(sql`select pg_try_advisory_xact_lock(hashtext(${key})) as ok`),
+    );
+    if (row?.ok === true) return true;
+    if (tries >= TRY_LOCK_TRIES) return false;
+    await Bun.sleep(TRY_LOCK_PAUSE_MS);
+  }
 }

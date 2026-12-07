@@ -332,13 +332,16 @@ describe("what an event asks to report", () => {
 
 describe("not compared, when main's pictures could not be fetched", () => {
   test.each([
-    ["Not compared: main's runs could not be listed.", "Not compared with main: main's runs could not be listed"],
+    [
+      "Could not ask GitHub for main's pictures: it did not answer (HTTP 502). Re-run this job.",
+      "Not compared with main: it did not answer (HTTP 502). Re-run this job",
+    ],
     ["", "Not compared with main: main's pictures could not be fetched"],
   ])("%p", (line, description) => {
     expect(notCompared(line)).toEqual({ state: "error", description });
   });
   test("within the 140 characters a status holds", () => {
-    const { description } = notCompared(`Not compared: ${"x".repeat(300)}`);
+    const { description } = notCompared(`Could not ask GitHub for main's pictures: ${"x".repeat(300)}`);
     expect(description).toHaveLength(140);
     expect(description).toEndWith("…");
   });

@@ -1230,10 +1230,6 @@ html:not([data-pointer]) .brw-kc:focus-visible {
   border-radius: 4px;
   background: var(--plate);
 }
-.brw-trail__shot .ac-page-silhouette {
-  flex: 1;
-  min-height: 0;
-}
 .brw-ac.brw-trail .brw-trail__log {
   max-height: none;
   padding: 6px 14px 10px;
@@ -1310,9 +1306,6 @@ html:not([data-pointer]) .brw-trail__ext:focus-visible {
 /* The steps as pixel columns in the header, one column marking each line. */
 .brw-ac__tx small.brw-trail__sum {
   gap: 8px;
-}
-.brw-trail__sum .ac-run-strip {
-  flex: none;
 }
 .brw-trail .brw-ac__hint {
   display: inline-flex;

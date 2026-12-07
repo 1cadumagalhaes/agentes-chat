@@ -6149,19 +6149,40 @@ export const en = {
     skipFailed: "Couldn't skip the question. Try again.",
     dismissed: "{{name}} skipped this question.",
     dismissedByYou: "You skipped this question.",
+    /** A location question (`ask_location`): Share sends the person's location once, Decline skips it. */
+    location: {
+      group: "Location request from {{agent}}",
+      share: "Share",
+      decline: "Decline",
+      /** The browser blocks location for this site, or can't give it here: what to do, in one line. */
+      blocked: "Allow location for this site in your browser, then try again.",
+      unavailable: "Couldn't get your location. Try again.",
+      failed: "Couldn't share your location. Try again.",
+      declineFailed: "Couldn't decline. Try again.",
+      shared: "Shared",
+      sharedBy: "Shared by {{name}}",
+      /** After "Shared": the device gave only an approximate point. */
+      approximate: "approximate",
+      declinedByYou: "You declined",
+      declined: "{{name}} declined",
+      /** Answered by a reply in words instead of the location. */
+      answeredInChat: "Answered in the conversation",
+    },
   },
   /** A request in the conversation (approval, secret, question, help in the agent's screen, proposal): one card for all. */
   ask: {
     /** The same, for someone the request isn't waiting on. */
     kindOther: {
       approval: "Asks for approval",
+      location: "Asks for a location",
       browser: "Needs someone in the browser",
       desktop: "Needs someone on the computer",
     },
     kind: {
       approval: "Asks for your approval",
       secret: "Asks for a secret",
-      question: "Asks",
+      question: "Question",
+      location: "Asks for your location",
       browser: "Needs you in the browser",
       desktop: "Needs you on the computer",
       proposal: "Proposes a change",
@@ -6169,6 +6190,21 @@ export const en = {
       team: "Proposes a team",
       firstTask: "First task",
       code: "Suggests a code session",
+    },
+    /** Once decided, what it asked: of the viewer (`kindDone`), or of no one (`kindDoneOther`). */
+    kindDone: {
+      approval: "Asked for your approval",
+      secret: "Asked for a secret",
+      question: "Asked",
+      location: "Asked for your location",
+      browser: "Needed you in the browser",
+      desktop: "Needed you on the computer",
+    },
+    kindDoneOther: {
+      approval: "Asked for approval",
+      location: "Asked for a location",
+      browser: "Needed someone in the browser",
+      desktop: "Needed someone on the computer",
     },
     waitingYou: "waiting for you",
     waitingFor: "waiting for {{name}}",
@@ -6180,6 +6216,7 @@ export const en = {
       approval: "<b>{{name}}</b> is waiting for your approval",
       secret: "<b>{{name}}</b> is waiting for a secret",
       question: "<b>{{name}}</b> is waiting for an answer",
+      location: "<b>{{name}}</b> is waiting for your location",
       browser: "<b>{{name}}</b> needs you in the browser",
       desktop: "<b>{{name}}</b> needs you on the computer",
       proposal: "<b>{{name}}</b> proposes a change",
@@ -21416,6 +21453,7 @@ export const en = {
         checkingCalendar: "Checked the calendar",
         schedulingEvent: "Scheduled on the calendar",
         askingQuestion: "Asked a question",
+        askingLocation: "Asked for the location",
         reacting: "Reacted to the message",
         sendingGif: "Sent a GIF",
         sendingSticker: "Sent a sticker",
@@ -21542,6 +21580,7 @@ export const en = {
       checkingCalendar: "checking the calendar",
       schedulingEvent: "scheduling an event",
       askingQuestion: "preparing a question",
+      askingLocation: "asking for the location",
       reacting: "reacting",
       sendingGif: "sending a GIF",
       sendingSticker: "sending a sticker",
@@ -21942,6 +21981,10 @@ export const en = {
     ask_user: {
       label: "Ask the person",
       description: "Asks a short question and waits for the answer.",
+    },
+    ask_location: {
+      label: "Ask for the location",
+      description: "Asks the person to share where they are, once, for what they asked (places nearby, routes).",
     },
     vault_list: {
       label: "Look in the Vault",

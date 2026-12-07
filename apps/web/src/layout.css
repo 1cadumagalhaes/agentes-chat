@@ -7264,13 +7264,9 @@ html:not([data-pointer]) .run-continue:focus-visible {
 .ac-typing .ac-typing__tok {
   background: var(--pane);
 }
-.ac-typing__rest-mark {
-  flex: none;
-  color: var(--faint);
-}
 /* One line: her words (with their " · ") that don't fit beside the time wrap onto a second line the box hides, so
    they show whole or not at all, never cut. */
-.ac-typing__rest {
+.chat-typing__rest {
   display: flex;
   flex: 1 1 0;
   flex-wrap: wrap;
@@ -13264,18 +13260,6 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
   border-radius: 4px;
-}
-.ac-typing__hint {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--faint);
-}
-@media (hover: none) {
-  .ac-typing__hint {
-    display: none;
-  }
 }
 
 /* Arquivos on the agent's page: the Drive's preview, title, one line, Abrir. */

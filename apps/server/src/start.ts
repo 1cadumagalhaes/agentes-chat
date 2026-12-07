@@ -128,6 +128,7 @@ import { nativeHostGuard } from "./http/native-hosts";
 import { watchLoad } from "./load-shed";
 import { createLogger, type Logger } from "./logger";
 import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
+import { watchPool } from "./pool-watch";
 import { watchProcessHealth } from "./process-health";
 import { apnsKeyGaps, directPushSenders, phonePushMode, relayServeSender } from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
@@ -622,6 +623,7 @@ async function boot(
     quickSlots: config.OUTBOX_QUICK_SLOTS,
     // The runs a restart left waiting start over a minute, the starting long slots in their first 10 seconds.
     startupRamp: { perSecond: Math.max(1, Math.ceil(slots.long / 10)), forMs: STARTUP_RAMP_MS },
+    ...(config.OUTBOX_MAX_PER_WORKSPACE && { maxPerWorkspace: config.OUTBOX_MAX_PER_WORKSPACE }),
     ...(worker && { skipKinds: APP_JOB_KINDS }),
     // The built-in database is one process's, on one computer: its slots stay where they start.
     ...(database.client && {
@@ -805,6 +807,15 @@ async function boot(
     url: `http://${config.HOST}:${config.PORT}`,
   });
   const eventLoopLag = watchEventLoopLag(log);
+  // The built-in database has no pool to get stuck.
+  const poolWatch = database.client
+    ? watchPool({
+        ping: database.ping,
+        probe: database.probe,
+        log,
+        exit: () => void log.flush(EXIT_FLUSH_MS).finally(() => process.exit(1)),
+      })
+    : null;
   const processHealth = watchProcessHealth({
     db: database.db,
     log,
@@ -864,6 +875,7 @@ async function boot(
     // promise resolves only once every socket is closed, and browser tabs never close theirs.
     telemetry?.stop();
     load?.stop();
+    poolWatch?.stop();
     processHealth.stop();
     void server?.stop();
     void operator?.stop();

@@ -81,6 +81,12 @@ export const outbox = pgTable(
       .on(t.kind, sql`(${t.payload}->>'messageId')`)
       .where(sql`${t.status} in ('pending', 'processing')`)
       .concurrently(),
+    // Open jobs by their key's start: whether a routine run's job is still alive (`routineJobAlive`), a byte range of
+    // this index. A handful among millions of finished rows.
+    index("outbox_open_dedupe2_idx")
+      .on(t.dedupeKey.op("text_pattern_ops"))
+      .where(sql`${t.status} in ('pending', 'processing')`)
+      .concurrently(),
     // Emails by when they were queued: the daily sweeps of their words and codes, and the operator's list of them.
     index("outbox_email_created_idx").on(t.createdAt).where(sql`${t.kind} = 'email.send'`).concurrently(),
   ],
@@ -1019,10 +1025,18 @@ export const agentQuestions = pgTable(
     toolUseId: text().notNull(),
     text: text().notNull(),
     choices: text().array(),
+    /** `location`: the agent asked for the person's location (`ask_location`, ADR 0277); `question`: `ask_user`. */
+    kind: text().$type<"question" | "location">().notNull().default("question"),
     /** The one person it is for: only they answer it, and it waits on nobody else. Null: anyone in the conversation. */
     requestedForUserId: text(),
     status: agentQuestionStatusEnum().notNull().default("open"),
+    /** What the agent reads. For a location, the point itself: never shown on the card (ADR 0277). */
     answer: text(),
+    /**
+     * A shared location as its card shows it (ADR 0277): the place the person's device named, kept only where the
+     * asker alone reads, and whether the point was approximate.
+     */
+    sharedLocation: jsonb().$type<{ address: string | null; approximate: boolean }>(),
     answeredByUserId: text(),
     answeredAt: timestamp({ withTimezone: true }),
     expiresAt: timestamp({ withTimezone: true }).notNull(),

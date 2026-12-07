@@ -220,6 +220,12 @@ export const envVars = {
       "At most this many jobs at once in one process, however far the slots could grow. While jobs wait for a slot (a burst of routines, a busy hour), the slots double every 30 seconds from `OUTBOX_MAX_IN_FLIGHT`: agents' runs as far as half the process's memory holds them (about 4 MB each while they wait), quick jobs to 4 per database connection (`DATABASE_POOL_MAX`); they shrink back once nothing waits. After a restart, agents' runs already waiting start as a ramp over the first minute, not all at once. Unset (default): 8 jobs per database connection (160 with 20). Set it to `OUTBOX_MAX_IN_FLIGHT` to keep the slots fixed. With the built-in database they never grow.",
     section: "Server",
   },
+  OUTBOX_MAX_PER_WORKSPACE: {
+    schema: z.coerce.number().int().min(1).optional(),
+    description:
+      "At most this many jobs of one workspace at once in each lane (quick jobs, agents' runs, routines), across every process, while another workspace has jobs waiting or running in that lane: one workspace's burst can't take every slot before the others' jobs come in. A workspace alone in a lane takes every slot. Unset (default): a quarter of the lane's slots in each process, at least 2, growing with the slots.",
+    section: "Server",
+  },
   SERVER_ROLE: {
     schema: z.enum(["all", "worker"]).default("all"),
     description:
@@ -585,6 +591,12 @@ export const envVars = {
       "Comma-separated IP ranges (CIDR) or addresses that addresses a workspace types may reach, as with `OUTBOUND_ALLOW_HOSTS`: Tailscale's are `100.64.0.0/10` and `fd7a:115c:a1e0::/48`. A custom MCP server (and its sign-in) in a listed range may also use http://, and `127.0.0.1` or `::1` written here alone (not inside a range) lets one on this machine through. Other loopback, link-local and cloud metadata addresses stay refused even inside a range, and agentes.chat Cloud ignores it. Listing loopback opens every port on this machine (this server included) to everyone who can add a custom MCP server, so do it only with sign-up closed; a LAN address listed alone is narrower. Unset: none.",
     section: "Security",
     example: "100.64.0.0/10,fd7a:115c:a1e0::/48",
+  },
+  WEBHOOK_LIMIT_PER_WORKSPACE: {
+    schema: z.coerce.number().int().min(0).default(1200),
+    description:
+      "Calls a minute one workspace's incoming webhooks (its Telegram bots) may take, counted once the call's workspace is known, so one busy workspace can't take the whole server's share. 0 = no limit.",
+    section: "Security",
   },
   SUMMARY_MODEL: {
     schema: modelId.default("claude-haiku-5-5"),

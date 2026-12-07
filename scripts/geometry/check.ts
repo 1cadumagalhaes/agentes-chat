@@ -211,6 +211,15 @@ export async function launch(bin: string, profile: string) {
       // Text advances as on every machine, not hinted to this one's pixels.
       "--font-render-hinting=none",
       "--hide-scrollbars",
+      // Every frame rastered whole, on one thread, before it is shown (headless Chrome's deterministic switches).
+      // Without them the anti-aliased pixels of a rounded corner or an icon's edge came out a level or two apart from
+      // a fast take of a page to a take on a slowed CPU.
+      "--run-all-compositor-stages-before-draw",
+      "--disable-partial-raster",
+      "--disable-checker-imaging",
+      "--disable-threaded-animation",
+      "--disable-threaded-scrolling",
+      "--num-raster-threads=1",
       "--no-first-run",
       "--no-sandbox",
       "about:blank",
@@ -348,6 +357,7 @@ export const SELF_TESTED = [
   "closebtn",
   "cardbleed",
   "dialogshell",
+  "pieceout",
 ];
 
 /** Rules about a desktop layout only (panes floating beside the conversation, a toolbar's one row): a phone has none. */

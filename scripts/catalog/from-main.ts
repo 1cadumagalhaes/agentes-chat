@@ -6,15 +6,16 @@
  * through the API). Main's pictures come from base.ts, the comparison from compare.ts. The run's own `diff.json` and
  * `summary.md` are not read.
  *
- *   bun scripts/catalog/from-main.ts --out <dir> [--dry-run]
+ *   bun scripts/catalog/from-main.ts --out <dir> [--cache <dir>] [--dry-run]
  *
  * After a Catalog run (`workflow_run`) it reports that run, unless a newer run of the commit finished first; after an
  * edit of a pull request's description or base (`pull_request_target`) it reports the last finished Catalog run of the
- * pull request's head commit, with no new pictures. When main's pictures could not be fetched, or were taken in another
- * environment, the status says the run was not compared with main, and is no success. It reports the run with `reportPull` (report.ts): to the review site when PICTURES_URL and PICTURES_TOKEN are
- * set, then the commit statuses and the comment, and writes the job summary. `--dry-run` reads all it would read and
- * prints what it would write instead, and never calls the review site. Needs GITHUB_EVENT_NAME, GITHUB_EVENT_PATH,
- * GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
+ * pull request's head commit, with no new pictures. When GitHub did not give main's pictures, or they were taken in
+ * another environment, the status says the run was not compared with main, and is no success. It reports the run with
+ * `reportPull` (report.ts): to the review site when PICTURES_URL and PICTURES_TOKEN are set, then the commit statuses
+ * and the comment, and writes the job summary. `--cache` is base.ts's: main's lists kept from earlier runs. `--dry-run`
+ * reads all it would read and prints what it would write instead, and never calls the review site. Needs
+ * GITHUB_EVENT_NAME, GITHUB_EVENT_PATH, GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
  */
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -216,7 +217,7 @@ export async function whatToReport(
  * characters a status holds.
  */
 export function notCompared(line: string) {
-  const why = line.replace(/^Not compared: /, "").replace(/\.$/, "") || "main's pictures could not be fetched";
+  const why = line.replace(/^Could not [^:]*: /, "").replace(/\.$/, "") || "main's pictures could not be fetched";
   const description = `Not compared with main: ${why}`;
   return { state: "error", description: description.length > 140 ? `${description.slice(0, 139)}…` : description };
 }
@@ -311,7 +312,9 @@ export function checkedManifest(value: unknown): Manifest {
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { out: { type: "string" }, "dry-run": { type: "boolean" } } });
+  const { values } = parseArgs({
+    options: { out: { type: "string" }, cache: { type: "string" }, "dry-run": { type: "boolean" } },
+  });
   const { GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: path, GITHUB_REPOSITORY: repo } = process.env;
   if (!values.out || !path || !repo || !process.env.GITHUB_TOKEN) {
     throw new Error(
@@ -369,21 +372,16 @@ if (import.meta.main) {
       if (!existsSync(baseDir)) {
         // Main's run still picturing is not waited for: the Catalog run already waited for it, and an edit waiting
         // behind this job must come in seconds.
-        const args = [
-          join(import.meta.dir, "base.ts"),
-          "--target",
-          target,
-          "--out",
-          baseDir,
-          "--wait",
-          "0",
-          "--strict",
-        ];
+        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", "0"];
+        if (values.cache) args.push("--cache", values.cache);
         const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
         process.stdout.write(got.stdout ?? "");
         if (got.status !== 0) {
           rmSync(baseDir, { recursive: true, force: true });
-          const why = notCompared((got.stdout ?? "").trim().split("\n").at(-1) ?? "");
+          const line = (got.stdout ?? "").trim().split("\n").at(-1) ?? "";
+          // Said before the statuses are posted: when GitHub's limit is the cause, those posts usually fail too.
+          say(`#${pr.number}: ${line || "base.ts failed"}`);
+          const why = notCompared(line);
           for (const context of contexts(env, pr.body)) await gh.status(repo, pr.head.sha, why, runUrl, context);
           throw new Error(why.description);
         }
@@ -405,7 +403,10 @@ if (import.meta.main) {
       writeFileSync(join(out, `diff-${pr.number}.json`), `${JSON.stringify(diff, null, 2)}\n`);
       const lines: string[] = [];
       const run = { id: runId, url: `${server}/${repo}/actions/runs/${runId}` };
-      await reportPull({ pr, manifest: head, diff, kit, run }, env, send, (l) => lines.push(l), runUrl);
+      // Its lines go in this pull request's part of the job summary, below, and only there.
+      const quiet = { ...env, GITHUB_STEP_SUMMARY: undefined };
+      const names = contexts(env, pr.body);
+      await reportPull({ pr, manifest: head, diff, kit, run, names }, quiet, send, (l) => lines.push(l), runUrl);
       say(
         [
           `# Pull request #${pr.number}, Catalog run ${runId}${dry ? " (a dry run: nothing was written)" : ""}`,
