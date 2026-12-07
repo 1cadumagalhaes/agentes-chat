@@ -1172,7 +1172,7 @@ function RoutineHorizon({
   const later = scheduled.filter((r) => futureOf(r).length === 0).length;
   const hours = HORIZON_AHEAD / 3_600_000;
   const pos = (d: Date) => ((d.getTime() - from.getTime()) / (to.getTime() - from.getTime())) * 100;
-  const scale: { at: Date; label: string; day: boolean }[] = [];
+  const scale: { at: Date; label: string; day: boolean; minor: boolean }[] = [];
   const first = new Date(from);
   first.setMinutes(0, 0, 0);
   first.setHours(Math.ceil(first.getHours() / 3) * 3);
@@ -1183,6 +1183,8 @@ function RoutineHorizon({
     scale.push({
       at: d,
       day: midnight,
+      // Every 6 hours stays where 3-hourly labels would run into each other (a phone).
+      minor: d.getHours() % 6 !== 0,
       label: midnight
         ? new Intl.DateTimeFormat(i18n.language, { weekday: "short" }).format(d).replace(/\./g, "")
         : formatTime(i18n.language, d.toISOString()),
@@ -1202,7 +1204,11 @@ function RoutineHorizon({
       <span />
       <div className="routines-horizon__scale" aria-hidden="true">
         {scale.map((s) => (
-          <span key={s.at.getTime()} style={{ left: `${pos(s.at)}%` }} className={cx(s.day && "is-day")}>
+          <span
+            key={s.at.getTime()}
+            style={{ left: `${pos(s.at)}%` }}
+            className={cx(s.day && "is-day", s.minor && "is-minor")}
+          >
             {s.label}
           </span>
         ))}
