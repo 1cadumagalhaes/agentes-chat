@@ -91,6 +91,22 @@ describe("decisions", () => {
     expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 
+  test("accepted: the status keeps the run's added and broken counts", async () => {
+    const counted = commentHead(
+      { ...data, added: 2, broken: 1 },
+      "12 changed. Waiting for a person. (2 added, 1 broken)",
+    );
+    const { fetch, calls } = service([decision({})], "Pictures: none", [{ id: 42, body: counted }]);
+    await carry(ENV, fetch, () => {});
+    const described = calls
+      .filter((c) => c.url.includes("/statuses/"))
+      .map((c) => (c.body as { description: string }).description);
+    expect(described).toEqual([
+      "12 changed. Accepted by a maintainer. (2 added, 1 broken)",
+      "12 changed. Accepted by a maintainer. (2 added, 1 broken)",
+    ]);
+  });
+
   test("a pull request that didn't opt in gets the earlier status name only; another repository's decision waits", async () => {
     const { fetch, calls } = service([decision({}), decision({ id: "d2", repo: "acme/other" })], "Fixes it.", []);
     const lines: string[] = [];
