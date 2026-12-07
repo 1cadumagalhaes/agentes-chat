@@ -1,4 +1,4 @@
-/* Copied from docs/design/design-system/tokens.css (a test keeps them in sync). Do not edit here. */
+/* The one source of the tokens: `@agenteschat/tokens` is generated from it (`bun run tokens` in packages/tokens). */
 /* agentes — design system 2026-10 (spec: docs/design/refresh-2026-10.md) */
 :root,
 [data-theme="light"] {
