@@ -586,6 +586,12 @@ export const envVars = {
     section: "Security",
     example: "100.64.0.0/10,fd7a:115c:a1e0::/48",
   },
+  WEBHOOK_LIMIT_PER_WORKSPACE: {
+    schema: z.coerce.number().int().min(0).default(1200),
+    description:
+      "Calls a minute one workspace's incoming webhooks (its Telegram bots) may take, counted once the call's workspace is known, so one busy workspace can't take the whole server's share. 0 = no limit.",
+    section: "Security",
+  },
   SUMMARY_MODEL: {
     schema: modelId.default("claude-haiku-5-5"),
     description:
