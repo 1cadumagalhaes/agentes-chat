@@ -101,6 +101,8 @@ export const MEASURE = String.raw`(() => {
   if (document.documentElement) watch(); else addEventListener('DOMContentLoaded', watch);
   const gliding = (row) => row.getAnimations().some((a) => a.effect && a.effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k || 'top' in k));
   let before = new Map();
+  let probeSizes = new Map();
+  let probeLists = '';
   const firstPainted = new WeakMap();
   const sample = () => {
     const now = performance.now();
@@ -131,10 +133,23 @@ export const MEASURE = String.raw`(() => {
       }
     }
     before = seen;
+    const sizes = new Map();
+    const lists = [...document.querySelectorAll('.channel__messages')].map((l) => Math.round(l.scrollTop) + '/' + l.scrollHeight + '/' + l.clientHeight + '@' + Math.round(l.getBoundingClientRect().top)).join(' ');
+    for (const el of document.querySelectorAll('.channel__messages > :nth-last-child(-n+4), .channel__messages > :nth-last-child(-n+4) *, .channel__composer, .channel__composer *, .thread-head, .thread-head *, .channel__messages')) {
+      const r = el.getBoundingClientRect();
+      sizes.set(el, Math.round(r.height * 10) / 10 + 'x' + Math.round(r.width));
+    }
+    const diffs = [];
+    for (const [el, v] of sizes) { const w = probeSizes.get(el); if (w !== undefined && w !== v) diffs.push(label(el).slice(0, 70) + ' ' + w + '->' + v); }
+    for (const [el, w] of probeSizes) if (!sizes.has(el) && el.isConnected) diffs.push('left ' + label(el).slice(0, 50) + ' ' + w);
+    let added = 0;
+    for (const el of sizes.keys()) if (!probeSizes.has(el)) added++;
     if (moved.length && now - s.lastInput > 500) {
       const value = Math.min(1, area / (innerWidth * innerHeight)) * Math.min(1, far / Math.max(innerWidth, innerHeight));
-      s.jumps.push({ at: Math.round(now), value, sources: moved.slice(0, 4) });
+      s.jumps.push({ at: Math.round(now), value, sources: moved.slice(0, 4), where: 'lists ' + probeLists + ' => ' + lists + ' added ' + added + ' diffs: ' + diffs.slice(0, 14).join(' ; ') });
     }
+    probeSizes = sizes;
+    probeLists = lists;
   };
   // Each frame as it is about to paint: a ResizeObserver made during the frame runs after the app's (the pin of a list
   // to its end) and before the paint. A task's change after a paint (rows a response just added, laid out before
@@ -530,6 +545,14 @@ async function screens(
     },
     shots,
   );
+  if (size.name === "desktop")
+    for (let i = 0; i < 24; i++) {
+      await tab.navigate(channel);
+      await tab.settle();
+      await measure(`thread-${i}`, async () => {
+        if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
+      });
+    }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
   // Equipe › every agent picked › Mudar IA: the dialog opens on its preview, then the model goes Fable 5.2 → Haiku 5.5 →
   // Automático. Account, Model and Effort keep their place and size, and nothing under them moves.
@@ -648,7 +671,7 @@ function report(results: Result[]) {
     ...results.map(
       (r) =>
         `| ${r.size} | ${r.screen} | ${r.score.total.toFixed(4)} | ${r.score.shifts} | ${r.score.jumps} | ${r.score.worst
-          .slice(0, 3)
+          .slice(0, 5)
           .map(
             (w) =>
               `${w.kind} ${w.value.toFixed(4)} at ${w.at} ms: ${w.sources.slice(0, 3).join(", ")}${w.where ? ` (${w.where})` : ""}`,
