@@ -40,9 +40,7 @@ function AccountCardSheet({ account }: { account: RunAccount }) {
   const found = accountInOrder(order.data?.groups, account.id);
   const name = runAccountName(t, account, found);
   if (!found) {
-    return (
-      <SheetTitle title={name} subtitle={order.isPending ? t("channelRefs.loading") : t("accountRef.gone")} />
-    );
+    return <SheetTitle title={name} subtitle={order.isPending ? t("channelRefs.loading") : t("accountRef.gone")} />;
   }
   const a = found.account;
   return (

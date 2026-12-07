@@ -771,7 +771,7 @@ export function accountInOrder(groups: readonly AccountOrderGroup[] | undefined,
 export function runAccountName(
   t: TFunction,
   account: { name: string },
-  found: ReturnType<typeof accountInOrder>,
+  found: { account: TitledAccount } | null,
 ): string {
   return found?.account.mine ? accountTitle(t, found.account) : account.name;
 }

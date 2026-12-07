@@ -146,7 +146,11 @@ export function ReposBlock() {
         <LineWithEnd
           values={
             r.mode === "all"
-              ? [<Chip key="all" icon="globe">{t("repos.all")}</Chip>]
+              ? [
+                  <Chip key="all" icon="globe">
+                    {t("repos.all")}
+                  </Chip>,
+                ]
               : r.list.length === 0
                 ? [
                     <span key="none" className="muted">
