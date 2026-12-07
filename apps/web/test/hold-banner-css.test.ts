@@ -36,7 +36,7 @@ test("what ships wraps a hold from its top, its lead and its button on the first
     expect(last(shipped, part, "text-overflow")).toBeUndefined();
     expect(last(shipped, part, "white-space")).toBeUndefined();
   }
-  // The offline computer and setup notices keep their centred one-line strip, the × at the buttons' own gap.
+  // The setup notice keeps its centred one-line strip, the × at the buttons' own gap.
   expect(last(shipped, ".outage", "align-items")).toBe("center");
   expect(last(shipped, ".outage", "min-height")).toBe("44px");
   // A button's plate stands `--action-clear` from the strip's top and bottom.

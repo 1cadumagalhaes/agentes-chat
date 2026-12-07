@@ -8401,6 +8401,35 @@ a.machine-row__name:hover {
     padding-block: calc(var(--action-clear) + var(--control-h-sm) / 2 - 11px);
   }
 }
+/* An offline computer's notice reads from the top as a hold's does, so its lead stays on the title's line when who waits
+   goes under it: the faces, the buttons and the × on that line too, each centred on it. Phones lay every notice out so
+   already (responsive.css). */
+@media (min-width: 641px) {
+  .outage.outage--wraps {
+    align-items: flex-start;
+    padding-block: 11px;
+  }
+  .outage--wraps > :first-child {
+    translate: 0 calc(11px - var(--cap-mid) - 50%);
+  }
+  @supports (top: 1lh) {
+    .outage--wraps > :first-child {
+      translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+    }
+  }
+  .outage--wraps > :is(.outage__acts, .outage__close) {
+    align-self: flex-start;
+    margin-block: calc(11px - var(--control-h-sm) / 2);
+  }
+  /* Its 24px faces on the 22px line. */
+  .outage--wraps > .outage__crew {
+    align-self: flex-start;
+    margin-block: -1px;
+  }
+  .outage.outage--wraps:has(> .outage__acts > .ac-btn:not(.ac-btn--ghost)) {
+    padding-block: calc(var(--action-clear) + var(--control-h-sm) / 2 - 11px);
+  }
+}
 /* Where to write for help: the address reads as part of the sentence. */
 .support-line a {
   color: inherit;

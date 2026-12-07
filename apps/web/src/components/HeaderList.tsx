@@ -41,7 +41,10 @@ export function HeaderList({
       <>
         {cloneElement(trigger, { onClick: () => onOpenChange(true) })}
         <Dialog open={open} onOpenChange={onOpenChange} title={title} closeLabel={t("common.close")}>
-          <DialogBody>{children}</DialogBody>
+          <DialogBody>
+            {/* One block: the list's parts keep their own spacing, not the body's gap between each. */}
+            <div>{children}</div>
+          </DialogBody>
         </Dialog>
       </>
     );
