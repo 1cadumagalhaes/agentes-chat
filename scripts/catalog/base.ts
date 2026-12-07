@@ -32,7 +32,6 @@ export type MainRun = {
   headSha: string;
   status: string;
   conclusion: string | null;
-  /** When GitHub made the run. */
   created?: string;
 };
 

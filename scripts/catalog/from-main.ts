@@ -379,8 +379,8 @@ if (import.meta.main) {
   };
   const dry = !!values["dry-run"];
   const plain = dry ? dryFetch(fetch, console.log) : fetch;
-  // This repository's workflows share one hourly limit of calls to GitHub: the log's last line says how many this
-  // report made, base.ts's included, however it ends.
+  // This repository's workflows share one hourly limit of calls to GitHub: on its way out, however it ends, the
+  // report says how many it made, base.ts's included.
   let asked = 0;
   const api = new URL(process.env.GITHUB_API_URL ?? "https://api.github.com").origin;
   const send: Fetch = (url, init) => {
