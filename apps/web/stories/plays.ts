@@ -19,6 +19,20 @@ export async function dialogOpen(name?: string | RegExp) {
   return dialog;
 }
 
+/** A right click in the middle of `element`, as the page's own menu (`DesktopMenus.tsx`) listens for it. */
+export async function rightClick(element: Element) {
+  const box = element.getBoundingClientRect();
+  element.dispatchEvent(
+    new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    }),
+  );
+}
+
 /** `openMenu` for a trigger a phone's window may not reach: brought to the window's middle first, so the menu shows. */
 export async function openMenuInView(name: string | RegExp) {
   const [trigger] = await within(document.body).findAllByRole("button", { name }, { timeout: 5000 });
