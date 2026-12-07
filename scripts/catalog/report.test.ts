@@ -177,7 +177,10 @@ describe("report", () => {
       description: "1 changed in the shared components (1 added)",
     });
     // The result from main's code words the same diff the same way, or the summary says they disagree.
-    expect(statusOfDiff(diff)).toEqual({ state: "success", description: "1 changed in the shared components (1 added)" });
+    expect(statusOfDiff(diff)).toEqual({
+      state: "success",
+      description: "1 changed in the shared components (1 added)",
+    });
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
     expect(posted.body).toContain("**Pictures:** 1 changed in the shared components (1 added)");
