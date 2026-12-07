@@ -2663,7 +2663,7 @@
     "moveDown": "Sposta giù",
     "delete": "Elimina reparto",
     "deleteTitle": "Eliminare il reparto {{name}}?",
-    "deleteText": "I suoi agenti tornano in Agenti.",
+    "deleteText": "I suoi agenti passano in Nessun reparto.",
     "deleteChannels": "I suoi canali tornano in Canali.",
     "dropHere": "Trascina qui gli agenti",
     "moved": "{{name}} è passato a {{group}}",
@@ -7070,6 +7070,9 @@
       "handle": "Menzioni"
     },
     "lines": {
+      "changed_one": "{{count}} riga modificata",
+      "changed_many": "{{count}} righe modificate",
+      "changed_other": "{{count}} righe modificate",
       "added_one": "{{count}} riga nuova",
       "added_many": "{{count}} righe nuove",
       "added_other": "{{count}} righe nuove",
@@ -15026,7 +15029,7 @@
       "help": "In questi repository il merge avviene senza scheda di approvazione, finisce nell'audit e lascia una ricevuta nella conversazione. Un agente che chiede sempre continua a chiedere.",
       "short": "In questi repository il merge avviene senza scheda di approvazione.",
       "dialogTitle": "Dove {{name}} fa il merge senza chiedere",
-      "dialogDesc": "Solo repository che usa già. Un merge altrove chiede l'approvazione."
+      "dialogDesc": "Solo repository che {{name}} usa già. Un merge altrove ha bisogno di approvazione."
     },
     "label": "Quali repository",
     "all": "Tutti i repository",
@@ -16703,9 +16706,9 @@
       "write_one": "{{count}} fa modifiche",
       "write_many": "{{count}} fanno modifiche",
       "write_other": "{{count}} fanno modifiche",
-      "approval_one": "{{count}} chiede l'approvazione",
-      "approval_many": "{{count}} chiedono l'approvazione",
-      "approval_other": "{{count}} chiedono l'approvazione",
+      "approval_one": "{{count}} ha bisogno di approvazione",
+      "approval_many": "{{count}} hanno bisogno di approvazione",
+      "approval_other": "{{count}} hanno bisogno di approvazione",
       "off_one": "{{count}} disattivato",
       "off_many": "{{count}} disattivati",
       "off_other": "{{count}} disattivati"

@@ -2577,7 +2577,7 @@
     "moveDown": "Aşağı taşı",
     "delete": "Departmanı sil",
     "deleteTitle": "{{name}} departmanı silinsin mi?",
-    "deleteText": "Ajanları Ajanlar bölümüne geri döner.",
+    "deleteText": "Ajanları Departman yok bölümüne geçer.",
     "deleteChannels": "Kanalları Kanallar bölümüne geri döner.",
     "dropHere": "Ajanları buraya sürükleyin",
     "moved": "{{name}}, {{group}} departmanına geçti",
@@ -6776,6 +6776,8 @@
       "handle": "Bahsetmeler"
     },
     "lines": {
+      "changed_one": "{{count}} satır değişti",
+      "changed_other": "{{count}} satır değişti",
       "added_one": "{{count}} yeni satır",
       "added_other": "{{count}} yeni satır",
       "removed_one": "{{count}} kaldırıldı",
@@ -14394,7 +14396,7 @@
       "help": "Bu depolarda birleştirme onay kartı olmadan çalışır, denetim kaydına geçer ve konuşmaya bir makbuz bırakır. Her zaman soran bir ajan sormaya devam eder.",
       "short": "Bu depolarda birleştirme onay kartı olmadan çalışır.",
       "dialogTitle": "{{name}} nerede sormadan birleştirir",
-      "dialogDesc": "Yalnızca zaten kullandığı depolar. Başka bir yerdeki birleştirme onay ister."
+      "dialogDesc": "Yalnızca {{name}} adlı ajanın zaten kullandığı depolar. Başka bir yerdeki birleştirme onay gerektirir."
     },
     "label": "Hangi depolar",
     "all": "Tüm depolar",
@@ -16049,12 +16051,12 @@
       "off": "kapalı"
     },
     "many": {
-      "read_one": "{{count}} bakar",
-      "read_other": "{{count}} bakar",
-      "write_one": "{{count}} değiştirir",
-      "write_other": "{{count}} değiştirir",
-      "approval_one": "{{count}} onay ister",
-      "approval_other": "{{count}} onay ister",
+      "read_one": "{{count}} yalnızca bakar",
+      "read_other": "{{count}} yalnızca bakar",
+      "write_one": "{{count}} değişiklik yapar",
+      "write_other": "{{count}} değişiklik yapar",
+      "approval_one": "{{count}} onay gerektirir",
+      "approval_other": "{{count}} onay gerektirir",
       "off_one": "{{count}} kapalı",
       "off_other": "{{count}} kapalı"
     },

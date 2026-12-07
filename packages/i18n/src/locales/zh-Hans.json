@@ -2493,7 +2493,7 @@
     "moveDown": "下移",
     "delete": "删除部门",
     "deleteTitle": "删除部门“{{name}}”？",
-    "deleteText": "其中的智能体会回到“智能体”。",
+    "deleteText": "其中的智能体会移到“无部门”。",
     "deleteChannels": "其中的频道会回到“频道”。",
     "dropHere": "把智能体拖到这里",
     "moved": "{{name}} 已移到 {{group}}",
@@ -6552,6 +6552,7 @@
       "handle": "提及"
     },
     "lines": {
+      "changed_other": "已更改 {{count}} 行",
       "added_other": "新增 {{count}} 行",
       "removed_other": "删除 {{count}} 行",
       "edited": "文字已调整"
@@ -13953,7 +13954,7 @@
       "help": "在这些仓库中，合并无需审批卡片，会记入审计，并在对话中留下回执。设为“始终询问”的智能体仍会询问。",
       "short": "在这些仓库中，合并无需审批卡片。",
       "dialogTitle": "{{name}}可不经询问直接合并的位置",
-      "dialogDesc": "仅限已在使用的仓库。在其他位置合并需要审批。"
+      "dialogDesc": "仅限 {{name}} 已在使用的仓库。在其他位置合并需要审批。"
     },
     "label": "哪些仓库",
     "all": "所有仓库",

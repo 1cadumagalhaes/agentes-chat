@@ -6404,7 +6404,7 @@
     "value": "Delete the department {{name}}?"
   },
   "agentGroups.deleteText": {
-    "value": "Its agents go back to Agents."
+    "value": "Its agents move to No department."
   },
   "agentGroups.deleteChannels": {
     "value": "Its channels go back to Channels."
@@ -16764,6 +16764,12 @@
   },
   "agentPage.fields.handle": {
     "value": "Mentions"
+  },
+  "agentPage.lines.changed": {
+    "value": {
+      "one": "{{count}} line changed",
+      "other": "{{count}} lines changed"
+    }
   },
   "agentPage.lines.added": {
     "value": {
@@ -35348,7 +35354,7 @@
     "value": "Where {{name}} merges without asking"
   },
   "repos.merge.dialogDesc": {
-    "value": "Only repositories it already uses. A merge anywhere else asks for approval."
+    "value": "Only repositories {{name}} already uses. A merge anywhere else asks for approval."
   },
   "repos.label": {
     "value": "Which repositories"
@@ -39598,20 +39604,20 @@
   },
   "toolReview.many.read": {
     "value": {
-      "one": "{{count}} looks",
-      "other": "{{count}} look"
+      "one": "{{count}} only looks",
+      "other": "{{count}} only look"
     }
   },
   "toolReview.many.write": {
     "value": {
-      "one": "{{count}} changes",
-      "other": "{{count}} change"
+      "one": "{{count}} changes things",
+      "other": "{{count}} change things"
     }
   },
   "toolReview.many.approval": {
     "value": {
-      "one": "{{count}} asks for approval",
-      "other": "{{count}} ask for approval"
+      "one": "{{count}} needs approval",
+      "other": "{{count}} need approval"
     }
   },
   "toolReview.many.off": {

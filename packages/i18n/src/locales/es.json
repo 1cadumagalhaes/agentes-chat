@@ -2663,7 +2663,7 @@
     "moveDown": "Bajar",
     "delete": "Eliminar departamento",
     "deleteTitle": "¿Eliminar el departamento {{name}}?",
-    "deleteText": "Sus agentes vuelven a Agentes.",
+    "deleteText": "Sus agentes pasan a Sin departamento.",
     "deleteChannels": "Sus canales vuelven a Canales.",
     "dropHere": "Arrastra agentes aquí",
     "moved": "{{name}} pasó a {{group}}",
@@ -7030,6 +7030,9 @@
       "handle": "Menciones"
     },
     "lines": {
+      "changed_one": "{{count}} línea cambiada",
+      "changed_many": "{{count}} líneas cambiadas",
+      "changed_other": "{{count}} líneas cambiadas",
       "added_one": "{{count}} línea nueva",
       "added_many": "{{count}} líneas nuevas",
       "added_other": "{{count}} líneas nuevas",
@@ -14922,7 +14925,7 @@
       "help": "En estos repositorios el merge se hace sin tarjeta de aprobación, queda en la auditoría y deja un recibo en la conversación. Un agente que pregunta siempre sigue preguntando.",
       "short": "En estos repositorios el merge se hace sin tarjeta de aprobación.",
       "dialogTitle": "Dónde {{name}} hace merge sin preguntar",
-      "dialogDesc": "Solo repositorios que ya usa. Un merge en cualquier otro lugar pide aprobación."
+      "dialogDesc": "Solo repositorios que {{name}} ya usa. Un merge en cualquier otro lugar necesita aprobación."
     },
     "label": "Qué repositorios",
     "all": "Todos los repositorios",
@@ -16597,15 +16600,15 @@
       "off": "desactivada"
     },
     "many": {
-      "read_one": "{{count}} mira",
-      "read_many": "{{count}} miran",
-      "read_other": "{{count}} miran",
-      "write_one": "{{count}} cambia",
-      "write_many": "{{count}} cambian",
-      "write_other": "{{count}} cambian",
-      "approval_one": "{{count}} pide aprobación",
-      "approval_many": "{{count}} piden aprobación",
-      "approval_other": "{{count}} piden aprobación",
+      "read_one": "{{count}} solo mira",
+      "read_many": "{{count}} solo miran",
+      "read_other": "{{count}} solo miran",
+      "write_one": "{{count}} cambia cosas",
+      "write_many": "{{count}} cambian cosas",
+      "write_other": "{{count}} cambian cosas",
+      "approval_one": "{{count}} necesita aprobación",
+      "approval_many": "{{count}} necesitan aprobación",
+      "approval_other": "{{count}} necesitan aprobación",
       "off_one": "{{count}} desactivada",
       "off_many": "{{count}} desactivadas",
       "off_other": "{{count}} desactivadas"
