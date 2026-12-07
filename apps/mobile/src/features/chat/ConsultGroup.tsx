@@ -17,12 +17,7 @@ import {
   pairItemOf,
 } from "@agenteschat/client/lib/consult-group";
 import type { agentGrammar } from "@agenteschat/client/lib/grammar";
-import {
-  talkCardFoot,
-  talkCardQuestion,
-  talkCardRows,
-  talkCardWorking,
-} from "@agenteschat/client/lib/talk-line";
+import { talkCardFoot, talkCardQuestion, talkCardRows, talkCardWorking } from "@agenteschat/client/lib/talk-line";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useMemo } from "react";

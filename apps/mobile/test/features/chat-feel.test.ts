@@ -287,8 +287,10 @@ describe("the working line", () => {
     );
     // At work its face wears its aura (`AgentFace` in "run" or "think"), sized for it so the face keeps one frame.
     expect(lines).toContain('mode={atWork ? (asking ? "think" : "run") : "idle"}');
-    expect(lines).toContain("auraSize={LEAD_FACE}");
-    expect(lines).toContain("const faces = barFaces(entries).filter((e) => e !== lead);");
+    expect(lines).toContain("auraSize={leadFace}");
+    // Agents talking: a larger face beside its two lines, and no stack (the talk has its two agents).
+    expect(lines).toContain("const leadFace = talk ? TALK_FACE : LEAD_FACE;");
+    expect(lines).toContain("const faces = talk ? [] : barFaces(entries).filter((e) => e !== lead);");
     // The app it is in now on its face's corner; no trail of what it did, no pixel per call: its reply's block says so.
     expect(lines).toContain("const app = away && step !== null ? barApp(away, now) : null;");
     expect(lines).toContain("{app ? <AppBadge key={app.service ?? app.app} app={app} reduced={reduced} /> : null}");

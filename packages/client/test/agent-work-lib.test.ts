@@ -340,7 +340,12 @@ describe("the bar's hand-off (ADR 0095 addendum)", () => {
 
   test("the phone's two lines: whoever does the work and its time, then its step on a line of its own", () => {
     const lines = (details: Partial<ConsultWithDetails>, tr: TFunction = t) =>
-      consultLines(tr, "pt-BR", barEntries([], [], name, () => undefined, [{ ...live(), ...details }]), NOW);
+      consultLines(
+        tr,
+        "pt-BR",
+        barEntries([], [], name, () => undefined, [{ ...live(), ...details }]),
+        NOW,
+      );
     expect(lines({ id: "q1" })).toEqual({
       worker: { id: "atlas", name: "Atlas" },
       time: "22 min",
@@ -381,7 +386,14 @@ describe("the bar's hand-off (ADR 0095 addendum)", () => {
     expect(lines({ kind: "question" }, en)?.step).toBe("Answering Ada");
     expect(lines({ kind: "question", status: "answered" }, en)?.step).toBe("Writing, Atlas answered");
     // No question out: the one-line sentence tells it.
-    expect(consultLines(t, "pt-BR", barEntries([], [], name, () => undefined, []), NOW)).toBeNull();
+    expect(
+      consultLines(
+        t,
+        "pt-BR",
+        barEntries([], [], name, () => undefined, []),
+        NOW,
+      ),
+    ).toBeNull();
   });
 
   test("what the list and the cards add: its id, its wait, whose card waits on you, its step", () => {

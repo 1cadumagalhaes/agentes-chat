@@ -33,10 +33,7 @@ export interface QuotedPart {
  * sentence's marks or the end; between them, words with no mark of their own on one line. An inch mark (`27"`) or a
  * lone mark stays as written.
  */
-const INLINE = new RegExp(
-  String.raw`(^|[\s([{])(?:"(${WORDS})"|“(${WORDS})”)(?=$|[\s)\]}.,;:!?…])`,
-  "g",
-);
+const INLINE = new RegExp(String.raw`(^|[\s([{])(?:"(${WORDS})"|“(${WORDS})”)(?=$|[\s)\]}.,;:!?…])`, "g");
 
 /** The words of `text` with its quotes apart (`quoted`), their marks left out. */
 export function splitQuoted(text: string): QuotedPart[] {

@@ -59,7 +59,13 @@ export function SitePill({ href, pill }: { href: string; pill: SitePillOf }) {
   // Keyed by the host it failed for: a pill reused for another site tries again.
   const [failed, setFailed] = useState<string | null>(null);
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="channel-ref link-pill link-pill--site" title={href}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="channel-ref link-pill link-pill--site"
+      title={href}
+    >
       {failed === pill.host ? (
         <span className="link-pill__favicon" aria-hidden="true">
           <Icon name="globe" size={14} />
