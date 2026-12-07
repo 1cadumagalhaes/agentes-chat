@@ -380,20 +380,19 @@ if (import.meta.main) {
   const dry = !!values["dry-run"];
   const plain = dry ? dryFetch(fetch, console.log) : fetch;
   // This repository's workflows share one hourly limit of calls to GitHub: the log's last line says how many this
-  // report made, base.ts's included.
+  // report made, base.ts's included, however it ends.
   let asked = 0;
-  const api = process.env.GITHUB_API_URL ?? "https://api.github.com";
+  const api = new URL(process.env.GITHUB_API_URL ?? "https://api.github.com").origin;
   const send: Fetch = (url, init) => {
-    if (url.startsWith(api)) asked++;
+    if (new URL(url).origin === api) asked++;
     return plain(url, init);
   };
-  const tally = () => console.log(`GitHub's API was asked ${asked} times in all.`);
+  process.on("exit", () => console.log(`GitHub's API was asked ${asked} times in all.`));
   const env = dry ? { ...process.env, PICTURES_URL: undefined } : process.env;
   const gh = github(send, env);
   const found = await whatToReport(name, event, gh.get, gh.pull, repo);
   if (typeof found === "string") {
     say(found);
-    tally();
     process.exit(0);
   }
   const { pulls, run: runId, artifact } = found;
@@ -472,6 +471,5 @@ if (import.meta.main) {
       say(`#${pr.number}: not reported: ${(e as Error).message}`);
     }
   }
-  tally();
   if (failed) process.exitCode = 1;
 }

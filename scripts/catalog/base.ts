@@ -12,7 +12,7 @@
  * next time: a finished run's never changes. It keeps those of main's newest runs, which the next targets need.
  *
  * A target main has moved on from (a pull request pictured hours or days ago, whose description was edited since) is
- * compared with main's runs as they were then, found in four calls whatever its age: one call a run would use up the
+ * compared with main's runs as they were then, found in a few calls whatever its age: one call a run would use up the
  * hourly limit this repository's workflows share.
  *
  * `none` (every picture then counts as added) only when GitHub answered: main has no run that worked for a commit the
@@ -27,7 +27,14 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Suite, suiteOf, WEB } from "./suites";
 
-export type MainRun = { databaseId: number; headSha: string; status: string; conclusion: string | null };
+export type MainRun = {
+  databaseId: number;
+  headSha: string;
+  status: string;
+  conclusion: string | null;
+  /** When GitHub made the run. */
+  created?: string;
+};
 
 /**
  * The run to compare with, from main's runs newest first: "wait" while the nearest ancestor's run is still going,
@@ -80,12 +87,13 @@ const PAUSES = [10_000, 30_000, 90_000];
 const SECONDARY = 60_000;
 /** Runs one compare call answers for: the base, ten earlier ones, and room for newer runs and failed ones. */
 const ANCHOR = 16;
-/** Runs asked for at once, newest first. */
 const LISTED = 40;
 /**
  * A run is created when its commit is pushed, which may be a while after the commit was made: main's runs as of a
  * commit are those created up to this long after it. The few of later commits it lets in are passed over as any run
- * of a commit the target does not descend from.
+ * of a commit the target does not descend from. A run GitHub made later than this is not seen, and the one before it
+ * is compared with instead, unless it is the run of the very commit the target left main at and is still among main's
+ * newest: that one's own time is then the limit.
  */
 const PUSH_DELAY = 30 * 60_000;
 /** Pages of 100 commits read from that one compare before asking run by run instead. */
@@ -179,15 +187,14 @@ export async function resolve(
     return got.out.toString();
   };
   try {
-    /** Main's runs, newest first: the newest, or the newest created up to `until`. */
-    const listed = async (until?: string) =>
+    const listed = async (until?: number) =>
       JSON.parse(
         await text(
           [
             "api",
-            `repos/${repo}/actions/workflows/${suite.workflow}/runs?branch=main&event=push&per_page=${LISTED}${until ? `&created=${encodeURIComponent(`<=${until}`)}` : ""}`,
+            `repos/${repo}/actions/workflows/${suite.workflow}/runs?branch=main&event=push&per_page=${LISTED}${until ? `&created=${encodeURIComponent(`<=${new Date(until).toISOString().slice(0, 19)}Z`)}` : ""}`,
             "--jq",
-            "[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, status, conclusion}]",
+            "[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, status, conclusion, created: .created_at}]",
           ],
           "the list of main's runs",
         ),
@@ -201,7 +208,7 @@ export async function resolve(
         "api",
         `repos/${repo}/compare/${from}...${target}?per_page=100&page=${page}`,
         "--jq",
-        "{status, ahead_by, commits: [.commits[].sha], left: .merge_base_commit.commit.committer.date}",
+        "{status, ahead_by, commits: [.commits[].sha], shared: .merge_base_commit.sha, left: .merge_base_commit.commit.committer.date}",
       ]);
       return "code" in got
         ? null
@@ -209,14 +216,15 @@ export async function resolve(
             status: string;
             ahead_by: number;
             commits: string[];
+            shared: string | null;
             left: string | null;
           });
     };
     /**
      * One compare from an older run's commit answers for every run up to it: main moves forward only, so a run's
      * commit is the target's ancestor when it is among the commits the target adds to that one. When the target does
-     * not descend from that commit, main has moved on from it: returns when the target left main (the commit they
-     * share was made), and nothing is learned about these runs.
+     * not descend from that commit, main has moved on from it: returns the commit the two share and when it was made,
+     * and nothing is learned about these runs.
      */
     const answered = async () => {
       const anchor = runs[Math.min(runs.length, ANCHOR) - 1];
@@ -236,13 +244,14 @@ export async function resolve(
         return null;
       }
       const left = first && first.status !== "ahead" ? Date.parse(first.left ?? "") : Number.NaN;
-      return Number.isNaN(left) ? null : left;
+      return Number.isNaN(left) ? null : { left, shared: first?.shared ?? null };
     };
     // Main's newest runs are all of later commits than a target it has moved on from: asking about each would be a
     // call a run. Its runs as they were when the target left it hold the one to compare with among their first.
-    const left = await answered();
-    if (left !== null) {
-      runs = await listed(`${new Date(left + PUSH_DELAY).toISOString().slice(0, 19)}Z`);
+    const behind = await answered();
+    if (behind) {
+      const own = Date.parse(newest.find((r) => r.headSha === behind.shared)?.created ?? "");
+      runs = await listed(Math.max(behind.left + PUSH_DELAY, Number.isNaN(own) ? 0 : own));
       await answered();
     }
     // Any other run is compared on its own, only when the choice reaches it. A commit GitHub doesn't know is no ancestor.

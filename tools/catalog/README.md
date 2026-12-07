@@ -404,8 +404,10 @@ added and says "No picture changed".
 
 The job asks GitHub a few times per run: one list of main's runs, one compare for which of them the commit descends
 from, and two calls for each list of main's it does not have yet. A commit main has moved on from (a description
-edited hours or days after the run) takes two calls more, whatever its age: main's runs as they were when it left main
-(those created up to half an hour after the commit the two share), and one compare among them. Main's lists are kept
+edited hours or days after the run) usually takes two calls more, whatever its age: main's runs as they were when it
+left main (those created up to half an hour after the commit the two share), and one compare among them. A run GitHub
+made later than that half hour is not seen, and the run before it is compared with, unless it is that very commit's
+run and still among main's newest forty. Main's lists are kept
 between runs in the Actions cache (`catalog-main-runs-<run id>`, saved by main's own runs only): those of main's
 newest forty runs, so most runs download one or two. Its summary ends with how many calls it made ("Asked GitHub's API
 4 times."), and the log of a report from main's code with all of that report's ("GitHub's API was asked 19 times in

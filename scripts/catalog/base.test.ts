@@ -82,7 +82,8 @@ const failed = (stderr: string): GhResult => ({ status: 1, stdout: Buffer.alloc(
 /**
  * A stand-in for `gh` over a main whose commits are `history` (oldest first), with a Catalog run for each commit in
  * `runs` (newest first, as GitHub lists them). A commit is made, and its run created, `every` minutes after the one
- * before (an hour when not said). `fail` answers first when it returns something: a limit, a 502.
+ * before (an hour when not said); `late` creates a commit's run that many minutes after the commit. `fail` answers
+ * first when it returns something: a limit, a 502.
  */
 function world(opts: {
   history: string[];
@@ -91,6 +92,7 @@ function world(opts: {
   gone?: number[];
   reset?: number;
   every?: number;
+  late?: Record<string, number>;
   fail?: (args: string[], asked: string[]) => GhResult | undefined;
 }) {
   const asked: string[] = [];
@@ -100,6 +102,7 @@ function world(opts: {
   const runs = opts.runs.map((r) => ({ ...r }));
   const at = (sha: string) => opts.history.indexOf(sha);
   const made = (sha: string) => Date.UTC(2026, 11, 1) + at(sha) * (opts.every ?? 60) * 60_000;
+  const created = (sha: string) => made(sha) + (opts.late?.[sha] ?? 0) * 60_000;
   const gh = (args: string[]): GhResult => {
     const path = args[1] ?? "";
     if (path === "rate_limit") return ok(`${opts.reset ? 0 : 4000} ${opts.reset ?? 0}`);
@@ -109,7 +112,14 @@ function world(opts: {
     const list = /\/workflows\/\w+\.yml\/runs\?.*per_page=(\d+)(?:&created=%3C%3D([^&]+))?$/.exec(path);
     if (list) {
       const until = list[2] ? Date.parse(decodeURIComponent(list[2])) : Number.POSITIVE_INFINITY;
-      return ok(JSON.stringify(runs.filter((r) => made(r.headSha) <= until).slice(0, Number(list[1]))));
+      return ok(
+        JSON.stringify(
+          runs
+            .filter((r) => created(r.headSha) <= until)
+            .slice(0, Number(list[1]))
+            .map((r) => ({ ...r, created: new Date(created(r.headSha)).toISOString() })),
+        ),
+      );
     }
     const compare = /compare\/(\w+)\.\.\.(\w+)\?per_page=100&page=(\d+)/.exec(path);
     if (compare) {
@@ -118,8 +128,10 @@ function world(opts: {
       const ahead = opts.history.slice(at(from) + 1, at(to) + 1);
       const status = at(from) === at(to) ? "identical" : at(from) < at(to) ? "ahead" : "behind";
       const commits = ahead.slice((Number(page) - 1) * 100, Number(page) * 100);
-      const left = new Date(Math.min(made(from), made(to))).toISOString();
-      return ok(JSON.stringify({ status, ahead_by: ahead.length, commits, left }));
+      const shared = at(from) < at(to) ? from : to;
+      return ok(
+        JSON.stringify({ status, ahead_by: ahead.length, commits, shared, left: new Date(made(shared)).toISOString() }),
+      );
     }
     const artifacts = /actions\/runs\/(\d+)\/artifacts/.exec(path);
     if (artifacts) return ok(opts.gone?.includes(Number(artifacts[1])) ? "" : `9${artifacts[1]}`);
@@ -231,6 +243,13 @@ describe("resolving main's runs", () => {
       "repos/acme/app/compare/c084...c070?per_page=100&page=1",
       "repos/acme/app/compare/c058...c070?per_page=100&page=1",
     ]);
+  });
+
+  test("the run of the commit the target left main at is compared with, however late GitHub made it", async () => {
+    // c070's run was made 45 minutes after the commit: later than the half hour runs are looked for.
+    const w = world({ history: long, target: "c070", runs: longRuns, late: { c070: 45 } });
+    expect((await resolve(options("made-late", { target: "c070" }), w.io))[0]).toBe(2070);
+    expect(w.asked[2]).toEndWith("&created=%3C%3D2026-12-03T22%3A45%3A00Z");
   });
 
   test("a target older than main's first run has none, in three calls", async () => {
