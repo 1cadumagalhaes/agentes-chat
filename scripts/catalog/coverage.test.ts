@@ -171,6 +171,8 @@ export const AllSet = desktopWindow("window=popover", { covers: ["popover/allSet
   // A base from before the desktop was counted: nothing to compare with.
   const { desktop: _, ...older } = c;
   expect(newlyUncovered(c, older as typeof c)).toEqual([]);
+  const grown = { ...c, desktop: { ...c.desktop, uncovered: [...c.desktop.uncovered, "x"] } };
+  expect(newlyUncovered(grown, c)).toEqual(["desktop: x"]);
 });
 
 test("the desktop's states as its code lists them today: every group finds its names", () => {
@@ -218,4 +220,7 @@ test("the web app's looks in the desktop app: covered by name, a name that does 
   expect(unknownCovers(root)).toEqual(["desktop: components/Gone.tsx#Gone"]);
   const before = { ...coverage(root), webInDesktop: undefined } as unknown as Parameters<typeof newlyUncovered>[1];
   expect(newlyUncovered(coverage(root), before)).toEqual([]);
+  const c = coverage(root);
+  const grown = { ...c, webInDesktop: { ...c.webInDesktop, uncovered: [...c.webInDesktop.uncovered, "x"] } };
+  expect(newlyUncovered(grown, c)).toEqual(["webInDesktop: x"]);
 });
