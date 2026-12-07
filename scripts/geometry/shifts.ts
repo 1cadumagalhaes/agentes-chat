@@ -369,43 +369,14 @@ async function openTab(
   }
   let inFlight = 0;
   let lastNetwork = Date.now();
-  // Probe: GitHub's releases answered by hand, held while `hold` is set.
-  const gh = new Set<string>();
-  let hold = false;
-  let held: string[] = [];
-  let version = "9.9.0";
-  const answer = (requestId: string) =>
-    s("Fetch.fulfillRequest", {
-      requestId,
-      responseCode: 200,
-      responseHeaders: [
-        { name: "content-type", value: "application/json" },
-        { name: "access-control-allow-origin", value: "*" },
-      ],
-      body: Buffer.from(
-        JSON.stringify([
-          { tag_name: `v${version}`, html_url: "https://example.com/x", draft: false, prerelease: false },
-        ]),
-      ).toString("base64"),
-    }).catch(() => null);
-  await s("Fetch.enable", { patterns: [{ urlPattern: "*api.github.com*" }] });
-  browser.on("Fetch.requestPaused", (p) => {
-    if (hold) held.push(String(p.requestId));
-    else void answer(String(p.requestId));
-  });
   // One tab at a time: every request is this tab's.
   browser.on("Network.requestWillBeSent", (p) => {
     if (p.type === "WebSocket") return;
-    if (String((p.request as { url?: string })?.url ?? "").includes("api.github.com")) {
-      gh.add(String(p.requestId));
-      return;
-    }
     inFlight += 1;
     lastNetwork = Date.now();
   });
   for (const done of ["Network.loadingFinished", "Network.loadingFailed"])
-    browser.on(done, (p) => {
-      if (gh.has(String(p.requestId))) return;
+    browser.on(done, () => {
       inFlight = Math.max(0, inFlight - 1);
       lastNetwork = Date.now();
     });
@@ -472,17 +443,7 @@ async function openTab(
     filming,
     take: () => run<Taken>("window.__shift.take()"),
     close: () => send("Target.closeTarget", { targetId }),
-    holdGithub: (v: string) => {
-      hold = true;
-      version = v;
-    },
-    releaseGithub: () => {
-      hold = false;
-      const ids = held;
-      held = [];
-      for (const id of ids) void answer(id);
-      return ids.length;
-    },
+    cpu: (rate: number) => s("Emulation.setCPUThrottlingRate", { rate }).catch(() => null),
     clear: () =>
       Promise.race([
         s("Storage.clearDataForOrigin", { origin: options.origin ?? "", storageTypes: "indexeddb" }),
@@ -590,23 +551,19 @@ async function screens(
     },
     shots,
   );
-  const until = Date.now() + 7 * 60_000;
+  const until = Date.now() + 8 * 60_000;
   for (let i = 0; i < 12 && Date.now() < until; i++) {
+    const rate = [1, 2, 3, 4][i % 4] as number;
     await tab.navigate("about:blank");
     await Bun.sleep(300);
     await tab.clear();
-    tab.holdGithub(`9.9.${i + 1}`);
+    await tab.cpu(rate);
     await tab.navigate(channel);
     await tab.settle();
-    const delay = (i % 6) * 400;
-    let answered = 0;
-    await measure(`thread-gh-${delay}ms-${i}`, async () => {
+    await measure(`thread-cpu${rate}-${i}`, async () => {
       if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
-      setTimeout(() => {
-        answered = tab.releaseGithub();
-      }, delay);
     });
-    console.log(`probe ${size.name} ${i}: github answered ${answered} after ${delay} ms`);
+    await tab.cpu(1);
   }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
   // Equipe › every agent picked › Mudar IA: the dialog opens on its preview, then the model goes Fable 5.2 → Haiku 5.5 →
