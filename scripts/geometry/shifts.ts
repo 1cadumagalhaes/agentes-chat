@@ -450,6 +450,7 @@ async function openTab(
     filming,
     take: () => run<Taken>("window.__shift.take()"),
     close: () => send("Target.closeTarget", { targetId }),
+    cpu: (rate: number) => s("Emulation.setCPUThrottlingRate", { rate }).catch(() => null),
     clear: () =>
       Promise.race([
         s("Storage.clearDataForOrigin", { origin: options.origin ?? "", storageTypes: "indexeddb" }),
@@ -558,7 +559,7 @@ async function screens(
     shots,
   );
   const until = Date.now() + 8 * 60_000;
-  const lags = [0, 20, 40, 60, 80, 100, 120, 140, 160, 200];
+  const lags = [1.5, 2, 2.5, 1.5, 2, 2.5, 1.75, 2.25, 1.75, 2.25];
   for (let i = 0; i < lags.length && Date.now() < until; i++) {
     const lag = lags[i] as number;
     await tab.navigate("about:blank");
@@ -566,14 +567,14 @@ async function screens(
     await tab.clear();
     await tab.navigate(channel);
     await tab.settle();
-    await tab.latency(lag);
-    await measure(`thread-lag${lag}`, async () => {
+    await tab.cpu(lag);
+    await measure(`thread-cpu${lag}-${i}`, async () => {
       if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
     });
     console.log(
-      `probe ${size.name} lag ${lag}: ${await tab.run<string>("'rows at ' + Math.round(window.__shift.rowsAt - window.__shift.clickAt) + ' ms, landing ended at ' + Math.round(window.__shift.landingEndAt - window.__shift.clickAt) + ' ms'")}`,
+      `probe ${size.name} cpu ${lag}: ${await tab.run<string>("'rows at ' + Math.round(window.__shift.rowsAt - window.__shift.clickAt) + ' ms, landing ended at ' + Math.round(window.__shift.landingEndAt - window.__shift.clickAt) + ' ms'")}`,
     );
-    await tab.latency(LATENCY_MS);
+    await tab.cpu(1);
   }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
   // Equipe › every agent picked › Mudar IA: the dialog opens on its preview, then the model goes Fable 5.2 → Haiku 5.5 →
