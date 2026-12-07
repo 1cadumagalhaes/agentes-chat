@@ -104,9 +104,9 @@ const LEAD_COLUMN = ANDROID ? M3_ROW.lead : LEAD;
  * A group's header and the lines under a row's label: the faint footnote on iOS; on Android 14/20 in the secondary ink,
  * which keeps 4.5:1 (Material's title small for a header, its supporting text under a label).
  */
-const SMALL_TEXT: { variant: "subhead" | "footnote"; tone: "muted" | "faint" } = ANDROID
-  ? { variant: "subhead", tone: "muted" }
-  : { variant: "footnote", tone: "faint" };
+const SMALL_TEXT = ANDROID
+  ? ({ variant: "subhead", tone: "muted" } as const)
+  : ({ variant: "footnote", tone: "faint" } as const);
 /** On a plain sheet (iOS, `SheetLists`' `flat`): the subhead in the secondary ink, regular. */
 const PLAIN_SMALL = { variant: "subhead", tone: "muted" } as const;
 /** The explanation under a group: faint on iOS, the secondary ink on Android (Material's body small). */
