@@ -7264,13 +7264,9 @@ html:not([data-pointer]) .run-continue:focus-visible {
 .ac-typing .ac-typing__tok {
   background: var(--pane);
 }
-.ac-typing__rest-mark {
-  flex: none;
-  color: var(--faint);
-}
 /* One line: her words (with their " · ") that don't fit beside the time wrap onto a second line the box hides, so
    they show whole or not at all, never cut. */
-.ac-typing__rest {
+.chat-typing__rest {
   display: flex;
   flex: 1 1 0;
   flex-wrap: wrap;
@@ -9251,7 +9247,8 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   flex: none;
 }
 /* 44px tiles: the agent canvas draws at the box's device pixels, so any whole-pixel size stays crisp. */
-.newag__role-head > .ac-avatar {
+.newag__role-face {
+  display: flex;
   width: 44px;
   height: 44px;
 }
@@ -10575,9 +10572,6 @@ html:not([data-pointer]) .agp-cell:focus-visible {
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
-}
-.agp-ficha__card .agp-frow__tail .ac-btn {
-  height: var(--control-h-sm);
 }
 .agp-ficha__card .agp-frow .agp-cell__chev,
 .agp-ficha__card .agp-frow__tail {
@@ -12110,13 +12104,6 @@ html[data-menu-overlay] .shell {
   gap: 8px;
   font-size: 14px;
 }
-/* "Criar agente" is one of the rows: their height, its + in their icons' column. */
-.sidebar:not([data-rail="true"]) .sidebar__create.ac-btn {
-  height: 32px;
-  padding: 0 8px;
-  gap: 8px;
-  border-radius: var(--control-r-sm);
-}
 .sidebar:not([data-rail="true"]) .sidebar__foot {
   gap: 4px;
 }
@@ -13267,18 +13254,6 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
   border-radius: 4px;
-}
-.ac-typing__hint {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--faint);
-}
-@media (hover: none) {
-  .ac-typing__hint {
-    display: none;
-  }
 }
 
 /* Arquivos on the agent's page: the Drive's preview, title, one line, Abrir. */

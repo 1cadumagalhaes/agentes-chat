@@ -362,6 +362,8 @@ type ActionRow = {
 /** At most this many lines of "Recent actions" and of "Your recent work", after repeats are folded. */
 const RECENT_ACTIONS_MAX = 12;
 const WORK_ELSEWHERE_MAX = 10;
+/** Of "Recent actions" and of "Your recent work", the steps of at most this many latest runs are read. */
+export const RECENT_RUNS_READ = 50;
 
 /**
  * The same call with the same result, repeated (a routine checking every 30
@@ -385,6 +387,7 @@ const QUIET_TOOLS = [
   "product_help",
   "notebook_write",
   "ask_user",
+  "ask_location",
   "react",
   // The line before slow work (ADR 0207) is in its conversation already.
   "say_now",
@@ -1118,40 +1121,27 @@ export async function buildRunContext(
   const quotedId = typeof quoted === "string" ? quoted : null;
   // A channel's conversations: its main timeline (runs asked there answer there) and each thread.
   const sameConversation = flat ? inChannelRun(sql`r`) : sql`r.thread_root_id = ${run.threadRootId}::uuid`;
+  // Each half reads the steps of its latest runs only, found through the runs' own indexes: joined first, the steps
+  // of every run of a busy conversation (or of an agent's 14 days) were read and sorted to keep the last few.
   const actionRows = rowsOf<ActionRow>(
-    await db.execute(sql`with here_readers as materialized ${channelReadersSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`)}
-      (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id,
-          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential
-        from agent_run_steps s
-        join agent_runs r on r.id = s.run_id
-        join agents a on a.id = r.agent_id
-        join channels c on c.id = r.channel_id
-        where r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid
-          ${
-            channel.kind !== "channel"
-              ? sql``
-              : quotedId
-                ? sql`and (${sameConversation} or r.id = (select q.agent_run_id from messages q
-                    where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid))`
-                : sql`and ${sameConversation}`
-          }
-          and r.id <> ${run.id}::uuid and s.kind = 'tool_result'
-        order by s.created_at desc limit 40)
-      union all
-      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id,
-          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential
-        from agent_run_steps s
-        join agent_runs r on r.id = s.run_id
+    await db.execute(sql`with here_readers as materialized ${channelReadersSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`)},
+      here_runs as materialized (
+        (select r.id from agent_runs r
+          where r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid
+            ${channel.kind !== "channel" ? sql`` : sql`and ${sameConversation}`}
+          order by r.created_at desc limit ${RECENT_RUNS_READ})
+        ${
+          channel.kind === "channel" && quotedId
+            ? sql`union select q.agent_run_id from messages q where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid
+                and q.agent_run_id is not null`
+            : sql``
+        }),
+      elsewhere_runs as materialized (
+        select r.id from agent_runs r
         join channels c on c.id = r.channel_id
         where r.org_id = ${run.orgId}::uuid and r.agent_id = ${agent.id}::uuid
           and r.created_at > now() - interval '14 days'
           and ${workedFor && !options.routine && !background ? sql`true` : sql`false`}
-          and s.kind = 'tool_result'
-          and coalesce(s.data->>'name', '') not in (${sql.join(
-            QUIET_TOOLS.map((n) => sql`${n}`),
-            sql`, `,
-          )})
-          and coalesce((s.data->>'isError')::boolean, false) = false
           and not (r.channel_id = ${run.channelId}::uuid
             ${channel.kind !== "channel" ? sql`` : sql`and ${sameConversation}`})
           and exists (select 1 from channel_members m
@@ -1160,6 +1150,30 @@ export async function buildRunContext(
           -- private channel shows only if they all read it there too.
           and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
             select 1 from here_readers h where not ${channelReaderSql(sql`r.channel_id`, sql`h.user_id`)}))
+        order by r.created_at desc limit ${RECENT_RUNS_READ})
+      (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id,
+          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential
+        from here_runs hr
+        join agent_runs r on r.id = hr.id
+        join agent_run_steps s on s.run_id = r.id
+        join agents a on a.id = r.agent_id
+        join channels c on c.id = r.channel_id
+        where r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid
+          and s.kind = 'tool_result'
+        order by s.created_at desc limit 40)
+      union all
+      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id,
+          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential
+        from elsewhere_runs er
+        join agent_runs r on r.id = er.id
+        join agent_run_steps s on s.run_id = r.id
+        join channels c on c.id = r.channel_id
+        where s.kind = 'tool_result'
+          and coalesce(s.data->>'name', '') not in (${sql.join(
+            QUIET_TOOLS.map((n) => sql`${n}`),
+            sql`, `,
+          )})
+          and coalesce((s.data->>'isError')::boolean, false) = false
         order by s.created_at desc limit 30)`),
   );
   // A result read from outside never shows here (ADR 0117): only that the tool read it. Nor does anything a run of

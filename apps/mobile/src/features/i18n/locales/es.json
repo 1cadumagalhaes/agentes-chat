@@ -459,6 +459,11 @@
       "taken": "Esta pregunta ya se respondió o se cerró.",
       "closed": "Se cerró sin respuesta."
     },
+    "location": {
+      "denied": "No se permitió la ubicación. Toca Compartir para permitirla.",
+      "blocked": "El acceso a la ubicación está desactivado. Actívalo en Ajustes.",
+      "off": "La ubicación está desactivada en este dispositivo. Actívala para compartir."
+    },
     "approvalPreview": "Solicitud para aprobar",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "Un agente reaccionó con {{emoji}}",

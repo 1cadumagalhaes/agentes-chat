@@ -835,6 +835,8 @@ export interface PauseRequests {
     /** The person the agent said it is for; else `impliedAddressee` reads it from the run. */
     requestedForUserId?: string | null;
     why?: string;
+    /** `location`: `ask_location`, the person shares their location once (ADR 0277). */
+    kind?: "location";
   }[];
   secretRequestIds: string[];
 }
@@ -992,10 +994,13 @@ export async function postPauseCards(tx: Executor, run: RunRow, requests: PauseR
   const reader = async (userId: string | null | undefined) =>
     userId && (await readableChannelIds(tx, run.orgId, userId, [asked.channelId])).size > 0 ? userId : null;
   for (const ask of requests.questions) {
+    // A location is the asker's alone to share (ADR 0277): never the room's, even where they can't read it.
     const requestedForUserId =
-      (await reader(ask.requestedForUserId)) ??
-      (await impliedAddressee(tx, run, asked, ask.text)) ??
-      (await reader(work?.asker));
+      ask.kind === "location"
+        ? (ask.requestedForUserId ?? null)
+        : ((await reader(ask.requestedForUserId)) ??
+          (await impliedAddressee(tx, run, asked, ask.text)) ??
+          (await reader(work?.asker)));
     const [inserted] = await tx
       .insert(agentQuestions)
       .values({
@@ -1008,7 +1013,8 @@ export async function postPauseCards(tx: Executor, run: RunRow, requests: PauseR
         threadId: asked.threadId,
         toolUseId: ask.toolUseId,
         text: ask.text,
-        choices: ask.choices,
+        choices: ask.kind === "location" ? null : ask.choices,
+        ...(ask.kind === "location" ? { kind: "location" as const } : {}),
         requestedForUserId,
         expiresAt: new Date(Date.now() + QUESTION_TTL_MS),
       })
@@ -1168,6 +1174,7 @@ export async function suspendRunForTool(
                 choices: gated.choices,
                 requestedForUserId: gated.requestedForUserId,
                 why: gated.why,
+                ...(gated.kind ? { kind: gated.kind } : {}),
               },
             ]
           : [],
