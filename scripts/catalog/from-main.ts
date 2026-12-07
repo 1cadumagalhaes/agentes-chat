@@ -188,9 +188,10 @@ export async function whatToReport(
       main,
     );
     if (!pulls.length) return `No open pull request into ${main} has this run's commit as its head: nothing to report.`;
-    const newer = newerRun(await finished(run.head_sha), run);
-    if (newer) {
-      return `Catalog run ${newer.id} (attempt ${newer.run_attempt}) of this commit finished after run ${run.id} (attempt ${run.run_attempt}): the result is that run's, so nothing is reported.`;
+    for (const newer of (await finished(run.head_sha)).filter((r) => newerRun([r], run))) {
+      // A newer run with no list of pictures (one that failed before comparing) speaks for nothing.
+      if (newer.id === run.id || (await manifestOf(newer.id)) !== undefined)
+        return `Catalog run ${newer.id} (attempt ${newer.run_attempt}) of this commit finished after run ${run.id} (attempt ${run.run_attempt}): the result is that run's, so nothing is reported.`;
     }
     const artifact = await manifestOf(run.id);
     if (artifact === undefined)

@@ -214,10 +214,26 @@ describe("what an event asks to report", () => {
   test("an older run re-run late reports nothing over the newer run of its commit", async () => {
     const older = { ...run, id: 1, run_attempt: 2 };
     const newer = { ...run, id: 2, run_attempt: 1 };
-    const { get, asked } = api({ [pulls]: [pull(7)], [runs]: { workflow_runs: [older, newer] } });
+    const { get, asked } = api({
+      [pulls]: [pull(7)],
+      [runs]: { workflow_runs: [older, newer] },
+      [artifacts(2)]: { artifacts: [{ id: 60, expired: false }] },
+    });
     const said = await whatToReport("workflow_run", { repository, workflow_run: older }, get, none, "acme/app");
     expect(said).toContain("Catalog run 2 (attempt 1) of this commit finished after run 1 (attempt 2)");
-    expect(asked).toEqual([pulls, runs]);
+    expect(asked).toEqual([pulls, runs, artifacts(2)]);
+  });
+
+  test("a newer run that left no list of pictures does not stand in for this one", async () => {
+    const newer = { ...run, id: 2, conclusion: "failure" };
+    const { get } = api({
+      [pulls]: [pull(7)],
+      [runs]: { workflow_runs: [run, newer] },
+      [artifacts(2)]: { artifacts: [] },
+      [artifacts(1)]: { artifacts: [{ id: 50, expired: false }] },
+    });
+    const found = await whatToReport("workflow_run", { repository, workflow_run: run }, get, none, "acme/app");
+    expect(found).toEqual({ pulls: [pull(7)], run: 1, artifact: 50 });
   });
 
   test("a newer run is a higher id or a later attempt of the same commit's runs, never a cancelled one", () => {
