@@ -228,7 +228,7 @@ export async function endCodeSessionTerminal(
     op: "terminal.end",
     agent: place.agent,
     group: row.id,
-    id: terminalId,
+    terminalId,
   });
   if (!ended) throw gone();
 }

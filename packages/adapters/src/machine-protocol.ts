@@ -3972,8 +3972,11 @@ export type MachineRequest = (
    * `OWN_TERMINAL_GROUP`), with the group's cap and the computer's count.
    */
   | { op: "terminal.list"; agent: AgentScope; group: string }
-  /** `TERMINAL_GROUP_PROTOCOL`: ends `agent`'s terminal `id` in `group`; its viewers see it closed. */
-  | { op: "terminal.end"; agent: AgentScope; group: string; id: string }
+  /**
+   * `TERMINAL_GROUP_PROTOCOL`: ends `agent`'s terminal `terminalId` in `group`; its viewers see it closed. Not `id`: the
+   * request frame's own `id` is spread over the request, and a field of that name would replace it.
+   */
+  | { op: "terminal.end"; agent: AgentScope; group: string; terminalId: string }
   /** Protocol 21: what the agent's desktop shows now (it starts when it isn't running). */
   | { op: "desktop.look" }
   /** Protocol 21: one action on the agent's desktop; with `settle`, the screen settles and the answer has a look. */

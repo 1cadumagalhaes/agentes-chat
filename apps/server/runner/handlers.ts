@@ -1235,8 +1235,8 @@ function handleTerminalGroup(
     const listed = terminals.list(agentId, req.group);
     return toolOn(ctx, "terminal") ? listed : { ...listed, terminals: [], computer: { ...listed.computer, open: 0 } };
   }
-  if (!isTerminalId(req.id)) throw new RunnerError("bad_request", "The terminal's id isn't one");
-  return terminals.end(agentId, req.group, req.id);
+  if (!isTerminalId(req.terminalId)) throw new RunnerError("bad_request", "The terminal's id isn't one");
+  return terminals.end(agentId, req.group, req.terminalId);
 }
 
 /** Protocol 18: the agent's Chrome goes on its desktop only while the machine's desktop switch is on too. */
@@ -1967,7 +1967,7 @@ function describeOp(req: MachineRequest): string {
     case "terminal.list":
       return `terminal.list in ${String(req.group ?? "")}`;
     case "terminal.end":
-      return `terminal.end ${String(req.id ?? "")} in ${String(req.group ?? "")}`;
+      return `terminal.end ${String(req.terminalId ?? "")} in ${String(req.group ?? "")}`;
     case "desktop.act": {
       // The kind and where it lands, its key, app or path; never typed text.
       const a: Record<string, unknown> = isRecordLike(req.action) ? req.action : {};

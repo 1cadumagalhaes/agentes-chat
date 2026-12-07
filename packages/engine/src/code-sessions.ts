@@ -1460,7 +1460,7 @@ async function endCodeSessionShells(deps: CodeSessionDeps, row: CodeSessionRow) 
     await hub
       .call<"terminal.end">(
         row.machineId,
-        { op: "terminal.end", agent: scope, group: row.id, id: terminal.id },
+        { op: "terminal.end", agent: scope, group: row.id, terminalId: terminal.id },
         { timeoutMs: TASK_CANCEL_MS },
       )
       .catch(() => null);
