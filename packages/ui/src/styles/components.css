@@ -6807,7 +6807,10 @@ html:not([data-pointer]) .ac-seg__item:focus-visible {
   image-rendering: pixelated;
 }
 
-/* Glass: menus, selects, popovers, suggestions, toasts (solid where backdrop-filter isn't supported) */
+/*
+ * Glass: popovers, suggestions, toasts (solid where backdrop-filter isn't supported). Menus and selects stay solid:
+ * their rows are short words over whatever the page has under them, and through the glass that text still read.
+ */
 .ac-menu,
 .ac-toast,
 .ac-glass {
@@ -6817,7 +6820,6 @@ html:not([data-pointer]) .ac-seg__item:focus-visible {
   box-shadow: var(--e3);
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .ac-menu,
   .ac-toast,
   .ac-glass {
     background: var(--glass);
