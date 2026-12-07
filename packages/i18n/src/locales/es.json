@@ -5697,11 +5697,27 @@
     "skip": "Omitir",
     "skipFailed": "No se pudo omitir la pregunta. Inténtalo de nuevo.",
     "dismissed": "{{name}} omitió esta pregunta.",
-    "dismissedByYou": "Omitiste esta pregunta."
+    "dismissedByYou": "Omitiste esta pregunta.",
+    "location": {
+      "group": "Solicitud de ubicación de {{agent}}",
+      "share": "Compartir",
+      "decline": "Rechazar",
+      "blocked": "Permite la ubicación para este sitio en tu navegador y vuelve a intentarlo.",
+      "unavailable": "No se pudo obtener tu ubicación. Inténtalo de nuevo.",
+      "failed": "No se pudo compartir tu ubicación. Inténtalo de nuevo.",
+      "declineFailed": "No se pudo rechazar. Inténtalo de nuevo.",
+      "shared": "Compartida",
+      "sharedBy": "Compartida por {{name}}",
+      "approximate": "aproximada",
+      "declinedByYou": "Rechazaste",
+      "declined": "{{name}} rechazó",
+      "answeredInChat": "Respondida en la conversación"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Pide aprobación",
+      "location": "Pide una ubicación",
       "browser": "Necesita a alguien en el navegador",
       "desktop": "Necesita a alguien en la computadora"
     },
@@ -5709,6 +5725,7 @@
       "approval": "Pide tu aprobación",
       "secret": "Pide un secreto",
       "question": "Pregunta",
+      "location": "Pide tu ubicación",
       "browser": "Te necesita en el navegador",
       "desktop": "Te necesita en la computadora",
       "proposal": "Propone un cambio",
@@ -5716,6 +5733,20 @@
       "team": "Propone un equipo",
       "firstTask": "Primera tarea",
       "code": "Sugiere una sesión de código"
+    },
+    "kindDone": {
+      "approval": "Pidió tu aprobación",
+      "secret": "Pidió un secreto",
+      "question": "Preguntó",
+      "location": "Pidió tu ubicación",
+      "browser": "Te necesitó en el navegador",
+      "desktop": "Te necesitó en la computadora"
+    },
+    "kindDoneOther": {
+      "approval": "Pidió aprobación",
+      "location": "Pidió una ubicación",
+      "browser": "Necesitó a alguien en el navegador",
+      "desktop": "Necesitó a alguien en la computadora"
     },
     "waitingYou": "esperándote",
     "waitingFor": "esperando a {{name}}",
@@ -5726,6 +5757,7 @@
       "approval": "<b>{{name}}</b> espera tu aprobación",
       "secret": "<b>{{name}}</b> espera un secreto",
       "question": "<b>{{name}}</b> espera una respuesta",
+      "location": "<b>{{name}}</b> espera tu ubicación",
       "browser": "<b>{{name}}</b> te necesita en el navegador",
       "desktop": "<b>{{name}}</b> te necesita en la computadora",
       "proposal": "<b>{{name}}</b> propone un cambio",
@@ -20808,6 +20840,7 @@
         "checkingCalendar": "Revisó el calendario",
         "schedulingEvent": "Agendó en el calendario",
         "askingQuestion": "Hizo una pregunta",
+        "askingLocation": "Pidió la ubicación",
         "reacting": "Reaccionó al mensaje",
         "sendingGif": "Envió un GIF",
         "sendingSticker": "Envió un sticker",
@@ -20933,6 +20966,7 @@
       "checkingCalendar": "revisando el calendario",
       "schedulingEvent": "agendando un evento",
       "askingQuestion": "preparando una pregunta",
+      "askingLocation": "pidiendo la ubicación",
       "reacting": "reaccionando",
       "sendingGif": "enviando un GIF",
       "sendingSticker": "enviando un sticker",
@@ -21251,6 +21285,10 @@
     "ask_user": {
       "label": "Preguntar a la persona",
       "description": "Hace una pregunta breve y espera la respuesta."
+    },
+    "ask_location": {
+      "label": "Pedir la ubicación",
+      "description": "Pide a la persona que comparta dónde está, una vez, para lo que pidió (lugares cercanos, rutas)."
     },
     "vault_list": {
       "label": "Buscar en el Vault",

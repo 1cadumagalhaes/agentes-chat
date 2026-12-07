@@ -5921,18 +5921,35 @@
     "skip": "Pomiń",
     "skipFailed": "Nie udało się pominąć pytania. Spróbuj ponownie.",
     "dismissed": "Pytanie pominięte przez: {{name}}.",
-    "dismissedByYou": "Pominięto to pytanie."
+    "dismissedByYou": "Pominięto to pytanie.",
+    "location": {
+      "group": "Prośba o lokalizację od {{agent}}",
+      "share": "Udostępnij",
+      "decline": "Odmów",
+      "blocked": "Zezwól na lokalizację dla tej strony w przeglądarce i spróbuj ponownie.",
+      "unavailable": "Nie udało się ustalić twojej lokalizacji. Spróbuj ponownie.",
+      "failed": "Nie udało się udostępnić twojej lokalizacji. Spróbuj ponownie.",
+      "declineFailed": "Nie udało się odmówić. Spróbuj ponownie.",
+      "shared": "Udostępniona",
+      "sharedBy": "Udostępniona przez: {{name}}",
+      "approximate": "przybliżona",
+      "declinedByYou": "Odmówiono udostępnienia",
+      "declined": "Prośba odrzucona przez: {{name}}",
+      "answeredInChat": "Odpowiedziano w rozmowie"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Prosi o zatwierdzenie",
+      "location": "Prosi o lokalizację",
       "browser": "Potrzebuje kogoś w przeglądarce",
       "desktop": "Potrzebuje kogoś przy komputerze"
     },
     "kind": {
       "approval": "Prosi o twoje zatwierdzenie",
       "secret": "Prosi o sekret",
-      "question": "Pyta",
+      "question": "Pytanie",
+      "location": "Prosi o twoją lokalizację",
       "browser": "Potrzebuje cię w przeglądarce",
       "desktop": "Potrzebuje cię przy komputerze",
       "proposal": "Proponuje zmianę",
@@ -5940,6 +5957,20 @@
       "team": "Proponuje zespół",
       "firstTask": "Pierwsze zadanie",
       "code": "Proponuje sesję kodu"
+    },
+    "kindDone": {
+      "approval": "Poproszono o twoje zatwierdzenie",
+      "secret": "Poproszono o sekret",
+      "question": "Zadano pytanie",
+      "location": "Poproszono o twoją lokalizację",
+      "browser": "Potrzebna była twoja pomoc w przeglądarce",
+      "desktop": "Potrzebna była twoja pomoc przy komputerze"
+    },
+    "kindDoneOther": {
+      "approval": "Poproszono o zatwierdzenie",
+      "location": "Poproszono o lokalizację",
+      "browser": "Potrzebna była czyjaś pomoc w przeglądarce",
+      "desktop": "Potrzebna była czyjaś pomoc przy komputerze"
     },
     "waitingYou": "czeka na ciebie",
     "waitingFor": "czeka na: {{name}}",
@@ -5950,6 +5981,7 @@
       "approval": "<b>{{name}}</b> czeka na twoje zatwierdzenie",
       "secret": "<b>{{name}}</b> czeka na sekret",
       "question": "<b>{{name}}</b> czeka na odpowiedź",
+      "location": "<b>{{name}}</b> czeka na twoją lokalizację",
       "browser": "<b>{{name}}</b> potrzebuje cię w przeglądarce",
       "desktop": "<b>{{name}}</b> potrzebuje cię przy komputerze",
       "proposal": "<b>{{name}}</b> proponuje zmianę",
@@ -21549,6 +21581,7 @@
         "checkingCalendar": "Sprawdzono kalendarz",
         "schedulingEvent": "Zaplanowano w kalendarzu",
         "askingQuestion": "Zadano pytanie",
+        "askingLocation": "Poproszono o lokalizację",
         "reacting": "Zareagowano na wiadomość",
         "sendingGif": "Wysłano GIF-a",
         "sendingSticker": "Wysłano naklejkę",
@@ -21674,6 +21707,7 @@
       "checkingCalendar": "sprawdzanie kalendarza",
       "schedulingEvent": "planowanie wydarzenia",
       "askingQuestion": "przygotowywanie pytania",
+      "askingLocation": "prośba o lokalizację",
       "reacting": "reagowanie",
       "sendingGif": "wysyłanie GIF-a",
       "sendingSticker": "wysyłanie naklejki",
@@ -21997,6 +22031,10 @@
     "ask_user": {
       "label": "Zapytaj osobę",
       "description": "Zadaje krótkie pytanie i czeka na odpowiedź."
+    },
+    "ask_location": {
+      "label": "Zapytaj o lokalizację",
+      "description": "Prosi osobę, by raz udostępniła, gdzie jest, na potrzeby tego, o co prosiła (miejsca w pobliżu, trasy)."
     },
     "vault_list": {
       "label": "Sprawdź Vault",

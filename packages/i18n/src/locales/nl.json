@@ -5524,18 +5524,35 @@
     "skip": "Overslaan",
     "skipFailed": "De vraag kon niet worden overgeslagen. Probeer het opnieuw.",
     "dismissed": "{{name}} heeft deze vraag overgeslagen.",
-    "dismissedByYou": "Je hebt deze vraag overgeslagen."
+    "dismissedByYou": "Je hebt deze vraag overgeslagen.",
+    "location": {
+      "group": "Locatieverzoek van {{agent}}",
+      "share": "Delen",
+      "decline": "Weigeren",
+      "blocked": "Sta locatie voor deze site toe in je browser en probeer het opnieuw.",
+      "unavailable": "Kon je locatie niet ophalen. Probeer het opnieuw.",
+      "failed": "Kon je locatie niet delen. Probeer het opnieuw.",
+      "declineFailed": "Kon niet weigeren. Probeer het opnieuw.",
+      "shared": "Gedeeld",
+      "sharedBy": "Gedeeld door {{name}}",
+      "approximate": "bij benadering",
+      "declinedByYou": "Je hebt geweigerd",
+      "declined": "{{name}} heeft geweigerd",
+      "answeredInChat": "Beantwoord in het gesprek"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Vraagt om goedkeuring",
+      "location": "Vraagt om een locatie",
       "browser": "Heeft iemand nodig in de browser",
       "desktop": "Heeft iemand nodig op de computer"
     },
     "kind": {
       "approval": "Vraagt om je goedkeuring",
       "secret": "Vraagt om een geheim",
-      "question": "Vraagt",
+      "question": "Vraag",
+      "location": "Vraagt om je locatie",
       "browser": "Heeft je nodig in de browser",
       "desktop": "Heeft je nodig op de computer",
       "proposal": "Stelt een wijziging voor",
@@ -5543,6 +5560,20 @@
       "team": "Stelt een team voor",
       "firstTask": "Eerste taak",
       "code": "Stelt een codesessie voor"
+    },
+    "kindDone": {
+      "approval": "Vroeg om je goedkeuring",
+      "secret": "Vroeg om een geheim",
+      "question": "Vroeg",
+      "location": "Vroeg om je locatie",
+      "browser": "Had je nodig in de browser",
+      "desktop": "Had je nodig op de computer"
+    },
+    "kindDoneOther": {
+      "approval": "Vroeg om goedkeuring",
+      "location": "Vroeg om een locatie",
+      "browser": "Had iemand nodig in de browser",
+      "desktop": "Had iemand nodig op de computer"
     },
     "waitingYou": "wacht op jou",
     "waitingFor": "wacht op {{name}}",
@@ -5553,6 +5584,7 @@
       "approval": "<b>{{name}}</b> wacht op je goedkeuring",
       "secret": "<b>{{name}}</b> wacht op een geheim",
       "question": "<b>{{name}}</b> wacht op een antwoord",
+      "location": "<b>{{name}}</b> wacht op je locatie",
       "browser": "<b>{{name}}</b> heeft je nodig in de browser",
       "desktop": "<b>{{name}}</b> heeft je nodig op de computer",
       "proposal": "<b>{{name}}</b> stelt een wijziging voor",
@@ -20327,6 +20359,7 @@
         "checkingCalendar": "De agenda bekeken",
         "schedulingEvent": "In de agenda gepland",
         "askingQuestion": "Een vraag gesteld",
+        "askingLocation": "Om de locatie gevraagd",
         "reacting": "Op het bericht gereageerd",
         "sendingGif": "Een GIF gestuurd",
         "sendingSticker": "Een sticker gestuurd",
@@ -20452,6 +20485,7 @@
       "checkingCalendar": "de agenda aan het bekijken",
       "schedulingEvent": "een afspraak aan het plannen",
       "askingQuestion": "een vraag aan het voorbereiden",
+      "askingLocation": "om de locatie aan het vragen",
       "reacting": "aan het reageren",
       "sendingGif": "een GIF aan het sturen",
       "sendingSticker": "een sticker aan het sturen",
@@ -20767,6 +20801,10 @@
     "ask_user": {
       "label": "De persoon vragen",
       "description": "Stelt een korte vraag en wacht op het antwoord."
+    },
+    "ask_location": {
+      "label": "Om de locatie vragen",
+      "description": "Vraagt de persoon om één keer te delen waar die is, voor wat die vroeg (plekken in de buurt, routes)."
     },
     "vault_list": {
       "label": "In de Vault kijken",

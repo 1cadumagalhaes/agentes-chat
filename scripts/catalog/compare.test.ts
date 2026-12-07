@@ -80,7 +80,7 @@ describe("compare", () => {
     [
       "another Chrome",
       manifest({ "Button--Primary": { "light-1280": h("a1") } }, { ...ENV, chrome: "HeadlessChrome/141" }),
-      "chrome HeadlessChrome/141 → HeadlessChrome/140.0.0.0",
+      "chrome `HeadlessChrome/141` → `HeadlessChrome/140.0.0.0`",
     ],
   ])("%s: everything added, nothing changed, and the summary says why", (_, other, why) => {
     const d = compare(head, other, null, true);

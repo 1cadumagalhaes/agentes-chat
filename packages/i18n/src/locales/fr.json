@@ -5706,18 +5706,35 @@
     "skip": "Passer",
     "skipFailed": "Impossible de passer la question. Réessayez.",
     "dismissed": "{{name}} a passé cette question.",
-    "dismissedByYou": "Vous avez passé cette question."
+    "dismissedByYou": "Vous avez passé cette question.",
+    "location": {
+      "group": "Demande de position de {{agent}}",
+      "share": "Partager",
+      "decline": "Refuser",
+      "blocked": "Autorisez la position pour ce site dans votre navigateur, puis réessayez.",
+      "unavailable": "Impossible d'obtenir votre position. Réessayez.",
+      "failed": "Impossible de partager votre position. Réessayez.",
+      "declineFailed": "Impossible de refuser. Réessayez.",
+      "shared": "Partagée",
+      "sharedBy": "Partagée par {{name}}",
+      "approximate": "approximative",
+      "declinedByYou": "Vous avez refusé",
+      "declined": "{{name}} a refusé",
+      "answeredInChat": "Répondu dans la conversation"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Demande une approbation",
+      "location": "Demande une position",
       "browser": "A besoin de quelqu'un dans le navigateur",
       "desktop": "A besoin de quelqu'un sur l'ordinateur"
     },
     "kind": {
       "approval": "Demande votre approbation",
       "secret": "Demande un secret",
-      "question": "Demande",
+      "question": "Pose une question",
+      "location": "Demande votre position",
       "browser": "A besoin de vous dans le navigateur",
       "desktop": "A besoin de vous sur l'ordinateur",
       "proposal": "Propose une modification",
@@ -5725,6 +5742,20 @@
       "team": "Propose une équipe",
       "firstTask": "Première tâche",
       "code": "Suggère une session de code"
+    },
+    "kindDone": {
+      "approval": "A demandé votre approbation",
+      "secret": "A demandé un secret",
+      "question": "A demandé",
+      "location": "A demandé votre position",
+      "browser": "Avait besoin de vous dans le navigateur",
+      "desktop": "Avait besoin de vous sur l'ordinateur"
+    },
+    "kindDoneOther": {
+      "approval": "A demandé une approbation",
+      "location": "A demandé une position",
+      "browser": "Avait besoin de quelqu'un dans le navigateur",
+      "desktop": "Avait besoin de quelqu'un sur l'ordinateur"
     },
     "waitingYou": "vous attend",
     "waitingFor": "attend {{name}}",
@@ -5735,6 +5766,7 @@
       "approval": "<b>{{name}}</b> attend votre approbation",
       "secret": "<b>{{name}}</b> attend un secret",
       "question": "<b>{{name}}</b> attend une réponse",
+      "location": "<b>{{name}}</b> attend votre position",
       "browser": "<b>{{name}}</b> a besoin de vous dans le navigateur",
       "desktop": "<b>{{name}}</b> a besoin de vous sur l'ordinateur",
       "proposal": "<b>{{name}}</b> propose une modification",
@@ -20899,6 +20931,7 @@
         "checkingCalendar": "A consulté l'agenda",
         "schedulingEvent": "A planifié dans l'agenda",
         "askingQuestion": "A posé une question",
+        "askingLocation": "A demandé la position",
         "reacting": "A réagi au message",
         "sendingGif": "A envoyé un GIF",
         "sendingSticker": "A envoyé un sticker",
@@ -21024,6 +21057,7 @@
       "checkingCalendar": "consultation de l'agenda",
       "schedulingEvent": "planification d'un événement",
       "askingQuestion": "préparation d'une question",
+      "askingLocation": "demande de la position",
       "reacting": "réaction",
       "sendingGif": "envoi d'un GIF",
       "sendingSticker": "envoi d'un sticker",
@@ -21343,6 +21377,10 @@
     "ask_user": {
       "label": "Demander à la personne",
       "description": "Pose une courte question et attend la réponse."
+    },
+    "ask_location": {
+      "label": "Demander la position",
+      "description": "Demande à la personne de partager où elle se trouve, une fois, pour ce qu'elle a demandé (lieux à proximité, itinéraires)."
     },
     "vault_list": {
       "label": "Chercher dans le Vault",

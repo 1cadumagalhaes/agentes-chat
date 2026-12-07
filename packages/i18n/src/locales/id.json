@@ -5314,18 +5314,35 @@
     "skip": "Lewati",
     "skipFailed": "Tidak dapat melewati pertanyaan. Coba lagi.",
     "dismissed": "{{name}} melewati pertanyaan ini.",
-    "dismissedByYou": "Kamu melewati pertanyaan ini."
+    "dismissedByYou": "Kamu melewati pertanyaan ini.",
+    "location": {
+      "group": "Permintaan lokasi dari {{agent}}",
+      "share": "Bagikan",
+      "decline": "Tolak",
+      "blocked": "Izinkan lokasi untuk situs ini di browser-mu, lalu coba lagi.",
+      "unavailable": "Lokasimu tidak bisa didapat. Coba lagi.",
+      "failed": "Lokasimu tidak bisa dibagikan. Coba lagi.",
+      "declineFailed": "Tidak bisa menolak. Coba lagi.",
+      "shared": "Dibagikan",
+      "sharedBy": "Dibagikan oleh {{name}}",
+      "approximate": "perkiraan",
+      "declinedByYou": "Kamu menolak",
+      "declined": "{{name}} menolak",
+      "answeredInChat": "Dijawab di percakapan"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Meminta persetujuan",
+      "location": "Meminta lokasi",
       "browser": "Butuh seseorang di browser",
       "desktop": "Butuh seseorang di komputer"
     },
     "kind": {
       "approval": "Meminta persetujuanmu",
       "secret": "Meminta rahasia",
-      "question": "Bertanya",
+      "question": "Pertanyaan",
+      "location": "Meminta lokasimu",
       "browser": "Butuh kamu di browser",
       "desktop": "Butuh kamu di komputer",
       "proposal": "Mengusulkan perubahan",
@@ -5333,6 +5350,20 @@
       "team": "Mengusulkan tim",
       "firstTask": "Tugas pertama",
       "code": "Menyarankan sesi kode"
+    },
+    "kindDone": {
+      "approval": "Telah meminta persetujuanmu",
+      "secret": "Telah meminta rahasia",
+      "question": "Telah bertanya",
+      "location": "Telah meminta lokasimu",
+      "browser": "Telah membutuhkanmu di browser",
+      "desktop": "Telah membutuhkanmu di komputer"
+    },
+    "kindDoneOther": {
+      "approval": "Telah meminta persetujuan",
+      "location": "Telah meminta lokasi",
+      "browser": "Telah membutuhkan seseorang di browser",
+      "desktop": "Telah membutuhkan seseorang di komputer"
     },
     "waitingYou": "menunggumu",
     "waitingFor": "menunggu {{name}}",
@@ -5343,6 +5374,7 @@
       "approval": "<b>{{name}}</b> menunggu persetujuanmu",
       "secret": "<b>{{name}}</b> menunggu rahasia",
       "question": "<b>{{name}}</b> menunggu jawaban",
+      "location": "<b>{{name}}</b> menunggu lokasimu",
       "browser": "<b>{{name}}</b> butuh kamu di browser",
       "desktop": "<b>{{name}}</b> butuh kamu di komputer",
       "proposal": "<b>{{name}}</b> mengusulkan perubahan",
@@ -19622,6 +19654,7 @@
         "checkingCalendar": "Memeriksa kalender",
         "schedulingEvent": "Menjadwalkan di kalender",
         "askingQuestion": "Mengajukan pertanyaan",
+        "askingLocation": "Meminta lokasi",
         "reacting": "Memberi reaksi pada pesan",
         "sendingGif": "Mengirim GIF",
         "sendingSticker": "Mengirim stiker",
@@ -19747,6 +19780,7 @@
       "checkingCalendar": "memeriksa kalender",
       "schedulingEvent": "menjadwalkan acara",
       "askingQuestion": "menyiapkan pertanyaan",
+      "askingLocation": "meminta lokasi",
       "reacting": "memberi reaksi",
       "sendingGif": "mengirim GIF",
       "sendingSticker": "mengirim stiker",
@@ -20057,6 +20091,10 @@
     "ask_user": {
       "label": "Tanya orangnya",
       "description": "Mengajukan pertanyaan singkat dan menunggu jawabannya."
+    },
+    "ask_location": {
+      "label": "Minta lokasi",
+      "description": "Meminta orangnya membagikan di mana dia berada, sekali, untuk hal yang dia minta (tempat terdekat, rute)."
     },
     "vault_list": {
       "label": "Lihat di Vault",

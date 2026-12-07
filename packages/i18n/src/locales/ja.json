@@ -5296,18 +5296,35 @@
     "skip": "スキップ",
     "skipFailed": "質問をスキップできませんでした。もう一度お試しください。",
     "dismissed": "{{name}}がこの質問をスキップしました。",
-    "dismissedByYou": "この質問をスキップしました。"
+    "dismissedByYou": "この質問をスキップしました。",
+    "location": {
+      "group": "{{agent}}からの位置情報のリクエスト",
+      "share": "共有",
+      "decline": "断る",
+      "blocked": "ブラウザでこのサイトの位置情報を許可してから、もう一度お試しください。",
+      "unavailable": "位置情報を取得できませんでした。もう一度お試しください。",
+      "failed": "位置情報を共有できませんでした。もう一度お試しください。",
+      "declineFailed": "断ることができませんでした。もう一度お試しください。",
+      "shared": "共有済み",
+      "sharedBy": "{{name}}が共有",
+      "approximate": "おおよその位置",
+      "declinedByYou": "あなたが断りました",
+      "declined": "{{name}}が断りました",
+      "answeredInChat": "会話で回答済み"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "承認を求めています",
+      "location": "位置情報を求めています",
       "browser": "ブラウザで誰かの操作が必要です",
       "desktop": "コンピューターで誰かの操作が必要です"
     },
     "kind": {
       "approval": "承認を求めています",
       "secret": "シークレットを求めています",
-      "question": "質問しています",
+      "question": "質問",
+      "location": "あなたの位置情報を求めています",
       "browser": "ブラウザであなたの操作が必要です",
       "desktop": "コンピューターであなたの操作が必要です",
       "proposal": "変更を提案しています",
@@ -5315,6 +5332,20 @@
       "team": "チームを提案",
       "firstTask": "最初のタスク",
       "code": "コードセッションを提案しています"
+    },
+    "kindDone": {
+      "approval": "承認を求めました",
+      "secret": "シークレットを求めました",
+      "question": "質問しました",
+      "location": "あなたの位置情報を求めました",
+      "browser": "ブラウザであなたの操作が必要でした",
+      "desktop": "コンピューターであなたの操作が必要でした"
+    },
+    "kindDoneOther": {
+      "approval": "承認を求めました",
+      "location": "位置情報を求めました",
+      "browser": "ブラウザで誰かの操作が必要でした",
+      "desktop": "コンピューターで誰かの操作が必要でした"
     },
     "waitingYou": "あなたの対応待ち",
     "waitingFor": "{{name}}の対応待ち",
@@ -5325,6 +5356,7 @@
       "approval": "<b>{{name}}</b>があなたの承認を待っています",
       "secret": "<b>{{name}}</b>がシークレットを待っています",
       "question": "<b>{{name}}</b>が回答を待っています",
+      "location": "<b>{{name}}</b>があなたの位置情報を待っています",
       "browser": "<b>{{name}}</b>がブラウザであなたの操作を必要としています",
       "desktop": "<b>{{name}}</b>がコンピューターであなたの操作を必要としています",
       "proposal": "<b>{{name}}</b>が変更を提案しています",
@@ -19562,6 +19594,7 @@
         "checkingCalendar": "カレンダーを確認しました",
         "schedulingEvent": "カレンダーに予定を入れました",
         "askingQuestion": "質問しました",
+        "askingLocation": "位置情報を求めました",
         "reacting": "メッセージにリアクションしました",
         "sendingGif": "GIFを送りました",
         "sendingSticker": "スタンプを送りました",
@@ -19687,6 +19720,7 @@
       "checkingCalendar": "カレンダーを確認中",
       "schedulingEvent": "予定を設定中",
       "askingQuestion": "質問を準備中",
+      "askingLocation": "位置情報をリクエスト中",
       "reacting": "リアクション中",
       "sendingGif": "GIFを送信中",
       "sendingSticker": "スタンプを送信中",
@@ -19997,6 +20031,10 @@
     "ask_user": {
       "label": "人に質問",
       "description": "短い質問をして、回答を待ちます。"
+    },
+    "ask_location": {
+      "label": "位置情報を尋ねる",
+      "description": "依頼された内容（近くの場所、経路など）のために、現在地を一度だけ共有するよう本人に求めます。"
     },
     "vault_list": {
       "label": "Vaultを確認",

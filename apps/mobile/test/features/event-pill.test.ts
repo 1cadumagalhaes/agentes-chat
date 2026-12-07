@@ -177,7 +177,7 @@ describe("the event pill", () => {
     );
     // The card says it where its decision was, and stops telling the conversation it waits.
     const asks = src("features/chat/asks.tsx");
-    expect(asks).toContain("{pillWords(answer.words, c.ink)}");
+    expect(asks).toContain("{pillWords(answer.time ? ");
     expect(asks).toContain("if (!store || !card || ended) return;");
     // Answered on screen, how it ended fades in where the buttons were; the card's height never animates (the list
     // sizes its row), and what it holds when it mounts again just shows.

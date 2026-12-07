@@ -1,27 +1,42 @@
 name: Pictures from main
 
-# Works out a pull request's pictures result again with main's code (scripts/catalog/from-main.ts). GitHub runs a
-# workflow started by `workflow_run` or `pull_request_target` from the default branch only, so a pull request can't
-# change what this one says, as it can change its own Catalog run. It checks out the default branch and nothing else:
-# the Catalog run's `picture-manifest`, the description and the changed files are read as data, never run.
+# A pull request's pictures result, worked out with main's code (scripts/catalog/from-main.ts): the commit status
+# "Pictures", the comment, and the run reported to the review site. GitHub runs a workflow started by `workflow_run` or
+# `pull_request_target` from the default branch only, so nothing a pull request edits decides what they say. It checks
+# out the default branch and nothing else: the Catalog run's `picture-manifest`, the description and the changed files
+# are read as data, never run. The Catalog run itself only takes and sends the pictures.
 #
-# For now it writes only its job summary and the commit status "Pictures (from main)", beside the status "Pictures"
-# that the pull request's own run writes, and its summary says when the two disagree. No secret is used.
+# It also writes the status "Pictures (from main)" with the same words, for those that still read that name.
 on:
   workflow_run:
     workflows: [Catalog]
     types: [completed]
-  # A `Pictures:` line added or changed after the run: recomputed from the last finished run, with no new pictures.
+  # A description or a base changed after the run: recomputed in seconds from the last finished run, with no new
+  # pictures.
   pull_request_target:
     types: [edited]
-    # Catalog's paths: a pull request outside them has no run to recompute.
+    # Catalog's paths (catalog.yml), kept the same (from-main.test.ts): a pull request outside them has no run to
+    # recompute.
     paths:
       - "packages/ui/**"
       - "apps/web/**"
       - "apps/mobile/**"
+      - "apps/desktop/src/**"
+      - "apps/desktop/stories/**"
+      - "apps/desktop/index.html"
+      - "apps/desktop/cover.html"
+      - "apps/desktop/package.json"
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"
+      - "packages/engine/src/email.ts"
+      - "packages/engine/src/email/**"
+      - "packages/engine/src/feedback.ts"
+      - "packages/engine/test/email-samples.ts"
+      - "packages/engine/src/format.ts"
+      - "packages/engine/src/telemetry.ts"
+      - "packages/engine/src/calendar.ts"
+      - "packages/providers/src/catalog.ts"
       - "scripts/catalog/**"
       - ".github/workflows/catalog.yml"
       - "bun.lock"
@@ -30,23 +45,38 @@ on:
 
 permissions: {}
 
-# One result at a time per commit; the later event's is the one left standing.
-concurrency:
-  group: catalog-report-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
-  cancel-in-progress: false
-
 jobs:
   report:
     name: Pictures (from main)
-    if: github.event_name == 'pull_request_target' || github.event.workflow_run.event == 'pull_request'
+    # A cancelled run left no manifest: it was superseded, or stopped by hand. A title edit changes nothing reported.
+    # Every other edit is redone from the pull request as it is now: a waiting job is dropped when a newer one of its
+    # group queues, so the last edit to run must speak for the description, whatever it changed.
+    if: >-
+      (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.base.ref == github.event.repository.default_branch &&
+        (github.event.changes.body || github.event.changes.base)) || (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled')
+    # One result at a time per commit. Here and not on the workflow, so that a skipped run never takes a waiting
+    # edit's place.
+    concurrency:
+      group: catalog-report-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The review site's token for a pull request's run is main's, kept in an environment only main may use: the
+    # pictures jobs of a pull request run its own code, and hold only the token that stores pictures. Its secret only:
+    # no deployment is filed.
+    environment:
+      name: ${{ vars.PICTURES_URL != '' && 'catalog-main' || '' }}
+      deployment: false
     permissions:
       contents: read
       # The Catalog runs and their "picture-manifest", and main's runs to compare with.
       actions: read
       statuses: write
-      pull-requests: read
+      # The comment.
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,4 +99,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
+          PICTURES_URL: ${{ vars.PICTURES_URL }}
+          # The script reads the token as PICTURES_TOKEN.
+          PICTURES_TOKEN: ${{ secrets.PICTURES_MAIN_TOKEN }}
+          PICTURES_COMMENTS: ${{ vars.PICTURES_COMMENTS }}
         run: bun scripts/catalog/from-main.ts --out "$RUNNER_TEMP/from-main" --cache catalog-out/main-runs

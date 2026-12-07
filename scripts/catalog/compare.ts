@@ -53,13 +53,18 @@ export function merge(parts: Manifest[]): Manifest {
   };
 }
 
+/** Text from a pull request's run as inline code, where no link, image or mention renders. */
+export const inlineCode = (text: string) => `\`${text.replaceAll("`", "'")}\``;
+
 /** Why the base can't be compared with, or null when it can. */
 export function incomparable(head: Manifest, base: Manifest | null) {
   if (!base) return "There are no pictures from main to compare with yet, so every picture counts as added.";
   const a = base.environment;
   const b = head.environment;
   if (JSON.stringify(a) === JSON.stringify(b)) return null;
-  const what = (["chrome", "os", "fonts"] as const).filter((k) => a[k] !== b[k]).map((k) => `${k} ${a[k]} → ${b[k]}`);
+  const what = (["chrome", "os", "fonts"] as const)
+    .filter((k) => a[k] !== b[k])
+    .map((k) => `${k} ${inlineCode(a[k])} → ${inlineCode(b[k])}`);
   return `Main's pictures were taken in another environment (${what.join(", ")}), so every picture counts as added.`;
 }
 

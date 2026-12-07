@@ -5295,18 +5295,35 @@
     "skip": "跳过",
     "skipFailed": "无法跳过此问题，请重试。",
     "dismissed": "{{name}}跳过了此问题。",
-    "dismissedByYou": "你跳过了此问题。"
+    "dismissedByYou": "你跳过了此问题。",
+    "location": {
+      "group": "来自 {{agent}} 的位置请求",
+      "share": "共享",
+      "decline": "拒绝",
+      "blocked": "请在浏览器中允许此网站使用位置，然后重试。",
+      "unavailable": "无法获取你的位置，请重试。",
+      "failed": "无法共享你的位置，请重试。",
+      "declineFailed": "无法拒绝，请重试。",
+      "shared": "已共享",
+      "sharedBy": "{{name}} 已共享",
+      "approximate": "大致位置",
+      "declinedByYou": "你已拒绝",
+      "declined": "{{name}} 已拒绝",
+      "answeredInChat": "已在对话中回答"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "请求审批",
+      "location": "请求位置",
       "browser": "需要有人在浏览器中操作",
       "desktop": "需要有人在电脑上操作"
     },
     "kind": {
       "approval": "请求你的审批",
       "secret": "请求机密信息",
-      "question": "提问",
+      "question": "问题",
+      "location": "请求你的位置",
       "browser": "需要你在浏览器中操作",
       "desktop": "需要你在电脑上操作",
       "proposal": "提议一项更改",
@@ -5314,6 +5331,20 @@
       "team": "提议一个团队",
       "firstTask": "第一个任务",
       "code": "建议开一个代码会话"
+    },
+    "kindDone": {
+      "approval": "已请求你的审批",
+      "secret": "已请求机密信息",
+      "question": "已提问",
+      "location": "已请求你的位置",
+      "browser": "曾需要你在浏览器中操作",
+      "desktop": "曾需要你在电脑上操作"
+    },
+    "kindDoneOther": {
+      "approval": "已请求审批",
+      "location": "已请求位置",
+      "browser": "曾需要有人在浏览器中操作",
+      "desktop": "曾需要有人在电脑上操作"
     },
     "waitingYou": "等你处理",
     "waitingFor": "等待 {{name}}",
@@ -5324,6 +5355,7 @@
       "approval": "<b>{{name}}</b> 正在等你审批",
       "secret": "<b>{{name}}</b> 正在等待机密信息",
       "question": "<b>{{name}}</b> 正在等待回答",
+      "location": "<b>{{name}}</b> 正在等待你的位置",
       "browser": "<b>{{name}}</b> 需要你在浏览器中操作",
       "desktop": "<b>{{name}}</b> 需要你在电脑上操作",
       "proposal": "<b>{{name}}</b> 提议一项更改",
@@ -19637,6 +19669,7 @@
         "checkingCalendar": "查看了日历",
         "schedulingEvent": "在日历中安排了日程",
         "askingQuestion": "提了一个问题",
+        "askingLocation": "请求了位置",
         "reacting": "回应了消息",
         "sendingGif": "发送了 GIF",
         "sendingSticker": "发送了贴纸",
@@ -19762,6 +19795,7 @@
       "checkingCalendar": "查看日历",
       "schedulingEvent": "安排日程",
       "askingQuestion": "准备问题",
+      "askingLocation": "请求位置",
       "reacting": "回应",
       "sendingGif": "发送 GIF",
       "sendingSticker": "发送贴纸",
@@ -20073,6 +20107,10 @@
     "ask_user": {
       "label": "询问成员",
       "description": "提出一个简短的问题并等待回答。"
+    },
+    "ask_location": {
+      "label": "询问位置",
+      "description": "请对方为其所请求的事（附近地点、路线）共享一次所在位置。"
     },
     "vault_list": {
       "label": "查看 Vault",

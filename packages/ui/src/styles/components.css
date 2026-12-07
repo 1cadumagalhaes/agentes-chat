@@ -1182,6 +1182,12 @@ textarea.ac-input:not(:hover, :focus-visible) {
   height: 56px;
   font-size: 20px;
 }
+/* The face as large as the box around it (`size="fill"`): the screen sizes that box, so faces keep no per-screen
+   pixel sizes. Its type, frame and aura are the default size's. */
+.ac-avatar--fill {
+  width: 100%;
+  height: 100%;
+}
 /*
  * The presence badge (ADR 0084, `PresenceBadge`): pixels in the agents' two-tone dither (light top left, deep bottom
  * right) with a white mark, and a one-pixel ring in the color of the surface behind (`--presence-ring`, set where a
@@ -1938,10 +1944,13 @@ html:not([data-pointer]) .ac-msg__time--details:focus-visible {
 .ac-approval > :not(.ac-approval__sky) {
   position: relative;
 }
+/* A card that holds it lower or lighter says so on itself: `--card-sky-h` and `--card-sky-opacity` (a request card's
+   first line, light). */
 .ac-approval__sky {
   position: absolute;
   inset: 0 0 auto;
-  height: 76px;
+  height: var(--card-sky-h, 76px);
+  opacity: var(--card-sky-opacity, 1);
   overflow: hidden;
   border-radius: inherit;
   border-bottom-left-radius: 0;
@@ -6329,6 +6338,62 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
 }
 .ac-btn--lg.ac-btn--icon {
   width: var(--control-h-lg);
+}
+/*
+ * A main action in a color of its own (`Button tint`, or a `primary` in a `ButtonTint`: an agent asking a person, in
+ * its deep tone, `--btn-tint`): a capsule filled with it and white words, 30 tall, flat. Hovered a step darker (a
+ * step lighter in dark, as the kit's buttons lift there), pressed darker still; off, the kit's faint plate; busy, the
+ * spinner in the words' white. After the sizes, so it keeps its shape at any of them.
+ */
+.ac-btn--tint {
+  --btn-tint-hover: color-mix(in srgb, var(--btn-tint) 90%, black);
+  height: 30px;
+  padding: 0 var(--control-px-md);
+  border-radius: 999px;
+  font-size: var(--control-fs-md);
+  background: var(--btn-tint);
+  color: var(--on-dark);
+  box-shadow: none;
+}
+[data-theme="dark"] .ac-btn--tint {
+  --btn-tint-hover: color-mix(in srgb, var(--btn-tint) 90%, white);
+}
+.ac-btn--tint:hover:not(:disabled) {
+  background: var(--btn-tint-hover);
+  box-shadow: none;
+  filter: none;
+}
+.ac-btn--tint:active:not(:disabled) {
+  background: color-mix(in srgb, var(--btn-tint) 82%, black);
+}
+.ac-btn--tint.ac-btn--loading:disabled {
+  background: var(--btn-tint);
+}
+.ac-btn--tint.ac-btn--loading .ac-btn__spinner {
+  color: var(--on-dark);
+}
+/*
+ * The other choices beside a tinted main action (`variant="quiet"`, or any button with words in a `ButtonTint`): the
+ * words alone, muted, as tall as the capsule, ink on hover with no plate. Leading a row, the words start on its edge.
+ */
+.ac-btn--quiet {
+  height: 30px;
+  padding: 0 var(--space-2);
+  font-size: var(--control-fs-md);
+  color: var(--muted);
+}
+.ac-btn--quiet,
+.ac-btn--quiet:hover,
+.ac-btn--quiet:disabled,
+.ac-btn--quiet.ac-btn--loading:disabled {
+  background: transparent;
+  box-shadow: none;
+}
+.ac-btn--quiet:hover:not(:disabled) {
+  color: var(--ink);
+}
+:is(.ac-acts, .ac-tailrow) > .ac-btn--quiet:first-child {
+  margin-inline-start: calc(-1 * var(--space-2));
 }
 .ac-btn__kbd {
   display: inline-flex;

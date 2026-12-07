@@ -5496,18 +5496,35 @@
     "skip": "Atla",
     "skipFailed": "Soru atlanamadı. Tekrar deneyin.",
     "dismissed": "{{name}} bu soruyu atladı.",
-    "dismissedByYou": "Bu soruyu atladınız."
+    "dismissedByYou": "Bu soruyu atladınız.",
+    "location": {
+      "group": "{{agent}} konum isteği",
+      "share": "Paylaş",
+      "decline": "Reddet",
+      "blocked": "Bu site için tarayıcınızda konuma izin verin, sonra yeniden deneyin.",
+      "unavailable": "Konumunuz alınamadı. Yeniden deneyin.",
+      "failed": "Konumunuz paylaşılamadı. Yeniden deneyin.",
+      "declineFailed": "Reddedilemedi. Yeniden deneyin.",
+      "shared": "Paylaşıldı",
+      "sharedBy": "{{name}} paylaştı",
+      "approximate": "yaklaşık",
+      "declinedByYou": "Reddettiniz",
+      "declined": "{{name}} reddetti",
+      "answeredInChat": "Sohbette yanıtlandı"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Onay istiyor",
+      "location": "Konum istiyor",
       "browser": "Tarayıcıda birine ihtiyacı var",
       "desktop": "Bilgisayarda birine ihtiyacı var"
     },
     "kind": {
       "approval": "Onayınızı istiyor",
       "secret": "Gizli bilgi istiyor",
-      "question": "Soruyor",
+      "question": "Soru",
+      "location": "Konumunuzu istiyor",
       "browser": "Tarayıcıda size ihtiyacı var",
       "desktop": "Bilgisayarda size ihtiyacı var",
       "proposal": "Bir değişiklik öneriyor",
@@ -5515,6 +5532,20 @@
       "team": "Bir ekip öneriyor",
       "firstTask": "İlk görev",
       "code": "Bir kod oturumu öneriyor"
+    },
+    "kindDone": {
+      "approval": "Onayınızı istedi",
+      "secret": "Gizli bilgi istedi",
+      "question": "Sordu",
+      "location": "Konumunuzu istedi",
+      "browser": "Tarayıcıda size ihtiyacı vardı",
+      "desktop": "Bilgisayarda size ihtiyacı vardı"
+    },
+    "kindDoneOther": {
+      "approval": "Onay istedi",
+      "location": "Konum istedi",
+      "browser": "Tarayıcıda birine ihtiyacı vardı",
+      "desktop": "Bilgisayarda birine ihtiyacı vardı"
     },
     "waitingYou": "sizi bekliyor",
     "waitingFor": "{{name}} bekleniyor",
@@ -5525,6 +5556,7 @@
       "approval": "<b>{{name}}</b> onayınızı bekliyor",
       "secret": "<b>{{name}}</b> gizli bilgi bekliyor",
       "question": "<b>{{name}}</b> yanıt bekliyor",
+      "location": "<b>{{name}}</b> konumunuzu bekliyor",
       "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor",
       "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor",
       "proposal": "<b>{{name}}</b> bir değişiklik öneriyor",
@@ -20170,6 +20202,7 @@
         "checkingCalendar": "Takvimi kontrol etti",
         "schedulingEvent": "Takvime ekledi",
         "askingQuestion": "Bir soru sordu",
+        "askingLocation": "Konum istedi",
         "reacting": "Mesaja tepki verdi",
         "sendingGif": "Bir GIF gönderdi",
         "sendingSticker": "Bir çıkartma gönderdi",
@@ -20295,6 +20328,7 @@
       "checkingCalendar": "takvimi kontrol ediyor",
       "schedulingEvent": "etkinlik planlıyor",
       "askingQuestion": "soru hazırlıyor",
+      "askingLocation": "konum istiyor",
       "reacting": "tepki veriyor",
       "sendingGif": "GIF gönderiyor",
       "sendingSticker": "çıkartma gönderiyor",
@@ -20609,6 +20643,10 @@
     "ask_user": {
       "label": "Kişiye sor",
       "description": "Kısa bir soru sorar ve yanıtı bekler."
+    },
+    "ask_location": {
+      "label": "Konumu sor",
+      "description": "Kişiden, istediği şey için (yakındaki yerler, rotalar) bulunduğu yeri bir kez paylaşmasını ister."
     },
     "vault_list": {
       "label": "Vault'a bak",

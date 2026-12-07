@@ -55,9 +55,16 @@
     const el = worded(labelOrEl);
     const classes = (typeof el.className === "string" ? el.className : (el.className?.baseVal ?? ""))
       .split(/\s+/)
-      // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size.
+      // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size. An
+      // icon's tone (`ac-icon--faint`) is only its color: an icon keeps its name, and its baseline entry, when a screen
+      // asks the kit for a tone. Other icon modifiers (`ac-icon--inline`) move the icon and stay in its name. `edgesOf`
+      // in check.ts leaves the same tones out of a screen's pairs.
       .filter(
-        (c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|ac-lay-|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c),
+        (c) =>
+          c &&
+          !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|ac-lay-|is-|has-)|^ac-dialog--(sm|md|lg|full)$|^ac-icon--(faint|muted|ink|ink2|ok|warn|danger)$/.test(
+            c,
+          ),
       )
       .slice(0, 3);
     return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join("");
@@ -2184,6 +2191,9 @@
         );
         const [only] = buttons;
         if (buttons.length !== 1 || !only.matches(".ac-btn--primary")) continue;
+        // An agent's request keeps its capsule in the agent's tone at its words' width on every screen, as the phone app
+        // does (ADR 0277).
+        if (only.matches(".ac-btn--tint")) continue;
         const s = style(box);
         const inside =
           box.getBoundingClientRect().width -
@@ -2797,6 +2807,8 @@
   };
 
   window.geometry = {
+    /** The name a finding gives an element, as its baseline entry spells it. */
+    sig,
     /** Puts a captured screen in the page and waits for the type its words use. */
     async load(html) {
       document.body.innerHTML = html;
