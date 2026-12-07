@@ -1069,6 +1069,15 @@
   "chat.question.closed": {
     "value": "Closed without an answer."
   },
+  "chat.location.denied": {
+    "value": "Location wasn't allowed. Tap Share to allow it."
+  },
+  "chat.location.blocked": {
+    "value": "Location access is off. Turn it on in Settings."
+  },
+  "chat.location.off": {
+    "value": "Location is off on this device. Turn it on to share."
+  },
   "chat.approvalPreview": {
     "value": "Request to approve"
   },

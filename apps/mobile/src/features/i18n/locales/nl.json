@@ -443,6 +443,11 @@
       "taken": "Deze vraag is al beantwoord of gesloten.",
       "closed": "Gesloten zonder antwoord."
     },
+    "location": {
+      "denied": "Locatie is niet toegestaan. Tik op Delen om het toe te staan.",
+      "blocked": "Locatietoegang staat uit. Zet het aan in Instellingen.",
+      "off": "Locatie staat uit op dit apparaat. Zet het aan om te delen."
+    },
     "approvalPreview": "Verzoek om goedkeuring",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "Een agent reageerde met {{emoji}}",
