@@ -443,6 +443,11 @@ async function openTab(
     filming,
     take: () => run<Taken>("window.__shift.take()"),
     close: () => send("Target.closeTarget", { targetId }),
+    clear: () =>
+      Promise.race([
+        s("Storage.clearDataForOrigin", { origin: options.origin ?? "", storageTypes: "indexeddb" }),
+        Bun.sleep(3000),
+      ]).catch(() => null),
   };
 }
 
@@ -545,12 +550,11 @@ async function screens(
     },
     shots,
   );
-  for (let i = 0; i < 12; i++) {
-    await tab
-      .run(
-        "new Promise((ok) => { const r = indexedDB.deleteDatabase('agentes'); r.onsuccess = r.onerror = r.onblocked = () => ok(true); })",
-      )
-      .catch(() => null);
+  const until = Date.now() + 6 * 60_000;
+  for (let i = 0; i < 10 && Date.now() < until; i++) {
+    await tab.navigate("about:blank");
+    await Bun.sleep(300);
+    await tab.clear();
     await tab.navigate(channel);
     await tab.settle();
     await measure(`thread-cold-${i}`, async () => {
