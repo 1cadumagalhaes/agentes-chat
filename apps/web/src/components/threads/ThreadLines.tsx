@@ -287,7 +287,7 @@ export function ThreadStartLine({
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
-  const title = thread ? threadTitle(thread) : start.title;
+  const title = thread ? threadTitle(thread, dir.mentionName) : start.title;
   const moved = thread?.context?.moved ?? start.moved;
   const open = (
     <Button size="sm" variant={moved ? "default" : "ghost"} asChild>
@@ -387,6 +387,7 @@ export function ArchivedThreadsNote({ channelId, count }: { channelId: string; c
 export function ChannelThreadsButton({ channelId, channelName }: { channelId: string; channelName: string }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
+  const dir = useDirectory(org.id);
   const navigate = useNavigate();
   const actions = useChannelActions();
   const [open, setOpen] = useState(false);
@@ -439,7 +440,7 @@ export function ChannelThreadsButton({ channelId, channelName }: { channelId: st
               </span>
             </span>
             <span className="ac-mediarow__head thread-pop__name">
-              <b>{threadTitle(thread)}</b>
+              <b>{threadTitle(thread, dir.mentionName)}</b>
             </span>
             <span className="ac-mediarow__end">
               <ThreadStatusChip thread={thread} face />
