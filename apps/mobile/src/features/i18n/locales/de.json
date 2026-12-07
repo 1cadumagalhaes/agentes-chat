@@ -147,7 +147,16 @@
       "request": "Die Anfrage",
       "why": "Warum",
       "service": "Dienst",
-      "nextTime": "Nächstes Mal"
+      "nextTime": "Nächstes Mal",
+      "asks": "{{name}} bittet um deine Freigabe",
+      "asksOther": "{{name}} bittet um Freigabe",
+      "asked": "{{name}} hat um deine Freigabe gebeten",
+      "askedOther": "{{name}} hat um Freigabe gebeten",
+      "wholeEmail": "Ganze E-Mail ansehen",
+      "emailTitle": "Die E-Mail",
+      "whenAsks": "Wann {{name}} fragt",
+      "nextOnes": "Gilt für die nächsten Anfragen.",
+      "nextOnesLikeWorkspace": "Wie im Workspace. Gilt für die nächsten Anfragen."
     },
     "fromMailbox": "von {{from}}",
     "details": {

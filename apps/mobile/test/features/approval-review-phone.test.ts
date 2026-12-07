@@ -103,15 +103,19 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
       expect([gone, sheet.includes(gone)]).toEqual([gone, false]);
     // The request card's look in the system's sheet: its sky across the top, the face and who asks beside the close.
     const top = fn(sheet, "ApprovalSheet");
-    expect(top).toContain('<CardSky agentId={a.agentId} fill={c.grouped} ended={a.status !== "pending"} style={styles.sky} />');
+    expect(top).toContain(
+      '<CardSky agentId={a.agentId} fill={c.grouped} ended={a.status !== "pending"} style={styles.sky} />',
+    );
     expect(top).toContain("<AgentFace agentId={a.agentId} size={FACE} live={false} />");
     expect(top).toContain('<IconButton icon="x" bar label={t("mobile.common.close")} onPress={onClose} />');
     expect(fn(sheet, "HeadWords")).toContain('"mobile.approval.sheet.asks"');
     // Then the agent's words, what it does and where (the mark at the text's size), its one warning.
     const request = fn(sheet, "Request");
     expect(request).toContain("const lead = pending ? approvalWords(a) : null;");
-    expect(request.indexOf("<Spans inline={parseInline(lead)} />")).toBeLessThan(request.indexOf("{heading}"));
-    expect(request.indexOf("{heading}")).toBeLessThan(request.indexOf("<ApprovalWarningLine"));
+    // The open request, after the refusal's field (which shows what it does alone).
+    const open = request.slice(request.indexOf("const lead = pending"));
+    expect(open.indexOf("<Spans inline={parseInline(lead)} />")).toBeLessThan(open.indexOf("{heading}"));
+    expect(open.indexOf("{heading}")).toBeLessThan(open.indexOf("<ApprovalWarningLine"));
     const heading = fn(sheet, "Heading");
     expect(heading).toContain("approval={a} size={MARK} bare />");
     expect(fn(sheet, "Request")).toContain("approvalHeadline(t, a, i18n.language)");

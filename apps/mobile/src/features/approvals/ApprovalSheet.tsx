@@ -56,7 +56,7 @@ const ANDROID = Platform.OS === "android";
 /**
  * A request, from anywhere (deep link `approval/<id>`: the inbox, a card's "See the whole request", a push), as the
  * conversation's request card in the system's sheet, sized to what it holds (ADR 0273, ADR 0277): the agent's sky
- * across its top; a first line with the agent's face and who asks ("Theo asks for your approval") and the sheet's
+ * across its top; a first line with the agent's face and who asks ("Ada asks for your approval") and the sheet's
  * close; the agent's own words; what it does and where (the card's heading, a step quieter); its one warning; what
  * will change, drawn small and cut (an email, the text it writes) with "See the whole text ›" opening it whole; then
  * plain rows, "Always approve" as a switch where its kind allows it and "Request details ›" (the values it runs with,
@@ -64,7 +64,7 @@ const ANDROID = Platform.OS === "android";
  * agent's color (held for high risk) and "Refuse" as its words. Two sizes of text (the body's and the subhead's), one
  * weight but on the buttons, one margin. Nothing counts down here.
  *
- * Decided, the same sheet says it in the past ("Theo asked for your approval"), keeps what it does and what changed,
+ * Decided, the same sheet says it in the past ("Ada asked for your approval"), keeps what it does and what changed,
  * and one line in that state's color takes the buttons' place, with when.
  *
  * Refuse asks as the cards do: the system's alert with the optional reason on iOS; where alerts take no text (Android)
@@ -137,8 +137,8 @@ export function ApprovalSheet({
 }
 
 /**
- * Who asks, on the sheet's first line: "Theo asks for your approval" while it waits on me, "Theo asks for approval"
- * while it waits on someone else; once decided, in the past ("Theo asked for your approval"), "your" when I decided it.
+ * Who asks, on the sheet's first line: "Ada asks for your approval" while it waits on me, "Ada asks for approval"
+ * while it waits on someone else; once decided, in the past ("Ada asked for your approval"), "your" when I decided it.
  */
 function HeadWords({ approval: a, name }: { approval: Approval; name: string }) {
   const { t } = useTranslation();

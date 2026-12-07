@@ -147,7 +147,16 @@
       "request": "Ne istiyor",
       "why": "Neden",
       "service": "Hizmet",
-      "nextTime": "Bir dahaki sefere"
+      "nextTime": "Bir dahaki sefere",
+      "asks": "{{name}} onayınızı istiyor",
+      "asksOther": "{{name}} onay istiyor",
+      "asked": "{{name}} onayınızı istedi",
+      "askedOther": "{{name}} onay istedi",
+      "wholeEmail": "E-postanın tamamını gör",
+      "emailTitle": "E-posta",
+      "whenAsks": "{{name}} ne zaman sorar",
+      "nextOnes": "Sonraki istekler için geçerli.",
+      "nextOnesLikeWorkspace": "Çalışma alanıyla aynı. Sonraki istekler için geçerli."
     },
     "fromMailbox": "gönderen: {{from}}",
     "details": {

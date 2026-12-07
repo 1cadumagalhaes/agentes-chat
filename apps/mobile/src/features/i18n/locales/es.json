@@ -153,7 +153,16 @@
       "request": "La solicitud",
       "why": "Por qué",
       "service": "Servicio",
-      "nextTime": "La próxima vez"
+      "nextTime": "La próxima vez",
+      "asks": "{{name}} pide tu aprobación",
+      "asksOther": "{{name}} pide aprobación",
+      "asked": "{{name}} pidió tu aprobación",
+      "askedOther": "{{name}} pidió aprobación",
+      "wholeEmail": "Ver el correo completo",
+      "emailTitle": "El correo",
+      "whenAsks": "Cuándo pregunta {{name}}",
+      "nextOnes": "Vale para las próximas solicitudes.",
+      "nextOnesLikeWorkspace": "Como el espacio de trabajo. Vale para las próximas solicitudes."
     },
     "fromMailbox": "desde {{from}}",
     "details": {

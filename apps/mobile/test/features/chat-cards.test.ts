@@ -385,7 +385,7 @@ describe("an approval card's layout", () => {
     // At the cards' size (`ask`) on a card, the sheet's (`md`) on the request's sheet.
     expect(decision).toContain('size={size === "card" ? "ask" : size}');
     expect(request).toContain("<HoldButton size={size} tint={tint}");
-    expect(request).toContain("<Button variant=\"ghost\" size={size} muted label={refuseLabel}");
+    expect(request).toContain('<Button variant="ghost" size={size} muted label={refuseLabel}');
     expect(request).not.toContain(" wide");
     for (const name of ["ApprovalAsk", "ApprovalGroupItem", "GroupDecision"])
       expect([name, fn(name).includes("tint={tint}")]).toEqual([name, true]);
