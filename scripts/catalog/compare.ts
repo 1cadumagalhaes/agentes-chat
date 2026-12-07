@@ -2,7 +2,7 @@
  * Compares a run's pictures with main's, by hash, and says whether the author listed what changed.
  *
  *   bun scripts/catalog/compare.ts --head <manifest> [--base <manifest>] [--again <manifest>] [--seen <manifest>]
- *     --out <dir> [--body <file>] [--kit true|false]
+ *     --out <dir> [--body <file>] [--kit true|false] [--suite web|phone]
  *
  * `--head`, `--base` and `--again` may each be given once per shard: the shards' manifests are read as one. `--again`
  * is a second take of the stories whose pictures differed from main's: a picture counts as changed only when the
@@ -17,6 +17,7 @@ import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
 import { matches, parseIntent } from "./intent";
 import type { Difference } from "./png";
+import { type Suite, suiteOf, WEB } from "./suites";
 
 export type Diff = {
   base_commit: string | null;
@@ -296,9 +297,10 @@ export function tooUnstable(diff: Diff, head: Manifest, why: (x: { story: string
   ];
 }
 
-/** How an author lists the stories they meant to change. */
-export const HINT =
-  "To list the stories you meant to change, add a line like `Pictures: Kit/Actions/Button` to the description.";
+/** How an author lists the stories they meant to change, with a title of the suite. */
+export const hint = (example: string) =>
+  `To list the stories you meant to change, add a line like \`Pictures: ${example}\` to the description.`;
+export const HINT = hint(WEB.example);
 
 /**
  * `head` is the first take, as capture.ts wrote it. `pr`: the run is a pull request's, whose author can list what they
@@ -308,9 +310,9 @@ export function summary(
   diff: Diff,
   head: Manifest,
   why: string | null,
-  takes: { base?: Manifest | null; again?: Manifest; seen?: Manifest[]; pr?: boolean } = {},
+  takes: { base?: Manifest | null; again?: Manifest; seen?: Manifest[]; pr?: boolean; suite?: Suite } = {},
 ) {
-  const { base = null, again, seen, pr = true } = takes;
+  const { base = null, again, seen, pr = true, suite = WEB } = takes;
   const changed = storyCount(diff.changed);
   const headline =
     !pr && diff.changed.length
@@ -323,14 +325,14 @@ export function summary(
           not_compared: `Not compared with main: ${diff.not_compared}.`,
         }[diff.state];
   return [
-    "## Pictures",
+    `## ${suite.heading}`,
     "",
     headline,
     "",
     `${diff.changed.length} pictures changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable, ${diff.errors.length} broken, ${blankOf(head).length} blank.`,
     ...(why ? ["", why] : diff.base_commit ? ["", `Compared with main at \`${diff.base_commit.slice(0, 7)}\`.`] : []),
     ...details(diff, head, unstableReason(head, base, again, seen)),
-    ...(pr && diff.changed.length && !diff.listed ? ["", HINT] : []),
+    ...(pr && diff.changed.length && !diff.listed ? ["", hint(suite.example)] : []),
     "",
   ].join("\n");
 }
@@ -345,8 +347,10 @@ if (import.meta.main) {
       out: { type: "string" },
       body: { type: "string" },
       kit: { type: "string" },
+      suite: { type: "string" },
     },
   });
+  const suite = suiteOf(values.suite);
   if (!values.head?.length || !values.out) {
     throw new Error(
       "Usage: compare.ts --head <manifest> [--base <manifest>] [--again <manifest>] [--seen <manifest>] --out <dir> [--body <file>] [--kit true|false]",
@@ -359,7 +363,13 @@ if (import.meta.main) {
   const again = values.again?.length ? merge(values.again.map(read)) : undefined;
   const seen = (values.seen ?? []).map(read);
   const diff = compare(head, base, listed, values.kit === "true", again, seen, values.body !== undefined);
-  const text = summary(diff, head, incomparable(head, base), { base, again, seen, pr: values.body !== undefined });
+  const text = summary(diff, head, incomparable(head, base), {
+    base,
+    again,
+    seen,
+    pr: values.body !== undefined,
+    suite,
+  });
   const shaky = tooUnstable(diff, head, unstableReason(head, base, again, seen));
   mkdirSync(values.out, { recursive: true });
   writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
@@ -368,6 +378,6 @@ if (import.meta.main) {
   if (shaky) writeFileSync(join(values.out, "unstable.txt"), `${shaky.join("\n")}\n`);
   writeFileSync(join(values.out, "manifest.json"), `${JSON.stringify(kept(head, diff, base, again, seen), null, 2)}\n`);
   console.log(
-    `Pictures: ${diff.state}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable`,
+    `${suite.heading}: ${diff.state}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable`,
   );
 }

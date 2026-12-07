@@ -35,8 +35,8 @@ import type {
   WebhookProvider,
   WebhookSetup,
 } from "@agenteschat/client";
-import { nextOccurrences } from "@agenteschat/ui";
-import { fromApiRule } from "@/lib/recurrence";
+import { nextOccurrences } from "@agenteschat/ui/recurrence";
+import { fromApiRule } from "../../src/lib/recurrence";
 import { clone, type MockContext, MockNotFoundError, minutesAgo, mockId, perOrg } from "./context";
 
 const DAY_LABEL = [
