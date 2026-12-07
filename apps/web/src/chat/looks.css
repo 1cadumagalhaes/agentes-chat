@@ -54,6 +54,8 @@
   --own-bubble: color-mix(in srgb, var(--msg-mine) var(--msg-mine-mix), var(--bg));
   /* The room the last line keeps before the time's own words (`.ac-msg__stamp`, `--stamp-text`). */
   --stamp-room: 20px;
+  /* A bubble's words from its sides, and a tab's under it (its sentence and its last action's words). */
+  --bubble-pad-x: 14px;
   gap: 8px;
 }
 .ac-msg[data-look="bubbles"][data-tone="strong"] {
@@ -102,7 +104,7 @@
 .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text {
   width: fit-content;
   max-width: var(--bubble-w);
-  padding: 7px 14px 8px;
+  padding: 7px var(--bubble-pad-x) 8px;
   border-radius: 18px;
   background: var(--msg-bubble);
   transition: filter 0.12s;
@@ -327,7 +329,9 @@
 }
 /*
  * An event pill right under a bubble (stopped here, a request waiting or decided) is the bubble's tab: one piece with
- * it, in its color, no frame; the bubble's corner over it squares off. Its actions split by the bubble's own hairline.
+ * it, in its color, no frame, on the bubble's edge; the bubble's corner over it squares off. Its words keep the
+ * bubble's side room at both ends: the last action's plate sits a step in from the tab's edge, its corner the tab's
+ * less that step.
  */
 .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text:has(+ .ac-eventpill) {
   border-bottom-left-radius: 4px;
@@ -335,6 +339,10 @@
 .ac-msg[data-look="bubbles"] .ac-msg__body > .ac-msg__text + .ac-eventpill {
   width: auto;
   max-width: var(--bubble-w, 76%);
+  align-items: flex-start;
+}
+.ac-msg--own[data-look="bubbles"] .ac-msg__body > .ac-msg__text + .ac-eventpill {
+  align-items: flex-end;
 }
 /* The cards under someone else's words are bubbles of the same message: in over-pages.css, as the cards' own sheets
    are unlayered. */
@@ -343,18 +351,27 @@
   margin-top: 1px;
 }
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill > .ac-eventpill__frame {
-  min-height: 28px;
-  border-radius: 4px 12px 12px 12px;
+  --tab-h: 28px;
+  --tab-r: 12px;
+  min-height: var(--tab-h);
+  padding-inline: var(--bubble-pad-x);
+  border-radius: 4px var(--tab-r) var(--tab-r);
   box-shadow: none;
   background: color-mix(in srgb, var(--msg-bubble), var(--ink) 3%);
   font-size: 13px;
-  overflow: hidden;
 }
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__main {
   padding-block: 5px;
 }
+.ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__actions {
+  gap: 0 var(--space-2);
+  margin-inline-end: calc(var(--space-1) - var(--bubble-pad-x));
+}
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__action {
-  border-left-color: color-mix(in srgb, var(--ink) 8%, transparent);
+  min-height: calc(var(--tab-h) - 2 * var(--space-1));
+  padding-inline: calc(var(--bubble-pad-x) - var(--space-1));
+  margin-inline: 0;
+  border-radius: calc(var(--tab-r) - var(--space-1));
   font-size: 12.5px;
   color: var(--ink);
 }
