@@ -15,7 +15,7 @@ on:
   # pictures.
   pull_request_target:
     types: [edited]
-    # Catalog's paths: a pull request outside them has no run to recompute.
+    # Catalog's paths (catalog.yml), kept the same: a pull request outside them has no run to recompute.
     paths:
       - "packages/ui/**"
       - "apps/web/**"
@@ -23,6 +23,14 @@ on:
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"
+      - "packages/engine/src/email.ts"
+      - "packages/engine/src/email/**"
+      - "packages/engine/src/feedback.ts"
+      - "packages/engine/test/email-samples.ts"
+      - "packages/engine/src/format.ts"
+      - "packages/engine/src/telemetry.ts"
+      - "packages/engine/src/calendar.ts"
+      - "packages/providers/src/catalog.ts"
       - "scripts/catalog/**"
       - ".github/workflows/catalog.yml"
       - "bun.lock"
