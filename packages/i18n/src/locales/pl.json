@@ -23652,6 +23652,7 @@
     "state": {
       "working": "Pracuje",
       "ok": "Czeka na ciebie",
+      "okOther": "Czeka na zgodę",
       "answer": "Czeka na odpowiedź",
       "computerOffline": "Czeka na komputer",
       "plan": "Czeka na limit planu",

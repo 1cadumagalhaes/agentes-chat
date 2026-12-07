@@ -22233,6 +22233,7 @@
     "state": {
       "working": "Arbeitet",
       "ok": "Wartet auf dich",
+      "okOther": "Wartet auf Freigabe",
       "answer": "Wartet auf eine Antwort",
       "computerOffline": "Wartet auf den Computer",
       "plan": "Wartet auf das Abo",

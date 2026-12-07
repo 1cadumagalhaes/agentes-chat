@@ -22147,6 +22147,7 @@
     "state": {
       "working": "Çalışıyor",
       "ok": "Sizi bekliyor",
+      "okOther": "Onay bekliyor",
       "answer": "Yanıt bekliyor",
       "computerOffline": "Bilgisayarı bekliyor",
       "plan": "Plan limitini bekliyor",

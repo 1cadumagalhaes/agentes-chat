@@ -21510,6 +21510,7 @@
     "state": {
       "working": "作業中",
       "ok": "あなたの対応待ち",
+      "okOther": "承認待ち",
       "answer": "回答待ち",
       "computerOffline": "コンピューター待ち",
       "plan": "プランのリセット待ち",

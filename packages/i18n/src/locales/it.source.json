@@ -54401,6 +54401,9 @@
   "taskManager.state.ok": {
     "value": "Waiting for you"
   },
+  "taskManager.state.okOther": {
+    "value": "Waits for approval"
+  },
   "taskManager.state.answer": {
     "value": "Waits for an answer"
   },
