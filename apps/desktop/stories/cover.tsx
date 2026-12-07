@@ -1,6 +1,7 @@
 import { seededRandom } from "@agenteschat/ui";
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import page from "../cover.html?raw";
+import { SKY_FILL_MS } from "../src/cover/stuck";
 import {
   freshStorage,
   holdStill,
@@ -89,11 +90,14 @@ export function cover(address: string, options: CoverOptions = {}): StoryObj {
       await import("../src/cover/main");
       window.requestAnimationFrame = real;
       options.start?.();
+      // The last showing began by now: the script's start, or a showing `start` called again.
+      const shown = performance.now();
       if (options.waits !== false) await spoken();
       await options.play?.(context);
       await quiet();
-      // Its sky fills in its first seconds from when it showed: stopped later than that, it is full on every run.
-      await holdStill(performance.now());
+      // Its sky fills in its first seconds from when it showed. A cover that speaks sooner (a server too old answers at
+      // once) is held at the instant it is full, never mid-fill at whatever moment it got here.
+      await holdStill(Math.max(performance.now(), shown + SKY_FILL_MS));
     },
   };
 }
