@@ -487,6 +487,37 @@ jobs:
           if [ "$SHARED" = true ] || [ "$DESKTOP" = true ]; then paths+=(apps/desktop/test); fi
           # Shared runners render the apps' windows far slower than a laptop: the web new-event step's limit, not bun's 5 s.
           bun test --timeout 20000 "${paths[@]}" 2>&1 | tee -a test.log
+      - if: (success() || failure()) && (env.SHARED == 'true' || env.MOBILE == 'true')
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # The phone's made-up workspace (apps/mobile/pictures and the web tests' fakes) is for its picture builds only
+      # (phone.yml): the flag that switches it in is refused in a store build and in any EAS build, and the store
+      # bundle holds none of its files, even one an app file imported by mistake.
+      - name: No made-up data in a phone store build
+        if: (success() || failure()) && (env.SHARED == 'true' || env.MOBILE == 'true')
+        timeout-minutes: 8
+        working-directory: apps/mobile
+        run: |
+          for env in "APP_VARIANT=production" "APP_VARIANT=preview EAS_BUILD=true"; do
+            # shellcheck disable=SC2086
+            if env EXPO_PUBLIC_PICTURES=1 $env node -e "require('./metro.config.js')" 2> "$RUNNER_TEMP/refused.txt"; then
+              echo "::error::EXPO_PUBLIC_PICTURES=1 with $env was not refused"; exit 1
+            fi
+            grep -qF "EXPO_PUBLIC_PICTURES=1 is for picture builds" "$RUNNER_TEMP/refused.txt"
+          done
+          entry=$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" android absolute | tail -n 1)
+          APP_VARIANT=production bunx expo export:embed --platform android --dev false --reset-cache \
+            --entry-file "$entry" --bundle-output "$RUNNER_TEMP/store.bundle" --assets-dest "$RUNNER_TEMP/store-res" \
+            --sourcemap-output "$RUNNER_TEMP/store.bundle.map"
+          # Metro may write an indexed map (its sources under `sections`): every `sources` list, wherever it is.
+          jq -r '.. | .sources? | arrays | .[]' "$RUNNER_TEMP/store.bundle.map" > "$RUNNER_TEMP/sources.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/sources.txt") source files in the store bundle, such as $(head -1 "$RUNNER_TEMP/sources.txt")"
+          grep -q 'apps/mobile/app/_layout\.tsx$' "$RUNNER_TEMP/sources.txt"
+          grep -E 'apps/mobile/pictures/|apps/web/test/' "$RUNNER_TEMP/sources.txt" > "$RUNNER_TEMP/made-up.txt" || true
+          if [ -s "$RUNNER_TEMP/made-up.txt" ]; then
+            echo "::error::The phone's store bundle holds the made-up workspace:"; cat "$RUNNER_TEMP/made-up.txt"; exit 1
+          fi
       - *keep-test-errors
       - name: Upload logs
         if: always()

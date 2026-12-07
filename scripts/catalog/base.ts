@@ -3,9 +3,9 @@
  * A pull request is then never blamed for what a commit before it changed while main's own run was still picturing,
  * nor for what main changed after it.
  *
- *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>]
+ *   bun scripts/catalog/base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>] [--suite web|phone]
  *
- * Downloads that run's `picture-manifest` into <dir>, after waiting (`--wait`, 10 minutes by default) while that run is
+ * Downloads that run's manifest artifact (`picture-manifest`, or the suite's) into <dir>, after waiting (`--wait`, 10 minutes by default) while that run is
  * still going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a
  * story that draws one of a few looks at random may repeat. It writes the runs it brought to <dir>/runs.txt: main's run,
  * then the earlier ones, or `none`. `--cache` keeps every manifest it brings in <cache>/<run id> and takes it from there
@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { type Suite, suiteOf, WEB } from "./suites";
 
 export type MainRun = { databaseId: number; headSha: string; status: string; conclusion: string | null };
 
@@ -140,10 +141,21 @@ export function asker(io: Io, patience = PATIENCE) {
   return { ask, calls: () => calls };
 }
 
-export type Options = { repo: string; target: string; out: string; wait: number; cache?: string; self?: number };
+export type Options = {
+  repo: string;
+  target: string;
+  out: string;
+  wait: number;
+  cache?: string;
+  self?: number;
+  suite?: Suite;
+};
 
 /** Main's runs to compare with, base first, brought into `out`; [] when there are none. Throws Unanswered. */
-export async function resolve({ repo, target, out, wait, cache, self }: Options, io: Io): Promise<number[]> {
+export async function resolve(
+  { repo, target, out, wait, cache, self, suite = WEB }: Options,
+  io: Io,
+): Promise<number[]> {
   const { ask, calls } = asker(io);
   const text = async (args: string[], what: string) => {
     const got = await ask(args);
@@ -159,7 +171,7 @@ export async function resolve({ repo, target, out, wait, cache, self }: Options,
       await text(
         [
           "api",
-          `repos/${repo}/actions/workflows/catalog.yml/runs?branch=main&event=push&per_page=40`,
+          `repos/${repo}/actions/workflows/${suite.workflow}/runs?branch=main&event=push&per_page=40`,
           "--jq",
           "[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, status, conclusion}]",
         ],
@@ -250,7 +262,7 @@ export async function resolve({ repo, target, out, wait, cache, self }: Options,
       }
       const listed = await ask([
         "api",
-        `repos/${repo}/actions/runs/${id}/artifacts?name=picture-manifest`,
+        `repos/${repo}/actions/runs/${id}/artifacts?name=${suite.manifest}`,
         "--jq",
         "[.artifacts[] | select(.expired | not) | .id][0] // empty",
       ]);
@@ -260,7 +272,7 @@ export async function resolve({ repo, target, out, wait, cache, self }: Options,
       if ("code" in zip) return false;
       const dir = kept || dest;
       mkdirSync(dir, { recursive: true });
-      const file = join(dir, "picture-manifest.zip");
+      const file = join(dir, `${suite.manifest}.zip`);
       writeFileSync(file, zip.out);
       const unzipped = spawnSync("unzip", ["-o", "-q", file, "-d", dir]);
       rmSync(file);
@@ -308,12 +320,13 @@ if (import.meta.main) {
       out: { type: "string" },
       cache: { type: "string" },
       wait: { type: "string", default: "600" },
+      suite: { type: "string" },
     },
   });
   const repo = process.env.GITHUB_REPOSITORY;
   if (!values.target || !values.out || !repo) {
     throw new Error(
-      "Usage: base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>], with GITHUB_REPOSITORY set",
+      "Usage: base.ts --target <revision> --out <dir> [--cache <dir>] [--wait <seconds>] [--suite web|phone], with GITHUB_REPOSITORY set",
     );
   }
   const out = values.out;
@@ -350,6 +363,7 @@ if (import.meta.main) {
           wait: Number(values.wait),
           cache: values.cache,
           self: Number(process.env.GITHUB_RUN_ID) || undefined,
+          suite: suiteOf(values.suite),
         },
         io,
       ),

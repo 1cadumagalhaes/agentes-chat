@@ -21,9 +21,9 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSyn
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
-import { compare, incomparable, storyCount, summary } from "./compare";
+import { compare, incomparable, summary } from "./compare";
 import { editMatters, parseIntent } from "./intent";
-import { github, statusOf } from "./report";
+import { github, statusOfDiff } from "./report";
 
 export const CONTEXT = "Pictures (from main)";
 /** The only workflow whose runs are reported: `workflow_run` matches workflows by name, which any pull request can take. */
@@ -353,7 +353,7 @@ if (import.meta.main) {
         : "none";
 
       const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen, true);
-      const status = statusOf(diff.state, storyCount(diff.changed), storyCount(diff.unlisted), diff.not_compared);
+      const status = statusOfDiff(diff);
       await gh.status(repo, pr.head.sha, status, runUrl, CONTEXT);
       let against: string;
       if (name === "pull_request_target") {
