@@ -152,6 +152,8 @@
 .ac-msg--own[data-look="bubbles"] > .ac-msg__body,
 .ac-msg--own.ac-msg--wide[data-look="bubbles"] > .ac-msg__body {
   --own-max: min(76%, 680px);
+  /* A tab under my bubble ends on its edge, as it starts on someone else's. */
+  --tab-side: flex-end;
 }
 /* My voice message: its player takes the card width as anyone's does (an own body is as wide as what it holds, and a
    wave has no width of its own to hold it open). */
@@ -330,8 +332,8 @@
 /*
  * An event pill right under a bubble (stopped here, a request waiting or decided) is the bubble's tab: one piece with
  * it, in its color, no frame, on the bubble's edge; the bubble's corner over it squares off. Its words keep the
- * bubble's side room at both ends: the last action's plate sits a step in from the tab's edge, its corner the tab's
- * less that step.
+ * bubble's side room at both ends: the tab's end keeps one step, so the last action's plate sits that step in from its
+ * edge, its corner the tab's less that step, and the sentence's own end makes up the rest when no action follows.
  */
 .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text:has(+ .ac-eventpill) {
   border-bottom-left-radius: 4px;
@@ -339,10 +341,7 @@
 .ac-msg[data-look="bubbles"] .ac-msg__body > .ac-msg__text + .ac-eventpill {
   width: auto;
   max-width: var(--bubble-w, 76%);
-  align-items: flex-start;
-}
-.ac-msg--own[data-look="bubbles"] .ac-msg__body > .ac-msg__text + .ac-eventpill {
-  align-items: flex-end;
+  align-items: var(--tab-side, flex-start);
 }
 /* The cards under someone else's words are bubbles of the same message: in over-pages.css, as the cards' own sheets
    are unlayered. */
@@ -354,7 +353,7 @@
   --tab-h: 28px;
   --tab-r: 12px;
   min-height: var(--tab-h);
-  padding-inline: var(--bubble-pad-x);
+  padding-inline: var(--bubble-pad-x) var(--space-1);
   border-radius: 4px var(--tab-r) var(--tab-r);
   box-shadow: none;
   background: color-mix(in srgb, var(--msg-bubble), var(--ink) 3%);
@@ -362,10 +361,7 @@
 }
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__main {
   padding-block: 5px;
-}
-.ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__actions {
-  gap: 0 var(--space-2);
-  margin-inline-end: calc(var(--space-1) - var(--bubble-pad-x));
+  padding-inline-end: calc(var(--bubble-pad-x) - var(--space-1));
 }
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__action {
   min-height: calc(var(--tab-h) - 2 * var(--space-1));
