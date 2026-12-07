@@ -198,12 +198,21 @@ export function unknownCovers(root: string) {
 }
 
 /** What is uncovered now and wasn't before: new code with no story. */
+/** Each group as the summary names it. */
+const GROUPS = {
+  kit: "shared components",
+  routes: "routes",
+  overlays: "overlay files",
+  webInDesktop: "web app looks in the desktop app",
+  desktop: "desktop windows and states",
+} as const;
+
 export function newlyUncovered(now: Coverage, base: Coverage) {
   return (["kit", "routes", "overlays", "webInDesktop", "desktop"] as const).flatMap((k) => {
     // A base from before a group existed has nothing to compare it with.
     if (!base[k]) return [];
     const before = new Set(base[k].uncovered);
-    return now[k].uncovered.filter((x) => !before.has(x)).map((x) => `${k}: ${x}`);
+    return now[k].uncovered.filter((x) => !before.has(x)).map((x) => `${GROUPS[k]}: ${x}`);
   });
 }
 
@@ -217,7 +226,7 @@ if (import.meta.main) {
   writeFileSync(values.out, `${JSON.stringify(now, null, 2)}\n`);
   const count = (k: keyof Coverage) => `${now[k].covered.length} of ${now[k].covered.length + now[k].uncovered.length}`;
   console.log(
-    `Stories cover kit components ${count("kit")}, routes ${count("routes")}, overlay files ${count("overlays")}, web app looks in the desktop app ${count("webInDesktop")}, desktop windows and states ${count("desktop")}`,
+    `Stories cover ${(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((k) => `${GROUPS[k]} ${count(k)}`).join(", ")}`,
   );
   for (const look of now.webInDesktop.uncovered) console.log(`  a desktop look with no story: ${look}`);
   const unknown = unknownCovers(join(import.meta.dir, "../.."));

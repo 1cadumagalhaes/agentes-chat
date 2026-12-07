@@ -344,6 +344,46 @@ describe("Settings › This computer › Overview", () => {
       },
     ));
 
+  test("the asked row stays centred while rows arrive after it, until the person acts", async () => {
+    const centred: string[] = [];
+    // What watches the settings page's size once the asked row was centred (the kit's own observers start earlier).
+    const watching = new Set<() => void>();
+    const scroll = HTMLElement.prototype.scrollIntoView;
+    const Observer = globalThis.ResizeObserver;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      if (this.dataset.focus) centred.push(this.dataset.focus);
+    };
+    globalThis.ResizeObserver = class {
+      constructor(private cb: () => void) {}
+      observe(el: Element) {
+        if (centred.length > 0 && el.classList.contains("dk-page")) watching.add(this.cb);
+      }
+      unobserve() {}
+      disconnect() {
+        watching.delete(this.cb);
+      }
+    } as unknown as typeof ResizeObserver;
+    try {
+      await pane(
+        "here",
+        <Settings section="app" focus="updates" />,
+        () => watching.size > 0,
+        async () => {
+          expect(centred).toEqual(["updates"]);
+          // The page grew under it: centred again.
+          for (const cb of [...watching]) cb();
+          expect(centred).toEqual(["updates", "updates"]);
+          // The person pressed something: the page stays where it is.
+          window.dispatchEvent(new Event("pointerdown"));
+          expect(watching.size).toBe(0);
+        },
+      );
+    } finally {
+      HTMLElement.prototype.scrollIntoView = scroll;
+      globalThis.ResizeObserver = Observer;
+    }
+  });
+
   test("the order: what needs the person, then what is optional and off, then what is on", () => {
     const e = (id: Essential["id"], state: Essential["state"], optional = false): Essential => ({
       id,

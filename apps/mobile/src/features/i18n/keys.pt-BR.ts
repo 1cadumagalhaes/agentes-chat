@@ -161,6 +161,18 @@ export const featureKeysPtBR = {
       why: "Por quê",
       service: "Serviço",
       nextTime: "Da próxima vez",
+      /** The request's sheet, its first line after the agent's face: who asks, and once decided who asked. */
+      asks: "{{name}} pede sua aprovação",
+      asksOther: "{{name}} pede aprovação",
+      asked: "{{name}} pediu sua aprovação",
+      askedOther: "{{name}} pediu aprovação",
+      /** The row that opens an email whole, on its own sheet, and that sheet's title. */
+      wholeEmail: "Ver o e-mail inteiro",
+      emailTitle: "O e-mail",
+      /** In the request's details, for who manages its agent: the group with when it asks, and the line under it. */
+      whenAsks: "Quando {{name}} pergunta",
+      nextOnes: "Vale para os próximos pedidos.",
+      nextOnesLikeWorkspace: "Como o workspace. Vale para os próximos pedidos.",
     },
     /** Under an email's title on its card and its screen: the mailbox it goes from. */
     fromMailbox: "de {{from}}",

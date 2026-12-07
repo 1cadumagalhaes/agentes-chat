@@ -165,6 +165,18 @@ export const featureKeysEn = {
       why: "Why",
       service: "Service",
       nextTime: "Next time",
+      /** The request's sheet, its first line after the agent's face: who asks, and once decided who asked. */
+      asks: "{{name}} asks for your approval",
+      asksOther: "{{name}} asks for approval",
+      asked: "{{name}} asked for your approval",
+      askedOther: "{{name}} asked for approval",
+      /** The row that opens an email whole, on its own sheet, and that sheet's title. */
+      wholeEmail: "See the whole email",
+      emailTitle: "The email",
+      /** In the request's details, for who manages its agent: the group with when it asks, and the line under it. */
+      whenAsks: "When {{name}} asks",
+      nextOnes: "Applies to the next requests.",
+      nextOnesLikeWorkspace: "Same as the workspace. Applies to the next requests.",
     },
     /** Under an email's title on its card and its screen: the mailbox it goes from. */
     fromMailbox: "from {{from}}",

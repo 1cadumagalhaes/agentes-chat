@@ -12,6 +12,15 @@ export async function openMenu(name: string | RegExp) {
   return within.call(null, await within(document.body).findByRole("menu", {}, { timeout: 5000 }));
 }
 
+/**
+ * Waits for the soft plate on the message a link opened at (`highlightMessage` in ChannelPage.tsx) to go. It goes on a
+ * timer of its own, which the catalog's frozen clock does not hold: a picture taken before it ends showed the plate,
+ * one taken on a slower machine did not.
+ */
+export async function plateGone() {
+  await waitFor(() => expect(document.querySelector(".ac-msg--focus")).toBeNull(), { timeout: 5000 });
+}
+
 /** Waits for a dialog (named `name` when given) and checks it shows. */
 export async function dialogOpen(name?: string | RegExp) {
   const dialog = await within(document.body).findByRole("dialog", name ? { name } : {}, { timeout: 5000 });

@@ -3,6 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { PHONE_QUERY } from "@/components/NavDrawer";
 import type { FakeState } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, ORG_ID, screen } from "../app";
+import { plateGone } from "../plays";
 import { said } from "./said";
 
 const meta = {
@@ -59,6 +60,7 @@ export const ThreadLink: StoryObj = {
       await expect(
         await within(document.body).findByRole("complementary", { name: "Thread" }, { timeout: 5000 }),
       ).toBeVisible();
+      await plateGone();
     },
   }),
   parameters: threadLink,
@@ -93,6 +95,7 @@ export const ThreadGone: StoryObj = {
 export const ThreadMenu: StoryObj = screen(`/org/${ORG_ID}/threads/m-1`, {
   state: replied,
   play: async () => {
+    await plateGone();
     await userEvent.click(await page().findByRole("button", { name: "More thread actions" }, { timeout: 5000 }));
     await expect(await page().findByRole("menu", {}, { timeout: 5000 })).toBeVisible();
   },
@@ -106,6 +109,7 @@ export const CloseWhileAgentWorks: StoryObj = screen(`/org/${ORG_ID}/threads/m-1
     api.threads.get = async (orgId, threadId) => ({ ...(await get(orgId, threadId)), working: true });
   },
   play: async () => {
+    await plateGone();
     await userEvent.click(await page().findByRole("button", { name: "More thread actions" }, { timeout: 5000 }));
     await userEvent.click(await page().findByRole("menuitem", { name: /^Close/ }, { timeout: 5000 }));
     await expect(await page().findByRole("dialog", {}, { timeout: 5000 })).toBeVisible();

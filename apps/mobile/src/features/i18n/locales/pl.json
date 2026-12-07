@@ -159,7 +159,16 @@
       "request": "Treść prośby",
       "why": "Dlaczego",
       "service": "Usługa",
-      "nextTime": "Następnym razem"
+      "nextTime": "Następnym razem",
+      "asks": "{{name}} prosi Cię o zatwierdzenie",
+      "asksOther": "{{name}} prosi o zatwierdzenie",
+      "asked": "{{name}}: prośba o Twoje zatwierdzenie",
+      "askedOther": "{{name}}: prośba o zatwierdzenie",
+      "wholeEmail": "Zobacz cały e-mail",
+      "emailTitle": "E-mail",
+      "whenAsks": "Kiedy {{name}} pyta",
+      "nextOnes": "Dotyczy kolejnych próśb.",
+      "nextOnesLikeWorkspace": "Jak w przestrzeni roboczej. Dotyczy kolejnych próśb."
     },
     "fromMailbox": "z {{from}}",
     "details": {

@@ -141,7 +141,16 @@
       "request": "请求内容",
       "why": "原因",
       "service": "服务",
-      "nextTime": "下次"
+      "nextTime": "下次",
+      "asks": "{{name}} 请求你审批",
+      "asksOther": "{{name}} 请求审批",
+      "asked": "{{name}} 已请求你审批",
+      "askedOther": "{{name}} 已请求审批",
+      "wholeEmail": "查看完整邮件",
+      "emailTitle": "邮件",
+      "whenAsks": "{{name}} 何时询问",
+      "nextOnes": "适用于之后的请求。",
+      "nextOnesLikeWorkspace": "与工作区相同。适用于之后的请求。"
     },
     "fromMailbox": "来自 {{from}}",
     "details": {

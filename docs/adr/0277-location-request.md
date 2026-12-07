@@ -41,3 +41,28 @@ browser, so finding places is already in reach; what it lacks is the point to se
   their words alone: the kit's `Button` (`tint`, the `quiet` variant), which the card's footer gives every button in
   it through `ButtonTint`, so no app sheet restyles the kit's buttons. A choice card (ADR 0124) is drawn as a
   question.
+
+## Addendum (2026-12-06): on the phone, a request opens as its card in the system's sheet
+
+The phone's request had its own pushed screen (ADR 0218 §6): a large title, the why whole, "Next time" with "Ask
+before acting", "Request details" in a group of its own and the decision docked at the foot. It read as a second,
+heavier design of the same request. It is now the request card's look in the system's sheet, sized to what it holds
+(`features/approvals/ApprovalSheet.tsx`, route `approval/[id]` among the app's sheets):
+
+- The agent's sky across the sheet's top; its face and who asks ("Ada asks for your approval") on the first line,
+  the system's close at its end; the agent's words at the body's size; what it does and where (the card's heading,
+  at the subhead's size); its one warning; what will change cut short under a hairline.
+- Then plain rows on the sheet, no card around them (`SheetScreen`'s `flat`, `SheetLists`' on iOS: a hairline over
+  each row from margin to margin, headers and lines under a label at the subhead's size, regular): "Always approve"
+  as a switch where its kind offers it, with what it covers under its name; "See the whole text ›" when it was cut;
+  "Request details ›".
+- Then the decision as on the card: Approve in the agent's color (held for high risk), Refuse as its words, at the
+  sheet's size (`ApprovalDecision`'s `size`). Decided, how it ended takes the buttons' place in that state's color,
+  with when (`useApprovalAnswer`, the card's own).
+- Two text sizes (the body's and the subhead's), one weight but on the buttons, one margin.
+- "Request details" and the whole of what it changes are sheets over it (`approval-details/[id]`,
+  `approval-text/[id]`, with a back on their bar): a sheet sized to its content holds no stack of its own.
+- When its agent asks moves from the request into its details, as a group of its own ("When Ada asks": the choice,
+  what it does, and that it holds for the next requests).
+
+A question keeps its pushed screen (ADR 0218 §6).
