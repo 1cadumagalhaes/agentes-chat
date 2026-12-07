@@ -107,6 +107,8 @@ const LEAD_COLUMN = ANDROID ? M3_ROW.lead : LEAD;
 const SMALL_TEXT = ANDROID
   ? ({ variant: "subhead", tone: "muted" } as const)
   : ({ variant: "footnote", tone: "faint" } as const);
+/** On a plain sheet (iOS, `SheetLists`' `flat`): the subhead in the secondary ink, regular. */
+const PLAIN_SMALL = { variant: "subhead", tone: "muted" } as const;
 /** The explanation under a group: faint on iOS, the secondary ink on Android (Material's body small). */
 const FOOTER_TONE = ANDROID ? "muted" : "faint";
 
@@ -133,14 +135,29 @@ const ROW_IN = FadeIn.duration(motion.fast);
  * from edge to edge (`SheetLists`).
  */
 const SheetInset = createContext<number | null>(null);
+/** On iOS, a sheet whose lists lie plain on it (`SheetLists`' `flat`). */
+const PlainSheet = createContext(false);
 
 /**
  * Lists inside a sheet. On Android they lie flat on it, as Material 3's lists in a bottom sheet do: no container and no
  * gaps, their rows (and the groups' headers and footers) reaching the sheet's edges past the body's `inset`, a row's
- * icon the list's plain 24dp one. iOS keeps its inset groups on a sheet.
+ * icon the list's plain 24dp one. iOS keeps its inset groups on a sheet, unless `flat`: a short sheet that reads as one
+ * page (a request to approve) lays its rows plain on it, its words on the sheet's one margin, a hairline over each row
+ * and under the last from margin to margin, and its headers, footers and the lines under a row's label in the
+ * subhead's size and weight, in the secondary ink.
  */
-export function SheetLists({ inset, children }: { inset: number; children: ReactNode }) {
-  return <SheetInset.Provider value={ANDROID ? inset : null}>{children}</SheetInset.Provider>;
+export function SheetLists({ inset, flat = false, children }: { inset: number; flat?: boolean; children: ReactNode }) {
+  const plain = flat && !ANDROID;
+  return (
+    <SheetInset.Provider value={ANDROID || plain ? inset : null}>
+      <PlainSheet.Provider value={plain}>{children}</PlainSheet.Provider>
+    </SheetInset.Provider>
+  );
+}
+
+/** The small text of lists (headers, footers, the line under a label): the subhead's on a plain sheet. */
+function useSmallText() {
+  return useContext(PlainSheet) ? PLAIN_SMALL : SMALL_TEXT;
 }
 
 /**
@@ -192,9 +209,11 @@ const joins = (props: unknown) => {
 export function GroupedList({ children }: { children?: ReactNode }) {
   const { colors: c, reducedMotion, scheme } = useTheme();
   const bleed = useSheetBleed();
+  const plain = useContext(PlainSheet);
   const items = Children.toArray(children).filter(isValidElement);
   if (items.length === 0) return null;
   if (ANDROID) return <MaterialList items={items} bleed={bleed} />;
+  if (plain) return <PlainList items={items} bleed={bleed} />;
   return (
     // The rows it opens with appear with the screen, and when the whole group goes its rows go with it: neither fades.
     <LayoutAnimationConfig skipEntering skipExiting>
@@ -217,6 +236,28 @@ export function GroupedList({ children }: { children?: ReactNode }) {
             {child}
           </Animated.View>
         ))}
+      </View>
+    </LayoutAnimationConfig>
+  );
+}
+
+/**
+ * A plain sheet's list (iOS, `SheetLists`' `flat`): no container, its rows reaching the sheet's edges (their text on the
+ * body's margin), a hairline over each row and under the last, from margin to margin.
+ */
+function PlainList({ items, bleed }: { items: ReactElement[]; bleed: { marginHorizontal: number } | null }) {
+  const { colors: c, reducedMotion } = useTheme();
+  const line = [styles.divider, styles.plainLine, { backgroundColor: c.separator }];
+  return (
+    <LayoutAnimationConfig skipEntering skipExiting>
+      <View style={bleed}>
+        {items.map((child, i) => (
+          <Animated.View key={child.key ?? i} entering={reducedMotion ? undefined : ROW_IN}>
+            <View style={line} />
+            {child}
+          </Animated.View>
+        ))}
+        <View style={line} />
       </View>
     </LayoutAnimationConfig>
   );
@@ -290,6 +331,8 @@ const headerWords = (words: string) => (mixedCase(words.split(/\s/, 1)[0] ?? "")
  */
 export function GroupedHeader({ children, aside, hint }: GroupedHeaderProps) {
   const bleed = useSheetBleed();
+  const small = useSmallText();
+  const plain = useContext(PlainSheet);
   if (hint)
     return (
       <HintedHeader aside={aside} hint={hint}>
@@ -299,10 +342,10 @@ export function GroupedHeader({ children, aside, hint }: GroupedHeaderProps) {
   return (
     <View style={[aside ? styles.headerRow : null, bleed]}>
       <Text
-        variant={SMALL_TEXT.variant}
-        tone={SMALL_TEXT.tone}
+        variant={small.variant}
+        tone={small.tone}
         accessibilityRole="header"
-        style={[styles.header, ANDROID ? m3.header : null, styles.shrink]}
+        style={[styles.header, ANDROID ? m3.header : null, plain ? styles.plainHeader : null, styles.shrink]}
       >
         {headerWords(children)}
       </Text>
@@ -346,19 +389,22 @@ export function GroupedFooter({
   hint?: { name: string; text: string };
 }) {
   const bleed = useSheetBleed();
+  const plain = useContext(PlainSheet);
+  const variant = plain ? PLAIN_SMALL.variant : "footnote";
+  const tone = plain ? PLAIN_SMALL.tone : FOOTER_TONE;
   const words = typeof children === "string" ? <CodeWords text={children} /> : children;
   if (hint)
     return (
       <View style={[styles.footer, bleed]}>
-        <InfoHint {...hint} variant="footnote">
-          <Text variant="footnote" tone={FOOTER_TONE}>
+        <InfoHint {...hint} variant={variant}>
+          <Text variant={variant} tone={tone}>
             {words}
           </Text>
         </InfoHint>
       </View>
     );
   return (
-    <Text variant="footnote" tone={FOOTER_TONE} style={[styles.footer, bleed]}>
+    <Text variant={variant} tone={tone} style={[styles.footer, bleed]}>
       {words}
     </Text>
   );
@@ -577,6 +623,7 @@ function Row({
   };
   // On a sheet (Android): the list lies flat there, and a row's icon is the list's plain one, not a tile.
   const onSheet = useContext(SheetInset) !== null;
+  const small = useSmallText();
   // A split's row opens its page beside the list: no chevron, it isn't a screen over this one (ADR 0212).
   const chevron = opensScreen && selected === undefined;
   // A value's quiet color: the system's secondary label on iOS, the secondary ink on Android (Material's, at 4.5:1).
@@ -773,8 +820,8 @@ function Row({
       ) : null}
       {sub ? (
         <Text
-          variant={SMALL_TEXT.variant}
-          tone={SMALL_TEXT.tone}
+          variant={small.variant}
+          tone={small.tone}
           numberOfLines={subLines}
           {...(subLines !== 1 ? { onTextLayout: linesOf("sub") } : {})}
           style={subTone === "amber" ? { color: c.amberInk } : null}
@@ -784,7 +831,7 @@ function Row({
       ) : null}
       {below}
       {belowText ? (
-        <Text variant={SMALL_TEXT.variant} tone={SMALL_TEXT.tone} numberOfLines={2}>
+        <Text variant={small.variant} tone={small.tone} numberOfLines={2}>
           {belowText}
         </Text>
       ) : null}
@@ -1193,6 +1240,10 @@ const styles = StyleSheet.create({
   marked: { fontWeight: "600" },
   list: { borderRadius: LIST_CORNER, borderCurve: "continuous", overflow: "hidden" },
   divider: { height: StyleSheet.hairlineWidth },
+  // A plain sheet's hairline: from the body's margin to the other (the rows reach the sheet's edges).
+  plainLine: { marginHorizontal: GROUPED_ROW.padX },
+  // A plain sheet's header: regular, as far over its rows as the system's.
+  plainHeader: { fontWeight: "400", paddingTop: 24 },
   header: { paddingTop: 20, paddingBottom: 8, paddingHorizontal: 16, fontWeight: "600" },
   headerRoom: { paddingTop: 20, paddingBottom: 8, paddingHorizontal: 16 },
   headerLine: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 },

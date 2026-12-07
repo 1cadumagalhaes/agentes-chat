@@ -77,7 +77,10 @@ export function ApprovalDecision({
   more?: DecisionEntry[];
   /** The ⋯ sheet's title: what the request does. */
   moreTitle?: string;
-  /** On a request card in the conversation: Approve's fill, its agent's color (`useAskTint`), in the cards' order. */
+  /**
+   * On a request card in the conversation, or its sheet: Approve's fill, its agent's color (`useAskTint`), in the cards'
+   * order; at the cards' size unless `size` says otherwise (the sheet's: `md`).
+   */
   tint?: string | undefined;
 }) {
   const { t } = useTranslation();
@@ -85,6 +88,7 @@ export function ApprovalDecision({
     return (
       <RequestDecision
         tint={tint}
+        size={size === "card" ? "ask" : size}
         high={high}
         label={label}
         refuseLabel={refuseLabel}
@@ -139,6 +143,7 @@ export function ApprovalDecision({
  */
 function RequestDecision({
   tint,
+  size,
   high,
   label,
   refuseLabel,
@@ -150,6 +155,7 @@ function RequestDecision({
   moreTitle,
 }: {
   tint: string;
+  size: ButtonSize;
   high: boolean;
   label: string;
   refuseLabel: string;
@@ -164,11 +170,11 @@ function RequestDecision({
   return (
     <View style={styles.request}>
       {high ? (
-        <HoldButton size="ask" tint={tint} label={label} disabled={disabled} onConfirm={onApprove} />
+        <HoldButton size={size} tint={tint} label={label} disabled={disabled} onConfirm={onApprove} />
       ) : (
         <Button
           variant="primary"
-          size="ask"
+          size={size}
           tint={tint}
           label={label}
           // Working on it: the spinner says so, without the dimmed look.
@@ -177,7 +183,7 @@ function RequestDecision({
           onPress={onApprove}
         />
       )}
-      <Button variant="ghost" size="ask" muted label={refuseLabel} disabled={disabled} onPress={onRefuse} />
+      <Button variant="ghost" size={size} muted label={refuseLabel} disabled={disabled} onPress={onRefuse} />
       {more.length > 0 ? (
         <IconButton
           icon="more"

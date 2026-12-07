@@ -84,6 +84,10 @@ export function useWhenAsks(approval: Approval | undefined) {
     shown,
     value: t(`approvalsLevel.${level}.when`),
     note: follows ? t("approvalsLevel.likeWorkspace") : undefined,
+    /** The choice as the picker words it ("Só o arriscado") and what it does, for a row of its own (its details). */
+    title: t(`approvalsLevel.${level}.title`),
+    text: t(`approvalsLevel.${level}.text`),
+    follows,
     open: () => void open(),
     pending: change.isPending || undo.isPending,
   };

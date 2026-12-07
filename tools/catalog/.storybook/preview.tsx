@@ -1,7 +1,13 @@
 import "../../../apps/web/src/styles.css";
 import type { Decorator, Preview } from "@storybook/react-vite";
+import { forgetStorage } from "../../../apps/web/stories/fresh";
 import { LOCALE_CODES } from "../../../packages/i18n/src/locale";
 import { switchTheme } from "../../../packages/ui/src/theme";
+
+// Here, before any story's file loads: some of the app's modules read what the browser kept as they load (whether the
+// sidebar is folded), and the capture opens each story in a browser the stories before it wrote to. A story's own
+// loader would come too late.
+forgetStorage();
 
 // The pseudo-states addon rewrites every stylesheet of the page after each render. It is loaded only for a story that
 // sets `parameters.pseudo`, so every other picture (each one is its own page load) is taken exactly as without it.

@@ -153,7 +153,7 @@ function celebrationFor(a: Approval, meId: string | null, color: string): string
  * deadline, as the web dates it), in its state's color; when it goes out if approved ahead and the reason under it, and
  * "Cancel" while one approved ahead can still be withdrawn. Null while it waits.
  */
-function useApprovalAnswer(a: Approval): AskAnswer | null {
+export function useApprovalAnswer(a: Approval): AskAnswer | null {
   const { t, i18n } = useTranslation();
   const meId = useRowMeId();
   const dir = useRowDirectory();

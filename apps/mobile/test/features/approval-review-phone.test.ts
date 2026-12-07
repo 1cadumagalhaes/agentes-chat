@@ -97,27 +97,42 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
     expect(read("chat/MessageText.tsx")).toContain('const variant = card ? "small" : small ? "footnote" : "body";');
   });
 
-  test("the screen: who and where, the title, the target and its warning, the why whole; no sky, no facts, no fuse", () => {
+  test("the sheet: the agent's sky and face, who asks, its words, what it does and where, its warning; no facts, no fuse", () => {
     const sheet = read("approvals/ApprovalSheet.tsx");
     for (const gone of ["OpenItemHead", "FactStrip", "ExpiryLine", "ApprovalUndoChip", "approvals.review.grants"])
       expect([gone, sheet.includes(gone)]).toEqual([gone, false]);
-    const top = fn(sheet, "RequestTop");
-    expect(top).toContain("<AgentFace agentId={a.agentId} size={20} live={false} />");
-    expect(top).toContain("approvalHeadline(t, a, i18n.language)");
-    expect(top).toContain("<ApprovalMark approval={a} size={16} bare />");
-    expect(top).toContain("<ApprovalWarningLine approval={a} large />");
-    expect(top.indexOf("<ApprovalWarningLine")).toBeLessThan(top.indexOf("{said}"));
-    // A long text is cut and pushed whole; the details are a push too.
-    expect(sheet).toContain("const TEXT_CAP = 12 * 24;");
+    // The request card's look in the system's sheet: its sky across the top, the face and who asks beside the close.
+    const top = fn(sheet, "ApprovalSheet");
+    expect(top).toContain(
+      '<CardSky agentId={a.agentId} fill={c.grouped} ended={a.status !== "pending"} style={styles.sky} />',
+    );
+    expect(top).toContain("<AgentFace agentId={a.agentId} size={FACE} live={false} />");
+    expect(top).toContain('<IconButton icon="x" bar label={t("mobile.common.close")} onPress={onClose} />');
+    expect(fn(sheet, "HeadWords")).toContain('"mobile.approval.sheet.asks"');
+    // Then the agent's words, what it does and where (the mark at the text's size), its one warning.
+    const request = fn(sheet, "Request");
+    expect(request).toContain("const lead = pending ? approvalWords(a) : null;");
+    // The open request, after the refusal's field (which shows what it does alone).
+    const open = request.slice(request.indexOf("const lead = pending"));
+    expect(open.indexOf("<Spans inline={parseInline(lead)} />")).toBeLessThan(open.indexOf("{heading}"));
+    expect(open.indexOf("{heading}")).toBeLessThan(open.indexOf("<ApprovalWarningLine"));
+    const heading = fn(sheet, "Heading");
+    expect(heading).toContain("approval={a} size={MARK} bare />");
+    expect(fn(sheet, "Request")).toContain("approvalHeadline(t, a, i18n.language)");
+    // What will change is cut short; the whole of it and the details are sheets over this one.
+    expect(sheet).toContain("const PREVIEW_CAP = 152;");
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the component's own template, read as source text
     expect(sheet).toContain("router.push(`/approval-text/${a.id}`)");
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the component's own template, read as source text
     expect(sheet).toContain("router.push(`/approval-details/${a.id}`)");
-    // The dock is the two buttons alone: no sentence over them.
-    const decision = between(sheet, "if (!refusing)", "body = refusing ? (");
-    expect(decision).not.toContain("approvals.clickNoteAhead");
-    for (const route of ["approval-details", "approval-text"])
-      expect(existsSync(join(import.meta.dir, `../../app/(app)/(main,sheet)/${route}/[id].tsx`))).toBe(true);
+    // No sentence over the buttons.
+    expect(sheet).not.toContain("approvals.clickNoteAhead");
+    for (const route of ["approval", "approval-details", "approval-text"])
+      expect(existsSync(join(import.meta.dir, `../../app/(app)/${route}/[id].tsx`))).toBe(true);
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/_layout.tsx"), "utf8");
+    expect(layout).toContain('<Sheet.Screen name="approval/[id]" options={auto} />');
+    expect(layout).toContain('<Sheet.Screen name="approval-details/[id]" options={full} />');
+    expect(layout).toContain('<Sheet.Screen name="approval-text/[id]" options={full} />');
   });
 
   test("Request details: the values with the exact call, where it came from, who decides, until when, then the steps", () => {

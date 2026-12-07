@@ -21,7 +21,7 @@ export type Shot = {
 export const SHOTS: Shot[] = [
   {
     area: "Chat",
-    screen: "Conversas",
+    screen: "Chats",
     state: "Team workspace",
     world: "team",
     route: "(app)/(main,sheet)/(tabs)/(chats)/index.tsx",
@@ -112,16 +112,18 @@ export const SHOTS: Shot[] = [
     screen: "Approval",
     state: "Open",
     world: "team",
-    route: "(app)/(main,sheet)/approval/[id].tsx",
+    route: "(app)/approval/[id].tsx",
     path: "/approval/ap-merge",
+    sheet: true,
   },
   {
     area: "Work",
     screen: "Approval",
     state: "Decided",
     world: "team",
-    route: "(app)/(main,sheet)/approval/[id].tsx",
+    route: "(app)/approval/[id].tsx",
     path: "/approval/ap-old",
+    sheet: true,
   },
   {
     area: "Work",
@@ -215,7 +217,7 @@ export const SHOTS: Shot[] = [
   },
   {
     area: "Chat",
-    screen: "Conversas",
+    screen: "Chats",
     state: "First day",
     world: "first-day",
     route: "(app)/(main,sheet)/(tabs)/(chats)/index.tsx",
@@ -247,7 +249,7 @@ export const SHOTS: Shot[] = [
   },
   {
     area: "Chat",
-    screen: "Conversas",
+    screen: "Chats",
     state: "Agents working now",
     world: "working",
     route: "(app)/(main,sheet)/(tabs)/(chats)/index.tsx",

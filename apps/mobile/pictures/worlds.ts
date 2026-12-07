@@ -1,4 +1,4 @@
-import type { ApiClient, DriveFolder } from "@agenteschat/client";
+import type { ApiClient, Approval, DriveFolder } from "@agenteschat/client";
 import { ADA_ID, ATLAS_ID, ENG_ID, type FakeState, NOW, ORG_ID, seedDm } from "../../web/test/fake-api";
 import type { FakeSocket } from "../../web/test/fake-socket";
 import { notification } from "../../web/test/fakes/notifications";
@@ -133,6 +133,26 @@ function drive(api: ApiClient) {
   const get = files.get.bind(files);
   files.get = async (orgId, id, version) =>
     get(orgId, id === FIRST_FILE_ID ? ((await list(orgId))[0]?.id ?? id) : id, version);
+}
+
+/**
+ * A page of messages read with `onCards` hands over the approvals its messages' cards ask for, each as its own read
+ * gives it, before the page returns: what the server answers to `include=cards`. Without them an approval card mounts
+ * empty and grows after the conversation has placed itself at its end, which then rests short of it.
+ */
+export function pageCards(api: ApiClient) {
+  const chat = api.chat;
+  const messages = chat.messages.bind(chat);
+  chat.messages = async (orgId, channelId, options = {}) => {
+    const page = await messages(orgId, channelId, options);
+    if (options.onCards) {
+      const ids = new Set(page.flatMap((m) => (typeof m.meta?.approvalId === "string" ? [m.meta.approvalId] : [])));
+      const read = await Promise.all([...ids].map((id) => api.approvals.get(orgId, id).catch(() => null)));
+      const approvals = read.filter((a): a is Approval => a !== null);
+      options.onCards({ artifacts: [], polls: [], choices: [], blocks: [], approvals });
+    }
+    return page;
+  };
 }
 
 /** The team's api: the Drive's folders, and #eng's thread kept as the server keeps one a reply opened. */
