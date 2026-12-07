@@ -20,7 +20,7 @@ import {
   touchesKit,
   whatToReport,
 } from "./from-main";
-import { github, type PullRequest } from "./report";
+import { github, HttpError, type PullRequest } from "./report";
 
 const dir = mkdtempSync(join(tmpdir(), "catalog-from-main-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -182,10 +182,20 @@ describe("the commit main's pictures are compared with", () => {
     }
   });
 
-  test("the merge base when the manifest names no test merge of this head, or a commit GitHub doesn't know", async () => {
+  test("the merge base when the manifest names no test merge of this head", async () => {
     const { get } = api({ [`/repos/acme/app/commits/${MERGE}`]: parents(HEAD), ...atStart });
     expect(await targetOf(get, "acme/app", MERGE, pull(1))).toBe(START);
-    expect(await targetOf(get, "acme/app", "0".repeat(40), pull(1))).toBe(START);
+  });
+
+  const failing = (status: number) => async (path: string) => {
+    if (path in atStart) return atStart[path];
+    throw new HttpError(status, `GET ${path}: ${status}`);
+  };
+  test.each([404, 422])("none for a commit GitHub doesn't know (%d)", async (status) => {
+    expect(await targetOf(failing(status), "acme/app", MERGE, pull(1))).toBeNull();
+  });
+  test.each([403, 500])("any other failure to read the commit fails (%d)", async (status) => {
+    await expect(targetOf(failing(status), "acme/app", MERGE, pull(1))).rejects.toThrow(`: ${status}`);
   });
 });
 
@@ -562,10 +572,32 @@ describe("one pull request's result", () => {
     ]);
   });
 
+  test("the run's titles and environment are inline code in the job summary, where no link renders", async () => {
+    const link = "[a](https://example.com)";
+    const forged = structuredClone(head);
+    forged.stories[0].title = `x\`${link}`;
+    forged.environment.chrome = link;
+    const { io } = setup(answers(), steady);
+    const done = await reportOne(pull(7, { head: own, body: "Pictures: none" }), forged, io);
+    expect(done?.text).toContain(`\`x'${link}`);
+    expect(done?.text).toContain(`\`${link}\``);
+    expect(done?.text.replace(/`[^`\n]*`/g, "")).not.toContain("](");
+  });
+
   test("a head that moved meanwhile: nothing written over the newer head's result", async () => {
     const moved = pull(7, { head: { sha: "b".repeat(40), repo: own.repo } });
     const { io, sent } = setup(answers({ "GET /repos/acme/app/pulls/7": moved }), steady);
     expect(await reportOne(pull(7, { head: own, body: "Pictures: none" }), head, io)).toBeNull();
     expect(sent.filter((s) => !s.call.startsWith("GET"))).toEqual([]);
+  });
+});
+
+describe("catalog-report.yml", () => {
+  test("redoes an edit for the same paths Catalog pictures", async () => {
+    const on = async (file: string) =>
+      Bun.YAML.parse(await Bun.file(join(import.meta.dir, "../../.github/workflows", file)).text()).on;
+    expect((await on("catalog-report.yml")).pull_request_target.paths).toEqual(
+      (await on("catalog.yml")).pull_request.paths,
+    );
   });
 });

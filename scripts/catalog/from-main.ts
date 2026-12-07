@@ -25,7 +25,7 @@ import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
 import { compare, incomparable, summary } from "./compare";
 import { parseIntent } from "./intent";
-import { asCode, contexts, github, type PullRequest, reportPull } from "./report";
+import { asCode, contexts, github, HttpError, type PullRequest, reportPull } from "./report";
 
 /** The only workflow whose runs are reported: `workflow_run` matches workflows by name, which any pull request can take. */
 export const CATALOG = ".github/workflows/catalog.yml";
@@ -109,12 +109,15 @@ export function mergeParent(commit: { parents: { sha: string }[] } | null, head:
  * The commit main's pictures are taken from: the test merge's first parent when it is on the base branch, the merge
  * base of the base branch and the head when the run's commit is no test merge of the head, and null when it is a test
  * merge into a commit that is not on the base branch: main only moves forward, so the run pictured the pull request
- * merged into another base (one retargeted to main since), and only a new run can be compared.
+ * merged into another base (one retargeted to main since), and only a new run can be compared. Null too when GitHub
+ * has no such commit; any other failure to read it throws, rather than comparing with the merge base.
  */
 export async function targetOf(get: Get, repo: string, commit: string, pr: PullRequest): Promise<string | null> {
-  const merge = (await get(`/repos/${repo}/commits/${commit}`).catch(() => null)) as {
-    parents: { sha: string }[];
-  } | null;
+  const merge = (await get(`/repos/${repo}/commits/${commit}`).catch((e) => {
+    if (e instanceof HttpError && (e.status === 404 || e.status === 422)) return undefined;
+    throw e;
+  })) as { parents: { sha: string }[] } | undefined;
+  if (!merge) return null;
   const parent = mergeParent(merge, pr.head.sha);
   const compared = (from: string, to: string) =>
     get(`/repos/${repo}/compare/${encodeURIComponent(from)}...${encodeURIComponent(to)}`) as Promise<{

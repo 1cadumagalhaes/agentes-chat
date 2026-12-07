@@ -190,7 +190,10 @@ describe("report", () => {
     const { fetch, calls } = fakeFetch({
       "POST /api/ci/blobs/missing": () => ({ missing: [] }),
       "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
-      "GET /repos/acme/app/issues/7/comments": () => [{ id: 42, body: `${MARKER}\nthe web's`, user: { login: BOT } }],
+      // A web story titled with the phone's marker does not make the web's comment the phone's.
+      "GET /repos/acme/app/issues/7/comments": () => [
+        { id: 42, body: `${MARKER}\n- \`<!-- phone-pictures -->\``, user: { login: BOT } },
+      ],
       "POST /repos/acme/app/statuses/head2222abc": () => ({}),
       "POST /repos/acme/app/issues/7/comments": () => ({}),
     });

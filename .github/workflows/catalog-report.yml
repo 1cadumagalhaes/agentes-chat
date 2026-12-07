@@ -15,11 +15,17 @@ on:
   # pictures.
   pull_request_target:
     types: [edited]
-    # Catalog's paths (catalog.yml), kept the same: a pull request outside them has no run to recompute.
+    # Catalog's paths (catalog.yml), kept the same (from-main.test.ts): a pull request outside them has no run to
+    # recompute.
     paths:
       - "packages/ui/**"
       - "apps/web/**"
       - "apps/mobile/**"
+      - "apps/desktop/src/**"
+      - "apps/desktop/stories/**"
+      - "apps/desktop/index.html"
+      - "apps/desktop/cover.html"
+      - "apps/desktop/package.json"
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"

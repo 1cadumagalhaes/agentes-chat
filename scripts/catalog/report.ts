@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { Manifest } from "./capture";
-import { type Diff, details, hint, storyCount } from "./compare";
+import { type Diff, details, hint, inlineCode, storyCount } from "./compare";
 import { parseIntent } from "./intent";
 import { type Suite, suiteOf, WEB } from "./suites";
 
@@ -123,7 +123,7 @@ export function commentHead(data: CommentData, description: string, note?: strin
  * write a line, a link, an image or a mention under the bot's name. No list item but "- and N more" lacks a slash.
  */
 export const asCode = (line: string) =>
-  line.startsWith("- ") && !/^- and \d+ more$/.test(line) ? `- \`${line.slice(2).replaceAll("`", "'")}\`` : line;
+  line.startsWith("- ") && !/^- and \d+ more$/.test(line) ? `- ${inlineCode(line.slice(2))}` : line;
 
 /** `run` is the Catalog run whose pictures the comment speaks for, with its page. */
 export function comment(
@@ -189,7 +189,7 @@ export function github(fetch: Fetch, env: Env, suite: Suite = WEB) {
         body: string;
         user: { login: string } | null;
       }[];
-      const found = list.find((c) => c.user?.login === BOT && c.body.includes(markerOf(suite)));
+      const found = list.find((c) => c.user?.login === BOT && c.body.startsWith(markerOf(suite)));
       if (found || list.length < 100) return found ?? null;
     }
   };
