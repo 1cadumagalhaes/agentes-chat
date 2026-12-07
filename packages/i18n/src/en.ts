@@ -21175,6 +21175,30 @@ export const en = {
       /** The bar's tip over work handed off. */
       handedOff: "{{to}} is working on what {{from}} handed off",
     },
+    /**
+     * The phone's working line while one agent asked another or handed it work: the step on a line of its own, under
+     * the name of whoever does the work now ("Atlas · 12 s" over "Respondendo ao Theo"), starting with a capital.
+     */
+    consultLine: {
+      /** The agent asked answers whoever asked. */
+      answering: "Answering {{name}}",
+      /** The agent handed work is on it, for whoever handed it. */
+      helping: "Helping {{name}}",
+      /** It waits on the person reading: the step turns amber. */
+      yourApproval: "Waiting for your approval",
+      yourAnswer: "Waiting for your answer",
+      waitingApproval: "Waiting for an approval",
+      waitingInput: "Waiting for an answer",
+      waitingComputer: "Waiting for the computer",
+      waitingProvider: "The AI isn't answering · retries by itself",
+      waitingAgents: "Handed part of it on, waiting to hear back",
+      queued: "In line",
+      /** Whoever asked writes now, under its own name: what the other agent did. */
+      answered: "Writing, {{name}} answered",
+      done: "Writing, {{name}} is done",
+      notDone: "Writing, {{name}} didn't finish",
+      writing: "Writing",
+    },
     /** The card on top of a reply when the agent asked another agent (`meta.consulted`). */
     consultation: {
       answered: "{{name}} answered",

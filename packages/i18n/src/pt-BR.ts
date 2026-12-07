@@ -20840,6 +20840,35 @@ export const ptBR = {
       handedOff: "{{to}} trabalha no que o {{from}} passou",
       handedOff_female: "{{to}} trabalha no que a {{from}} passou",
     },
+    /**
+     * The phone's working line while one agent asked another or handed it work: the step on a line of its own, under
+     * the name of whoever does the work now ("Atlas · 12 s" over "Respondendo ao Theo"), starting with a capital.
+     */
+    consultLine: {
+      /** The agent asked answers whoever asked. */
+      answering: "Respondendo ao {{name}}",
+      answering_female: "Respondendo à {{name}}",
+      /** The agent handed work is on it, for whoever handed it. */
+      helping: "Ajudando o {{name}}",
+      helping_female: "Ajudando a {{name}}",
+      /** It waits on the person reading: the step turns amber. */
+      yourApproval: "Espera sua aprovação",
+      yourAnswer: "Espera sua resposta",
+      waitingApproval: "Espera uma aprovação",
+      waitingInput: "Espera uma resposta",
+      waitingComputer: "Espera o computador voltar",
+      waitingProvider: "A IA não está respondendo · tenta de novo sozinho",
+      waitingAgents: "Passou uma parte adiante e espera o retorno",
+      queued: "Na fila",
+      /** Whoever asked writes now, under its own name: what the other agent did. */
+      answered: "Escrevendo, o {{name}} respondeu",
+      answered_female: "Escrevendo, a {{name}} respondeu",
+      done: "Escrevendo, o {{name}} terminou",
+      done_female: "Escrevendo, a {{name}} terminou",
+      notDone: "Escrevendo, o {{name}} não terminou",
+      notDone_female: "Escrevendo, a {{name}} não terminou",
+      writing: "Escrevendo",
+    },
     /** The card on top of a reply when the agent asked another agent (`meta.consulted`). */
     consultation: {
       answered: "{{name}} respondeu",

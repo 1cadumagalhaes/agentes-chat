@@ -96,17 +96,17 @@ function LinkPreviewCard({ href, align }: { href: string; align: "start" | "end"
 const styles = StyleSheet.create({
   wrap: { alignSelf: "stretch", maxWidth: MAX_WIDTH },
   end: { alignSelf: "flex-end", width: "100%" },
-  // A file's card: its sides, 10 above and under, its picture at the end with the card's gap.
+  // A message card's sides, 12 above and under (the spacing scale), its picture at the end with the card's gap.
   card: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 12,
     paddingHorizontal: MESSAGE_CARD_X,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
-  words: { flex: 1, minWidth: 0, gap: 2 },
+  words: { flex: 1, minWidth: 0, gap: 4 },
   // The site's icon on its line, its name beside it.
-  site: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 2 },
+  site: { flexDirection: "row", alignItems: "center", gap: 8 },
   shrink: { flexShrink: 1 },
   thumb: { width: THUMB, height: THUMB, borderRadius: RADIUS.sm },
 });
