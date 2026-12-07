@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Manifest } from "./capture";
@@ -112,7 +112,8 @@ describe("report", () => {
 
   test("a pull request with the service: the missing pictures with their before, then the run", async () => {
     const { fetch, calls } = fakeFetch({
-      "POST /api/ci/blobs/missing": (b) => ({ missing: (b as { hashes: string[] }).hashes }),
+      // The before is main's picture, already on the site.
+      "POST /api/ci/blobs/missing": (b) => ({ missing: (b as { hashes: string[] }).hashes.filter((h) => h !== "a0") }),
       "PUT /api/ci/blobs/\\w+": () => new Response("", { status: 201 }),
       "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
     });
@@ -131,7 +132,7 @@ describe("report", () => {
       kit: true,
       diff: { state: "needs_person" },
     });
-    expect(lines[0]).toBe("Pictures: waiting, https://pictures.example.com/pr/7 (2 pictures sent, 1 not found here)");
+    expect(lines[0]).toBe("Pictures: waiting, https://pictures.example.com/pr/7 (2 pictures sent)");
     // Not opted in: GitHub hears nothing.
     expect(calls.some((c) => new URL(c.url).host === "api.github.com")).toBe(false);
   });
@@ -303,9 +304,15 @@ describe("report", () => {
   });
 
   test("in two halves: the pictures (and main's catalog) alone, then the run with no picture", async () => {
+    const stored = new Set(["a0"]);
     const { fetch, calls } = fakeFetch({
-      "POST /api/ci/blobs/missing": (b) => ({ missing: (b as { hashes: string[] }).hashes }),
-      "PUT /api/ci/blobs/\\w+": () => new Response("", { status: 201 }),
+      "POST /api/ci/blobs/missing": (b) => ({
+        missing: (b as { hashes: string[] }).hashes.filter((h) => !stored.has(h)),
+      }),
+      "PUT /api/ci/blobs/\\w+": (b) => {
+        stored.add(new TextDecoder().decode(b as Uint8Array).slice("png ".length));
+        return new Response("", { status: 201 });
+      },
       "PUT /api/ci/catalog/merge0000": () => new Response("", { status: 201 }),
       "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
       "POST /api/ci/main": () => ({}),
@@ -322,22 +329,20 @@ describe("report", () => {
       "PUT /api/ci/blobs/aa",
       "PUT /api/ci/blobs/cc",
       "POST /api/ci/blobs/missing",
-      "PUT /api/ci/blobs/aa",
       "PUT /api/ci/blobs/bb",
-      "PUT /api/ci/blobs/cc",
       "PUT /api/ci/catalog/merge0000",
     ]);
-    expect(lines).toEqual([
-      "Pictures: 2 new pictures sent, 1 not found here.",
-      "Pictures: 3 new pictures sent and the catalog.",
-    ]);
+    expect(lines).toEqual(["Pictures: 2 new pictures sent.", "Pictures: 1 new pictures sent and the catalog."]);
 
     calls.length = 0;
     lines.length = 0;
     await report({ ...input, part: "run" }, env, fetch, log);
     await report({ ...input, diff: null, coverage: { kit: 1 }, part: "run" }, SITE, fetch, log);
+    // One question each, so a post never names a picture the site lacks.
     expect(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`)).toEqual([
+      "POST /api/ci/blobs/missing",
       "POST /api/ci/runs",
+      "POST /api/ci/blobs/missing",
       "POST /api/ci/main",
     ]);
     expect(lines).toEqual([
@@ -379,13 +384,236 @@ describe("report", () => {
     expect(posted.body).not.toContain("No picture changed");
   });
 
-  test("a service that fails fails the report", async () => {
-    const { fetch } = fakeFetch({ "POST /api/ci/blobs/missing": () => new Response("down", { status: 502 }) });
-    await expect(report({ ...input, diff: null }, SITE, fetch, () => {})).rejects.toThrow("502");
-  });
-
   test("what a pull request sends: changed with its before, and added; main sends all", () => {
     expect(hashesToSend(manifest, diff)).toEqual(["a0", "aa", "cc"]);
     expect(hashesToSend(manifest, null)).toEqual(["aa", "bb", "cc"]);
+  });
+});
+
+describe("a review site that fails", () => {
+  const ok = () => new Response("", { status: 201 });
+  const fail = (status: number, headers?: Record<string, string>) => () => new Response("", { status, headers });
+  /** Answers each call to a route with the next answer, then the last one again. */
+  const answers = (...list: (() => Response)[]) => {
+    let n = 0;
+    return () => (list[Math.min(n++, list.length - 1)] as () => Response)();
+  };
+  const everything = (b: unknown) => ({ missing: (b as { hashes: string[] }).hashes });
+  const main = { ...input, diff: null, part: "blobs" as const };
+  const puts = (calls: { method: string; url: string }[], hash: string) =>
+    calls.filter((c) => c.method === "PUT" && c.url.endsWith(`/blobs/${hash}`)).length;
+  function waits() {
+    const waited: number[] = [];
+    return { waited, wait: async (ms: number) => void waited.push(ms) };
+  }
+
+  test("a 500 then a 201: the picture is sent on the second try", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": everything,
+      "PUT /api/ci/blobs/aa": answers(fail(500), ok),
+      "PUT /api/ci/blobs/\\w+": ok,
+    });
+    const { waited, wait } = waits();
+    const lines: string[] = [];
+    await report(main, SITE, fetch, (l) => lines.push(l), wait);
+    expect(puts(calls, "aa")).toBe(2);
+    expect(waited).toEqual([1000]);
+    expect(lines).toEqual(["Pictures: 3 new pictures sent."]);
+  });
+
+  test("four 500s: that picture is counted, the others are sent, and the part fails", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": everything,
+      "PUT /api/ci/blobs/bb": fail(500),
+      "PUT /api/ci/blobs/\\w+": ok,
+    });
+    const { waited, wait } = waits();
+    await expect(report(main, SITE, fetch, () => {}, wait)).rejects.toThrow(
+      "Pictures: 2 new pictures sent, 1 could not be sent (HTTP 500).",
+    );
+    expect(puts(calls, "bb")).toBe(4);
+    expect([puts(calls, "aa"), puts(calls, "cc")]).toEqual([1, 1]);
+    expect(waited).toEqual([1000, 3000, 9000]);
+  });
+
+  test("a 400 is not tried again", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": everything,
+      "PUT /api/ci/blobs/aa": fail(400),
+      "PUT /api/ci/blobs/\\w+": ok,
+    });
+    const { waited, wait } = waits();
+    await expect(report(main, SITE, fetch, () => {}, wait)).rejects.toThrow("1 could not be sent (HTTP 400)");
+    expect(puts(calls, "aa")).toBe(1);
+    expect(waited).toEqual([]);
+  });
+
+  test("no answer, then an answer: sent", async () => {
+    const { fetch, calls } = fakeFetch({ "POST /api/ci/blobs/missing": everything, "PUT /api/ci/blobs/\\w+": ok });
+    let dropped = false;
+    const flaky = async (url: string, init?: RequestInit) => {
+      if (!dropped && url.endsWith("/blobs/cc")) {
+        dropped = true;
+        throw new TypeError("fetch failed");
+      }
+      return fetch(url, init);
+    };
+    const { waited, wait } = waits();
+    const lines: string[] = [];
+    await report(main, SITE, flaky, (l) => lines.push(l), wait);
+    expect(puts(calls, "cc")).toBe(1);
+    expect(waited).toEqual([1000]);
+    expect(lines).toEqual(["Pictures: 3 new pictures sent."]);
+  });
+
+  test("a site that refuses every picture: the send gives up after three, the rest never tried", async () => {
+    const many = Array.from({ length: 30 }, (_, i) => `h${i}`);
+    for (const h of many) writeFileSync(join(pictures, `${h}.png`), `png ${h}`);
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": () => ({ missing: many }),
+      "PUT /api/ci/blobs/\\w+": fail(500),
+    });
+    const { wait } = waits();
+    await expect(report(main, SITE, fetch, () => {}, wait)).rejects.toThrow(
+      "Pictures: 0 new pictures sent, 30 could not be sent (HTTP 500).",
+    );
+    // Eight at a time: the first eight and the two taken before the third gave up, four tries each.
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(40);
+  });
+
+  test("Retry-After up to 30 seconds sets the wait", async () => {
+    const { fetch } = fakeFetch({
+      "POST /api/ci/blobs/missing": answers(
+        fail(429, { "retry-after": "7" }),
+        fail(503, { "retry-after": "0" }),
+        fail(503, { "retry-after": "120" }),
+        () => Response.json({ missing: [] }),
+      ),
+    });
+    const { waited, wait } = waits();
+    await report(main, SITE, fetch, () => {}, wait);
+    expect(waited).toEqual([7000, 3000, 9000]);
+  });
+
+  test("main's run with a picture the site lacks: no post, a sentence in the log and the summary", async () => {
+    const { fetch, calls } = fakeFetch({ "POST /api/ci/blobs/missing": () => ({ missing: ["bb"] }) });
+    const summary = join(dir, `summary-${Math.random()}.md`);
+    const lines: string[] = [];
+    await report(
+      { ...input, diff: null, coverage: { kit: 1 }, part: "run" },
+      { ...SITE, GITHUB_STEP_SUMMARY: summary },
+      fetch,
+      (l) => lines.push(l),
+    );
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/api/ci/blobs/missing"]);
+    const sentence =
+      "Pictures: the review site lacks 1 of this run's pictures, so it keeps what it showed before until a later run has sent them.";
+    expect(lines).toEqual([sentence]);
+    expect(readFileSync(summary, "utf8")).toContain(sentence);
+  });
+
+  test("a pull request's run with a picture the site lacks: no post, and the status and comment from this run", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": () => ({ missing: ["a0"] }),
+      "GET /repos/acme/app/issues/7/comments": () => [],
+      "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+      "POST /repos/acme/app/issues/7/comments": () => ({}),
+    });
+    const lines: string[] = [];
+    await report(
+      { ...input, part: "run" },
+      { ...SITE, ...GH, GITHUB_EVENT_PATH: event("Pictures: none") },
+      fetch,
+      (l) => lines.push(l),
+    );
+    expect(calls.some((c) => c.url.endsWith("/api/ci/runs"))).toBe(false);
+    expect(lines[0]).toContain("the review site lacks 1 of this run's pictures");
+    expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toEqual({
+      context: "Pictures",
+      state: "success",
+      description: "1 changed in the kit (1 added)",
+    });
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).not.toContain("See the pictures");
+  });
+
+  test("the whole report on a pull request, a before this job does not have: no run posted, the status from here", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": everything,
+      "PUT /api/ci/blobs/\\w+": ok,
+      "GET /repos/acme/app/issues/7/comments": () => [],
+      "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+      "POST /repos/acme/app/issues/7/comments": () => ({}),
+    });
+    const lines: string[] = [];
+    await report(input, { ...SITE, ...GH, GITHUB_EVENT_PATH: event("Pictures: none") }, fetch, (l) => lines.push(l));
+    expect(calls.some((c) => c.url.endsWith("/api/ci/runs"))).toBe(false);
+    expect(lines[0]).toContain("the review site lacks 1 of this run's pictures");
+    expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toEqual({
+      context: "Pictures",
+      state: "success",
+      description: "1 changed in the kit (1 added)",
+    });
+  });
+
+  test("the whole report on main, a picture that fails all its tries: main is not posted", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": everything,
+      "PUT /api/ci/blobs/bb": fail(503),
+      "PUT /api/ci/blobs/\\w+": ok,
+      "PUT /api/ci/catalog/merge0000": ok,
+      "POST /api/ci/main": () => ({}),
+    });
+    const { wait } = waits();
+    const lines: string[] = [];
+    const catalog = new Uint8Array([31, 139]);
+    await report({ ...input, diff: null, catalog }, SITE, fetch, (l) => lines.push(l), wait);
+    expect(calls.some((c) => c.url.endsWith("/api/ci/main") || c.url.includes("/api/ci/catalog/"))).toBe(false);
+    expect(lines).toEqual([
+      "Pictures: the review site lacks 1 of this run's pictures, so it keeps what it showed before until a later run has sent them.",
+    ]);
+  });
+
+  test("a site with no answer for the run: a sentence, no failure, and the status still written", async () => {
+    const github = fakeFetch({
+      "GET /repos/acme/app/issues/7/comments": () => [],
+      "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+      "POST /repos/acme/app/issues/7/comments": () => ({}),
+    });
+    const fetch = async (url: string, init?: RequestInit) => {
+      if (url.startsWith("https://pictures.example.com/")) throw new TypeError("fetch failed");
+      return github.fetch(url, init);
+    };
+    const { waited, wait } = waits();
+    const lines: string[] = [];
+    const env = { ...SITE, ...GH, GITHUB_EVENT_PATH: event("Pictures: none") };
+    await report({ ...input, part: "run" }, env, fetch, (l) => lines.push(l), wait);
+    expect(lines[0]).toBe(
+      "Pictures: the review site is not working (no answer), so it keeps what it showed before; the next run reports again.",
+    );
+    expect(waited).toEqual([1000, 3000, 9000]);
+    expect(github.calls.find((c) => c.url.includes("/statuses/"))?.body).toMatchObject({ state: "success" });
+  });
+
+  test("a pull request's run is posted once, even on a 503; main's manifest is tried again", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": () => ({ missing: [] }),
+      "POST /api/ci/runs": fail(503),
+      "POST /api/ci/main": answers(fail(500), () => Response.json({})),
+    });
+    const { wait } = waits();
+    const lines: string[] = [];
+    const log = (l: string) => lines.push(l);
+    await report({ ...input, part: "run" }, { ...SITE, GITHUB_EVENT_PATH: event(null) }, fetch, log, wait);
+    await report({ ...input, diff: null, part: "run" }, SITE, fetch, log, wait);
+    expect(calls.filter((c) => c.url.endsWith("/api/ci/runs"))).toHaveLength(1);
+    expect(calls.filter((c) => c.url.endsWith("/api/ci/main"))).toHaveLength(2);
+    expect(lines[0]).toContain("the review site is not working (HTTP 503)");
+    expect(lines.at(-1)).toBe("Pictures: main at merge00 sent.");
+  });
+
+  test("a refused token still fails the run", async () => {
+    const { fetch } = fakeFetch({ "POST /api/ci/blobs/missing": fail(401) });
+    await expect(report({ ...input, diff: null, part: "run" }, SITE, fetch, () => {})).rejects.toThrow("401");
   });
 });

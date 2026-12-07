@@ -204,8 +204,12 @@ done
 
 When the repository variable `PICTURES_URL` names a review site, runs of this repository's own branches also send the
 pictures there (`scripts/catalog/report.ts`), and what a reviewer decides comes back to the pull request
-(`scripts/catalog/decisions.ts`). A quarter whose pictures did not reach the site says so in the summary, and the run
-is still compared. Forks get the summary and the sealed pictures only.
+(`scripts/catalog/decisions.ts`). A call the site may safely get twice is tried four times on no answer, 429 or 5xx; a
+picture that still fails does not stop the others, though three that found the site down end the sending. A quarter
+whose pictures did not reach the site says so in the summary, and the run is still compared. The run is reported to the
+site only when it holds every picture the run relies on: otherwise the site keeps what it showed before, the summary
+says so, and a later run sends them. A site that is down never fails a run; a refused token does. Forks get the summary
+and the sealed pictures only.
 
 ### An unstable picture's two takes
 
