@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SHOTS } from "../../apps/mobile/pictures/screens";
+import { pageCards } from "../../apps/mobile/pictures/worlds";
+import { createFakeApi, ENG_ID, ORG_ID, seedState } from "../../apps/web/test/fake-api";
 import { linkOf, modeOf, NOT_STARTED, parseLine, revisionOf, shotId, shotsOf, walkShots } from "./phone";
 import { suiteOf } from "./suites";
 
@@ -54,6 +56,19 @@ describe("the list of shots", () => {
     expect(shotsOf(SHOTS, "Phone/Chat/**").length).toBeGreaterThan(0);
     expect(shotsOf(SHOTS, "phone-nothing-*")).toEqual([]);
   });
+});
+
+test("a page of messages hands over its cards' approvals before it returns, as the server's include=cards", async () => {
+  const api = createFakeApi(seedState());
+  pageCards(api);
+  const order: string[] = [];
+  const page = await api.chat.messages(ORG_ID, ENG_ID, {
+    onCards: (cards) => order.push(`cards ${(cards.approvals ?? []).map((a) => a.id).join(",")}`),
+  });
+  order.push("page");
+  expect(page.some((m) => m.meta?.approvalId === "ap-merge")).toBe(true);
+  expect(order).toEqual(["cards ap-merge", "page"]);
+  expect(await api.chat.messages(ORG_ID, ENG_ID)).toEqual(page);
 });
 
 test("the phone suite", () => {
