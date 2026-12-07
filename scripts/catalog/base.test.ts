@@ -81,7 +81,8 @@ const failed = (stderr: string): GhResult => ({ status: 1, stdout: Buffer.alloc(
 
 /**
  * A stand-in for `gh` over a main whose commits are `history` (oldest first), with a Catalog run for each commit in
- * `runs` (newest first, as GitHub lists them). `fail` answers first when it returns something: a limit, a 502.
+ * `runs` (newest first, as GitHub lists them). A commit is made, and its run created, `every` minutes after the one
+ * before (an hour when not said). `fail` answers first when it returns something: a limit, a 502.
  */
 function world(opts: {
   history: string[];
@@ -89,6 +90,7 @@ function world(opts: {
   runs: MainRun[];
   gone?: number[];
   reset?: number;
+  every?: number;
   fail?: (args: string[], asked: string[]) => GhResult | undefined;
 }) {
   const asked: string[] = [];
@@ -97,13 +99,18 @@ function world(opts: {
   let clock = Date.UTC(2026, 11, 6, 21, 0);
   const runs = opts.runs.map((r) => ({ ...r }));
   const at = (sha: string) => opts.history.indexOf(sha);
+  const made = (sha: string) => Date.UTC(2026, 11, 1) + at(sha) * (opts.every ?? 60) * 60_000;
   const gh = (args: string[]): GhResult => {
     const path = args[1] ?? "";
     if (path === "rate_limit") return ok(`${opts.reset ? 0 : 4000} ${opts.reset ?? 0}`);
     asked.push(path);
     const failure = opts.fail?.(args, asked);
     if (failure) return failure;
-    if (/\/workflows\/\w+\.yml\/runs\?/.test(path)) return ok(JSON.stringify(runs));
+    const list = /\/workflows\/\w+\.yml\/runs\?.*per_page=(\d+)(?:&created=%3C%3D([^&]+))?$/.exec(path);
+    if (list) {
+      const until = list[2] ? Date.parse(decodeURIComponent(list[2])) : Number.POSITIVE_INFINITY;
+      return ok(JSON.stringify(runs.filter((r) => made(r.headSha) <= until).slice(0, Number(list[1]))));
+    }
     const compare = /compare\/(\w+)\.\.\.(\w+)\?per_page=100&page=(\d+)/.exec(path);
     if (compare) {
       const [, from = "", to = "", page = "1"] = compare;
@@ -111,7 +118,8 @@ function world(opts: {
       const ahead = opts.history.slice(at(from) + 1, at(to) + 1);
       const status = at(from) === at(to) ? "identical" : at(from) < at(to) ? "ahead" : "behind";
       const commits = ahead.slice((Number(page) - 1) * 100, Number(page) * 100);
-      return ok(JSON.stringify({ status, ahead_by: ahead.length, commits }));
+      const left = new Date(Math.min(made(from), made(to))).toISOString();
+      return ok(JSON.stringify({ status, ahead_by: ahead.length, commits, left }));
     }
     const artifacts = /actions\/runs\/(\d+)\/artifacts/.exec(path);
     if (artifacts) return ok(opts.gone?.includes(Number(artifacts[1])) ? "" : `9${artifacts[1]}`);
@@ -142,6 +150,11 @@ const history = Array.from({ length: 40 }, (_, i) => `c${String(i).padStart(2, "
 const mainRuns = history
   .map((headSha, i) => ({ databaseId: 1000 + i, headSha, status: "completed", conclusion: "success" }))
   .reverse();
+/** A longer main, c000 … c099, of which GitHub lists the newest forty runs first. */
+const long = Array.from({ length: 100 }, (_, i) => `c${String(i).padStart(3, "0")}`);
+const longRuns = long
+  .map((headSha, i) => ({ databaseId: 2000 + i, headSha, status: "completed", conclusion: "success" }))
+  .reverse();
 const options = (name: string, over: Partial<Parameters<typeof resolve>[0]> = {}) => {
   const out = join(dir, name);
   return { repo: "acme/app", target: "c37", out, wait: 600, ...over };
@@ -161,20 +174,85 @@ describe("resolving main's runs", () => {
     expect(w.lines.at(-1)).toBe("Asked GitHub's API 24 times.");
   });
 
-  test("a cached list is taken from the cache, and the cache keeps only the runs used", async () => {
+  test("a cached list is taken from the cache, which keeps those of the runs used and of main's newest runs", async () => {
     const cache = join(dir, "cache");
     mkdirSync(join(cache, "1037"), { recursive: true });
     writeFileSync(join(cache, "1037", "manifest.json"), '{"run":"cached"}');
+    // 1012 is one of main's newest forty, which this target has no use for; 5 is of no run GitHub lists any more.
+    mkdirSync(join(cache, "1012"), { recursive: true });
     mkdirSync(join(cache, "5"), { recursive: true });
     const first = world({ history, target: "c37", runs: mainRuns });
     const o = options("cached", { cache });
     await resolve(o, first.io);
     expect(first.asked.some((p) => p.includes("/runs/1037/"))).toBe(false);
     expect(JSON.parse(readFileSync(join(o.out, "manifest.json"), "utf8"))).toEqual({ run: "cached" });
+    expect(existsSync(join(cache, "1012"))).toBe(true);
     expect(existsSync(join(cache, "5"))).toBe(false);
     const again = world({ history, target: "c37", runs: mainRuns });
     await resolve(options("cached-again", { cache }), again.io);
     expect(again.lines.at(-1)).toBe("Asked GitHub's API 2 times.");
+  });
+
+  test("a target main has moved on from is compared with main's runs as they were then: four calls, not one a run", async () => {
+    // c070 is behind the sixteenth of main's newest forty (c084), which are c099 … c060.
+    const w = world({ history: long, target: "c070", runs: longRuns });
+    const o = options("left-behind", { target: "c070" });
+    expect(await resolve(o, w.io)).toEqual([2070, 2069, 2068, 2067, 2066, 2065, 2064, 2063, 2062, 2061, 2060]);
+    expect(w.asked.slice(0, 4)).toEqual([
+      "repos/acme/app/actions/workflows/catalog.yml/runs?branch=main&event=push&per_page=40",
+      "repos/acme/app/compare/c084...c070?per_page=100&page=1",
+      // c070 was made on 2026-12-03 at 22:00: runs created up to half an hour later.
+      "repos/acme/app/actions/workflows/catalog.yml/runs?branch=main&event=push&per_page=40&created=%3C%3D2026-12-03T22%3A30%3A00Z",
+      "repos/acme/app/compare/c055...c070?per_page=100&page=1",
+    ]);
+    expect(JSON.parse(readFileSync(join(o.out, "manifest.json"), "utf8"))).toEqual({ run: "2070" });
+    // Those four, and two calls for each of eleven lists.
+    expect(w.lines.at(-1)).toBe("Asked GitHub's API 26 times.");
+  });
+
+  test("so is a target older than every run GitHub lists first", async () => {
+    const w = world({ history: long, target: "c020", runs: longRuns });
+    expect(await resolve(options("older-than-listed", { target: "c020" }), w.io)).toEqual([
+      2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010,
+    ]);
+    expect(w.asked.filter((p) => p.includes("/compare/"))).toEqual([
+      "repos/acme/app/compare/c084...c020?per_page=100&page=1",
+      "repos/acme/app/compare/c005...c020?per_page=100&page=1",
+    ]);
+  });
+
+  test("runs of commits pushed within half an hour after the target left main are passed over", async () => {
+    // A commit every ten minutes: the runs of c071, c072 and c073 were created within that half hour.
+    const w = world({ history: long, target: "c070", runs: longRuns, every: 10 });
+    expect(await resolve(options("pushed-soon-after", { target: "c070" }), w.io)).toEqual([
+      2070, 2069, 2068, 2067, 2066, 2065, 2064, 2063, 2062, 2061, 2060,
+    ]);
+    expect(w.asked.filter((p) => p.includes("/compare/"))).toEqual([
+      "repos/acme/app/compare/c084...c070?per_page=100&page=1",
+      "repos/acme/app/compare/c058...c070?per_page=100&page=1",
+    ]);
+  });
+
+  test("a target older than main's first run has none, in three calls", async () => {
+    const w = world({ history: long, target: "c010", runs: longRuns.slice(0, 50) });
+    expect(await resolve(options("before-the-first-run", { target: "c010" }), w.io)).toEqual([]);
+    expect(w.lines).toContain("No pictures from main to compare with yet: every picture counts as added.");
+    expect(w.lines.at(-1)).toBe("Asked GitHub's API 3 times.");
+  });
+
+  test("the cache keeps a left-behind target's lists while it uses them, and those of main's newest runs", async () => {
+    const cache = join(dir, "cache-left-behind");
+    mkdirSync(join(cache, "2095"), { recursive: true });
+    mkdirSync(join(cache, "2040"), { recursive: true });
+    const w = world({ history: long, target: "c070", runs: longRuns });
+    await resolve(options("left-behind-cached", { target: "c070", cache }), w.io);
+    // 2095 is one of main's newest forty; 2070 and 2060 were used; 2040 is neither.
+    expect(["2095", "2070", "2060", "2040"].map((id) => existsSync(join(cache, id)))).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
   });
 
   test("a limit that resets in two minutes is waited for, then GitHub's answer is used", async () => {

@@ -378,12 +378,22 @@ if (import.meta.main) {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
   };
   const dry = !!values["dry-run"];
-  const send = dry ? dryFetch(fetch, console.log) : fetch;
+  const plain = dry ? dryFetch(fetch, console.log) : fetch;
+  // This repository's workflows share one hourly limit of calls to GitHub: the log's last line says how many this
+  // report made, base.ts's included.
+  let asked = 0;
+  const api = process.env.GITHUB_API_URL ?? "https://api.github.com";
+  const send: Fetch = (url, init) => {
+    if (url.startsWith(api)) asked++;
+    return plain(url, init);
+  };
+  const tally = () => console.log(`GitHub's API was asked ${asked} times in all.`);
   const env = dry ? { ...process.env, PICTURES_URL: undefined } : process.env;
   const gh = github(send, env);
   const found = await whatToReport(name, event, gh.get, gh.pull, repo);
   if (typeof found === "string") {
     say(found);
+    tally();
     process.exit(0);
   }
   const { pulls, run: runId, artifact } = found;
@@ -391,6 +401,7 @@ if (import.meta.main) {
   // The zip is the pull request's to write: it is kept whole only up to the limit, and never extracted.
   const zip = join(out, `run-${runId}.zip`);
   const got = spawnSync("gh", ["api", `/repos/${repo}/actions/artifacts/${artifact}/zip`], { maxBuffer: MAX_BYTES });
+  asked++;
   if (got.error || got.status !== 0) {
     throw new Error(
       `Catalog run ${runId}'s pictures' list could not be downloaded: ${got.error?.message ?? got.stderr}`,
@@ -420,6 +431,7 @@ if (import.meta.main) {
       if (values.cache) args.push("--cache", values.cache);
       const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
       process.stdout.write(got.stdout ?? "");
+      asked += Number(/Asked GitHub's API (\d+) times\./.exec(got.stdout ?? "")?.[1] ?? 0);
       if (got.status !== 0) {
         rmSync(baseDir, { recursive: true, force: true });
         const line = (got.stdout ?? "").trim().split("\n").at(-1) ?? "";
@@ -460,5 +472,6 @@ if (import.meta.main) {
       say(`#${pr.number}: not reported: ${(e as Error).message}`);
     }
   }
+  tally();
   if (failed) process.exitCode = 1;
 }

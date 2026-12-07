@@ -403,9 +403,13 @@ Main's own runs (a push) have no one to tell: the first one, or one after a new 
 added and says "No picture changed".
 
 The job asks GitHub a few times per run: one list of main's runs, one compare for which of them the commit descends
-from, and two calls for each list of main's it does not have yet. Main's lists are kept between runs in the Actions
-cache (`catalog-main-runs-<run id>`, saved by main's own runs only), so most runs download one or two. Its summary
-ends with how many calls it made ("Asked GitHub's API 4 times."). A pull request waits up to 20 minutes for main's
+from, and two calls for each list of main's it does not have yet. A commit main has moved on from (a description
+edited hours or days after the run) takes two calls more, whatever its age: main's runs as they were when it left main
+(those created up to half an hour after the commit the two share), and one compare among them. Main's lists are kept
+between runs in the Actions cache (`catalog-main-runs-<run id>`, saved by main's own runs only): those of main's
+newest forty runs, so most runs download one or two. Its summary ends with how many calls it made ("Asked GitHub's API
+4 times."), and the log of a report from main's code with all of that report's ("GitHub's API was asked 19 times in
+all."). A pull request waits up to 20 minutes for main's
 run of the commit it sits on; main's own runs never wait for the run before them. One earlier run of main's whose list has expired is
 skipped and said ("1 more no longer have their list"); one whose list GitHub does not give fails the job like the rest.
 

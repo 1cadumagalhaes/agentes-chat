@@ -9,7 +9,11 @@
  * still going, and those of up to ten main runs before it into <dir>/seen/<run id>: looks main drew before, which a
  * story that draws one of a few looks at random may repeat. It writes the runs it brought to <dir>/runs.txt: main's run,
  * then the earlier ones, or `none`. `--cache` keeps every manifest it brings in <cache>/<run id> and takes it from there
- * next time: a finished run's never changes.
+ * next time: a finished run's never changes. It keeps those of main's newest runs, which the next targets need.
+ *
+ * A target main has moved on from (a pull request pictured hours or days ago, whose description was edited since) is
+ * compared with main's runs as they were then, found in four calls whatever its age: one call a run would use up the
+ * hourly limit this repository's workflows share.
  *
  * `none` (every picture then counts as added) only when GitHub answered: main has no run that worked for a commit the
  * target descends from, or that run's list has expired. A call to GitHub that fails is asked again after a pause (the
@@ -76,6 +80,14 @@ const PAUSES = [10_000, 30_000, 90_000];
 const SECONDARY = 60_000;
 /** Runs one compare call answers for: the base, ten earlier ones, and room for newer runs and failed ones. */
 const ANCHOR = 16;
+/** Runs asked for at once, newest first. */
+const LISTED = 40;
+/**
+ * A run is created when its commit is pushed, which may be a while after the commit was made: main's runs as of a
+ * commit are those created up to this long after it. The few of later commits it lets in are passed over as any run
+ * of a commit the target does not descend from.
+ */
+const PUSH_DELAY = 30 * 60_000;
 /** Pages of 100 commits read from that one compare before asking run by run instead. */
 const PAGES = 5;
 /** Between two looks at main's run still picturing. */
@@ -167,17 +179,21 @@ export async function resolve(
     return got.out.toString();
   };
   try {
-    let runs = JSON.parse(
-      await text(
-        [
-          "api",
-          `repos/${repo}/actions/workflows/${suite.workflow}/runs?branch=main&event=push&per_page=40`,
-          "--jq",
-          "[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, status, conclusion}]",
-        ],
-        "the list of main's runs",
-      ),
-    ) as MainRun[];
+    /** Main's runs, newest first: the newest, or the newest created up to `until`. */
+    const listed = async (until?: string) =>
+      JSON.parse(
+        await text(
+          [
+            "api",
+            `repos/${repo}/actions/workflows/${suite.workflow}/runs?branch=main&event=push&per_page=${LISTED}${until ? `&created=${encodeURIComponent(`<=${until}`)}` : ""}`,
+            "--jq",
+            "[.workflow_runs[] | {databaseId: .id, headSha: .head_sha, status, conclusion}]",
+          ],
+          "the list of main's runs",
+        ),
+      ) as MainRun[];
+    const newest = await listed();
+    let runs = newest;
 
     const known = new Map<string, boolean>([[target, true]]);
     const compared = async (from: string, page = 1) => {
@@ -185,16 +201,26 @@ export async function resolve(
         "api",
         `repos/${repo}/compare/${from}...${target}?per_page=100&page=${page}`,
         "--jq",
-        "{status, ahead_by, commits: [.commits[].sha]}",
+        "{status, ahead_by, commits: [.commits[].sha], left: .merge_base_commit.commit.committer.date}",
       ]);
       return "code" in got
         ? null
-        : (JSON.parse(got.out.toString()) as { status: string; ahead_by: number; commits: string[] });
+        : (JSON.parse(got.out.toString()) as {
+            status: string;
+            ahead_by: number;
+            commits: string[];
+            left: string | null;
+          });
     };
-    // One compare from an older run's commit answers for every run up to it: main moves forward only, so a run's
-    // commit is the target's ancestor when it is among the commits the target adds to that one.
-    const anchor = runs[Math.min(runs.length, ANCHOR) - 1];
-    if (anchor && !known.has(anchor.headSha)) {
+    /**
+     * One compare from an older run's commit answers for every run up to it: main moves forward only, so a run's
+     * commit is the target's ancestor when it is among the commits the target adds to that one. When the target does
+     * not descend from that commit, main has moved on from it: returns when the target left main (the commit they
+     * share was made), and nothing is learned about these runs.
+     */
+    const answered = async () => {
+      const anchor = runs[Math.min(runs.length, ANCHOR) - 1];
+      if (!anchor || known.has(anchor.headSha)) return null;
       const first = await compared(anchor.headSha);
       if (first?.status === "ahead" && first.ahead_by <= PAGES * 100) {
         const commits = new Set(first.commits);
@@ -207,7 +233,17 @@ export async function resolve(
         for (const run of whole ? runs.slice(0, runs.indexOf(anchor) + 1) : []) {
           if (!known.has(run.headSha)) known.set(run.headSha, run === anchor || commits.has(run.headSha));
         }
+        return null;
       }
+      const left = first && first.status !== "ahead" ? Date.parse(first.left ?? "") : Number.NaN;
+      return Number.isNaN(left) ? null : left;
+    };
+    // Main's newest runs are all of later commits than a target it has moved on from: asking about each would be a
+    // call a run. Its runs as they were when the target left it hold the one to compare with among their first.
+    const left = await answered();
+    if (left !== null) {
+      runs = await listed(`${new Date(left + PUSH_DELAY).toISOString().slice(0, 19)}Z`);
+      await answered();
     }
     // Any other run is compared on its own, only when the choice reaches it. A commit GitHub doesn't know is no ancestor.
     const unknown = new Set<string>();
@@ -303,8 +339,10 @@ export async function resolve(
     );
     const used = [base.databaseId, ...seen].map(String);
     if (cache && existsSync(cache)) {
+      // Those of main's newest runs stay: a target a few runs behind needs them, and each is two calls to bring.
+      const kept = new Set([...used, ...newest.map((r) => String(r.databaseId))]);
       for (const id of readdirSync(cache)) {
-        if (!used.includes(id)) rmSync(join(cache, id), { recursive: true, force: true });
+        if (!kept.has(id)) rmSync(join(cache, id), { recursive: true, force: true });
       }
     }
     return used.map(Number);
