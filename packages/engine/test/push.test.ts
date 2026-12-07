@@ -167,7 +167,7 @@ describe("push text", () => {
       highRisk: true,
       routine: "Deploys",
     });
-    expect(fromRoutine.body).toBe("Routine «Deploys»: Deploy api to production. Open the app to review it.");
+    expect(fromRoutine.body).toBe("Routine “Deploys”: Deploy api to production. Open the app to review it.");
     expect(renderPush("en", { kind: "dm", waiting: false, actorType: "user", text: "hi" }).title).toBe("Someone");
     expect(renderPush("pt-BR", { kind: "routine_waiting_plan", waiting: false, title: "Deploys" })).toEqual({
       title: "Uma rotina está esperando o plano renovar",
