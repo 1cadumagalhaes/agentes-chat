@@ -3,7 +3,7 @@ import * as Linking from "expo-linking";
 import { englishAnswers, inEnglish } from "../../web/stories/english";
 import { createFakeApi, fakeLiveOf, seedState } from "../../web/test/fake-api";
 import { FakeSocket, fakeSockets } from "../../web/test/fake-socket";
-import { WORLDS, type World } from "./worlds";
+import { pageCards, WORLDS, type World } from "./worlds";
 
 /** A shot's link carries `pictures=<world>/<shot id>`. */
 export function shotOf(url: string | null) {
@@ -39,6 +39,7 @@ export function current(): Built {
   if (!world.signedIn) state.me = null;
   const api = createFakeApi(state, { seed: world.samples ?? true });
   englishAnswers(api);
+  pageCards(api);
   world.prepare?.(api);
   const sockets = fakeSockets({ live: fakeLiveOf.get(api)?.server });
   built = { name, world, user: state.me?.user ?? null, api, sockets };
