@@ -4544,7 +4544,7 @@
     "risky": {
       "title": "Tylko to, co ryzykowne",
       "text": "Pyta przed usunięciem, wysłaniem lub płatnością.",
-      "when": "Tylko przy ryzyku"
+      "when": "Tylko to, co ryzykowne"
     },
     "never": {
       "title": "Nigdy nie pytaj",
@@ -12029,6 +12029,7 @@
       "editTitle": "Zmień wydarzenie cykliczne",
       "deleteTitle": "Usuń wydarzenie cykliczne",
       "body": "To wydarzenie się powtarza. Co chcesz zmienić?",
+      "deleteBody": "To wydarzenie się powtarza. Które wydarzenia chcesz usunąć?",
       "this": "To wydarzenie",
       "following": "To i następne",
       "all": "Wszystkie wydarzenia"

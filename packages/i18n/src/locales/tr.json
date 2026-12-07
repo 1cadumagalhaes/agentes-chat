@@ -4200,7 +4200,7 @@
     "risky": {
       "title": "Yalnızca riskli olanlar",
       "text": "Silmeden, göndermeden veya ödemeden önce sorar.",
-      "when": "Yalnızca riskliyse"
+      "when": "Yalnızca riskli olanlar"
     },
     "never": {
       "title": "Hiç sorma",
@@ -11133,6 +11133,7 @@
       "editTitle": "Yinelenen etkinliği değiştir",
       "deleteTitle": "Yinelenen etkinliği sil",
       "body": "Bu etkinlik yineleniyor. Neyi değiştirmek istiyorsunuz?",
+      "deleteBody": "Bu etkinlik yineleniyor. Hangi etkinlikleri silmek istiyorsunuz?",
       "this": "Bu etkinlik",
       "following": "Bu ve sonrakiler",
       "all": "Tüm etkinlikler"

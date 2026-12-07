@@ -4227,7 +4227,7 @@
     "risky": {
       "title": "Nur Riskantes",
       "text": "Fragt vor dem Löschen, Senden oder Bezahlen.",
-      "when": "Nur bei Riskantem"
+      "when": "Nur Riskantes"
     },
     "never": {
       "title": "Nie fragen",
@@ -11204,6 +11204,7 @@
       "editTitle": "Wiederkehrenden Termin ändern",
       "deleteTitle": "Wiederkehrenden Termin löschen",
       "body": "Dieser Termin wiederholt sich. Was möchtest du ändern?",
+      "deleteBody": "Dieser Termin wiederholt sich. Welche Termine möchtest du löschen?",
       "this": "Diesen Termin",
       "following": "Diesen und alle folgenden",
       "all": "Alle Termine"

@@ -4226,7 +4226,7 @@
     "risky": {
       "title": "Alleen wat riskant is",
       "text": "Vraagt voor verwijderen, verzenden of betalen.",
-      "when": "Alleen bij risico"
+      "when": "Alleen wat riskant is"
     },
     "never": {
       "title": "Nooit vragen",
@@ -11245,6 +11245,7 @@
       "editTitle": "Terugkerende afspraak wijzigen",
       "deleteTitle": "Terugkerende afspraak verwijderen",
       "body": "Deze afspraak herhaalt zich. Wat wil je wijzigen?",
+      "deleteBody": "Deze afspraak herhaalt zich. Welke afspraken wil je verwijderen?",
       "this": "Deze afspraak",
       "following": "Deze en volgende",
       "all": "Alle afspraken"

@@ -4389,7 +4389,7 @@
     "risky": {
       "title": "Solo ciò che è rischioso",
       "text": "Chiede prima di eliminare, inviare o pagare.",
-      "when": "Solo se è rischioso"
+      "when": "Solo ciò che è rischioso"
     },
     "never": {
       "title": "Non chiedere mai",
@@ -11645,6 +11645,7 @@
       "editTitle": "Modifica evento ricorrente",
       "deleteTitle": "Elimina evento ricorrente",
       "body": "Questo evento si ripete. Cosa vuoi modificare?",
+      "deleteBody": "Questo evento si ripete. Quali eventi vuoi eliminare?",
       "this": "Questo evento",
       "following": "Questo e i successivi",
       "all": "Tutti gli eventi"
