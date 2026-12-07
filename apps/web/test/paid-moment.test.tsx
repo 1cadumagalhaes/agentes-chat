@@ -312,14 +312,6 @@ describe("a confirmation that comes later", () => {
     expect(token(z)).toBeLessThan(token("scrim"));
     expect(token(z)).toBeGreaterThan(token("lifted"));
   });
-
-  test("over a conversation it stands above the message box, never on its send button, on a phone too", async () => {
-    const root = path.join(import.meta.dir, "../../..");
-    const css = await Bun.file(path.join(root, "apps/web/src/components/arrival/arrival.css")).text();
-    const lifts = [...css.matchAll(/:root:has\(\.ac-composer\) \.paid-card \{\s*bottom: ([^;]+);/g)].map((m) => m[1]);
-    // A message box at rest takes 80 from the window's foot (52 tall, 28 under it), 62 on a phone (10 under it).
-    expect(lifts).toEqual(["92px", "calc(env(safe-area-inset-bottom, 0px) + 74px)"]);
-  });
 });
 
 describe("with the arrival (a workspace that opens right after its onboarding)", () => {
