@@ -6290,6 +6290,18 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
 .ac-on-dark .ac-btn--ghost.ac-btn--glyph:hover::before {
   background: var(--on-dark-plate);
 }
+/*
+ * On the pixel sky (`.ac-on-sky`): what is inside takes the sky's ink, glass plates and lines, in both themes. The
+ * aliases are declared again because a custom property computes where it is declared: the theme's would keep its ink.
+ */
+.ac-on-sky {
+  --ink: var(--sky-ink);
+  --plate: var(--sky-glass);
+  --line: var(--sky-line);
+  --ink-muted: var(--muted);
+  --attention: var(--warn);
+  --success: var(--ink);
+}
 .ac-btn .ac-icon {
   width: var(--control-icon-md);
   height: var(--control-icon-md);
