@@ -1025,10 +1025,18 @@ export const agentQuestions = pgTable(
     toolUseId: text().notNull(),
     text: text().notNull(),
     choices: text().array(),
+    /** `location`: the agent asked for the person's location (`ask_location`, ADR 0277); `question`: `ask_user`. */
+    kind: text().$type<"question" | "location">().notNull().default("question"),
     /** The one person it is for: only they answer it, and it waits on nobody else. Null: anyone in the conversation. */
     requestedForUserId: text(),
     status: agentQuestionStatusEnum().notNull().default("open"),
+    /** What the agent reads. For a location, the point itself: never shown on the card (ADR 0277). */
     answer: text(),
+    /**
+     * A shared location as its card shows it (ADR 0277): the place the person's device named, kept only where the
+     * asker alone reads, and whether the point was approximate.
+     */
+    sharedLocation: jsonb().$type<{ address: string | null; approximate: boolean }>(),
     answeredByUserId: text(),
     answeredAt: timestamp({ withTimezone: true }),
     expiresAt: timestamp({ withTimezone: true }).notNull(),

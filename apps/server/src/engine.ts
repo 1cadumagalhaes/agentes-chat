@@ -30,6 +30,7 @@ import {
   createApprovalRequestToolSource,
   createArtifactToolSource,
   createAskAgentToolSource,
+  createAskLocationToolSource,
   createAskUserToolSource,
   createBlobStoreResolver,
   createBlockToolSource,
@@ -474,6 +475,8 @@ export function buildEngine(o: EngineOptions) {
     sources: [
       // A question for what the agent could find, or a secret asked in the chat, is held first (ADR 0109).
       createAskUserToolSource({ judge: context.judge, tools: () => tools }),
+      // The person shares where they are, once, from a card (ADR 0277).
+      createAskLocationToolSource(),
       // Missing something a request needs: ask for it (an approval card) instead of failing.
       createPermissionToolSource(),
       // The agent browser asks a person for help (ADR 0040 §6).

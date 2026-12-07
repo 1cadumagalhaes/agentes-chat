@@ -13551,8 +13551,50 @@
   "question.dismissedByYou": {
     "value": "You skipped this question."
   },
+  "question.location.group": {
+    "value": "Location request from {{agent}}"
+  },
+  "question.location.share": {
+    "value": "Share"
+  },
+  "question.location.decline": {
+    "value": "Decline"
+  },
+  "question.location.blocked": {
+    "value": "Allow location for this site in your browser, then try again."
+  },
+  "question.location.unavailable": {
+    "value": "Couldn't get your location. Try again."
+  },
+  "question.location.failed": {
+    "value": "Couldn't share your location. Try again."
+  },
+  "question.location.declineFailed": {
+    "value": "Couldn't decline. Try again."
+  },
+  "question.location.shared": {
+    "value": "Shared"
+  },
+  "question.location.sharedBy": {
+    "value": "Shared by {{name}}"
+  },
+  "question.location.approximate": {
+    "value": "approximate"
+  },
+  "question.location.declinedByYou": {
+    "value": "You declined"
+  },
+  "question.location.declined": {
+    "value": "{{name}} declined"
+  },
+  "question.location.answeredInChat": {
+    "value": "Answered in the conversation"
+  },
   "ask.kindOther.approval": {
     "value": "Asks for approval"
+  },
+  "ask.kindOther.location": {
+    "value": "Asks for a location"
   },
   "ask.kindOther.browser": {
     "value": "Needs someone in the browser"
@@ -13567,7 +13609,10 @@
     "value": "Asks for a secret"
   },
   "ask.kind.question": {
-    "value": "Asks"
+    "value": "Question"
+  },
+  "ask.kind.location": {
+    "value": "Asks for your location"
   },
   "ask.kind.browser": {
     "value": "Needs you in the browser"
@@ -13589,6 +13634,36 @@
   },
   "ask.kind.code": {
     "value": "Suggests a code session"
+  },
+  "ask.kindDone.approval": {
+    "value": "Asked for your approval"
+  },
+  "ask.kindDone.secret": {
+    "value": "Asked for a secret"
+  },
+  "ask.kindDone.question": {
+    "value": "Asked"
+  },
+  "ask.kindDone.location": {
+    "value": "Asked for your location"
+  },
+  "ask.kindDone.browser": {
+    "value": "Needed you in the browser"
+  },
+  "ask.kindDone.desktop": {
+    "value": "Needed you on the computer"
+  },
+  "ask.kindDoneOther.approval": {
+    "value": "Asked for approval"
+  },
+  "ask.kindDoneOther.location": {
+    "value": "Asked for a location"
+  },
+  "ask.kindDoneOther.browser": {
+    "value": "Needed someone in the browser"
+  },
+  "ask.kindDoneOther.desktop": {
+    "value": "Needed someone on the computer"
   },
   "ask.waitingYou": {
     "value": "waiting for you"
@@ -13613,6 +13688,9 @@
   },
   "ask.bar.question": {
     "value": "<b>{{name}}</b> is waiting for an answer"
+  },
+  "ask.bar.location": {
+    "value": "<b>{{name}}</b> is waiting for your location"
   },
   "ask.bar.browser": {
     "value": "<b>{{name}}</b> needs you in the browser"
@@ -49788,6 +49866,9 @@
   "chat.work.step.askingQuestion": {
     "value": "Asked a question"
   },
+  "chat.work.step.askingLocation": {
+    "value": "Asked for the location"
+  },
   "chat.work.step.reacting": {
     "value": "Reacted to the message"
   },
@@ -50153,6 +50234,9 @@
   },
   "chat.activity.askingQuestion": {
     "value": "preparing a question"
+  },
+  "chat.activity.askingLocation": {
+    "value": "asking for the location"
   },
   "chat.activity.reacting": {
     "value": "reacting"
@@ -51053,6 +51137,12 @@
   },
   "builtinTools.ask_user.description": {
     "value": "Asks a short question and waits for the answer."
+  },
+  "builtinTools.ask_location.label": {
+    "value": "Ask for the location"
+  },
+  "builtinTools.ask_location.description": {
+    "value": "Asks the person to share where they are, once, for what they asked (places nearby, routes)."
   },
   "builtinTools.vault_list.label": {
     "value": "Look in the Vault"

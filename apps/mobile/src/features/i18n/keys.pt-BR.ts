@@ -472,6 +472,11 @@ export const featureKeysPtBR = {
       taken: "Esta pergunta já foi respondida ou encerrada.",
       closed: "Encerrada sem resposta.",
     },
+    location: {
+      denied: "A localização não foi permitida. Toque em Compartilhar para permitir.",
+      blocked: "O acesso à localização está desligado. Ligue nos Ajustes.",
+      off: "A localização está desligada neste aparelho. Ligue para compartilhar.",
+    },
     reactionLabel: "{{emoji}} {{count}}",
     agentReacted: "Um agente reagiu com {{emoji}}",
     reactWith: "Reagir com {{emoji}}",

@@ -2184,6 +2184,9 @@
         );
         const [only] = buttons;
         if (buttons.length !== 1 || !only.matches(".ac-btn--primary")) continue;
+        // An agent's request keeps its capsule in the agent's tone at its words' width on every screen, as the phone app
+        // does (ADR 0277).
+        if (only.matches(".ac-btn--tint")) continue;
         const s = style(box);
         const inside =
           box.getBoundingClientRect().width -
