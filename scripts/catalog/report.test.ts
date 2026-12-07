@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { Manifest } from "./capture";
 import type { Diff } from "./compare";
 import { fakeFetch } from "./fake-fetch";
-import { comment, hashesToSend, MARKER, parseComment, report, statusOf } from "./report";
+import { comment, hashesToSend, MARKER, parseComment, report, statusOf, statusOfDiff } from "./report";
 import { suiteOf } from "./suites";
 
 const dir = mkdtempSync(join(tmpdir(), "catalog-report-"));
@@ -149,6 +149,8 @@ describe("report", () => {
       state: "success",
       description: "1 changed in the kit (1 added)",
     });
+    // The result from main's code words the same diff the same way, or the summary says they disagree.
+    expect(statusOfDiff(diff)).toEqual({ state: "success", description: "1 changed in the kit (1 added)" });
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
     expect(posted.body).toContain("**Pictures:** 1 changed in the kit (1 added)");
@@ -250,6 +252,17 @@ describe("report", () => {
     expect(body).not.toContain("See the pictures");
   });
 
+  test("a rate limit on a pull request from this repository fails the job", async () => {
+    const { fetch } = fakeFetch({
+      "GET /repos/acme/app/issues/7/comments": () => [],
+      "POST /repos/acme/app/statuses/head2222abc": () =>
+        new Response("API rate limit exceeded for installation", { status: 403 }),
+    });
+    await expect(report(input, { ...GH, GITHUB_EVENT_PATH: event("Pictures: none") }, fetch, () => {})).rejects.toThrow(
+      "rate limit",
+    );
+  });
+
   test("main: every picture, the manifest with the coverage, and the catalog", async () => {
     const { fetch, calls } = fakeFetch({
       "POST /api/ci/blobs/missing": () => ({ missing: ["bb"] }),
@@ -280,7 +293,11 @@ describe("report", () => {
       suite: "phone",
       commit: "merge0000",
       manifest,
-      coverage: null,
+      coverage: {
+        kit: { covered: [], uncovered: [] },
+        routes: { covered: [], uncovered: [] },
+        overlays: { covered: [], uncovered: [] },
+      },
     });
     expect(calls.some((c) => c.url.includes("/api/ci/catalog/"))).toBe(false);
   });

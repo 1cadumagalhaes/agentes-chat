@@ -39,6 +39,13 @@ const markerOf = (suite: Suite) => `<!-- ${suite.marker} -->`;
 const detailsOf = (suite: Suite) => `<!-- ${suite.marker}-details -->`;
 export const MARKER = markerOf(WEB);
 /** What a later decision needs to rewrite the comment's first lines: the counts and the page. */
+/** The status for a comparison; the pull request's run and the one from main's code both word it here, so they agree. */
+export const statusOfDiff = (diff: Diff, state: Diff["state"] | ServerState = diff.state) =>
+  statusOf(state, storyCount(diff.changed), storyCount(diff.unlisted), diff.not_compared, {
+    added: storyCount(diff.added),
+    broken: storyCount(diff.errors),
+  });
+
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
 /**
@@ -234,6 +241,10 @@ async function sendBlobs(service: ReturnType<typeof site>, hashes: string[], dir
   return { sent, absent: absent.length };
 }
 
+/** The site requires coverage on main's report; a suite with no catalog (the phone) covers nothing. */
+const none = { covered: [], uncovered: [] };
+const NO_COVERAGE = { kit: none, routes: none, overlays: none };
+
 export type ReportInput = {
   manifest: Manifest;
   diff: Diff | null;
@@ -272,7 +283,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
       ...named,
       commit: input.manifest.commit,
       manifest: input.manifest,
-      coverage: input.coverage,
+      coverage: input.coverage ?? NO_COVERAGE,
     });
     if (input.catalog)
       await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
@@ -313,10 +324,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     return log("Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.");
   }
   const changed = storyCount(diff.changed);
-  const status = statusOf(state, changed, storyCount(diff.unlisted), diff.not_compared, {
-    added: storyCount(diff.added),
-    broken: storyCount(diff.errors),
-  });
+  const status = statusOfDiff(diff, state);
   const data: CommentData = {
     commit: pr.head.sha,
     changed,
@@ -334,8 +342,8 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
       state !== "none" || diff.added.length > 0 || diff.errors.length > 0,
     );
   } catch (e) {
-    // A fork's token may only read: the job summary still has it all.
-    if (e instanceof HttpError && e.status === 403)
+    // A fork's token may only read: the job summary still has it all. A rate limit is a 403 too, and fails the job.
+    if (e instanceof HttpError && e.status === 403 && (fork || !/rate limit/i.test(e.message)))
       return log("Pictures: GitHub refused the status and comment (403).");
     throw e;
   }
