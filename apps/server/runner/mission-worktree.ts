@@ -449,7 +449,7 @@ export async function ensureMissionWorktree(
   let created = false;
   let newBase: string | undefined;
   let baseBranch = repoBranch;
-  // `startFrom` (ADR 0215 §3) counts only for a branch made now: an existing one answers no `startedFrom`.
+  // `startFrom` (ADR 0215 §3) counts for a branch made now, and for one made by an ensure whose answer was lost (below).
   let startedFrom: MissionWorktreeEnsured["startedFrom"];
   if (existsSync(target)) {
     // An empty folder left behind (a crash before the checkout) counts as gone.
@@ -494,6 +494,24 @@ export async function ensureMissionWorktree(
       if (req.startFrom === "remote") startedFrom = "checkout";
     }
     created = true;
+  }
+
+  // Asked again with no base known yet, the ensure whose answer was lost made this branch, at the remote's tip or at the
+  // checkout: its base is where it leaves the nearer of the two lines, so the remote's newer commits never read as the
+  // session's changes (ADR 0215 §3).
+  if (newBase === undefined && !baseSha && req.startFrom === "remote") {
+    const tip = await remoteDefaultTip(root);
+    const fromRemote = tip ? out(await safeGit(root, ["merge-base", `${REMOTE_BRANCHES}${tip.branch}`, branch])) : "";
+    if (tip && SHA.test(fromRemote)) {
+      const fromCheckout = repoBranch ? out(await safeGit(root, ["merge-base", repoBranch, branch])) : "";
+      const remoteNearer =
+        !fromCheckout || (await safeGit(root, ["merge-base", "--is-ancestor", fromCheckout, fromRemote])).code === 0;
+      if (remoteNearer) {
+        newBase = fromRemote;
+        baseBranch = tip.branch;
+        startedFrom = "remote";
+      }
+    }
   }
 
   // A worktree may have config of its own (`extensions.worktreeConfig`): the same check before `status`.

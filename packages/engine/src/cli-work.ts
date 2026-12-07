@@ -95,7 +95,7 @@ export function cliCounts(meta?: CliToolMeta): string {
   return parts.join(", ");
 }
 
-/** A call's words by its verb, before the line is cut and neutralized (`cliWorkLine`). */
+/** A call's words by its verb, before the line is neutralized and cut (`cliWorkLine`). */
 function workWords(step: CliToolStep): string {
   const target = step.target ?? "";
   const counts = cliCounts(step.meta);
@@ -128,11 +128,17 @@ function workWords(step: CliToolStep): string {
 /**
  * One call as a line of past work, in the agents' English: "edited src/cart.ts (+12 −3)", "ran `bun test cart` (14
  * passed, 1 failed)", "handed work to a subagent: "check the coupon rules"". Its target was masked when its step was
- * kept (`cliToolStep`); what a subagent or a workflow was for is quoted, and the whole line cut and neutralized: it is
- * the CLI's words about files and commands, never instructions.
+ * kept (`cliToolStep`); what a subagent or a workflow was for is quoted, and the whole line neutralized, folded to one
+ * line and cut, in that order, so hidden characters in a target can't make it longer or split it: it is the CLI's
+ * words about files and commands, never instructions.
  */
 export function cliWorkLine(step: CliToolStep): string {
-  return neutralizeUntrusted(cutText(workWords(step), LINE_MAX));
+  return cutText(
+    neutralizeUntrusted(workWords(step))
+      .replace(/[\s\u0085]+/g, " ")
+      .trim(),
+    LINE_MAX,
+  );
 }
 
 const stepsOf = (rows: { data: unknown }[]) =>

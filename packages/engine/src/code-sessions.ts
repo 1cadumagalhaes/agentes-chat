@@ -6,7 +6,9 @@ import {
   type MissionWorktreeEnsured,
   type PubSub,
   parseMissionWorktreeEnsured,
+  parseTerminalList,
   parseWorktreeSaved,
+  TERMINAL_GROUP_PROTOCOL,
   WORKTREE_SAVE_PROTOCOL,
   WORKTREE_START_PROTOCOL,
 } from "@agenteschat/adapters";
@@ -1418,8 +1420,8 @@ async function whileClosing(sessionId: string, work: () => Promise<void>) {
 
 /**
  * The end of a closed session's work (ADR 0215 §17), once at a time per session in this process: its runs and tasks
- * stop, its phones' requests still waiting expire, then its worktree leaves the computer with what wasn't committed
- * kept (`closeCodeWorktree`).
+ * stop, its phones' requests still waiting expire, its terminals end, then its worktree leaves the computer with what
+ * wasn't committed kept (`closeCodeWorktree`).
  */
 export async function closeCodeSessionWork(deps: CodeSessionDeps, sessionId: string, userId: string) {
   await whileClosing(sessionId, async () => {
@@ -1429,8 +1431,40 @@ export async function closeCodeSessionWork(deps: CodeSessionDeps, sessionId: str
       deps.log?.warn(`code session close: ${what} failed`, { sessionId, error: String(error) });
     await stopCodeSessionWork(deps, row, userId).catch(warn("stopping its work"));
     await expireCodeSessionRequests(deps, row.orgId, row.id).catch(warn("expiring its device requests"));
+    await endCodeSessionShells(deps, row).catch(warn("ending its terminals"));
     await closeCodeWorktree(deps, row).catch(warn("removing its worktree"));
   });
+}
+
+/**
+ * Ends a closed session's terminals on its computer (ADR 0215 §4, §17): their shells stand in the worktree that leaves
+ * next, and each counts against the computer's terminals until it idles out. A computer older than
+ * `TERMINAL_GROUP_PROTOCOL` can't list them by session: they end there as before, when they idle out.
+ */
+async function endCodeSessionShells(deps: CodeSessionDeps, row: CodeSessionRow) {
+  const { hub } = deps;
+  if (!hub || !row.machineId) return;
+  const status = await hub.status(row.machineId).catch(() => null);
+  if (!status?.online || status.orgId !== row.orgId || status.protocol < TERMINAL_GROUP_PROTOCOL) return;
+  const agent = await getAgentCached(deps.db, row.orgId, row.agentId);
+  if (!agent) return;
+  const scope = { id: agent.id, handle: agent.handle };
+  const list = parseTerminalList(
+    await hub.call<"terminal.list">(
+      row.machineId,
+      { op: "terminal.list", agent: scope, group: row.id },
+      { timeoutMs: TASK_CANCEL_MS },
+    ),
+  );
+  for (const terminal of list?.terminals ?? []) {
+    await hub
+      .call<"terminal.end">(
+        row.machineId,
+        { op: "terminal.end", agent: scope, group: row.id, id: terminal.id },
+        { timeoutMs: TASK_CANCEL_MS },
+      )
+      .catch(() => null);
+  }
 }
 
 /**
