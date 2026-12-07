@@ -5244,10 +5244,10 @@ export const TimelineMessage = memo(function TimelineMessage({
     ) : (
       name
     );
-  // A message that is only a request (an approval, a question, a secret) says one time: when it was asked while it
-  // waits, when it ended once it has, never both (ADR 0273, addendum of 2026-12-03). In bubbles it is a bubble of its
-  // own: its name leads the card's top line and the asked time ends it. In the other looks its name line keeps the asked
-  // time until the card ends with its own (request-card.css). A grouped row and Compact keep their own times.
+  // A message that is only a request (an approval, a question, a secret) says one time at most, never two (ADR 0273,
+  // addendum of 2026-12-03). In bubbles it is a bubble of its own: its name leads the card's first line, which says no
+  // time while it waits. In the other looks its name line keeps the asked time until the card ends with its own
+  // (request-card.css). A grouped row and Compact keep their own times.
   const rowLook = helpingLook ?? look;
   const askOnly =
     !live &&
@@ -5259,12 +5259,7 @@ export const TimelineMessage = memo(function TimelineMessage({
     !voice &&
     [approvalId, question, secretRequest].filter(Boolean).length === 1;
   const bubbled = rowLook?.style === "bubbles";
-  const requestHead = askOnly
-    ? {
-        who: bubbled && rowLook?.names !== false ? authorNode : null,
-        time: bubbled ? <time dateTime={m.createdAt}>{formatTime(i18n.language, m.createdAt)}</time> : null,
-      }
-    : null;
+  const requestHead = askOnly ? { who: bubbled && rowLook?.names !== false ? authorNode : null } : null;
   const row = (
     <>
       {pair}

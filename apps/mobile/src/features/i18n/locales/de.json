@@ -443,6 +443,11 @@
       "taken": "Diese Frage wurde schon beantwortet oder geschlossen.",
       "closed": "Ohne Antwort geschlossen."
     },
+    "location": {
+      "denied": "Der Standort wurde nicht erlaubt. Tippe auf Teilen, um ihn zu erlauben.",
+      "blocked": "Der Standortzugriff ist aus. Schalte ihn in den Einstellungen ein.",
+      "off": "Die Ortungsdienste sind auf diesem Gerät aus. Schalte sie ein, um zu teilen."
+    },
     "approvalPreview": "Anfrage zur Freigabe",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "Ein Agent hat mit {{emoji}} reagiert",

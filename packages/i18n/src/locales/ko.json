@@ -5294,18 +5294,35 @@
     "skip": "건너뛰기",
     "skipFailed": "질문을 건너뛸 수 없습니다. 다시 시도해 주세요.",
     "dismissed": "{{name}}님이 이 질문을 건너뛰었습니다.",
-    "dismissedByYou": "이 질문을 건너뛰었습니다."
+    "dismissedByYou": "이 질문을 건너뛰었습니다.",
+    "location": {
+      "group": "{{agent}}의 위치 요청",
+      "share": "공유",
+      "decline": "거절",
+      "blocked": "브라우저에서 이 사이트의 위치 접근을 허용한 뒤 다시 시도해 주세요.",
+      "unavailable": "위치를 가져오지 못했어요. 다시 시도해 주세요.",
+      "failed": "위치를 공유하지 못했어요. 다시 시도해 주세요.",
+      "declineFailed": "거절하지 못했어요. 다시 시도해 주세요.",
+      "shared": "공유됨",
+      "sharedBy": "{{name}}님이 공유함",
+      "approximate": "대략적인 위치",
+      "declinedByYou": "거절했어요",
+      "declined": "{{name}}님이 거절했어요",
+      "answeredInChat": "대화에서 답변함"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "승인을 요청해요",
+      "location": "위치를 요청해요",
       "browser": "브라우저에서 누군가의 도움이 필요해요",
       "desktop": "컴퓨터에서 누군가의 도움이 필요해요"
     },
     "kind": {
       "approval": "승인을 요청해요",
       "secret": "비밀 정보를 요청해요",
-      "question": "질문해요",
+      "question": "질문",
+      "location": "내 위치를 요청해요",
       "browser": "브라우저에서 도움이 필요해요",
       "desktop": "컴퓨터에서 도움이 필요해요",
       "proposal": "변경을 제안해요",
@@ -5313,6 +5330,20 @@
       "team": "팀을 제안해요",
       "firstTask": "첫 작업",
       "code": "코드 세션을 제안해요"
+    },
+    "kindDone": {
+      "approval": "승인을 요청했어요",
+      "secret": "비밀 정보를 요청했어요",
+      "question": "질문했어요",
+      "location": "내 위치를 요청했어요",
+      "browser": "브라우저에서 도움이 필요했어요",
+      "desktop": "컴퓨터에서 도움이 필요했어요"
+    },
+    "kindDoneOther": {
+      "approval": "승인을 요청했어요",
+      "location": "위치를 요청했어요",
+      "browser": "브라우저에서 누군가의 도움이 필요했어요",
+      "desktop": "컴퓨터에서 누군가의 도움이 필요했어요"
     },
     "waitingYou": "내 확인 대기",
     "waitingFor": "{{name}}님 대기 중",
@@ -5323,6 +5354,7 @@
       "approval": "<b>{{name}}</b>이(가) 승인을 기다려요",
       "secret": "<b>{{name}}</b>이(가) 비밀 정보를 기다려요",
       "question": "<b>{{name}}</b>이(가) 답변을 기다려요",
+      "location": "<b>{{name}}</b>이(가) 위치를 기다려요",
       "browser": "<b>{{name}}</b>이(가) 브라우저에서 도움이 필요해요",
       "desktop": "<b>{{name}}</b>이(가) 컴퓨터에서 도움이 필요해요",
       "proposal": "<b>{{name}}</b>이(가) 변경을 제안해요",
@@ -19554,6 +19586,7 @@
         "checkingCalendar": "캘린더를 확인했어요",
         "schedulingEvent": "캘린더에 일정을 잡았어요",
         "askingQuestion": "질문했어요",
+        "askingLocation": "위치를 요청했어요",
         "reacting": "메시지에 반응했어요",
         "sendingGif": "GIF를 보냈어요",
         "sendingSticker": "스티커를 보냈어요",
@@ -19679,6 +19712,7 @@
       "checkingCalendar": "캘린더를 확인하는 중",
       "schedulingEvent": "일정을 잡는 중",
       "askingQuestion": "질문을 준비하는 중",
+      "askingLocation": "위치를 요청하는 중",
       "reacting": "반응하는 중",
       "sendingGif": "GIF를 보내는 중",
       "sendingSticker": "스티커를 보내는 중",
@@ -19989,6 +20023,10 @@
     "ask_user": {
       "label": "사람에게 묻기",
       "description": "짧은 질문을 하고 답을 기다려요."
+    },
+    "ask_location": {
+      "label": "위치 묻기",
+      "description": "요청한 일(근처 장소, 경로)을 위해 현재 위치를 한 번 공유해 달라고 요청해요."
     },
     "vault_list": {
       "label": "Vault 확인",

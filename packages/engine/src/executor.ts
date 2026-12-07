@@ -6706,6 +6706,7 @@ async function executeRunInner(
               choices: outcome.choices,
               requestedForUserId: outcome.requestedForUserId,
               why: outcome.why,
+              ...(outcome.kind ? { kind: outcome.kind } : {}),
             });
           } else if (!outcome.output.isError && waitOf(outcome.output.data)) {
             const wait = waitOf(outcome.output.data) as { id: string };

@@ -1,3 +1,4 @@
+import { listParts } from "@agenteschat/i18n/format";
 import type { WorkView } from "../api/types";
 import { type ConsultPair, type ConsultPairItem, handOffOf, pairItemOf } from "./consult-group";
 import { consultationOfNotice } from "./notices";
@@ -94,7 +95,7 @@ export function talkSideParts(
   const rest = ids.length - shown.length;
   const items = rest > 0 ? [...shown, more(rest)] : shown;
   let next = 0;
-  return new Intl.ListFormat(locale, { type: "conjunction" }).formatToParts(items).map((p) => {
+  return listParts(locale, items).map((p) => {
     if (p.type !== "element") return p.value;
     const at = next++;
     return at < shown.length ? { agentId: shown[at] as string } : p.value;

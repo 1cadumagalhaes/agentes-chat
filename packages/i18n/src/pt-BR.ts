@@ -5956,12 +5956,32 @@ export const ptBR = {
     skipFailed: "Não foi possível pular a pergunta. Tente de novo.",
     dismissed: "{{name}} pulou esta pergunta.",
     dismissedByYou: "Você pulou esta pergunta.",
+    /** A location question (`ask_location`): Share sends the person's location once, Decline skips it. */
+    location: {
+      group: "Pedido de localização de {{agent}}",
+      share: "Compartilhar",
+      decline: "Recusar",
+      /** The browser blocks location for this site, or can't give it here: what to do, in one line. */
+      blocked: "Permita a localização para este site no navegador e tente de novo.",
+      unavailable: "Não deu para pegar sua localização. Tente de novo.",
+      failed: "Não deu para compartilhar sua localização. Tente de novo.",
+      declineFailed: "Não deu para recusar. Tente de novo.",
+      shared: "Compartilhada",
+      sharedBy: "Compartilhada por {{name}}",
+      /** After "Shared": the device gave only an approximate point. */
+      approximate: "aproximada",
+      declinedByYou: "Você recusou",
+      declined: "{{name}} recusou",
+      /** Answered by a reply in words instead of the location. */
+      answeredInChat: "Respondido na conversa",
+    },
   },
   /** A request in the conversation (approval, secret, question, help in the agent's screen, proposal): one card for all. */
   ask: {
     /** The same, for someone the request isn't waiting on. */
     kindOther: {
       approval: "Pede aprovação",
+      location: "Pede uma localização",
       browser: "Precisa de alguém no navegador",
       desktop: "Precisa de alguém no computador",
     },
@@ -5969,6 +5989,7 @@ export const ptBR = {
       approval: "Pede sua aprovação",
       secret: "Pede um segredo",
       question: "Pergunta",
+      location: "Pede sua localização",
       browser: "Precisa de você no navegador",
       desktop: "Precisa de você no computador",
       proposal: "Propõe uma mudança",
@@ -5976,6 +5997,21 @@ export const ptBR = {
       team: "Propõe um time",
       firstTask: "Primeira tarefa",
       code: "Sugere uma sessão de código",
+    },
+    /** Once decided, what it asked: of the viewer (`kindDone`), or of no one (`kindDoneOther`). */
+    kindDone: {
+      approval: "Pediu sua aprovação",
+      secret: "Pediu um segredo",
+      question: "Perguntou",
+      location: "Pediu sua localização",
+      browser: "Precisou de você no navegador",
+      desktop: "Precisou de você no computador",
+    },
+    kindDoneOther: {
+      approval: "Pediu aprovação",
+      location: "Pediu uma localização",
+      browser: "Precisou de alguém no navegador",
+      desktop: "Precisou de alguém no computador",
     },
     waitingYou: "esperando você",
     waitingFor: "esperando {{name}}",
@@ -5987,6 +6023,7 @@ export const ptBR = {
       approval: "<b>{{name}}</b> espera sua aprovação",
       secret: "<b>{{name}}</b> espera um segredo",
       question: "<b>{{name}}</b> espera uma resposta",
+      location: "<b>{{name}}</b> espera sua localização",
       browser: "<b>{{name}}</b> precisa de você no navegador",
       desktop: "<b>{{name}}</b> precisa de você no computador",
       proposal: "<b>{{name}}</b> propõe uma mudança",
@@ -21092,6 +21129,7 @@ export const ptBR = {
         checkingCalendar: "Olhou a agenda",
         schedulingEvent: "Marcou na agenda",
         askingQuestion: "Fez uma pergunta",
+        askingLocation: "Pediu a localização",
         reacting: "Reagiu à mensagem",
         sendingGif: "Mandou um GIF",
         sendingSticker: "Mandou uma figurinha",
@@ -21217,6 +21255,7 @@ export const ptBR = {
       checkingCalendar: "olhando a agenda",
       schedulingEvent: "marcando na agenda",
       askingQuestion: "preparando uma pergunta",
+      askingLocation: "pedindo a localização",
       reacting: "reagindo",
       sendingGif: "mandando um GIF",
       sendingSticker: "mandando uma figurinha",
@@ -21596,6 +21635,10 @@ export const ptBR = {
     ask_user: {
       label: "Perguntar à pessoa",
       description: "Faz uma pergunta curta e espera a resposta.",
+    },
+    ask_location: {
+      label: "Pedir a localização",
+      description: "Pede para a pessoa compartilhar onde está, uma vez, para o que ela pediu (lugares perto, rotas).",
     },
     vault_list: {
       label: "Olhar no Cofre",

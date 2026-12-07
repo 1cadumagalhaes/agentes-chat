@@ -475,6 +475,11 @@
       "taken": "To pytanie ma już odpowiedź albo zostało zamknięte.",
       "closed": "Zamknięte bez odpowiedzi."
     },
+    "location": {
+      "denied": "Nie zezwolono na lokalizację. Stuknij Udostępnij, aby zezwolić.",
+      "blocked": "Dostęp do lokalizacji jest wyłączony. Włącz go w Ustawieniach.",
+      "off": "Lokalizacja jest wyłączona na tym urządzeniu. Włącz ją, aby udostępnić."
+    },
     "approvalPreview": "Prośba o zatwierdzenie",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "Agent zareagował: {{emoji}}",

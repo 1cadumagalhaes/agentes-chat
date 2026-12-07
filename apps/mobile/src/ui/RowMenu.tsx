@@ -1,5 +1,4 @@
 import { Platform, StyleSheet, View } from "react-native";
-import { liquidHere } from "./Glass";
 import { BarMenu } from "./headerActions";
 import type { IconName } from "./Icon";
 import { type SFSymbolName, sfSymbolOf } from "./icons.sf";
@@ -52,8 +51,9 @@ const CIRCLE = 32;
 /** The "…" symbol: 15 points, semibold, so its three dots read at the circle's size as a bar's "…" does at 44. */
 const SYMBOL = { size: 15, weight: "semibold" } as const;
 /**
- * Before iOS 26 there is no glass: the circle is the ink this faint, as the system's bordered buttons fill theirs
- * (tertiarySystemFill), in both themes.
+ * The circle is the ink this faint, as the system's bordered buttons fill theirs (tertiarySystemFill), in both themes
+ * and on every iOS. Not glass: on iOS 26 the glass drew a 44-point bubble with a rim at the end of every row, far
+ * louder than the quiet circle the row was drawn with.
  */
 const FILL_ALPHA = 0.08;
 
@@ -70,8 +70,7 @@ function groupsOf(items: readonly RowMenuItem[]) {
 
 /**
  * A row's "…", wherever a row has actions on what it shows (a person, an account, a computer): a button that
- * looks like one, the system's glass circle on iOS 26 (as a bar's close and back are: `BarButton`), a filled
- * circle before it, the "…" in the middle. A tap opens the system's own menu from it (SwiftUI's `Menu`, the menu a
+ * looks like one, a quiet filled circle with the "…" in the middle. A tap opens the system's own menu from it (SwiftUI's `Menu`, the menu a
  * bar's "…" opens), each action with its symbol, the destructive ones red, a line between groups. On Android,
  * Material 3's menu from an icon button, as a bar's "…" opens (`BarMenu`).
  */
@@ -98,7 +97,7 @@ export function RowMenu({ label, title, items }: Omit<RowMenuProps, "onOpen">) {
       </View>
     );
   }
-  const { accessibilityLabel, buttonStyle, contentShape, font, foregroundStyle, frame, glassEffect } = mods;
+  const { accessibilityLabel, buttonStyle, contentShape, font, foregroundStyle, frame } = mods;
   const { menuIndicator, menuStyle, shapes, background } = mods;
   const groups = groupsOf(items);
   const action = (it: RowMenuItem) => {
@@ -124,9 +123,7 @@ export function RowMenu({ label, title, items }: Omit<RowMenuProps, "onOpen">) {
                 font({ size: SYMBOL.size, weight: SYMBOL.weight }),
                 foregroundStyle(colors.ink),
                 frame({ width: CIRCLE, height: CIRCLE }),
-                liquidHere
-                  ? glassEffect({ glass: { variant: "regular", interactive: true }, shape: "circle" })
-                  : background(withAlpha(colors.ink, FILL_ALPHA), shapes.circle()),
+                background(withAlpha(colors.ink, FILL_ALPHA), shapes.circle()),
                 // The whole 44 answers the finger, the circle in its middle.
                 frame({ width: TOUCH, height: TOUCH }),
                 contentShape(shapes.circle()),
@@ -151,11 +148,16 @@ export function RowMenu({ label, title, items }: Omit<RowMenuProps, "onOpen">) {
   );
 }
 
+/**
+ * The room the "…" takes at a row's end on iOS: its 44 target, overhanging the 32 circle by 6, pulled back by as much
+ * at the end, so the circle's edge stands where the row's other marks end (16 from the row's end). A row keeps this
+ * room in its line and draws the menu over it from outside its own press (`GroupedRow`).
+ */
+export const ROW_MENU_ROOM = { width: TOUCH, height: TOUCH, marginRight: -(TOUCH - CIRCLE) / 2 } as const;
+
 const styles = StyleSheet.create({
   box: { width: TOUCH, height: TOUCH },
-  // The 44 target overhangs the 32 circle by 6: pulled back by as much at the end, the circle's edge stands where the
-  // row's other marks end (16 from the row's end).
-  ios: { marginRight: -(TOUCH - CIRCLE) / 2 },
+  ios: { marginRight: ROW_MENU_ROOM.marginRight },
   // Material's icon button (its 48 target around a 24 glyph), pulled back by its 12 at the end, as a list's trailing
   // icon stands.
   android: { marginRight: -12 },
