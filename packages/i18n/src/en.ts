@@ -13358,6 +13358,77 @@ export const en = {
       agent_waiting: "is waiting for you",
       agent_idle: "is free",
     },
+    /** The session's overview beside its conversation (ADR 0215 §4): changes, each screen, the terminal and files. */
+    overview: {
+      /** The overview's own tab, the first of the session's tabs. */
+      title: "Overview",
+      /** The overview's name, for screen readers. */
+      label: "Session overview",
+      /** The overview's button that adds a phone's screen to the session (ADR 0215 §18). */
+      addScreen: "Screen",
+      addScreenLabel: "Show a phone's screen",
+      /** The heading of that button's menu: the phones this person may show. */
+      phones: "Phones",
+      /** In that menu, beside a phone the session already shows. */
+      inSession: "In the session",
+      noPhones: "No phone you can use is connected.",
+      connectPhone: "Connect a phone",
+      /** At the foot of that menu: a phone added to the session is seen by everyone in it. */
+      sharesNote: "Everyone in the session will see the phone's screen.",
+      more: "More overview options",
+      collapseAll: "Collapse all",
+      expandAll: "Expand all",
+      reset: "Back to the default layout",
+    },
+    /** One section of the overview: its title, its ⋯ menu, its place and its height. */
+    section: {
+      changes: "Changes",
+      /** A phone's section, when its name isn't known. */
+      phone: "Phone",
+      /** The name of a section's ⋯ menu, for screen readers: `name` is the section's title. */
+      more: "More options for {{name}}",
+      moveUp: "Move up",
+      moveDown: "Move down",
+      collapse: "Collapse",
+      expand: "Expand",
+      /** In a phone section's ⋯ menu: the session stops showing that phone. */
+      removePhone: "Remove from the session",
+      /** Said to screen readers after a section moved: `n` is its place now, `total` the sections. */
+      moved: "{{name}}: position {{n}} of {{total}}",
+      /** The name of the line between two sections that shares their height: `name` is the section's title. */
+      height: "Height of {{name}}",
+      /** The tooltip of a section's icon, where its header drags. */
+      drag: "Drag to reorder",
+    },
+    /** A section's line in its header, after its title: what it holds now, in a few words. */
+    summary: {
+      /** The Changes section: lines added and removed, and in how many files. */
+      changes_one: "+{{added}} −{{removed}} in {{count}} file",
+      changes_other: "+{{added}} −{{removed}} in {{count}} files",
+      noChanges: "Nothing changed yet",
+      /** A screen's state: it is on and can be watched. */
+      on: "on",
+      /** A screen's state: its computer isn't connected now. */
+      offline: "offline",
+      /** A screen's state: its computer is paused. */
+      paused: "paused",
+      /** After a screen's state: `name` is the agent using it. */
+      agentUses: "{{name}} is using it",
+      /** After a screen's state: `name` is the person controlling it. */
+      personControls: "{{name}} in control",
+      /** The computer's screen while the agent works on another computer than the session's. */
+      elsewhere: "the session is on another computer",
+      watching_one: "{{count}} person watching",
+      watching_other: "{{count}} people watching",
+      /** A phone's section: `host` is the computer it is connected to, `status` its state in words. */
+      phone: "on {{host}} · {{status}}",
+      /** The Terminal section while no shell is open. */
+      terminalClosed: "Opens a shell in the session's folder",
+      /** The Terminal section while its shell is open: `name` is the terminal's, as its tab says it. */
+      terminalOpen: "{{name}} · open",
+      /** The Terminal section while its shell is open, where the header has little room. */
+      open: "open",
+    },
     /** The panel's Git tab: the branch, what isn't committed, its commits, each diff in place. */
     gitTab: {
       /** On a file's diff: opens the file itself, to edit it. */
@@ -13437,6 +13508,8 @@ export const en = {
       /** The tab of each conversation after the main one (ADR 0215 §16): `n` counts from 2. */
       conversationN: "Conversation {{n}}",
       terminalN: "Terminal {{n}}",
+      /** In the + menu's list of the session's terminals: the one the overview's Terminal section shows. */
+      inOverview: "{{name}} (in the overview)",
       close: "Close {{name}}",
       add: "New tab",
       /** In the + menu (New tab): opens another conversation in the session. */
@@ -13493,6 +13566,12 @@ export const en = {
         "{{name}} is on another computer now. The screen comes back here once {{name}} is on {{computer}} again.",
       elsewhereText_female:
         "{{name}} is on another computer now. The screen comes back here once {{name}} is on {{computer}} again.",
+      /** A live screen, for screen readers: `name` is the computer's or the phone's, `state` its state in words. */
+      alt: "{{name}}'s screen, live: {{state}}.",
+      /** After that, while the agent works on it: `step` is the agent's last step there. */
+      altStep: "Last step: {{step}}.",
+      /** In place of a phone's name, where this person's list of devices doesn't have it. */
+      thisPhone: "this phone",
     },
     /** Who is in the session: faces beside the git button, a list where they can be taken out. */
     who: {

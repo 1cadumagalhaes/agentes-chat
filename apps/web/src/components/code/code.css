@@ -18,7 +18,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  /* The list's width is the person's (`useStoredSize`); between the surfaces, the 8 px of the kit's `ResizeHandle`
+  /* The list's width is the person's (`useCodeListWidth`); between the surfaces, the 8 px of the kit's `ResizeHandle`
      that drags it. */
   grid-template-columns: var(--code-list, 296px) 8px minmax(0, 1fr);
 }
@@ -133,49 +133,6 @@
 .code-row.is-waiting .code-row__title {
   font-weight: 650;
 }
-.code-n {
-  padding-top: 2px;
-  color: var(--faint);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.code-add {
-  color: var(--ok);
-}
-.code-del {
-  color: var(--danger);
-}
-.code-n .code-add,
-.code-n .code-del {
-  color: inherit;
-}
-
-/* state in words, in its color (never a pill) */
-.code-st {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 18px;
-  white-space: nowrap;
-}
-.code-st > span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.code-st--wait {
-  color: var(--warn);
-  font-weight: 600;
-}
-.code-st--ok {
-  color: var(--ok);
-}
-.code-st--fail {
-  color: var(--danger);
-}
-
 /* ── the home: the field in the middle of the sky, the agents on its horizon ── */
 .code-home {
   position: relative;
@@ -709,12 +666,6 @@
   display: flex;
   flex-direction: column;
 }
-.code-tabview > .code-vcs {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
 .code-tabview[hidden] {
   display: none;
 }
@@ -722,21 +673,41 @@
   flex: 1;
   min-height: 0;
 }
-/* The session's tabs, under its header: the conversation, then each open file and terminal. A row that scrolls
-   sideways when they don't fit; the tab on screen is the page's own ground, the others the sunken one. */
-.code-tabs {
+/* The session's tabs, under its header (ADR 0215 §16): the conversations, then each open file, diff, terminal and
+   capture. The tabs scroll sideways in a box of their own, the tab list; "More" (what doesn't fit) and "+" stay at
+   the row's end, outside it. The tab on screen is the page's own ground, the others the sunken one. */
+.code-tabrow {
   flex: none;
   display: flex;
   align-items: stretch;
   height: 36px;
-  overflow-x: auto;
-  scrollbar-width: none;
   background: var(--sunken);
   /* Its hairline runs under every tab, the one on screen too: the row ends where what it shows begins. */
   border-bottom: 1px solid var(--line);
 }
+.code-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  /* No bar, so a finger still swipes it: "More" lists what it hides. */
+  scrollbar-width: none;
+}
 .code-tabs::-webkit-scrollbar {
   display: none;
+}
+/* The kit's ghost buttons as they are: muted, ink on hover. */
+.code-tabs__end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+/* Something doesn't fit: a hairline where the tabs go under "More". */
+.code-tabs__end[data-overflow] {
+  border-inline-start: 1px solid var(--line);
 }
 .code-tabs__tab {
   flex: none;
@@ -778,6 +749,11 @@ span.code-tabs__tab {
 .code-tabs__tab:not([aria-selected="true"], [data-selected]):hover {
   color: var(--ink);
 }
+/* A conversation that waits on the person: its name in the waiting color, beside the requests' mark. */
+.code-tabs__tab[data-work="waiting"],
+.code-tabs__tab[data-work="waiting"]:hover {
+  color: var(--warn);
+}
 .code-tabs__name {
   min-width: 0;
   overflow: hidden;
@@ -791,37 +767,23 @@ span.code-tabs__tab {
   border-radius: 50%;
   background: var(--warn);
 }
-/* The x: a small plate of its own, the size and corner of the kit's icon buttons scaled to the tab's row. */
-.code-tabs__x {
+/* The x: the kit's close, scaled to the tab's row. */
+.code-tabs .code-tabs__x.ac-btn {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 24px;
   height: 24px;
-  margin-left: 2px;
-  /* None of a button's own padding: it left the glyph a column narrower than itself, a pixel off the plate's middle. */
-  padding: 0;
-  border: 0;
-  border-radius: 30%;
-  background: none;
   color: var(--faint);
-  cursor: pointer;
-  transition: background-color 120ms ease;
 }
-.code-tabs__x:hover {
-  /* Seen on both grounds: the tab on screen's and the row's sunken one. */
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+.code-tabs .code-tabs__x.ac-btn:hover {
   color: var(--ink);
 }
-html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code-tabs__x):focus-visible {
+html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring-inset);
 }
-.code-tabs__new {
-  flex: none;
-  align-self: center;
-  margin: 0 6px;
-  color: var(--muted);
+/* Under "More", a hidden tab's state that waits on the person: a file not saved, a conversation waiting. */
+.code-tabs__wait {
+  color: var(--warn);
 }
 /* Under a terminal's tab: the agent's model and its plan's limits, as under the conversation's composer. */
 .code-termfoot {
@@ -834,6 +796,42 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
 }
 .code-tabview > .code-term {
   height: auto;
+}
+/* A phone's recording or screenshot (ADR 0215 §18): the bar of a file's tab over the file, which fills the rest on
+   the sunken ground. */
+.code-media {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.code-media__phone {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-media__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  overflow: auto;
+  background: var(--sunken);
+}
+.code-media__wait {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 /* A file's tab: its editor fills it, its foot says the path and holds "Save". */
 .code-ftab {
@@ -930,70 +928,8 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
 .code-tree__row[aria-current="true"] {
   background: var(--line);
 }
-/* The side panel: the tabs and the terminal's switch on one row, the tab under them, the terminal's drawer at the
-   foot (its height drags). */
-.code-pane--side {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 300px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 56px minmax(0, 1fr) auto auto;
-}
-/* The row's hairline under the tabs and the switch, at the height of the conversation's own (`.code-head`). */
-.code-pane--side::before {
-  content: "";
-  grid-area: 1 / 1 / 2 / 3;
-  border-bottom: 1px solid var(--line);
-  pointer-events: none;
-}
-/*
- * The kit's segmented tabs, small as the conversation head's buttons, centered on the row as that head's content is.
- * They sit in a `display: contents` root: its list and panels are this grid's items.
- */
-.code-pane--side > * > .ac-tabs--seg {
-  --seg-h: var(--control-h-sm);
-  --seg-r: var(--control-r-sm);
-  --seg-in: 3px;
-  grid-area: 1 / 1 / 2 / 2;
-  align-self: center;
-  justify-self: start;
-  max-width: calc(100% - 12px);
-  margin-left: 12px;
-}
-.code-pane--side > * > .ac-tabs--seg > .ac-seg__item {
-  padding: 0 10px;
-  font-size: 12.5px;
-}
-/* On the same line as the tabs, its edge where the screen bar's last button has its own (8 in). */
-.code-pane--side > .code-ptoggle {
-  grid-area: 1 / 2 / 2 / 3;
-  align-self: center;
-  margin: 0 8px;
-}
-.code-pane--side > * > .ac-tabpanel {
-  grid-area: 2 / 1 / 3 / 3;
-  position: relative;
-  min-height: 0;
-  gap: 0;
-  overflow: hidden;
-}
-/* The drawer's height handle, across the panel's whole width (the kit's `ResizeHandle` draws it). */
-.code-pane--side > .code-gutter {
-  grid-area: 3 / 1 / 4 / 3;
-}
-.code-drawer {
-  grid-area: 4 / 1 / 5 / 3;
-  height: var(--code-term, 280px);
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-.code-drawer[hidden] {
-  display: none;
-}
 
-/* ── the side panel: tabs, and the sky rising from its foot behind what it shows ── */
+/* ── the skies: at a session's foot, and rising behind the overview's Changes ── */
 /* A session's foot: a light sky from the conversation's floor behind the composer and the line over it
    (`CodeDockSky`), inside their own box (never over the messages); the pane's own corners at its foot. */
 .channel__composer:has(> .code-dock-sky) {
@@ -1056,12 +992,6 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
   color: var(--ink);
   font-weight: 600;
 }
-/* The diff's size in its tab, after its name (the segment's own gap sets it apart). */
-.code-ptab__n {
-  color: var(--faint);
-  font-weight: 500;
-  font-size: 12px;
-}
 .code-empty {
   margin: 24px 16px;
   color: var(--muted);
@@ -1103,14 +1033,7 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
   gap: 6px;
   font-size: 13px;
 }
-/* The screen stands in the agents' sky, which fills the tab behind its bar and its stage. */
-.code-screen {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
+/* The agents' sky behind a screen's stage, filling its section's body. */
 .code-ssky {
   position: absolute;
   inset: 0;
@@ -1123,53 +1046,6 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-}
-.code-sbar {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 44px;
-  padding: 0 8px 0 12px;
-}
-/* Where the bar is narrow its live line would read cut ("Ao vivo · vo…"): it leaves the eye (a screen reader still
-   has it) and the buttons keep their words. */
-.code-sbar {
-  container: code-sbar / inline-size;
-}
-@container code-sbar (max-width: 460px) {
-  .code-sbar__sub {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-/* The live line takes the room the buttons leave, on one line cut at its end: a face in it never breaks it. */
-.code-sbar__sub {
-  flex: 1 1 0;
-  min-width: 0;
-  display: block;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 12.5px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.code-sbar__sub * {
-  white-space: nowrap;
-}
-.code-sbar__sub :where(div, p) {
-  display: inline;
-}
-.code-sbar__r {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 .code-sstage {
   position: relative;
@@ -1232,10 +1108,6 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
 .code-sstage .cmp-body:has(> .dsk) > .cmp-steps-row > .cmp-steps {
   margin-top: 0;
 }
-.code-sstage--phone {
-  align-items: center;
-  justify-content: center;
-}
 .code-sstage.is-full {
   position: fixed;
   inset: var(--window-top) 0 0;
@@ -1271,8 +1143,7 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
   font-weight: 500;
 }
 
-/* The pickers (the composer's agent and repository, the diff's scope, the screen): the kit's small select, as wide as
-   what it shows. */
+/* The home's pickers (the composer's agent and repository): the kit's small select, as wide as what it shows. */
 .code-select {
   flex: none;
   max-width: 260px;
@@ -1348,7 +1219,8 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
   flex-direction: column;
 }
 .code-vcs > .code-fhead,
-.code-tree > .code-fhead {
+.code-tree > .code-fhead,
+.code-media > .code-fhead {
   height: 44px;
   gap: 8px;
   /* The panel's column: 12 in, as its tabs, the screen's bar, the files' tree and the terminal. */
