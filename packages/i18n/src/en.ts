@@ -23652,6 +23652,8 @@ export const en = {
     state: {
       working: "Working",
       ok: "Waiting for you",
+      /** Someone else's ok, not the reader's. */
+      okOther: "Waits for approval",
       answer: "Waits for an answer",
       computerOffline: "Waits for the computer",
       plan: "Waits for the plan",

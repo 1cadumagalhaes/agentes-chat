@@ -23013,6 +23013,7 @@
     "state": {
       "working": "Au travail",
       "ok": "Vous attend",
+      "okOther": "Attend une approbation",
       "answer": "Attend une réponse",
       "computerOffline": "Attend l'ordinateur",
       "plan": "Attend l'abonnement",

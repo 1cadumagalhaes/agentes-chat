@@ -21693,6 +21693,7 @@
     "state": {
       "working": "工作中",
       "ok": "等你处理",
+      "okOther": "等待批准",
       "answer": "等待回答",
       "computerOffline": "等待电脑",
       "plan": "等待套餐重置",

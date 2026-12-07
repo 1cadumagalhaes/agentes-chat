@@ -21502,6 +21502,7 @@
     "state": {
       "working": "작업 중",
       "ok": "내 확인 대기",
+      "okOther": "승인 대기 중",
       "answer": "답변 대기 중",
       "computerOffline": "컴퓨터 대기 중",
       "plan": "요금제 초기화 대기 중",

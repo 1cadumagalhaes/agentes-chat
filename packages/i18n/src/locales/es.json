@@ -22860,6 +22860,7 @@
     "state": {
       "working": "Trabajando",
       "ok": "Esperándote",
+      "okOther": "Espera una aprobación",
       "answer": "Espera una respuesta",
       "computerOffline": "Espera la computadora",
       "plan": "Espera el plan",

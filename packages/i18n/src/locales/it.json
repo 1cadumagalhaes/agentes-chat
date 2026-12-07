@@ -23028,6 +23028,7 @@
     "state": {
       "working": "Al lavoro",
       "ok": "Ti aspetta",
+      "okOther": "In attesa di approvazione",
       "answer": "Aspetta una risposta",
       "computerOffline": "Aspetta il computer",
       "plan": "Aspetta il piano",

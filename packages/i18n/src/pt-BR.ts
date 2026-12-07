@@ -23386,6 +23386,8 @@ export const ptBR = {
     state: {
       working: "Trabalhando",
       ok: "Esperando você",
+      /** Someone else's ok, not the reader's. */
+      okOther: "Espera aprovação",
       answer: "Espera resposta",
       computerOffline: "Computador desligado",
       plan: "Esperando o plano",
