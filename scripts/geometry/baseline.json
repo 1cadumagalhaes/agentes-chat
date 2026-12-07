@@ -426,7 +426,6 @@
   "wordwrap@1280 span.cal-chip__title in button.cal-chip.cal-chip--bar",
   "wordwrap@1280 span.cal-chip__title in button.cal-chip.cal-chip--block",
   "wordwrap@1280 span.roles-check__name in label.roles-check",
-  "wordwrap@320 b.proposal-row__name in span.ac-mediarow__head",
   "wordwrap@320 button.ac-link in span.nac__similar",
   "wordwrap@320 h1.consent__title in span.list-col",
   "wordwrap@320 small in span.wd__grow",

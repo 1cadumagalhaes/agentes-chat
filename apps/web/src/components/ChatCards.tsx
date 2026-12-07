@@ -386,7 +386,8 @@ export function ProposalGroup({ proposalIds }: { proposalIds: string[] }) {
             <span className="ac-mediarow__head">
               <b className="proposal-row__name">{name}</b>
             </span>
-            <span className="ac-mediarow__end">
+            {/* How it ended and Undo drop under the row's words in a narrow card (the list is the size container). */}
+            <span className="ac-mediarow__end ac-mediarow__end--wrap">
               <span className="proposal-row__status">{proposalOutcome(t, p, me.user.id)}</span>
               <ProposalAction p={p} />
             </span>
