@@ -20737,7 +20737,26 @@
       "writing": "Sta scrivendo"
     },
     "talkCard": {
-      "answering": "risponde",
+      "state": {
+        "answering": "Risponde",
+        "working": "Al lavoro",
+        "waitingApproval": "In attesa di approvazione",
+        "waitingInput": "In attesa di una risposta",
+        "waitingComputer": "In attesa del computer",
+        "waitingProvider": "L'IA non risponde",
+        "waitingYourApproval": "Aspetta la tua approvazione",
+        "waitingYourAnswer": "Aspetta la tua risposta",
+        "queued": "In coda",
+        "handedOn": "In attesa di altri agenti",
+        "noAnswer": "Non ha risposto",
+        "notFinished": "Non ha finito",
+        "delivered": "Consegnato",
+        "stopped": "Fermato",
+        "neverStarted": "Mai iniziato",
+        "noReply": "Ha finito senza rispondere",
+        "someAnswered": "{{done}} su {{total}} hanno risposto",
+        "took": "Ha richiesto {{time}}"
+      },
       "stillAnswering": "Risponde…",
       "see": "Vedi conversazione",
       "seeMany": "Vedi conversazioni"

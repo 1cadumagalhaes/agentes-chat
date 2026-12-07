@@ -294,9 +294,12 @@ function charsetOf(contentType: string | null, probe: string): string {
   return meta?.[1] ?? "utf-8";
 }
 
+/** The label `TextDecoder` takes; an unknown one throws, and the page is read as UTF-8. */
+type Label = ConstructorParameters<typeof TextDecoder>[0];
+
 function decode(bytes: Uint8Array, charset: string): string {
   try {
-    return new TextDecoder(charset.toLowerCase()).decode(bytes);
+    return new TextDecoder(charset.toLowerCase() as Label).decode(bytes);
   } catch {
     return new TextDecoder("utf-8").decode(bytes);
   }
@@ -333,10 +336,10 @@ function iconSide(sizes: string | undefined): number {
  */
 function headSays(html: string, base: URL): Said {
   const head = html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, " ")
-    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, " ")
-    .replace(/<noscript\b[\s\S]*?<\/noscript\s*>/gi, " ");
+    .replace(/<!--[\s\S]*?--!?>/g, " ")
+    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, " ")
+    .replace(/<noscript\b[\s\S]*?<\/noscript\b[^>]*>/gi, " ");
   const meta = new Map<string, string>();
   for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
     const a = attributes(tag);
@@ -352,7 +355,7 @@ function headSays(html: string, base: URL): Said {
     }
     return undefined;
   };
-  const titleTag = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(head)?.[1];
+  const titleTag = /<title\b[^>]*>([\s\S]*?)<\/title\b[^>]*>/i.exec(head)?.[1];
   let icon: { href: string; touch: boolean; side: number } | undefined;
   let oembed: string | undefined;
   for (const [tag] of head.matchAll(/<link\b[^>]*>/gi)) {

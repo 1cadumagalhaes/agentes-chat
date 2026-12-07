@@ -21200,12 +21200,31 @@ export const en = {
       writing: "Writing",
     },
     /**
-     * The phone's card for agents asking one another (`AgentTalkCard`): its footer's words start with a capital
-     * (`talkCardFoot`), as the pair's words do.
+     * The phone's card for agents asking one another (`AgentTalkCard`). Its footer's state is a line of its own,
+     * so it starts as a sentence does: the pair's words (`chat.consultPair`) written that way (ADR 0122).
      */
     talkCard: {
-      /** A question out, said of the agent answering it: "Answering · 12 s". */
-      answering: "answering",
+      /** The footer: what the talk is at, then its clock while it runs ("Answering · 12 s", "Took 40 s"). */
+      state: {
+        answering: "Answering",
+        working: "Working on it",
+        waitingApproval: "Waiting for approval",
+        waitingInput: "Waiting for an answer",
+        waitingComputer: "Waiting for its computer",
+        waitingProvider: "AI not answering",
+        waitingYourApproval: "Waiting for your approval",
+        waitingYourAnswer: "Waiting for your answer",
+        queued: "In line",
+        handedOn: "Waiting on other agents",
+        noAnswer: "Didn't answer",
+        notFinished: "Didn't finish",
+        delivered: "Delivered",
+        stopped: "Stopped",
+        neverStarted: "Never started",
+        noReply: "Ended without replying",
+        someAnswered: "{{done}} of {{total}} answered",
+        took: "Took {{time}}",
+      },
       /** Beside the others' answers, one agent still answering. */
       stillAnswering: "Answering…",
       see: "See conversation",

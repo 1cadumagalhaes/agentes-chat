@@ -20642,7 +20642,26 @@
       "writing": "Escribiendo"
     },
     "talkCard": {
-      "answering": "respondiendo",
+      "state": {
+        "answering": "Respondiendo",
+        "working": "Trabajando",
+        "waitingApproval": "Esperando aprobación",
+        "waitingInput": "Esperando una respuesta",
+        "waitingComputer": "Esperando su computadora",
+        "waitingProvider": "La IA no responde",
+        "waitingYourApproval": "Esperando tu aprobación",
+        "waitingYourAnswer": "Esperando tu respuesta",
+        "queued": "En la fila",
+        "handedOn": "Esperando a otros agentes",
+        "noAnswer": "No respondió",
+        "notFinished": "No terminó",
+        "delivered": "Entregado",
+        "stopped": "Detenido",
+        "neverStarted": "No empezó",
+        "noReply": "Terminó sin responder",
+        "someAnswered": "Respondieron {{done}} de {{total}}",
+        "took": "Tardó {{time}}"
+      },
       "stillAnswering": "Respondiendo…",
       "see": "Ver conversación",
       "seeMany": "Ver conversaciones"

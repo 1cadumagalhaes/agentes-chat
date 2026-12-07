@@ -19398,7 +19398,26 @@
       "writing": "작성 중"
     },
     "talkCard": {
-      "answering": "답하는 중",
+      "state": {
+        "answering": "답하는 중",
+        "working": "작업 중",
+        "waitingApproval": "승인 대기 중",
+        "waitingInput": "답변 대기 중",
+        "waitingComputer": "컴퓨터 대기 중",
+        "waitingProvider": "AI 응답 없음",
+        "waitingYourApproval": "내 승인 대기 중",
+        "waitingYourAnswer": "내 답변 대기 중",
+        "queued": "차례 대기 중",
+        "handedOn": "다른 에이전트 대기 중",
+        "noAnswer": "답하지 않음",
+        "notFinished": "끝내지 못함",
+        "delivered": "전달됨",
+        "stopped": "멈춤",
+        "neverStarted": "시작 안 함",
+        "noReply": "답하지 않고 끝냄",
+        "someAnswered": "{{total}}명 중 {{done}}명 답함",
+        "took": "{{time}} 걸렸어요"
+      },
       "stillAnswering": "답하는 중…",
       "see": "대화 보기",
       "seeMany": "대화 모두 보기"

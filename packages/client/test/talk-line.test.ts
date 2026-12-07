@@ -174,8 +174,8 @@ describe("the phone's talk card", () => {
     const items = [item()];
     const pair = consultPair(items, NOW, "theo");
     if (!pair) throw new Error("no pair");
-    expect(talkCardFoot(t, "pt-BR", pair)).toEqual({ text: "Respondendo · 12 s", tone: "live" });
-    expect(talkCardFoot(en, "en", pair)?.text).toBe("Answering · 12 s");
+    expect(talkCardFoot(t, pair)).toEqual({ text: "Respondendo · 12 s", tone: "live" });
+    expect(talkCardFoot(en, pair)?.text).toBe("Answering · 12s");
     expect(talkCardWorking(items, pair)).toEqual(["atlas"]);
     expect(talkCardQuestion(items, pair)).toBe("O deploy de ontem passou?");
     // Its footer says it: no row of its own.
@@ -186,7 +186,7 @@ describe("the phone's talk card", () => {
     const items = [item()];
     const pair = consultPair(items, NOW, "theo", "approval");
     if (!pair) throw new Error("no pair");
-    expect(talkCardFoot(t, "pt-BR", pair)).toEqual({ text: "Esperando sua aprovação", tone: "you" });
+    expect(talkCardFoot(t, pair)).toEqual({ text: "Esperando sua aprovação", tone: "you" });
     expect(talkCardWorking(items, pair)).toEqual([]);
   });
 
@@ -196,12 +196,12 @@ describe("the phone's talk card", () => {
     ];
     const done = consultPair(answered, NOW, "theo");
     if (!done) throw new Error("no pair");
-    expect(talkCardFoot(t, "pt-BR", done)).toEqual({ text: "Levou 40 s", tone: "done" });
+    expect(talkCardFoot(t, done)).toEqual({ text: "Levou 40 s", tone: "done" });
     expect(talkCardRows(answered)).toEqual([{ agentId: "atlas", text: "Passou. Está no ar desde 18:40." }]);
     const failed = [item({ kind: "note", status: "failed", answer: "Não consegui abrir os registros." })];
     const bad = consultPair(failed, NOW, "theo");
     if (!bad) throw new Error("no pair");
-    expect(talkCardFoot(t, "pt-BR", bad)).toEqual({ text: "Não terminou", tone: "bad" });
+    expect(talkCardFoot(t, bad)).toEqual({ text: "Não terminou", tone: "bad" });
     expect(talkCardRows(failed)[0]?.text).toBe("Não consegui abrir os registros.");
   });
 
@@ -212,7 +212,7 @@ describe("the phone's talk card", () => {
     ];
     const pair = consultPair(items, NOW, "theo");
     if (!pair) throw new Error("no pair");
-    expect(talkCardFoot(t, "pt-BR", pair)).toEqual({ text: "1 de 2 responderam · 12 s", tone: "live" });
+    expect(talkCardFoot(t, pair)).toEqual({ text: "1 de 2 responderam · 12 s", tone: "live" });
     expect(talkCardRows(items)).toEqual([
       { agentId: "atlas", text: "Passou." },
       { agentId: "iris", text: null },
@@ -220,18 +220,18 @@ describe("the phone's talk card", () => {
     expect(talkCardWorking(items, pair)).toEqual(["iris"]);
   });
 
-  test("handed work: its line's word with a capital; done, how long it took", () => {
+  test("handed work: its line's word as the card's state; done, how long it took", () => {
     const w = { startedAt: at(120_000), finishedAt: null };
-    expect(talkCardWorkFoot(t, "pt-BR", w, { key: "chat.consultPair.working", tone: "working" })).toEqual({
+    expect(talkCardWorkFoot(t, w, { key: "chat.consultPair.working", tone: "working" })).toEqual({
       text: "Trabalhando",
       tone: "live",
     });
-    expect(talkCardWorkFoot(t, "pt-BR", w, { key: "chat.consultPair.notFinished", tone: "failed" })?.tone).toBe("bad");
-    expect(talkCardWorkFoot(t, "pt-BR", { ...w, finishedAt: at(0) }, null)).toEqual({
+    expect(talkCardWorkFoot(t, w, { key: "chat.consultPair.notFinished", tone: "failed" })?.tone).toBe("bad");
+    expect(talkCardWorkFoot(t, { ...w, finishedAt: at(0) }, null)).toEqual({
       text: "Levou 2 min",
       tone: "done",
     });
-    expect(talkCardWorkFoot(t, "pt-BR", w, null)).toBeNull();
+    expect(talkCardWorkFoot(t, w, null)).toBeNull();
   });
 });
 

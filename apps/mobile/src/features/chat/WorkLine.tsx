@@ -1,6 +1,6 @@
 import { type Channel, channelsQuery, type Issue, type Message, useApi, type WorkView } from "@agenteschat/client";
 import { managesAgent } from "@agenteschat/client/lib/audience";
-import { capitalize, relativeTime } from "@agenteschat/client/lib/format";
+import { relativeTime } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { handedFinished, heldBack } from "@agenteschat/client/lib/issues";
 import {
@@ -13,7 +13,7 @@ import {
   workWaitsOnPerson,
 } from "@agenteschat/client/lib/long-work";
 import { can } from "@agenteschat/client/lib/permissions";
-import { plainWords, talkCardWorkFoot, talkStateOfWork } from "@agenteschat/client/lib/talk-line";
+import { plainWords, talkCardFailedFoot, talkCardWorkFoot, talkStateOfWork } from "@agenteschat/client/lib/talk-line";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
@@ -369,7 +369,7 @@ export function MessageWorkLine({ message, threaded }: { message: Message; threa
  * (`handedReportsShown`, `consultNoticeFolds`).
  */
 export function HandedWorkLines({ message }: { message: Message }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const meId = useRowMeId();
   const [open, setOpen] = useState<string | null>(null);
   const works = message.handedWorks ?? [];
@@ -389,7 +389,7 @@ export function HandedWorkLines({ message }: { message: Message }) {
         working={state?.tone === "working" && w.status === "live" && w.state === "working" ? [w.agentId] : []}
         question={plainWords(w.title) || null}
         rows={answer ? [{ agentId: w.agentId, text: answer }] : []}
-        foot={talkCardWorkFoot(t, i18n.language, w, state)}
+        foot={talkCardWorkFoot(t, w, state)}
         onOpen={talk ? () => router.push(consultationHref(talk, message.channelId)) : undefined}
       />
     );
@@ -404,7 +404,7 @@ export function HandedWorkLines({ message }: { message: Message }) {
             key={id}
             askers={[askerId]}
             asked={row.works.map((w) => w.agentId)}
-            foot={{ text: capitalize(t("chat.consultPair.notFinished"), i18n.language), tone: "bad" }}
+            foot={talkCardFailedFoot(t)}
             hint={row.text}
             onOpen={() => setOpen((o) => (o === id ? null : id))}
             below={open === id ? row.works.map(one) : undefined}

@@ -125,7 +125,7 @@ export function ConsultPairRow({
   items: readonly ConsultPairItem[];
   handed?: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const dir = useRowDirectory();
   const live = items.some((x) => x.status === "open");
   const now = useNow(live ? OPEN_TICK_MS : STILL_TICK_MS);
@@ -148,7 +148,7 @@ export function ConsultPairRow({
       working={quiet ? [] : talkCardWorking(items, pair)}
       question={talkCardQuestion(items, pair)}
       rows={talkCardRows(items)}
-      foot={quiet ? null : talkCardFoot(t, i18n.language, pair)}
+      foot={quiet ? null : talkCardFoot(t, pair)}
       onOpen={opens ? () => router.push(consultationHref(opens, channelId, ids)) : undefined}
       hint={opened ? consultReasonText(t, opened, from) : null}
     />

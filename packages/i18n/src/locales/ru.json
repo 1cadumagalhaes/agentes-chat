@@ -21309,7 +21309,26 @@
       "writing": "Пишет"
     },
     "talkCard": {
-      "answering": "отвечает",
+      "state": {
+        "answering": "Отвечает",
+        "working": "Работает",
+        "waitingApproval": "Ждёт одобрения",
+        "waitingInput": "Ждёт ответа",
+        "waitingComputer": "Ждёт компьютер",
+        "waitingProvider": "ИИ не отвечает",
+        "waitingYourApproval": "Ждёт вашего одобрения",
+        "waitingYourAnswer": "Ждёт вашего ответа",
+        "queued": "В очереди",
+        "handedOn": "Ждёт других агентов",
+        "noAnswer": "Не ответил",
+        "notFinished": "Не закончил",
+        "delivered": "Доставлено",
+        "stopped": "Остановлено",
+        "neverStarted": "Не начато",
+        "noReply": "Закончил без ответа",
+        "someAnswered": "Ответили {{done}} из {{total}}",
+        "took": "Заняло {{time}}"
+      },
       "stillAnswering": "Отвечает…",
       "see": "Показать разговор",
       "seeMany": "Показать разговоры"

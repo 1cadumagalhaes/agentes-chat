@@ -108,7 +108,7 @@ describe("agents it asked first: the one talk line, before the reply", () => {
     expect(pair).toContain("<AgentTalkCard");
     expect(pair).toContain("question={talkCardQuestion(items, pair)}");
     expect(pair).toContain("rows={talkCardRows(items)}");
-    expect(pair).toContain("foot={quiet ? null : talkCardFoot(t, i18n.language, pair)}");
+    expect(pair).toContain("foot={quiet ? null : talkCardFoot(t, pair)}");
     const card = source("AgentTalkCard.tsx");
     expect(card).toContain('t("agentTalk.talking", {');
     expect(card).toContain('<Icon name="right" size={14} color={c.faint} />');

@@ -20155,7 +20155,26 @@
       "writing": "Schrijft"
     },
     "talkCard": {
-      "answering": "antwoordt",
+      "state": {
+        "answering": "Antwoordt",
+        "working": "Bezig",
+        "waitingApproval": "Wacht op goedkeuring",
+        "waitingInput": "Wacht op een antwoord",
+        "waitingComputer": "Wacht op de computer",
+        "waitingProvider": "AI antwoordt niet",
+        "waitingYourApproval": "Wacht op je goedkeuring",
+        "waitingYourAnswer": "Wacht op je antwoord",
+        "queued": "In de rij",
+        "handedOn": "Wacht op andere agents",
+        "noAnswer": "Gaf geen antwoord",
+        "notFinished": "Niet afgemaakt",
+        "delivered": "Bezorgd",
+        "stopped": "Gestopt",
+        "neverStarted": "Nooit begonnen",
+        "noReply": "Gestopt zonder antwoord",
+        "someAnswered": "{{done}} van {{total}} gaven antwoord",
+        "took": "Duurde {{time}}"
+      },
       "stillAnswering": "Antwoordt…",
       "see": "Gesprek bekijken",
       "seeMany": "Gesprekken bekijken"

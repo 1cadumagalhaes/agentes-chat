@@ -51,17 +51,23 @@ function withRefs(
 ): ReactNode[] {
   const quoted = splitQuoted(text);
   if (quoted.length === 1) return refsIn(text, key, mention, channel, idRef);
-  return quoted.flatMap((part, i) =>
-    part.quoted
-      ? [
-          <span key={`${key}-q${i}`} className="md-quoted">
-            {OPEN_QUOTE}
-            {refsIn(part.text, `${key}-q${i}`, mention, channel, idRef)}
-            {CLOSE_QUOTE}
-          </span>,
-        ]
-      : refsIn(part.text, `${key}-u${i}`, mention, channel, idRef),
-  );
+  const out: ReactNode[] = [];
+  let n = 0;
+  for (const part of quoted) {
+    const at = `${key}-q${n++}`;
+    if (!part.quoted) {
+      out.push(...refsIn(part.text, at, mention, channel, idRef));
+      continue;
+    }
+    out.push(
+      <span key={at} className="md-quoted">
+        {OPEN_QUOTE}
+        {refsIn(part.text, at, mention, channel, idRef)}
+        {CLOSE_QUOTE}
+      </span>,
+    );
+  }
+  return out;
 }
 
 /** Internal ids first (`idRef`), then `#channel` references, then @mentions. */
@@ -107,15 +113,21 @@ function withMentions(text: string, key: string, mention?: MentionRenderer): Rea
 function withPhones(text: string, key: string): ReactNode[] {
   const parts = splitPhones(text);
   if (parts.length === 1) return withRuns(text, key);
-  return parts.flatMap((part, i) =>
-    part.tel
-      ? [
-          <a key={`${key}-tel${i}`} href={part.tel} className="ac-link">
-            {part.text}
-          </a>,
-        ]
-      : withRuns(part.text, `${key}-w${i}`),
-  );
+  const out: ReactNode[] = [];
+  let n = 0;
+  for (const part of parts) {
+    const at = `${key}-w${n++}`;
+    if (!part.tel) {
+      out.push(...withRuns(part.text, at));
+      continue;
+    }
+    out.push(
+      <a key={at} href={part.tel} className="ac-link">
+        {part.text}
+      </a>,
+    );
+  }
+  return out;
 }
 
 /** 32 or more characters with no space and a digit among them: a key, a hash or an id, never a word of a language. */

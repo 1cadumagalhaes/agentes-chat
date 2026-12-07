@@ -85,7 +85,7 @@ describe("what a page says about itself", () => {
     expect(new Headers(sent?.headers).get("user-agent")).toContain("agentes.chat");
   });
 
-  test("a tag inside a script or a comment is never read; the page's charset is honored", async () => {
+  test("a tag inside a script, a style or a comment is never read, however it ends; the page's charset is honored", async () => {
     const latin = new Uint8Array([
       ...new TextEncoder().encode('<html><head><meta charset="iso-8859-1"><title>Caf'),
       0xe9,
@@ -98,6 +98,10 @@ describe("what a page says about itself", () => {
       "https://tricky.example.com/": html(`
         <script>document.write('<meta property="og:title" content="From a script">')</script>
         <!-- <meta property="og:title" content="From a comment"> -->
+        <script>x('<meta property="og:title" content="From an end tag with spaces">')</script
+          >
+        <STYLE>/* <meta property="og:title" content="From a style"> */</style foo>
+        <!-- <meta property="og:title" content="From a comment closed the other way"> --!>
         <meta property="og:title" content="The real one">
       `),
     });

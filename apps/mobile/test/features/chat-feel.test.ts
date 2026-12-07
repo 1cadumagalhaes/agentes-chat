@@ -281,8 +281,10 @@ describe("the working line", () => {
 
   test("whoever works leads in its aura (the web's), the app it is in on its face, only what it does now", () => {
     // The agent at work, or the one a question or hand-off went to; the stack's small faces are the others, never a
-    // face twice.
-    expect(lines).toContain("const worker = asking ? { id: asking.to, name: asking.toName } : lead;");
+    // face twice. Agents talking to one another: the one at work now, by `consultLines` (its two lines).
+    expect(lines).toContain(
+      "const worker = talk ? talk.worker : asking ? { id: asking.to, name: asking.toName } : lead;",
+    );
     // At work its face wears its aura (`AgentFace` in "run" or "think"), sized for it so the face keeps one frame.
     expect(lines).toContain('mode={atWork ? (asking ? "think" : "run") : "idle"}');
     expect(lines).toContain("auraSize={LEAD_FACE}");
@@ -333,9 +335,12 @@ describe("the working line", () => {
 
   test('"View" reaches 44 points', () => {
     expect(lines).toContain(
-      "hitSlop={{ top: (TOUCH - SEE_LINE) / 2, bottom: (TOUCH - SEE_LINE) / 2, left: 12, right: 12 }}",
+      "hitSlop={{ top: (TOUCH - seeLine) / 2, bottom: (TOUCH - seeLine) / 2, left: 12, right: 12 }}",
     );
+    // Its line: a caption's, or the small text's beside agents talking to one another.
+    expect(lines).toContain("const seeLine = talk ? TALK_LINE : SEE_LINE;");
     expect(lines).toContain("const SEE_LINE = 16;");
+    expect(lines).toContain("const TALK_LINE = 20;");
   });
 
   test("on Android the line and the return resting in its place are one 48-point row: the dock never jumps", () => {

@@ -20095,7 +20095,26 @@
       "writing": "Schreibt"
     },
     "talkCard": {
-      "answering": "antwortet",
+      "state": {
+        "answering": "Antwortet",
+        "working": "Arbeitet daran",
+        "waitingApproval": "Wartet auf Freigabe",
+        "waitingInput": "Wartet auf eine Antwort",
+        "waitingComputer": "Wartet auf den Computer",
+        "waitingProvider": "KI antwortet nicht",
+        "waitingYourApproval": "Wartet auf deine Freigabe",
+        "waitingYourAnswer": "Wartet auf deine Antwort",
+        "queued": "In der Warteschlange",
+        "handedOn": "Wartet auf andere Agenten",
+        "noAnswer": "Hat nicht geantwortet",
+        "notFinished": "Nicht fertig geworden",
+        "delivered": "Zugestellt",
+        "stopped": "Gestoppt",
+        "neverStarted": "Nie angefangen",
+        "noReply": "Ohne Antwort aufgehört",
+        "someAnswered": "{{done}} von {{total}} haben geantwortet",
+        "took": "Dauerte {{time}}"
+      },
       "stillAnswering": "Antwortet…",
       "see": "Unterhaltung ansehen",
       "seeMany": "Unterhaltungen ansehen"

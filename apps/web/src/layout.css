@@ -3852,13 +3852,12 @@ html:not([data-pointer]) .channel-ref:focus-visible {
 img.link-pill__favicon {
   background: var(--site-paper, #fff);
 }
+/* No icon of its own: the globe, centred in the icon's place. */
 span.link-pill__favicon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ink-muted);
-}
-span.link-pill__favicon .ac-icon {
-  display: block;
-  width: 1em;
-  height: 1em;
 }
 .link-pill__ref {
   white-space: nowrap;
@@ -3877,14 +3876,14 @@ span.link-pill__favicon .ac-icon {
 .link-previews {
   display: flex;
   flex-direction: column;
-  gap: var(--msg-card-gap, 8px);
+  gap: var(--msg-card-gap);
   max-width: min(100%, 480px);
 }
 .link-preview {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
@@ -3901,21 +3900,20 @@ html:not([data-pointer]) .link-preview:focus-visible {
 .link-preview__words {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   flex: 1;
   min-width: 0;
 }
 .link-preview__site {
-  gap: 6px;
-  margin-bottom: 2px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
   line-height: 18px;
   color: var(--ink-muted);
 }
+/* A long site name wraps under its icon's line rather than being cut. */
 .link-preview__site-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .link-preview__title,
 .link-preview__text {
@@ -3923,7 +3921,7 @@ html:not([data-pointer]) .link-preview:focus-visible {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 20px;
   overflow-wrap: anywhere;
 }

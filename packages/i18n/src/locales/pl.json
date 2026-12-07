@@ -21366,7 +21366,26 @@
       "writing": "Pisze"
     },
     "talkCard": {
-      "answering": "odpowiada",
+      "state": {
+        "answering": "Odpowiada",
+        "working": "Pracuje nad tym",
+        "waitingApproval": "Czeka na zgodę",
+        "waitingInput": "Czeka na odpowiedź",
+        "waitingComputer": "Czeka na komputer",
+        "waitingProvider": "AI nie odpowiada",
+        "waitingYourApproval": "Czeka na twoje zatwierdzenie",
+        "waitingYourAnswer": "Czeka na twoją odpowiedź",
+        "queued": "W kolejce",
+        "handedOn": "Czeka na innych agentów",
+        "noAnswer": "Nie odpowiedział",
+        "notFinished": "Nie skończył",
+        "delivered": "Dostarczono",
+        "stopped": "Zatrzymano",
+        "neverStarted": "Nie zaczęto",
+        "noReply": "Skończył bez odpowiedzi",
+        "someAnswered": "Odpowiedziało {{done}} z {{total}}",
+        "took": "Zajęło {{time}}"
+      },
       "stillAnswering": "Odpowiada…",
       "see": "Zobacz rozmowę",
       "seeMany": "Zobacz rozmowy"

@@ -19466,7 +19466,26 @@
       "writing": "Sedang menulis"
     },
     "talkCard": {
-      "answering": "menjawab",
+      "state": {
+        "answering": "Menjawab",
+        "working": "Sedang mengerjakan",
+        "waitingApproval": "Menunggu persetujuan",
+        "waitingInput": "Menunggu jawaban",
+        "waitingComputer": "Menunggu komputernya",
+        "waitingProvider": "AI tidak menjawab",
+        "waitingYourApproval": "Menunggu persetujuanmu",
+        "waitingYourAnswer": "Menunggu jawabanmu",
+        "queued": "Dalam antrean",
+        "handedOn": "Menunggu agen lain",
+        "noAnswer": "Tidak menjawab",
+        "notFinished": "Tidak selesai",
+        "delivered": "Terkirim",
+        "stopped": "Berhenti",
+        "neverStarted": "Tidak dimulai",
+        "noReply": "Selesai tanpa membalas",
+        "someAnswered": "{{done}} dari {{total}} menjawab",
+        "took": "Butuh {{time}}"
+      },
       "stillAnswering": "Menjawab…",
       "see": "Lihat percakapan",
       "seeMany": "Lihat semua percakapan"

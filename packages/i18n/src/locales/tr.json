@@ -20009,7 +20009,26 @@
       "writing": "Yazıyor"
     },
     "talkCard": {
-      "answering": "yanıtlıyor",
+      "state": {
+        "answering": "Yanıtlıyor",
+        "working": "Üzerinde çalışıyor",
+        "waitingApproval": "Onay bekliyor",
+        "waitingInput": "Yanıt bekliyor",
+        "waitingComputer": "Bilgisayarını bekliyor",
+        "waitingProvider": "Yapay zekâ yanıt vermiyor",
+        "waitingYourApproval": "Onayınızı bekliyor",
+        "waitingYourAnswer": "Yanıtınızı bekliyor",
+        "queued": "Sırada",
+        "handedOn": "Diğer ajanları bekliyor",
+        "noAnswer": "Yanıt vermedi",
+        "notFinished": "Bitiremedi",
+        "delivered": "İletildi",
+        "stopped": "Durdu",
+        "neverStarted": "Başlamadı",
+        "noReply": "Yanıt vermeden bitirdi",
+        "someAnswered": "{{total}} ajandan {{done}} tanesi yanıt verdi",
+        "took": "{{time}} sürdü"
+      },
       "stillAnswering": "Yanıtlıyor…",
       "see": "Konuşmayı gör",
       "seeMany": "Konuşmaları gör"

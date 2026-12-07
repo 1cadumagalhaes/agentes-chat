@@ -20870,12 +20870,31 @@ export const ptBR = {
       writing: "Escrevendo",
     },
     /**
-     * The phone's card for agents asking one another (`AgentTalkCard`): its footer's words start with a capital
-     * (`talkCardFoot`), as the pair's words do.
+     * The phone's card for agents asking one another (`AgentTalkCard`). Its footer's state is a line of its own,
+     * so it starts as a sentence does: the pair's words (`chat.consultPair`) written that way (ADR 0122).
      */
     talkCard: {
-      /** A question out, said of the agent answering it: "Respondendo · 12 s". */
-      answering: "respondendo",
+      /** The footer: what the talk is at, then its clock while it runs ("Respondendo · 12 s", "Levou 40 s"). */
+      state: {
+        answering: "Respondendo",
+        working: "Trabalhando",
+        waitingApproval: "Esperando aprovação",
+        waitingInput: "Esperando uma resposta",
+        waitingComputer: "Esperando o computador",
+        waitingProvider: "IA não responde",
+        waitingYourApproval: "Esperando sua aprovação",
+        waitingYourAnswer: "Esperando sua resposta",
+        queued: "Na fila",
+        handedOn: "Esperando outros agentes",
+        noAnswer: "Não respondeu",
+        notFinished: "Não terminou",
+        delivered: "Entregue",
+        stopped: "Parou",
+        neverStarted: "Não começou",
+        noReply: "Terminou sem responder",
+        someAnswered: "{{done}} de {{total}} responderam",
+        took: "Levou {{time}}",
+      },
       /** Beside the others' answers, one agent still answering. */
       stillAnswering: "Respondendo…",
       see: "Ver conversa",
