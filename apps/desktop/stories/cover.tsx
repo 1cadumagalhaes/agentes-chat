@@ -95,9 +95,11 @@ export function cover(address: string, options: CoverOptions = {}): StoryObj {
       if (options.waits !== false) await spoken();
       await options.play?.(context);
       await quiet();
-      // Its sky fills in its first seconds from when it showed. A cover that speaks sooner (a server too old answers at
-      // once) is held at the instant it is full, never mid-fill at whatever moment it got here.
-      await holdStill(Math.max(performance.now(), shown + SKY_FILL_MS));
+      // Its sky fills in its first seconds from when it showed: a cover that speaks sooner (a server too old answers at
+      // once) waits until it is full. The clock is never stopped ahead of real time: the sky's frames run on real time
+      // and would draw nothing until it caught up.
+      while (performance.now() < shown + SKY_FILL_MS) await new Promise((ok) => requestAnimationFrame(ok));
+      await holdStill(performance.now());
     },
   };
 }
