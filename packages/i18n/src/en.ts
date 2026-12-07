@@ -2818,7 +2818,7 @@ export const en = {
     moveDown: "Move down",
     delete: "Delete department",
     deleteTitle: "Delete the department {{name}}?",
-    deleteText: "Its agents go back to Agents.",
+    deleteText: "Its agents move to No department.",
     /** After deleteText when the department holds channels (ADR 0240). */
     deleteChannels: "Its channels go back to Channels.",
     dropHere: "Drag agents here",

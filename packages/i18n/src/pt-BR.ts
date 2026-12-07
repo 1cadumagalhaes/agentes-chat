@@ -2709,7 +2709,7 @@ export const ptBR = {
     moveDown: "Mover para baixo",
     delete: "Excluir setor",
     deleteTitle: "Excluir o setor {{name}}?",
-    deleteText: "Os agentes dele voltam para Agentes.",
+    deleteText: "Os agentes dele vão para Sem setor.",
     /** After deleteText when the setor holds channels (ADR 0240). */
     deleteChannels: "Os canais dele voltam para Canais.",
     dropHere: "Arraste agentes para cá",
