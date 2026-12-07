@@ -217,7 +217,7 @@ if (import.meta.main) {
   writeFileSync(values.out, `${JSON.stringify(now, null, 2)}\n`);
   const count = (k: keyof Coverage) => `${now[k].covered.length} of ${now[k].covered.length + now[k].uncovered.length}`;
   console.log(
-    `Stories cover kit components ${count("kit")}, routes ${count("routes")}, overlay files ${count("overlays")}, web app looks in the desktop app ${count("webInDesktop")}, desktop windows and states ${count("desktop")}`,
+    `Stories cover shared components ${count("kit")}, routes ${count("routes")}, overlay files ${count("overlays")}, web app looks in the desktop app ${count("webInDesktop")}, desktop windows and states ${count("desktop")}`,
   );
   for (const look of now.webInDesktop.uncovered) console.log(`  a desktop look with no story: ${look}`);
   const unknown = unknownCovers(join(import.meta.dir, "../.."));
