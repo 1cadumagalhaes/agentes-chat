@@ -332,6 +332,8 @@ jobs:
       # nothing it sends words a status. Main holds main's token (the scripts read either as PICTURES_TOKEN), which
       # also reports a pull request's run from catalog-report.yml. Never a fork, never another branch. The pictures
       # only: the "Catalog" job reports main's run. A site that is down leaves the run compared, with a note.
+      # The CI token's secret is PICTURES_STORE_TOKEN and never PICTURES_TOKEN: a branch whose own copy of this file
+      # still reports a run reads the secret of that name, so it stays unset and such a branch sends nothing.
       - name: Send the pictures to the review site
         id: send
         continue-on-error: true
@@ -341,7 +343,7 @@ jobs:
             (github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.only == ''))
         env:
           PICTURES_URL: ${{ vars.PICTURES_URL }}
-          PICTURES_TOKEN: ${{ github.event_name == 'pull_request' && secrets.PICTURES_TOKEN || github.event_name != 'pull_request' && secrets.PICTURES_MAIN_TOKEN || '' }}
+          PICTURES_TOKEN: ${{ github.event_name == 'pull_request' && secrets.PICTURES_STORE_TOKEN || github.event_name != 'pull_request' && secrets.PICTURES_MAIN_TOKEN || '' }}
         run: |
           r=catalog-out/result
           args=(--part blobs --manifest "$r/manifest.json" --pictures catalog-out/head/pictures)
