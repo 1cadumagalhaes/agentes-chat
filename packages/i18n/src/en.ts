@@ -4727,7 +4727,7 @@ export const en = {
     risky: {
       title: "Only what is risky",
       text: "Asks before deleting, sending or paying.",
-      when: "Only when risky",
+      when: "Only what is risky",
     },
     never: {
       title: "Never ask",
@@ -4738,10 +4738,10 @@ export const en = {
     change: "Change when it asks",
     /**
      * On a request's screen (phone): the row that sets when its agent asks, with the choices' own verb, its value the
-     * choice in a word or two (`always.when`…): "Ask before acting: Only when risky". A tap opens the three choices.
+     * choice in a word or two (`always.when`…): "Ask before acting: Only what is risky". A tap opens the three choices.
      */
     whenAsks: "Ask before acting",
-    /** After that value while the agent follows the workspace's choice: "Only when risky · like the workspace". */
+    /** After that value while the agent follows the workspace's choice: "Only what is risky · like the workspace". */
     likeWorkspace: "like the workspace",
     /**
      * The same row as one line of words, under the right hand's digest of routine requests (phone). {{level}}: the
