@@ -12545,7 +12545,7 @@
       "agent": "Agent",
       "repo": "Waar te werken",
       "repoPlaceholder": "Repository of project",
-      "repoSearch": "Zoek, of typ owner/name, het adres van een repository of een nieuwe naam",
+      "repoSearch": "Zoek of typ owner/name",
       "newLocal": "Nieuw project op de computer: {{name}}",
       "useRepo": "{{repo}} gebruiken",
       "repoNote": "Een naam zonder owner maakt een project alleen op de computer van de agent, zonder externe repository.",
@@ -22558,7 +22558,7 @@
       "hour": "Elk uur",
       "day": "Elke dag · 8:00",
       "week": "Elke maandag",
-      "manual": "Op verzoek"
+      "manual": "Als je erom vraagt"
     },
     "schedulesInline": {
       "half": "elke 30 minuten",
@@ -22697,7 +22697,7 @@
       "alerted": "gemeld: {{text}}",
       "changed": "Gewijzigd: {{text}}",
       "ask": "Om een wijziging vragen",
-      "askPlaceholder": "Bijv.: een andere periode of een andere vergelijking",
+      "askPlaceholder": "Bijv.: een andere periode",
       "askTo": "aan {{name}}",
       "send": "Versturen",
       "sent": "{{name}} maakt de widget opnieuw.",
@@ -23780,7 +23780,7 @@
       "brought": "{{name}} staat nu in het bestand",
       "notFont": "Dit bestand is geen lettertype. Kies een .ttf, .otf of .woff.",
       "done": "Klaar",
-      "text": "Tekststijl",
+      "text": "Tekstopmaak",
       "glyph": "Aa",
       "weight": "Dikte",
       "weights": {

@@ -12403,7 +12403,7 @@
       "agent": "Ajan",
       "repo": "Nerede çalışılacak",
       "repoPlaceholder": "Depo veya proje",
-      "repoSearch": "Arayın ya da owner/name, deponun adresini veya yeni bir ad yazın",
+      "repoSearch": "Arayın ya da owner/name yazın",
       "newLocal": "Bilgisayarda yeni proje: {{name}}",
       "useRepo": "{{repo}} kullan",
       "repoNote": "owner içermeyen bir ad, yalnızca ajanın bilgisayarında, uzak depo olmadan bir proje oluşturur.",
@@ -22293,7 +22293,7 @@
       "hour": "Saatte bir",
       "day": "Her gün · 8:00",
       "week": "Her pazartesi",
-      "manual": "İstediğimde"
+      "manual": "İstediğinizde"
     },
     "schedulesInline": {
       "half": "30 dakikada bir",
@@ -22432,7 +22432,7 @@
       "alerted": "uyardı: {{text}}",
       "changed": "Değişti: {{text}}",
       "ask": "Değişiklik iste",
-      "askPlaceholder": "Örn.: başka bir dönem ya da başka bir karşılaştırma",
+      "askPlaceholder": "Örn.: başka bir dönem",
       "askTo": "alıcı: {{name}}",
       "send": "Gönder",
       "sent": "{{name}} widget'ı yeniden yapıyor.",
@@ -23514,7 +23514,7 @@
       "brought": "{{name}} artık dosyada",
       "notFont": "Bu dosya bir yazı tipi değil. Bir .ttf, .otf veya .woff seçin.",
       "done": "Tamam",
-      "text": "Metin stili",
+      "text": "Metin biçimi",
       "glyph": "Aa",
       "weight": "Kalınlık",
       "weights": {

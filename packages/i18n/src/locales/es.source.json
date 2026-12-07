@@ -30321,7 +30321,7 @@
     "value": "Repository or project"
   },
   "codeSessions.home.repoSearch": {
-    "value": "Search, or type owner/name, a repository's address or a new name"
+    "value": "Search or type owner/name"
   },
   "codeSessions.home.newLocal": {
     "value": "New project on the computer: {{name}}"
@@ -54738,7 +54738,7 @@
     "value": "Every Monday"
   },
   "widgets.schedulesShort.manual": {
-    "value": "When I ask"
+    "value": "When you ask"
   },
   "widgets.schedulesInline.half": {
     "value": "every 30 min"
@@ -55059,7 +55059,7 @@
     "value": "Ask for a change"
   },
   "widgets.panel.askPlaceholder": {
-    "value": "E.g.: another period or another comparison"
+    "value": "E.g.: another period"
   },
   "widgets.panel.askTo": {
     "value": "to {{name}}"
@@ -57544,7 +57544,7 @@
     "value": "Done"
   },
   "live.type.text": {
-    "value": "Text style"
+    "value": "Text formatting"
   },
   "live.type.glyph": {
     "value": "Aa"

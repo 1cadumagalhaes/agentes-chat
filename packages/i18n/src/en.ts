@@ -13336,7 +13336,7 @@ export const en = {
       agent: "Agent",
       repo: "Where to work",
       repoPlaceholder: "Repository or project",
-      repoSearch: "Search, or type owner/name, a repository's address or a new name",
+      repoSearch: "Search or type owner/name",
       /** A name with no owner: a new project only on the agent's computer, no remote. */
       newLocal: "New project on the computer: {{name}}",
       useRepo: "Use {{repo}}",
@@ -23785,7 +23785,7 @@ export const en = {
       hour: "Every hour",
       day: "Every day · 8:00",
       week: "Every Monday",
-      manual: "When I ask",
+      manual: "When you ask",
     },
     /** After a name and a time in a widget's footer: "Theo · 12 min ago · every hour". */
     schedulesInline: {
@@ -23919,7 +23919,7 @@ export const en = {
       alerted: "alerted: {{text}}",
       changed: "Changed: {{text}}",
       ask: "Ask for a change",
-      askPlaceholder: "E.g.: another period or another comparison",
+      askPlaceholder: "E.g.: another period",
       askTo: "to {{name}}",
       send: "Send",
       sent: "{{name}} is redoing the widget.",
@@ -25072,8 +25072,9 @@ export const en = {
       brought: "{{name}} is in the file now",
       notFont: "This file isn't a font. Pick a .ttf, .otf or .woff file.",
       done: "Done",
-      text: "Text style",
-      /** The text style menu's button: a sample of letters, as the language writes them. */
+      /** The "Aa" menu: weight, spacing, caps, highlight and effects (not the paragraph style). */
+      text: "Text formatting",
+      /** The text formatting menu's button: a sample of letters, as the language writes them. */
       glyph: "Aa",
       weight: "Weight",
       weights: {

@@ -12030,7 +12030,7 @@
       "agent": "Agen",
       "repo": "Di mana bekerja",
       "repoPlaceholder": "Repositori atau proyek",
-      "repoSearch": "Cari, atau ketik owner/name, alamat repositori, atau nama baru",
+      "repoSearch": "Cari atau ketik owner/name",
       "newLocal": "Proyek baru di komputer: {{name}}",
       "useRepo": "Pakai {{repo}}",
       "repoNote": "Nama tanpa owner membuat proyek hanya di komputer agen, tanpa repositori remote.",
@@ -21753,7 +21753,7 @@
       "hour": "Setiap jam",
       "day": "Setiap hari · 8.00",
       "week": "Setiap Senin",
-      "manual": "Saat saya minta"
+      "manual": "Saat kamu minta"
     },
     "schedulesInline": {
       "half": "setiap 30 menit",
@@ -21892,7 +21892,7 @@
       "alerted": "memperingatkan: {{text}}",
       "changed": "Diubah: {{text}}",
       "ask": "Minta perubahan",
-      "askPlaceholder": "Mis.: periode lain atau perbandingan lain",
+      "askPlaceholder": "Mis.: periode lain",
       "askTo": "ke {{name}}",
       "send": "Kirim",
       "sent": "{{name}} sedang membuat ulang widget-nya.",
@@ -22959,7 +22959,7 @@
       "brought": "{{name}} sekarang ada di file",
       "notFont": "File ini bukan font. Pilih file .ttf, .otf, atau .woff.",
       "done": "Selesai",
-      "text": "Gaya teks",
+      "text": "Format teks",
       "glyph": "Aa",
       "weight": "Ketebalan",
       "weights": {

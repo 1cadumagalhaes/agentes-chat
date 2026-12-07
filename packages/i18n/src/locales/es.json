@@ -12872,7 +12872,7 @@
       "agent": "Agente",
       "repo": "Dónde trabajar",
       "repoPlaceholder": "Repositorio o proyecto",
-      "repoSearch": "Busca, o escribe owner/name, la dirección del repositorio o un nombre nuevo",
+      "repoSearch": "Busca o escribe owner/name",
       "newLocal": "Proyecto nuevo en la computadora: {{name}}",
       "useRepo": "Usar {{repo}}",
       "repoNote": "Un nombre sin owner crea un proyecto solo en la computadora del agente, sin repositorio remoto.",
@@ -23015,7 +23015,7 @@
       "hour": "Cada hora",
       "day": "Diario · 8:00",
       "week": "Cada lunes",
-      "manual": "Cuando lo pida"
+      "manual": "Cuando lo pidas"
     },
     "schedulesInline": {
       "half": "cada 30 minutos",
@@ -23154,7 +23154,7 @@
       "alerted": "alertó: {{text}}",
       "changed": "Cambió: {{text}}",
       "ask": "Pedir un cambio",
-      "askPlaceholder": "Ej.: otro período u otra comparación",
+      "askPlaceholder": "Ej.: otro período",
       "askTo": "a {{name}}",
       "send": "Enviar",
       "sent": "{{name}} está rehaciendo el widget.",
@@ -24242,7 +24242,7 @@
       "brought": "{{name}} ya está en el archivo",
       "notFont": "Este archivo no es una fuente. Elige un .ttf, .otf o .woff.",
       "done": "Listo",
-      "text": "Estilo del texto",
+      "text": "Formato del texto",
       "glyph": "Aa",
       "weight": "Grosor",
       "weights": {

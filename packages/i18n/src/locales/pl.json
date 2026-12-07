@@ -13390,7 +13390,7 @@
       "agent": "Agent",
       "repo": "Gdzie pracować",
       "repoPlaceholder": "Repozytorium lub projekt",
-      "repoSearch": "Szukaj albo wpisz owner/name, adres repozytorium lub nową nazwę",
+      "repoSearch": "Szukaj albo wpisz owner/name",
       "newLocal": "Nowy projekt na komputerze: {{name}}",
       "useRepo": "Użyj {{repo}}",
       "repoNote": "Nazwa bez owner tworzy projekt tylko na komputerze agenta, bez zdalnego repozytorium.",
@@ -23816,7 +23816,7 @@
       "hour": "Co godzinę",
       "day": "Codziennie · 8:00",
       "week": "Co poniedziałek",
-      "manual": "Na prośbę"
+      "manual": "Na twoją prośbę"
     },
     "schedulesInline": {
       "half": "co 30 minut",
@@ -23955,7 +23955,7 @@
       "alerted": "alert: {{text}}",
       "changed": "Zmieniono: {{text}}",
       "ask": "Poproś o zmianę",
-      "askPlaceholder": "Np.: inny okres albo inne porównanie",
+      "askPlaceholder": "Np.: inny okres",
       "askTo": "do: {{name}}",
       "send": "Wyślij",
       "sent": "{{name}} tworzy widżet od nowa.",
@@ -25068,7 +25068,7 @@
       "brought": "{{name}} jest teraz w pliku",
       "notFont": "Ten plik nie jest czcionką. Wybierz plik .ttf, .otf lub .woff.",
       "done": "Gotowe",
-      "text": "Styl tekstu",
+      "text": "Formatowanie tekstu",
       "glyph": "Aa",
       "weight": "Grubość",
       "weights": {
