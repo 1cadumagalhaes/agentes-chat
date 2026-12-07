@@ -106,6 +106,15 @@
         "fixture-where--host": () => {
           root.innerHTML = `<p>Walter, signed in on ${location.host}</p>`;
         },
+        // What follows the system rather than the page's theme: drawn as the plain story only when the system's colour
+        // scheme is the page's theme and motion is reduced.
+        "fixture-media--system": () => {
+          const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          root.innerHTML =
+            system === theme && matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "<h1>Acme</h1><p>Walter added Ada to the channel.</p>"
+              : "<p>Another colour scheme or motion</p>";
+        },
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
         },

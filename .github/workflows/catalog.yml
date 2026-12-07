@@ -23,6 +23,12 @@ on:
       - "apps/web/**"
       # The phone side of a web and phone twin.
       - "apps/mobile/**"
+      # The desktop app's own windows (apps/desktop/stories): what draws them, not its Rust side, docs or bench.
+      - "apps/desktop/src/**"
+      - "apps/desktop/stories/**"
+      - "apps/desktop/index.html"
+      - "apps/desktop/cover.html"
+      - "apps/desktop/package.json"
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"
@@ -217,7 +223,7 @@ jobs:
         run: |
           index=tools/catalog/dist/index.json
           test -s "$index"
-          files=$(git ls-files 'packages/ui/stories/*.stories.tsx' 'apps/web/stories/*.stories.tsx')
+          files=$(git ls-files 'packages/ui/stories/*.stories.tsx' 'apps/web/stories/*.stories.tsx' 'apps/desktop/stories/*.stories.tsx')
           test -n "$files"
           jq -c '[.entries[] | select(.type == "story")][0]' "$index"
           missing=0
