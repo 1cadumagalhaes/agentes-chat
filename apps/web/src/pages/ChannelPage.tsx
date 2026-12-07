@@ -88,7 +88,7 @@ import {
   useWikiTree,
   type WaitingItem,
 } from "@agenteschat/client";
-import { actionCardOf } from "@agenteschat/client/lib/action-cards";
+import { actionCardOf, cardKeepsWords } from "@agenteschat/client/lib/action-cards";
 import {
   barConsultTime,
   barEntries,
@@ -5118,8 +5118,9 @@ export const TimelineMessage = memo(function TimelineMessage({
   const noAi = m.author.type === "agent" && noAiCardOf(meta) !== null;
   // An agent's card whose button opens the app's own dialog, filled in ("Conectar uma IA para Ada").
   const actionCard = m.author.type === "agent" && actionCardOf(meta) !== null;
-  // Lodi's weekly card opens with its week in words: the message's text, in a bubble where words go, the card under it.
-  const weekCard = actionCard && actionCardOf(meta)?.kind === "team_week";
+  // A card whose message's words carry what it means (Lodi's week, why an agent gave no answer, a rule for every agent):
+  // the text in a bubble where words go, the card under it.
+  const cardWords = actionCard && cardKeepsWords(actionCardOf(meta));
   // "I'll answer when the plan resets": "Don't run it" while that run still waits.
   const usageWait = m.author.type === "agent" ? usageWaitOf(meta) : null;
   // A picture or PDF it opened reached its AI as text only: "Trocar modelo" under the reply that says so.
@@ -5163,7 +5164,7 @@ export const TimelineMessage = memo(function TimelineMessage({
       !issueWork &&
       !waitNotice &&
       !noAi &&
-      !(actionCard && !weekCard) &&
+      !(actionCard && !cardWords) &&
       // A question's card already says it: its own text isn't repeated above.
       !(question && body.trim() === question.text.trim()) &&
       !(voice && !body.trim()) &&
