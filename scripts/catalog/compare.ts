@@ -326,7 +326,7 @@ export function summary(
           none: "No picture changed.",
           listed: `${changed} changed, all listed by the author.`,
           unlisted: `${changed} changed, ${storyCount(diff.unlisted)} of them not listed by the author.`,
-          needs_person: `${changed} changed in the kit. A person looks at kit changes.`,
+          needs_person: `${changed} changed in the shared components. A person looks at those.`,
           not_compared: `Not compared with main: ${diff.not_compared}.`,
         }[diff.state];
   return [
