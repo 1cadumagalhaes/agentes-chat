@@ -481,8 +481,9 @@ jobs:
         if: (success() || failure()) && (env.SHARED == 'true' || env.MOBILE == 'true' || env.DESKTOP == 'true')
         timeout-minutes: 5
         run: |
-          # Only the apps whose code changed (shared packages change both).
-          paths=()
+          # Only the apps whose code changed (shared packages change both). The guard on what their tests may pin lives
+          # with the web's tests, which a change to one app alone does not run: it runs here too.
+          paths=(apps/web/test/text-pin-ratchet.test.ts)
           if [ "$SHARED" = true ] || [ "$MOBILE" = true ]; then paths+=(apps/mobile/test); fi
           if [ "$SHARED" = true ] || [ "$DESKTOP" = true ]; then paths+=(apps/desktop/test); fi
           # Shared runners render the apps' windows far slower than a laptop: the web new-event step's limit, not bun's 5 s.
