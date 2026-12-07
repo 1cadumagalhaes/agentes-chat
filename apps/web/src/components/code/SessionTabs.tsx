@@ -262,9 +262,7 @@ export function SessionTabs({
                   <span className="ac-visually-hidden">{t("codeSessions.state.waiting")}</span>
                 </>
               )}
-              {tab.dirty && (
-                <span className="code-tabs__dot" role="img" aria-label={t("codeSessions.files.unsaved")} />
-              )}
+              {tab.dirty && <span className="code-tabs__dot" role="img" aria-label={t("codeSessions.files.unsaved")} />}
             </button>
           );
           if (!tab.closable) return <Fragment key={tab.key}>{button}</Fragment>;

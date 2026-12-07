@@ -400,8 +400,7 @@ export function useCodeLayout(session: CodeSession | string | null | undefined) 
   if (page.sessionId !== sessionId) setPage(pageStart(sessionId));
   const [dragged, setDragged] = useState<Partial<Record<SectionKey, number>>>({});
   const sections = useMemo(
-    () =>
-      resolveSections(arrangement, current, page.folds, { foldAll: page.foldAll, terminalOpen, weights: dragged }),
+    () => resolveSections(arrangement, current, page.folds, { foldAll: page.foldAll, terminalOpen, weights: dragged }),
     [arrangement, current, page.folds, page.foldAll, terminalOpen, dragged],
   );
   // What the page shows now, for the changes below (their functions stay the same from one render to the next).

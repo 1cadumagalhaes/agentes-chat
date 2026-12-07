@@ -184,6 +184,7 @@ export function CodeSection({
       }
     >
       {handle}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: right click only; its actions are also in ⋯ */}
       <div className="code-sec__head" onContextMenu={contextMenuHandler(menu)}>
         <Button
           ref={toggleRef}
@@ -245,16 +246,15 @@ export function CodeSection({
         </MoreMenu>
       </div>
       {withBody && (
-        <div
+        <section
           id={bodyId}
           className={cx("code-sec__body", `code-sec__body--${section.kind}`)}
-          role="region"
           aria-labelledby={titleId}
           aria-describedby={described ? altId : undefined}
           hidden={!section.expanded}
         >
           {children({ sub, acts, altId })}
-        </div>
+        </section>
       )}
     </div>
   );
