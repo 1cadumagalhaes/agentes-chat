@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
 import { matches, parseIntent } from "./intent";
+import type { Difference } from "./png";
 import { type Suite, suiteOf, WEB } from "./suites";
 
 export type Diff = {
@@ -76,8 +77,8 @@ function looksOf(seen: Manifest[]) {
 
 /**
  * By hash. With `again`, a picture that differs from main's is changed only when the second take has the same hash: a
- * picture that does not repeat is unstable, as is one that is unstable on main, which is never compared, and one whose
- * look an earlier run of main (`seen`) drew.
+ * picture that does not repeat is unstable, main's look in the second take too, as is one that is unstable on main,
+ * which is never compared, and one whose look an earlier run of main (`seen`) drew.
  */
 export function compare(
   head: Manifest,
@@ -147,9 +148,13 @@ const FIRST = "two pictures in a row differ";
 const MAIN = "unstable on main, not compared";
 const SEEN = "main drew this look before";
 
+/** Where two takes differ, in words: how many pixels, in which box of the picture (its pixels, from the top left). */
+export const whereOf = (d: Difference | undefined) =>
+  d ? `: ${d.pixels} pixels differ, in ${d.width}×${d.height} at ${d.x},${d.y}` : "";
+
 /**
  * Why a picture of the diff is unstable, in words, from the first take (`head`), main's pictures, the second take and
- * main's earlier runs.
+ * main's earlier runs, and where its two takes differ when both were kept.
  */
 export function unstableReason(head: Manifest, base: Manifest | null, again?: Manifest, seen: Manifest[] = []) {
   const first = shotsOf(head);
@@ -159,17 +164,25 @@ export function unstableReason(head: Manifest, base: Manifest | null, again?: Ma
   return (x: { story: string; mode: string }) => {
     const key = `${x.story} ${x.mode}`;
     const shot = first.get(key);
-    if (!shot || "unstable" in shot) return FIRST;
     const was = main.get(key);
+    // Before the first take's own: main's to fix, whatever this run's takes did.
     if (was && "unstable" in was) return MAIN;
+    if (!shot || "unstable" in shot) return `${FIRST}${whereOf(shot?.differs)}`;
     if ("hash" in shot && looks.get(key)?.has(shot.hash)) return SEEN;
     const retake = second.get(key);
     if (!retake) return "missing from the second take";
     if ("error" in retake) return `broken in the second take: ${retake.error.split("\n")[0]}`;
-    if ("unstable" in retake) return "two pictures in a row differ in the second take";
-    return "differs from one take to the next";
+    if ("unstable" in retake) return `two pictures in a row differ in the second take${whereOf(retake.differs)}`;
+    if (was && "hash" in was && retake.hash === was.hash) {
+      return `the second take drew main's picture, the first another${whereOf(retake.differs)}`;
+    }
+    return `differs from one take to the next${whereOf(retake.differs)}`;
   };
 }
+
+/** A picture kept as unstable, with where its takes differed when the second take says. */
+const unstableOf = (retake: Shot | undefined): Shot =>
+  retake && "differs" in retake && retake.differs ? { unstable: true, differs: retake.differs } : { unstable: true };
 
 /**
  * The head as main keeps it: a picture the second take did not repeat is unstable, with no hash. A blank one keeps its
@@ -184,18 +197,22 @@ export function kept(
   seen: Manifest[] = [],
 ): Manifest {
   const reason = unstableReason(head, base, again, seen);
+  const second = shotsOf(again ?? null);
   const shaky = new Set(
-    diff.unstable.filter((x) => ![FIRST, MAIN, SEEN].includes(reason(x))).map((x) => `${x.story} ${x.mode}`),
+    diff.unstable.filter((x) => ![MAIN, SEEN].includes(reason(x))).map((x) => `${x.story} ${x.mode}`),
   );
   return {
     ...head,
     stories: head.stories.map((s) => ({
       ...s,
       shots: Object.fromEntries(
-        Object.entries(s.shots).map(([mode, shot]) => [
-          mode,
-          shaky.has(`${s.id} ${mode}`) ? { unstable: true, ...("flat" in shot ? { flat: true } : {}) } : shot,
-        ]),
+        Object.entries(s.shots).map(([mode, shot]) => {
+          const key = `${s.id} ${mode}`;
+          const retake = second.get(key);
+          // One unstable in the first take already says so, and where.
+          if (!shaky.has(key) || !("hash" in shot)) return [mode, shot];
+          return [mode, { ...unstableOf(retake), ...(shot.flat ? { flat: true as const } : {}) }];
+        }),
       ),
     })),
   };
@@ -251,6 +268,33 @@ export function details(diff: Diff, head: Manifest, reason?: (x: { story: string
     );
   }
   return lines;
+}
+
+/**
+ * More than this share of a run's pictures unstable in its own takes, and more than `UNSTABLE_FEW` of them, fails the
+ * run, which then compared too few. Main runs at about 0.2% (a few kit stories whose art moves); a busy runner with a
+ * story that does not hold still went past 2%. A run of a few hundred pictures can meet a handful of renderer flakes.
+ */
+export const UNSTABLE_SHARE = 0.01;
+export const UNSTABLE_FEW = 5;
+
+/**
+ * A sentence and the pictures' names when more than `UNSTABLE_SHARE` of the run's pictures are unstable in its own
+ * takes, else null. Those unstable on main, or on a look main drew before, are main's to fix: a pull request that
+ * steadies a picture main drew in several looks lands on one of them.
+ */
+export function tooUnstable(diff: Diff, head: Manifest, why: (x: { story: string; mode: string }) => string) {
+  const own = diff.unstable.filter((x) => ![MAIN, SEEN].includes(why(x)));
+  const total = head.stories.reduce((n, s) => n + Object.keys(s.shots).length, 0);
+  if (own.length <= Math.max(total * UNSTABLE_SHARE, UNSTABLE_FEW)) return null;
+  const titles = titlesOf(head);
+  return [
+    `${own.length} of ${total} pictures are unstable, more than ${UNSTABLE_SHARE * 100}% of them: each drew another picture on another take, so none of them was compared. This is no picture change, and it does not block the merge. If your change touches these stories, make them hold still (tools/catalog/README.md, "An unstable picture's two takes"); if it doesn't, tell the catalog's maintainers in an issue.`,
+    ...names(
+      own.map((x) => `${titles.get(x.story) ?? x.story} (${x.mode})`),
+      100,
+    ),
+  ];
 }
 
 /** How an author lists the stories they meant to change, with a title of the suite. */
@@ -326,9 +370,12 @@ if (import.meta.main) {
     pr: values.body !== undefined,
     suite,
   });
+  const shaky = tooUnstable(diff, head, unstableReason(head, base, again, seen));
   mkdirSync(values.out, { recursive: true });
   writeFileSync(join(values.out, "diff.json"), `${JSON.stringify(diff, null, 2)}\n`);
-  writeFileSync(join(values.out, "summary.md"), text);
+  writeFileSync(join(values.out, "summary.md"), shaky ? `${text}\n**${shaky[0]}**\n` : text);
+  // Read by the workflow, which fails the run on it.
+  if (shaky) writeFileSync(join(values.out, "unstable.txt"), `${shaky.join("\n")}\n`);
   writeFileSync(join(values.out, "manifest.json"), `${JSON.stringify(kept(head, diff, base, again, seen), null, 2)}\n`);
   console.log(
     `${suite.heading}: ${diff.state}, ${diff.changed.length} changed, ${diff.added.length} added, ${diff.removed.length} removed, ${diff.unstable.length} unstable`,

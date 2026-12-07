@@ -291,25 +291,39 @@ jobs:
             exit 0
           fi
           jq -r '.changed[].story' catalog-out/result/diff.json | sort -u > catalog-out/again-ids.txt
+          # A second take that does not repeat the first is taken again, twice at most: one that lands on either of two
+          # looks by the CPU's pace mostly lands on the first take's by then.
           start=$SECONDS
           bun scripts/catalog/capture.ts --site tools/catalog/dist --out catalog-out/again \
-            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" | tee catalog-out/again.txt
+            --ids catalog-out/again-ids.txt --slow 4 --browsers "$(nproc)" \
+            --first catalog-out/head/manifest.json --retakes 2 | tee catalog-out/again.txt
           echo "Pictured again what seemed to have changed: $(cat catalog-out/again.txt) (the second take added $((SECONDS - start)) s)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           mapfile -t args < catalog-out/compare-args.txt
           bun scripts/catalog/compare.ts "${args[@]}" --again catalog-out/again/manifest.json
-      # On a pull request the pictures that changed (and repeated) or were added; on main every picture.
+      # On a pull request the pictures that changed (and repeated) or were added; on main every picture. Both kinds
+      # also get the two takes of every unstable picture, in takes/ (tools/catalog/README.md).
       - name: Seal the pictures
         id: seal
         run: |
+          takes=catalog-out/head/pictures/takes
+          mkdir -p "$takes"
+          # The second take's beside the first's of the same story and mode: <story id>.<mode>.again.1.png and .2.png.
+          for f in catalog-out/again/pictures/takes/*.png; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f" .png)
+            cp "$f" "$takes/${name%.*}.again.${name##*.}.png"
+          done
+          echo "Unstable pictures whose two takes were kept: $(( $(find "$takes" -type f | wc -l) / 2 ))"
           src=catalog-out/head/pictures
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             src=catalog-out/to-seal
             mkdir -p "$src"
             jq -r '(.changed[], .added[]) | .after' catalog-out/result/diff.json | sort -u \
               | while read -r hash; do cp "catalog-out/head/pictures/$hash.png" "$src/"; done
+            cp -R "$takes" "$src/"
           fi
-          if [ -z "$(ls -A "$src")" ]; then
+          if [ -z "$(find "$src" -type f -print -quit)" ]; then
             echo "No picture to seal."
             exit 0
           fi
@@ -507,6 +521,18 @@ jobs:
             echo "::error file=$file::$message"
           done < catalog-out/broken.txt
           test ! -s catalog-out/broken.txt
+
+      # A run that could compare too few pictures says so and fails, on main only in its summary: a failed run of main's
+      # is no base for the pull requests after it.
+      - name: Few enough unstable pictures
+        if: ${{ !cancelled() && steps.compare.outputs.compared == 'true' }}
+        run: |
+          f=catalog-out/result/unstable.txt
+          if [ ! -s "$f" ]; then exit 0; fi
+          cat "$f"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then echo "::warning::$(head -n 1 "$f")"; exit 0; fi
+          echo "::error::$(head -n 1 "$f")"
+          exit 1
 
   # The status and the comment, from the text the catalog job uploaded. The only job that may write.
   comment:
