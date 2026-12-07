@@ -116,7 +116,7 @@
  * line, the other columns follow under the name, and only the agent column keeps its heading (to sort by). Above the
  * shared table's `.pu-table` padding, as the section row's rule above is.
  */
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .team-table--agents,
   .team-table--agents thead,
   .team-table--agents tbody {

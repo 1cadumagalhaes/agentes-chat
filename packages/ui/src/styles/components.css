@@ -3225,6 +3225,19 @@ html:not([data-pointer]) .ac-pill:has(:focus-visible) .ac-check {
 .ac-tabs::-webkit-scrollbar {
   display: none;
 }
+/* What follows the tabs ("More") stays at the strip's end on the strip's face (`--tabs-face`, the page's by default),
+   so it never goes past the edge. The strip's fade would fade it there: a strip with it has none, and the tab cut under
+   it says the strip slides. */
+.ac-tabs__end {
+  position: sticky;
+  right: 0;
+  display: flex;
+  flex: none;
+  background: var(--tabs-face, var(--bg));
+}
+.ac-tabs:has(> .ac-tabs__end) {
+  animation: none;
+}
 .ac-tabpanel {
   display: flex;
   flex-direction: column;

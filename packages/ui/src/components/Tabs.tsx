@@ -26,7 +26,10 @@ export function Tabs<V extends string>({
   items: TabItem<V>[];
   label: string;
   variant?: "line" | "segmented";
-  /** At the end of the list, after the tabs: a menu of the tabs that don't fit ("More"). */
+  /**
+   * At the end of the list, after the tabs: a menu of the tabs that don't fit ("More"). In a strip too narrow for every
+   * tab it stays in view at the strip's end, the tabs sliding under it.
+   */
   after?: ReactNode;
   children: ReactNode;
 }) {
@@ -92,7 +95,7 @@ export function Tabs<V extends string>({
             )}
           </RTabs.Trigger>
         ))}
-        {after}
+        {after && <span className="ac-tabs__end">{after}</span>}
       </RTabs.List>
       {children}
     </RTabs.Root>
