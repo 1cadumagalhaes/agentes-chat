@@ -56,8 +56,17 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
+      # Main's lists that catalog.yml's base job kept, so that base.ts downloads only the newer ones. This runs on the
+      # default branch, so it restores only caches that main's own runs saved, never one a pull request's run wrote:
+      # what it compares with still comes from main alone.
+      - name: Main's lists from earlier runs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: catalog-out/main-runs
+          key: catalog-main-runs-${{ github.run_id }}
+          restore-keys: catalog-main-runs-
       - name: The result, from main's code
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/catalog/from-main.ts --out "$RUNNER_TEMP/from-main"
+        run: bun scripts/catalog/from-main.ts --out "$RUNNER_TEMP/from-main" --cache catalog-out/main-runs
