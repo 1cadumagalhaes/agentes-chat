@@ -64,6 +64,15 @@ export const Loading: Story = { args: { loading: true } };
   and its picture is blank.
 - Made-up names only, a fixed clock, no network. Art drawn on a canvas is seeded: the same face every time.
 - Words that can run long: tag the story `long-text` and it is also pictured in German on a phone.
+- A screen that changes between phone and desktop: tag the story `mid-width` and it is also pictured in light at 768
+  and 1024 wide.
+- Hover, keyboard focus or press: one story per look, with `parameters.pseudo` naming the elements, such as
+  `{ hover: ["#save"], focusVisible: ["#cancel"], active: ["#send"] }` (the addon `storybook-addon-pseudo-states`). It
+  copies each `:hover`, `:focus-visible`, `:active` rule into a class it puts on those elements, so the look is the
+  stylesheet's, not the browser's own focus ring. `true` in place of a list forces the state on everything in the
+  story, except under a rule that starts at `html` or `body`. A story without the parameter never loads the addon.
+  A look that hides something until hover, written as `:not(:hover)` or `:not(:focus-within)`, cannot be forced: the
+  addon keeps the original rule beside its copy, and with no real pointer that rule still matches and still hides it.
 - A state that draws nothing on purpose (a closed palette, an empty list): tag the story `renders-nothing`.
 
 ## A screen story
@@ -205,10 +214,10 @@ export const Paused: StoryObj = desktopWindow("window=popover&scenario=selfhost&
 ## The pictures
 
 `scripts/catalog/capture.ts` opens every story in a pinned Chrome in four modes: light and dark, 1280 wide and 390
-wide (plus German at 390 for `long-text`). A `fixed-size` story is pictured at 1280 only (plus German at 1280). Each
-is pictured twice. Two equal pictures give the story's hash for that mode. Two that still differ after one retry mark
-it `unstable`. A story that throws is `broken`. A picture of one flat colour is `blank`. None of these fails the run on
-its own: the run's summary lists them.
+wide (plus German at 390 for `long-text`, light at 768 and 1024 for `mid-width`). A `fixed-size` story is pictured at
+1280 only (plus German at 1280) and gets no middle widths. Each is pictured twice. Two equal pictures give the story's
+hash for that mode. Two that still differ after one retry mark it `unstable`. A story that throws is `broken`. A
+picture of one flat colour is `blank`. None of these fails the run on its own: the run's summary lists them.
 
 A picture on a plain page is trimmed to what is drawn, with 24 px of page around it. A story that shows a whole
 window marks any element with `data-whole-window` and is pictured as the window shows it.

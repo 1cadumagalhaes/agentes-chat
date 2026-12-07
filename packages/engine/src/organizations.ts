@@ -17,6 +17,7 @@ import {
   rowsOf,
   schema,
   sql,
+  untimedTransaction,
 } from "@agenteschat/db";
 import { type AppLocale, appLocale, isAppLocale, LOCALE_CODES } from "@agenteschat/i18n/locale";
 import { enqueueAccountContact } from "./account-contacts";
@@ -1646,7 +1647,8 @@ export async function deleteAccount(
   const { dropPersonalConnections, forgetConnectionCaches } = await import("./connectors/connections");
   const { removeSeat } = await import("./right-hand-seats");
   const { wakeAgentsBrainWaits } = await import("./usage-pause");
-  const done = await db.transaction(async (tx) => {
+  // Untimed: the user row's delete sets null or deletes every row that names them, their messages included.
+  const done = await untimedTransaction(db, async (tx) => {
     // First, as creating a workspace does: one made in another tab meanwhile is in the plan below and closes with them.
     await lockWorkspacesOf(tx, userId);
     if (options.whenDue) {
