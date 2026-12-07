@@ -26,14 +26,8 @@ if (!cart.items.length) return empty();
 \`\`\`
 `;
 
-/** What the Drive's seeded files hold, in English, by their title, and the title each takes. */
-const CONTENT: Record<string, ArtifactContent & { title?: string }> = {
-  "Organograma do time": {
-    kind: "diagram",
-    title: "Team chart",
-    mermaid:
-      "flowchart TD\n  W[Walter] --> J[João]\n  J --> A[Ada · agent]\n  J --> T[Atlas · agent]\n  W --> L[Lodi · agent]",
-  },
+/** What the Drive's seeded files hold, in English, by their title. */
+const CONTENT: Record<string, ArtifactContent> = {
   "Incident report: checkout": { kind: "document", markdown: REPORT },
   "Most asked for in reviews": {
     kind: "table",
@@ -81,10 +75,8 @@ const WIKI: { title: string; folder: string; tags: string[]; body: string }[] = 
 /** The fake server's seeded files with English content, and an English wiki in place of its own. */
 async function englishFakes(api: ApiClient) {
   for (const file of await api.artifacts.list(ORG_ID)) {
-    const english = CONTENT[file.title];
-    if (!english) continue;
-    const { title, ...content } = english;
-    await api.artifacts.update(ORG_ID, file.id, { content, title, baseVersion: file.version });
+    const content = CONTENT[file.title];
+    if (content) await api.artifacts.update(ORG_ID, file.id, { content, baseVersion: file.version });
   }
 
   for (const page of await api.wiki.tree(ORG_ID)) await api.wiki.remove(ORG_ID, page.slug);
