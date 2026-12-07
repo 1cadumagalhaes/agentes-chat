@@ -54,8 +54,6 @@
   --own-bubble: color-mix(in srgb, var(--msg-mine) var(--msg-mine-mix), var(--bg));
   /* The room the last line keeps before the time's own words (`.ac-msg__stamp`, `--stamp-text`). */
   --stamp-room: 20px;
-  /* A bubble's words from its sides, and a tab's under it (its sentence and its last action's words). */
-  --bubble-pad-x: 14px;
   gap: 8px;
 }
 .ac-msg[data-look="bubbles"][data-tone="strong"] {
@@ -104,7 +102,7 @@
 .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text {
   width: fit-content;
   max-width: var(--bubble-w);
-  padding: 7px var(--bubble-pad-x) 8px;
+  padding: 7px 14px 8px;
   border-radius: 18px;
   background: var(--msg-bubble);
   transition: filter 0.12s;
@@ -331,9 +329,9 @@
 }
 /*
  * An event pill right under a bubble (stopped here, a request waiting or decided) is the bubble's tab: one piece with
- * it, in its color, no frame, on the bubble's edge; the bubble's corner over it squares off. Its words keep the
- * bubble's side room at both ends: the tab's end keeps one step, so the last action's plate sits that step in from its
- * edge, its corner the tab's less that step, and the sentence's own end makes up the rest when no action follows.
+ * it, in its color, no frame, on the bubble's edge; the bubble's corner over it squares off. What it holds keeps the
+ * same room from both ends: its mark from the start, its last action's plate (or its sentence) from the end, the plate
+ * a step in from the top and bottom with the tab's corner less that step.
  */
 .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text:has(+ .ac-eventpill) {
   border-bottom-left-radius: 4px;
@@ -353,7 +351,7 @@
   --tab-h: 28px;
   --tab-r: 12px;
   min-height: var(--tab-h);
-  padding-inline: var(--bubble-pad-x) var(--space-1);
+  padding-inline: var(--action-clear);
   border-radius: 4px var(--tab-r) var(--tab-r);
   box-shadow: none;
   background: color-mix(in srgb, var(--msg-bubble), var(--ink) 3%);
@@ -361,12 +359,9 @@
 }
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__main {
   padding-block: 5px;
-  padding-inline-end: calc(var(--bubble-pad-x) - var(--space-1));
 }
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__action {
   min-height: calc(var(--tab-h) - 2 * var(--space-1));
-  padding-inline: calc(var(--bubble-pad-x) - var(--space-1));
-  margin-inline: 0;
   border-radius: calc(var(--tab-r) - var(--space-1));
   font-size: 12.5px;
   color: var(--ink);
@@ -374,7 +369,10 @@
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__action:hover:not(:disabled) {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
+/* Tinted at rest, its plate is what keeps the room from the end: its words a step further in. */
 .ac-msg[data-look="bubbles"] .ac-msg__text + .ac-eventpill .ac-eventpill__action--primary {
+  padding-inline: var(--space-2);
+  margin-inline: 0;
   background: color-mix(in srgb, var(--attention) 12%, transparent);
 }
 /* A narrow window: any bubble may take the row. */
