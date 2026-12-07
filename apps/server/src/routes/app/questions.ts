@@ -29,12 +29,9 @@ const AgentQuestion = z
     answeredByUserId: z.string().nullable(),
     answeredAt: z.string().nullable().openapi({ description: "When a person answered or skipped it." }),
     dismissed: z.literal(true).optional(),
-    kind: z
-      .literal("location")
-      .optional()
-      .openapi({
-        description: "`location`: a location request (`ask_location`): share it or decline. Absent: a question.",
-      }),
+    kind: z.literal("location").optional().openapi({
+      description: "`location`: a location request (`ask_location`): share it or decline. Absent: a question.",
+    }),
     sharedLocation: z
       .object({ address: z.string().nullable(), approximate: z.boolean() })
       .nullable()

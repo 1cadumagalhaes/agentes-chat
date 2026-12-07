@@ -676,10 +676,11 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
 
 /**
  * An agent's question (`ask_user`, `meta.question`) as the request card: "Question" on its first line, the question
- * at the conversation's size, then the choices as full-width rows and "Another answer" under them, a line of words,
- * for a free answer; with no choices, just Answer. Once answered, the same card, the question still its words, and the
- * answer where the choices were. Anyone in the conversation may answer, unless it is for one person: then everyone else
- * reads who it waits for, and nothing to press. A location request is a question of its own kind (`LocationCard`).
+ * at the conversation's size, then the choices as full-width rows (`AskChoices`, a choice card's too) and "Another
+ * answer" under them, a line of words, for a free answer; with no choices, just Answer. Once answered, the same card,
+ * the question still its words, and the answer where the choices were. Anyone in the conversation may answer, unless
+ * it is for one person: then everyone else reads who it waits for, and nothing to press. A location request is a
+ * question of its own kind (`LocationCard`).
  */
 export function QuestionCard({ question, asker }: { question: AgentQuestion; asker?: string }) {
   const { t, i18n } = useTranslation();
@@ -687,7 +688,6 @@ export function QuestionCard({ question, asker }: { question: AgentQuestion; ask
   const orgId = useOrgId();
   const meId = useRowMeId();
   const dir = useRowDirectory();
-  const c = useColors();
   const toast = useToast();
   const sheet = useSheet();
   const asks = useAskStore();
@@ -794,28 +794,12 @@ export function QuestionCard({ question, asker }: { question: AgentQuestion; ask
       foot={
         <AskFoot>
           {choices.length > 0 ? (
-            <View style={styles.opts}>
-              {/* The kit's press: a choice eases down under the finger and taps once (the answer adds none). */}
-              {choices.map((choice) => {
-                const on = picking === choice;
-                return (
-                  <PressScale
-                    key={choice}
-                    to={0.98}
-                    disabled={busy}
-                    onPress={() => void answer({ choice })}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on, disabled: busy }}
-                    style={[styles.optBox, { backgroundColor: on ? c.ink : c.sunken }]}
-                    contentStyle={styles.opt}
-                  >
-                    <Text variant="subhead" style={[styles.optText, { color: on ? c.bg : c.ink }]}>
-                      {choice}
-                    </Text>
-                  </PressScale>
-                );
-              })}
-            </View>
+            <AskChoices
+              options={choices.map((label) => ({ label }))}
+              picked={picking === null ? null : choices.indexOf(picking)}
+              busy={busy}
+              onPick={(i) => void answer({ choice: choices[i] ?? "" })}
+            />
           ) : null}
           {/* The request cards' decision: with choices, "Another answer" (a free answer in a sheet) and "Skip" as words
               under them; with none, "Answer" in the agent's color and "Skip" as words. */}
@@ -850,6 +834,74 @@ export function QuestionCard({ question, asker }: { question: AgentQuestion; ask
         </AskFoot>
       }
     />
+  );
+}
+
+/** One of a request's options: its words, and under them what it adds (a muted line). */
+export interface AskOption {
+  label: string;
+  detail?: string | null | undefined;
+  /** Its number before its words ("1", "2"), where the options are numbered (a choice card's). */
+  mark?: string | undefined;
+}
+
+/**
+ * A request's options as full-width rows, a question's choices and a choice card's options alike (ADR 0124): the
+ * option's words in the card's text, medium, what it adds a muted line under them, its number (where it has one) on
+ * their first line. The one picked fills in ink. Each is the kit's press: it eases down under the finger and taps
+ * once (the answer adds none).
+ */
+export function AskChoices({
+  options,
+  picked,
+  busy,
+  onPick,
+}: {
+  options: AskOption[];
+  picked: number | null;
+  busy: boolean;
+  onPick: (index: number) => void;
+}) {
+  const c = useColors();
+  return (
+    <View style={styles.opts}>
+      {options.map((o, i) => {
+        const on = picked === i;
+        const ink = on ? c.bg : c.ink;
+        return (
+          <PressScale
+            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list that never reorders, where two may share words
+            key={i}
+            to={0.98}
+            disabled={busy}
+            onPress={() => onPick(i)}
+            accessibilityRole="button"
+            accessibilityLabel={[o.mark, o.label, o.detail].filter(Boolean).join(". ")}
+            accessibilityState={{ selected: on, disabled: busy }}
+            style={[styles.optBox, { backgroundColor: on ? c.ink : c.sunken }]}
+            contentStyle={styles.opt}
+          >
+            <View style={styles.optLine}>
+              {o.mark ? (
+                <Text variant="subhead" style={[styles.optMark, { color: on ? c.bg : c.muted }]}>
+                  {o.mark}
+                </Text>
+              ) : null}
+              <View style={styles.optWords}>
+                <Text variant="subhead" style={[styles.optText, { color: ink }]}>
+                  {o.label}
+                </Text>
+                {o.detail ? (
+                  <Text variant="footnote" style={{ color: on ? c.bg : c.muted }}>
+                    {o.detail}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+          </PressScale>
+        );
+      })}
+    </View>
   );
 }
 
@@ -1080,6 +1132,10 @@ const styles = StyleSheet.create({
   },
   // An option's word, as every card's options: the card's text (15), medium.
   optText: { flexShrink: 1, fontWeight: "500" },
+  // Its number on the words' first line, then its words and what it adds under them.
+  optLine: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  optWords: { flex: 1, minWidth: 0 },
+  optMark: { minWidth: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   tlinkBox: { alignSelf: "flex-start", maxWidth: "100%", borderRadius: 10 },
   // Its faces start where the bubble's words over it do (`MESSAGE_CARD_X`), as every card's content.
   tlink: {

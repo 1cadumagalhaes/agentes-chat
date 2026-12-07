@@ -29,6 +29,7 @@ export type ActivityKind =
   | "checkingCalendar"
   | "schedulingEvent"
   | "askingQuestion"
+  | "askingLocation"
   | "reacting"
   | "sendingGif"
   | "sendingSticker"
@@ -233,6 +234,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   find_free_time: "checkingCalendar",
   propose_event: "schedulingEvent",
   ask_user: "askingQuestion",
+  ask_location: "askingLocation",
   react: "reacting",
   // A GIF or the agent's sticker (ADR 0091): the message itself shows it, the block says it was sent.
   send_gif: "sendingGif",

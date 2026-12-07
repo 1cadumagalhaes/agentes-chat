@@ -49866,6 +49866,9 @@
   "chat.work.step.askingQuestion": {
     "value": "Asked a question"
   },
+  "chat.work.step.askingLocation": {
+    "value": "Asked for the location"
+  },
   "chat.work.step.reacting": {
     "value": "Reacted to the message"
   },
@@ -50231,6 +50234,9 @@
   },
   "chat.activity.askingQuestion": {
     "value": "preparing a question"
+  },
+  "chat.activity.askingLocation": {
+    "value": "asking for the location"
   },
   "chat.activity.reacting": {
     "value": "reacting"

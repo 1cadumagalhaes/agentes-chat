@@ -37,4 +37,7 @@ browser, so finding places is already in reach; what it lacks is the point to se
 - One new migration (two columns on `agent_questions`); everything else rides on questions.
 - The request cards (approval, secret, question, help in the browser, location) share one look from here on: the
   agent's sky, its face and what it asks on the first line, its words at the size of a message, what it asks for
-  under them, then the decision.
+  under them, then the decision. The decision's main action is a capsule in the agent's deep tone and the others are
+  their words alone: the kit's `Button` (`tint`, the `quiet` variant), which the card's footer gives every button in
+  it through `ButtonTint`, so no app sheet restyles the kit's buttons. A choice card (ADR 0124) is drawn as a
+  question.

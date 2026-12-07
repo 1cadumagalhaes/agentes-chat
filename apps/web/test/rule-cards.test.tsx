@@ -93,7 +93,7 @@ const click = async (el: HTMLElement) => {
   await act(async () => fireEvent.click(el));
   await settle(6);
 };
-const ending = (c: HTMLElement) => c.querySelector(".rq__answer-text")?.firstChild?.textContent;
+const ending = (c: HTMLElement) => c.querySelector(".rq__result-text")?.textContent;
 
 describe("a rule for every agent", () => {
   test("Aplicar a todos accepts the row as the viewer; Só @ada refuses it", async () => {

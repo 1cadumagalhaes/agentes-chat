@@ -565,7 +565,7 @@ const WHY_PROPERTY: JsonSchema = {
   minLength: WHY_MIN_CHARS,
   maxLength: WHY_MAX_CHARS,
   description:
-    "Why you ask, written to the people deciding as you'd say it in the chat (it opens the card, as your message): what you found and why this action, in their language.",
+    "Why you ask, for the people deciding (shown on the card): what you found and why this action, in their language.",
 };
 
 /** Whether a tool's own schema already has a `why` (then it is the tool's, never stripped). */

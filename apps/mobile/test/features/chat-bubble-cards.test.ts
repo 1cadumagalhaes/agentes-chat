@@ -79,7 +79,8 @@ test("one frame for every card in a message: the bubble's fill with no outline i
   // A bubble has no sky across its top, in a poll, a choice or a block as in a request.
   for (const file of ["features/blocks/PollCard.tsx", "features/blocks/LiveBlock.tsx"])
     expect([file, src(file).includes("{card.bubble ? null : (")]).toEqual([file, true]);
-  expect(src("features/blocks/ChoicesCard.tsx")).toContain("const sky = card.bubble ? null : (");
+  // A choice card is a request card (`AskCard`): its sky comes with it, drawn from a bubble's own fill there.
+  expect(src("features/blocks/ChoicesCard.tsx")).toContain("<AskCard");
   // The sides: a bubble's own 16, so a card's content starts where the words over it do.
   expect(src("ui/rhythm.ts")).toContain("export const MESSAGE_CARD_X = 16;");
   expect(src("ui/RowAction.tsx")).toContain(
@@ -121,7 +122,6 @@ test("one hierarchy for the words of every card in a message", () => {
     "features/chat/issue-work.tsx",
     "features/missions/cards.tsx",
     "features/files/MessageFiles.tsx",
-    "features/blocks/ChoicesCard.tsx",
   ];
   for (const file of titled) expect([file, src(file).includes('variant="cardTitle"')]).toEqual([file, true]);
   // Never the message's own size for a card's title, nor a caption for what it is.

@@ -604,10 +604,12 @@ function GroupItem({
           className="rq__result"
           data-tone={approval.status === "approved" ? "ok" : approval.status === "refused" ? "danger" : undefined}
         >
-          <p className="rq__result-line">
+          <p className="rq__result-line ac-iconline">
             <RequestResultMark done={approval.status === "approved"} refused={approval.status === "refused"} />
             <span>
-              {decisionOutcome(t, approval, me.user.id, (id) => members.get(id)?.name)}
+              <span className="rq__result-text">
+                {decisionOutcome(t, approval, me.user.id, (id) => members.get(id)?.name)}
+              </span>
               {ended && (
                 <>
                   {" · "}
