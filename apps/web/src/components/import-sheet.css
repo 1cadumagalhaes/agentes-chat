@@ -193,7 +193,7 @@
   padding-block: 0;
 }
 .imp-choice .imp-row.imp-row--opens > .ac-check {
-  margin-top: calc(var(--row-py) + var(--imp-line) / 2 - var(--cap-mid) - 9px);
+  margin-top: var(--row-py);
 }
 .imp-row__open {
   flex: 1;

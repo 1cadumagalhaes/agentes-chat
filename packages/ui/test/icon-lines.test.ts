@@ -38,8 +38,6 @@ const X_HEIGHT_AIM = /(?:^|;)\s*(?:translate|top|margin(?:-top)?|vertical-align)
 const PLACED_BY_HAND: Record<string, string> = {
   "packages/ui/src/styles/components.css .ac-menu__item .ac-icon":
     "menu items are one line (no wrapping) of 14px text on their own 20px line, which the 16px icon sits on",
-  "apps/web/src/components/import-flow.css .imp-row__mark":
-    "an import plan row's 18px check column centres on the row's 26px lead tile (.imp-row__lead), not on its text",
   "apps/web/src/layout.css .sidebar__tile > .sidebar__tile-dot":
     "the Threads tile's unread dot is a corner badge on a text-less icon tile, anchored like .sidebar__tile-count",
 };
