@@ -10632,11 +10632,21 @@ html:not([data-pointer]) .agp-cell:focus-visible {
 .agp-li__link:hover {
   text-decoration: underline;
 }
-/* "More": the menu of the tabs that aren't in the bar, a tab itself. */
+/*
+ * "More": the menu of the tabs that aren't in the bar, a tab itself. In a bar too narrow for every tab it stays at the
+ * bar's end on a solid face, the other tabs sliding under it, so it never goes past the edge. The bar's own fade would
+ * fade it there, so a bar with it has none: the tab cut under it says the bar slides.
+ */
 .agp-tabs .agp-more {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  position: sticky;
+  right: 0;
+  background: var(--bg);
+}
+.agp-tabs .ac-tabs:has(.agp-more) {
+  animation: none;
 }
 .agp-tabs .agp-more .ac-icon:last-child {
   color: var(--faint);

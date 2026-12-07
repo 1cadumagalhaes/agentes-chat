@@ -6534,24 +6534,23 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   }
 }
 /* Only where scroll timelines exist: elsewhere the animation would run at once and keep its last frame, a fade on the
-   start edge of every row, scrolling or not. With reduced motion the row keeps its plain edge, as such a browser's. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .ac-seg,
-    .ac-toolbar__filters,
-    .ac-toolbar__filters > .ac-filterbar,
-    .ac-tabs,
-    .level-matrix {
-      --ac-fade: linear-gradient(
-        to right,
-        transparent,
-        #000 var(--ac-fade-start),
-        #000 calc(100% - var(--ac-fade-end)),
-        transparent
-      );
-      animation: ac-scroll-fade linear both;
-      animation-timeline: scroll(self inline);
-    }
+   start edge of every row, scrolling or not. It follows the row's scroll, never the clock, so it stays with reduced
+   motion too: without it a cut label was the only sign that the row slides. */
+@supports (animation-timeline: scroll()) {
+  .ac-seg,
+  .ac-toolbar__filters,
+  .ac-toolbar__filters > .ac-filterbar,
+  .ac-tabs,
+  .level-matrix {
+    --ac-fade: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--ac-fade-start),
+      #000 calc(100% - var(--ac-fade-end)),
+      transparent
+    );
+    animation: ac-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
   }
 }
 .ac-seg::-webkit-scrollbar {
