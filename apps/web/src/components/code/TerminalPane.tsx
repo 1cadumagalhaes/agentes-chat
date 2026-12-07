@@ -1,6 +1,7 @@
 import {
   type TerminalEnd,
   terminalCloseState,
+  terminalEndParams,
   terminalFrame,
   terminalSize,
   terminalSocketUrl,
@@ -18,7 +19,7 @@ import "./code-terminal.css";
 /** What the pane shows: the shell opening or live, or why it closed (`dropped`: it was live, then its socket broke). */
 type PaneState = "opening" | "live" | "dropped" | "moved" | TerminalEnd;
 
-/** Each closed state's line. */
+/** Each closed state's line; a cap the computer met (ADR 0215 §4) takes its `{{max}}` from `terminalEndParams`. */
 const END_WORDS = {
   ended: "codeTerminal.ended",
   dropped: "codeTerminal.dropped",
@@ -29,6 +30,9 @@ const END_WORDS = {
   outdated: "codeTerminal.outdated",
   unavailable: "codeTerminal.unavailable",
   busy: "codeTerminal.busy",
+  sessionFull: "codeTerminal.sessionFull",
+  ownFull: "codeTerminal.ownFull",
+  machineFull: "codeTerminal.machineFull",
   paused: "codeTerminal.paused",
   failed: "codeTerminal.failed",
 } as const satisfies Record<Exclude<PaneState, "opening" | "live">, string>;
@@ -296,7 +300,9 @@ export function TerminalPane({
       )}
       {state !== "opening" && state !== "live" && (
         <div className="code-term__end">
-          <p role="status">{off ? t("codeTerminal.off", { computer: machine.name }) : t(END_WORDS[state])}</p>
+          <p role="status">
+            {off ? t("codeTerminal.off", { computer: machine.name }) : t(END_WORDS[state], terminalEndParams(state))}
+          </p>
           {off ? (
             <ToolOffWayOut machine={machine} tool="terminal">
               <Button size="sm" icon="refresh" onClick={() => setRound((r) => r + 1)}>
