@@ -143,6 +143,10 @@ export const MEASURE = String.raw`(() => {
       }
     }
     before = seen;
+    const landingNow = Boolean(document.querySelector('[data-landing]'));
+    if (landingNow) s.landingSeen = true;
+    if (s.landingSeen && !landingNow && !s.landingEndAt) s.landingEndAt = now;
+    if (!s.rowsAt && s.clickAt && document.querySelector('.thread-panel .channel__messages > article.ac-msg')) s.rowsAt = now;
     probeH = hs;
     probeL = ls;
     if (moved.length && now - s.lastInput > 500) {
@@ -175,6 +179,9 @@ export const MEASURE = String.raw`(() => {
     const el = all.find((e) => e.getBoundingClientRect().height > 0);
     if (!el) return false;
     s.clickAt = performance.now();
+    s.rowsAt = 0;
+    s.landingEndAt = 0;
+    s.landingSeen = false;
     el.click();
     return true;
   };
@@ -551,7 +558,7 @@ async function screens(
     shots,
   );
   const until = Date.now() + 8 * 60_000;
-  const lags = [150, 200, 250, 300, 350, 400, 450, 500, 600, 700];
+  const lags = [0, 20, 40, 60, 80, 100, 120, 140, 160, 200];
   for (let i = 0; i < lags.length && Date.now() < until; i++) {
     const lag = lags[i] as number;
     await tab.navigate("about:blank");
@@ -563,6 +570,9 @@ async function screens(
     await measure(`thread-lag${lag}`, async () => {
       if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
     });
+    console.log(
+      `probe ${size.name} lag ${lag}: ${await tab.run<string>("'rows at ' + Math.round(window.__shift.rowsAt - window.__shift.clickAt) + ' ms, landing ended at ' + Math.round(window.__shift.landingEndAt - window.__shift.clickAt) + ' ms'")}`,
+    );
     await tab.latency(LATENCY_MS);
   }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
