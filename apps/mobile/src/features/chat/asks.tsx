@@ -35,7 +35,16 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, Text as RNText, StyleSheet, useWindowDimensions, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  Text as RNText,
+  type StyleProp,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { useOrg } from "@/providers/org";
 import { Dither } from "@/sky/Dither";
@@ -754,9 +763,19 @@ export function AskCard({
  * The asking agent's pixel sky across a request card's top: a hint of its color rather than a band (lighter in light
  * than in dark), fading out behind the first line, fainter once the request is decided. Drawn from the card's own fill
  * (`fill`: the raised card, or the bubble's fill when the card is a bubble of the message), so it blends into it in
- * every look.
+ * every look. `style`: where it lies on a surface other than a card (a request's sheet: across the sheet's top).
  */
-function CardSky({ agentId, fill, ended }: { agentId: string; fill: string; ended: boolean }) {
+export function CardSky({
+  agentId,
+  fill,
+  ended,
+  style,
+}: {
+  agentId: string;
+  fill: string;
+  ended: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
   const dir = useRowDirectory();
   const { scheme } = useTheme();
   const color = agentLook(dir.anyAgent(agentId)).color;
@@ -767,7 +786,7 @@ function CardSky({ agentId, fill, ended }: { agentId: string; fill: string; ende
       tones={fromSurface(fill, SKY_DEPTH, color)}
       pixel={4}
       fade={SKY_FADE}
-      style={[styles.sky, { opacity }]}
+      style={[styles.sky, style, { opacity }]}
     />
   );
 }
