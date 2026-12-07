@@ -391,6 +391,8 @@ describe("Adicionar pessoa ou agente at the bottom", () => {
     await open();
     const add = within(column() as HTMLElement).getByRole("button", { name: "Adicionar pessoa ou agente" });
     expect(add.parentElement?.lastElementChild).toBe(add);
+    const plus = add.querySelector<SVGSVGElement>(".member-row__plus > svg.ac-icon");
+    expect([plus?.style.width, plus?.style.height]).toEqual(["14px", "14px"]);
     await act(async () => fireEvent.click(add));
     await settle(4);
     expect(screen().getByRole("dialog", { name: "Adicionar a #eng" })).toBeTruthy();

@@ -210,12 +210,12 @@ export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string 
   );
 }
 
-/** Left pane: search, home and graph, pinned pages, the folder tree, tags, Obsidian import. */
 /** A nav row's glyph (`.wiki-row`): faint, and ink2 on the page shown. */
 function RowIcon({ name, current = false, className }: { name: IconName; current?: boolean; className?: string }) {
   return <Icon name={name} size={14} tone={current ? "ink2" : "faint"} className={className} />;
 }
 
+/** Left pane: search, home and graph, pinned pages, the folder tree, tags, Obsidian import. */
 function WikiNav({
   pages,
   loading,
