@@ -178,7 +178,13 @@ export function EditInvitationDialog({
     <Dialog
       open={open}
       onOpenChange={(o) => !o && !save.isPending && onClose()}
-      title={softBreaks(t("invites.invitationTitle", { email: invitation.email }), "@.")}
+      title={
+        // A long address breaks after its "@" and dots, never between its letters. Read whole, as one name.
+        <>
+          <span aria-hidden>{softBreaks(t("invites.invitationTitle", { email: invitation.email }), "@.")}</span>
+          <span className="ac-visually-hidden">{t("invites.invitationTitle", { email: invitation.email })}</span>
+        </>
+      }
       description={off ? undefined : t("members.invitations.roleText")}
       closeLabel={t("common.close")}
       unsaved={save.isPending}
