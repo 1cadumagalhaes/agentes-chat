@@ -545,7 +545,10 @@ describe("agent page: inline editing and the save bar", () => {
     const card = box.closest("section") as HTMLElement;
     expect(card.getAttribute("data-changed")).toBe("true");
     expect(card.textContent).toContain("Alterado");
-    await click(within(card).getByRole("button", { name: "Ver o que mudou" }));
+    const see = within(card).getByRole("button", { name: "Ver o que mudou" });
+    // On the count's line right under the box, above where the save bar floats.
+    expect(see.closest(".newag__ta-meta")).not.toBeNull();
+    await click(see);
     expect(within(card).getByRole("group", { name: "O que mudou nas instruções" }).textContent).toContain(
       "Abre PRs pequenos.",
     );

@@ -10738,9 +10738,6 @@ html:not([data-pointer]) .agp-cell:focus-visible {
   flex-direction: column;
   gap: 12px;
 }
-.agp-self-start {
-  align-self: flex-start;
-}
 /* "N ações pedem sua aprovação antes · Ver": one line, the lock on the first line of text. */
 .agp-asks {
   gap: 6px;
