@@ -10570,9 +10570,6 @@ html:not([data-pointer]) .agp-cell:focus-visible {
   font-weight: 500;
   line-height: 20px;
 }
-.agp-ficha__card .agp-frow__tail .ac-btn {
-  height: var(--control-h-sm);
-}
 .agp-ficha__card .agp-frow .agp-cell__chev,
 .agp-ficha__card .agp-frow__tail {
   grid-area: tail;
@@ -12103,13 +12100,6 @@ html[data-menu-overlay] .shell {
   padding: 0 8px;
   gap: 8px;
   font-size: 14px;
-}
-/* "Criar agente" is one of the rows: their height, its + in their icons' column. */
-.sidebar:not([data-rail="true"]) .sidebar__create.ac-btn {
-  height: 32px;
-  padding: 0 8px;
-  gap: 8px;
-  border-radius: var(--control-r-sm);
 }
 .sidebar:not([data-rail="true"]) .sidebar__foot {
   gap: 4px;
