@@ -1182,6 +1182,12 @@ textarea.ac-input:not(:hover, :focus-visible) {
   height: 56px;
   font-size: 20px;
 }
+/* The face as large as the box around it (`size="fill"`): the screen sizes that box, so faces keep no per-screen
+   pixel sizes. Its type, frame and aura are the default size's. */
+.ac-avatar--fill {
+  width: 100%;
+  height: 100%;
+}
 /*
  * The presence badge (ADR 0084, `PresenceBadge`): pixels in the agents' two-tone dither (light top left, deep bottom
  * right) with a white mark, and a one-pixel ring in the color of the surface behind (`--presence-ring`, set where a
