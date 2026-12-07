@@ -348,6 +348,27 @@ describe("Tabs", () => {
       HTMLElement.prototype.getBoundingClientRect = native;
     }
   });
+
+  test("what follows the tabs stays in view at the strip's end, and the strip doesn't fade it", async () => {
+    render(
+      <Tabs
+        value="a"
+        onValueChange={() => {}}
+        label="Faixa"
+        items={[{ value: "a", label: "a" }]}
+        after={<button type="button">Mais</button>}
+      >
+        {null}
+      </Tabs>,
+    );
+    const end = body().getByRole("tablist", { name: "Faixa" }).lastElementChild as HTMLElement;
+    expect(end.className).toBe("ac-tabs__end");
+    expect(end.textContent).toBe("Mais");
+    const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text();
+    const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
+    expect(rule(".ac-tabs__end")).toContain("position: sticky;");
+    expect(rule(".ac-tabs:has(> .ac-tabs__end)")).toContain("animation: none;");
+  });
 });
 
 describe("PickerHeading", () => {
