@@ -101,6 +101,8 @@ export const MEASURE = String.raw`(() => {
   if (document.documentElement) watch(); else addEventListener('DOMContentLoaded', watch);
   const gliding = (row) => row.getAnimations().some((a) => a.effect && a.effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k || 'top' in k));
   let before = new Map();
+  let probeH = new Map();
+  let probeL = new Map();
   const firstPainted = new WeakMap();
   const sample = () => {
     const now = performance.now();
@@ -108,11 +110,21 @@ export const MEASURE = String.raw`(() => {
     let area = 0;
     let far = 0;
     const moved = [];
+    const hs = new Map();
+    const ls = new Map();
+    const notes = [];
     for (const list of document.querySelectorAll('.channel__messages')) {
       const box = list.getBoundingClientRect();
       if (box.height < 1) continue;
+      const lm = Math.round(box.top) + '+' + Math.round(box.height) + ' st' + Math.round(list.scrollTop) + ' sh' + list.scrollHeight + ' n' + list.children.length;
+      ls.set(list, lm);
+      if (probeL.get(list) !== lm) notes.push('LIST ' + (probeL.get(list) || 'new') + ' -> ' + lm);
       for (const row of list.children) {
         const r = row.getBoundingClientRect();
+        hs.set(row, Math.round(r.height * 10) / 10);
+        const ph = probeH.get(row);
+        if (ph !== undefined && Math.abs(ph - r.height) > 0.5) notes.push('H ' + label(row).slice(0, 40) + ' ' + ph + '->' + Math.round(r.height * 10) / 10);
+        if (ph === undefined && probeH.size) notes.push('ADD ' + label(row).slice(0, 40) + ' ' + Math.round(r.height));
         if (r.height <= 0) continue;
         const top = r.top - box.top;
         seen.set(row, top);
@@ -131,9 +143,11 @@ export const MEASURE = String.raw`(() => {
       }
     }
     before = seen;
+    probeH = hs;
+    probeL = ls;
     if (moved.length && now - s.lastInput > 500) {
       const value = Math.min(1, area / (innerWidth * innerHeight)) * Math.min(1, far / Math.max(innerWidth, innerHeight));
-      s.jumps.push({ at: Math.round(now), value, sources: moved.slice(0, 4) });
+      s.jumps.push({ at: Math.round(now), value, sources: moved.slice(0, 4), where: 'since click ' + Math.round(now - (s.clickAt || 0)) + ' ms; ' + notes.slice(0, 12).join(' ; ') });
     }
   };
   // Each frame as it is about to paint: a ResizeObserver made during the frame runs after the app's (the pin of a list
@@ -160,6 +174,7 @@ export const MEASURE = String.raw`(() => {
     const all = [...document.querySelectorAll(selector)].filter((e) => !text || (e.textContent || '').includes(text));
     const el = all.find((e) => e.getBoundingClientRect().height > 0);
     if (!el) return false;
+    s.clickAt = performance.now();
     el.click();
     return true;
   };
@@ -530,6 +545,18 @@ async function screens(
     },
     shots,
   );
+  for (let i = 0; i < 12; i++) {
+    await tab
+      .run(
+        "new Promise((ok) => { const r = indexedDB.deleteDatabase('agentes'); r.onsuccess = r.onerror = r.onblocked = () => ok(true); })",
+      )
+      .catch(() => null);
+    await tab.navigate(channel);
+    await tab.settle();
+    await measure(`thread-cold-${i}`, async () => {
+      if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
+    });
+  }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
   // Equipe › every agent picked › Mudar IA: the dialog opens on its preview, then the model goes Fable 5.2 → Haiku 5.5 →
   // Automático. Account, Model and Effort keep their place and size, and nothing under them moves.
@@ -648,7 +675,7 @@ function report(results: Result[]) {
     ...results.map(
       (r) =>
         `| ${r.size} | ${r.screen} | ${r.score.total.toFixed(4)} | ${r.score.shifts} | ${r.score.jumps} | ${r.score.worst
-          .slice(0, 3)
+          .slice(0, 5)
           .map(
             (w) =>
               `${w.kind} ${w.value.toFixed(4)} at ${w.at} ms: ${w.sources.slice(0, 3).join(", ")}${w.where ? ` (${w.where})` : ""}`,
