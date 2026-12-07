@@ -14447,3 +14447,103 @@ html:not([data-pointer]) .ac-disclosure__summary:focus-visible {
   color: var(--ink);
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
+
+/* ---------- ResizeHandle: the edge between two panes that sizes one of them ---------- */
+/*
+ * Nothing shows until the pointer is on it; then a bar of ink along it, 24 in from its ends, whole while it moves or
+ * holds the keys. It takes a finger's drag for itself (`touch-action`), so a finger sizes instead of scrolling. A
+ * gutter is the 8 between two panes, in the layout; an edge stands over a pane's edge where its caller's class puts
+ * it, 12 across, taking no room. One class a rule (`:where` for a pair), so the caller's own class wins wherever it
+ * places the handle or its bar.
+ */
+.ac-resize {
+  touch-action: none;
+}
+.ac-resize--x {
+  cursor: col-resize;
+}
+.ac-resize--y {
+  cursor: row-resize;
+}
+.ac-resize--gutter {
+  position: relative;
+  flex: 0 0 var(--space-2);
+}
+.ac-resize--gutter:where(.ac-resize--x) {
+  width: var(--space-2);
+}
+.ac-resize--gutter:where(.ac-resize--y) {
+  height: var(--space-2);
+}
+.ac-resize--edge {
+  position: absolute;
+  z-index: var(--z-raised);
+}
+.ac-resize--edge:where(.ac-resize--x) {
+  width: var(--space-3);
+}
+.ac-resize--edge:where(.ac-resize--y) {
+  height: var(--space-3);
+}
+.ac-resize::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-full);
+  background: transparent;
+}
+.ac-resize--x::after {
+  inset-block: var(--space-6);
+  left: calc(50% - 1.5px);
+  width: 3px;
+}
+.ac-resize--y::after {
+  inset-inline: var(--space-6);
+  top: calc(50% - 1.5px);
+  height: 3px;
+}
+.ac-resize:hover::after {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.ac-resize[data-active]::after {
+  background: var(--ink);
+}
+html:not([data-pointer]) .ac-resize:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+html:not([data-pointer]) .ac-resize:focus-visible::after {
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-resize::after {
+    transition: background-color var(--dur-fast);
+  }
+}
+/* Under a finger there is no hover to find it by: the bar always shows, faint, with more room to press it. An edge is
+   24 across; a gutter keeps its 8 in the layout and takes a press 8 into each pane beside it. */
+@media (hover: none) {
+  .ac-resize::after {
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+  .ac-resize--edge:where(.ac-resize--x) {
+    width: var(--space-6);
+  }
+  .ac-resize--edge:where(.ac-resize--y) {
+    height: var(--space-6);
+  }
+  .ac-resize--gutter {
+    z-index: var(--z-raised);
+  }
+  .ac-resize--gutter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .ac-resize--gutter:where(.ac-resize--x)::before {
+    inset-inline: calc(-1 * var(--space-2));
+  }
+  .ac-resize--gutter:where(.ac-resize--y)::before {
+    inset-block: calc(-1 * var(--space-2));
+  }
+}

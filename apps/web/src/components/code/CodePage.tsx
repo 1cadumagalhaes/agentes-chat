@@ -1,10 +1,11 @@
+import { ResizeHandle } from "@agenteschat/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageRoom } from "@/components/live/room";
 import { useOrg } from "@/components/org-context";
 import { CodeBetaDialog } from "./CodeBetaDialog";
-import { CodeGutter, useStoredSize } from "./CodeGutter";
+import { useStoredSize } from "./CodeGutter";
 import { CodeList } from "./CodeList";
 import { useCodeKey, useCodeKeys } from "./shortcuts";
 import "./code.css";
@@ -34,7 +35,18 @@ export function CodePage({ activeId, children }: { activeId: string | null; chil
     <main className="shell__main shell__main--chat code-page">
       <div className="code" style={{ "--code-list": `${list.size}px` } as CSSProperties}>
         <CodeList activeId={activeId} />
-        <CodeGutter label={t("codeSessions.list.resize")} size={list} />
+        <ResizeHandle
+          axis="x"
+          variant="gutter"
+          className="code-gutter"
+          value={list.size}
+          min={list.min}
+          max={list.max}
+          onResize={list.setSize}
+          onCommit={list.save}
+          onReset={list.reset}
+          label={t("codeSessions.list.resize")}
+        />
         <section className="code-main" ref={setMain}>
           {children}
         </section>

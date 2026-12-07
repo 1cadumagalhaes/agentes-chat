@@ -1,5 +1,5 @@
 import type { CodeSession } from "@agenteschat/client";
-import { Button, TabPanel, Tabs } from "@agenteschat/ui";
+import { Button, ResizeHandle, TabPanel, Tabs } from "@agenteschat/ui";
 import { type CSSProperties, useCallback, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -7,7 +7,7 @@ import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { FilesPane } from "./CodeFiles";
 import { type GitOpened, GitPane } from "./CodeGit";
-import { CodeGutter, useStoredSize } from "./CodeGutter";
+import { useStoredSize } from "./CodeGutter";
 import { CodeScreen } from "./CodeScreen";
 import { CodeHorizon } from "./CodeSky";
 import { useCodeKey, withKey } from "./shortcuts";
@@ -175,7 +175,22 @@ export function CodePanel({
       >
         {t("codeSessions.panel.terminal")}
       </Button>
-      {terminal && <CodeGutter axis="y" label={t("codeSessions.panel.terminalHeight")} size={height} />}
+      {/* The drawer is under it: dragging up makes it taller. */}
+      {terminal && (
+        <ResizeHandle
+          axis="y"
+          grows="after"
+          variant="gutter"
+          className="code-gutter"
+          value={height.size}
+          min={height.min}
+          max={height.max}
+          onResize={height.setSize}
+          onCommit={height.save}
+          onReset={height.reset}
+          label={t("codeSessions.panel.terminalHeight")}
+        />
+      )}
       {shellOpened && (
         <div className="code-drawer" hidden={!terminal}>
           {session.worktree.state === "ready" ? (

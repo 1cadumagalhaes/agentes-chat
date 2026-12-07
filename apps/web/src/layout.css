@@ -15217,8 +15217,8 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
   display: none;
 }
 /*
- * The handle on the sidebar's right edge (`SidebarGrip`), as the docked conversation's (talk-grip.css): nothing shows
- * until the pointer is on it, then a bar of ink down the edge, whole while it moves or holds the keys.
+ * The handle on the sidebar's right edge (`SidebarGrip`, the kit's `ResizeHandle`, which draws its bar): 8 wide over
+ * the edge, its bar on the edge itself.
  */
 .sidebar__resize {
   position: absolute;
@@ -15227,35 +15227,10 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
   right: 0;
   bottom: 0;
   width: var(--space-2);
-  cursor: col-resize;
-  touch-action: none;
 }
 .sidebar__resize::after {
-  content: "";
-  position: absolute;
-  inset-block: var(--space-6);
   right: 0;
-  width: 3px;
-  border-radius: var(--radius-full);
-  background: transparent;
-}
-.sidebar__resize:hover::after {
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
-}
-.sidebar__resize[data-active]::after {
-  background: var(--ink);
-}
-html:not([data-pointer]) .sidebar__resize:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-html:not([data-pointer]) .sidebar__resize:focus-visible::after {
-  background: var(--ink);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sidebar__resize::after {
-    transition: background-color var(--dur-fast);
-  }
+  left: auto;
 }
 .sidebar[data-layout="column"][data-rail="true"] .sidebar__col {
   border-right: 0;

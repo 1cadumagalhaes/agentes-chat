@@ -27,6 +27,7 @@ import {
   Popover,
   planLevel,
   planLine,
+  ResizeHandle,
 } from "@agenteschat/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -41,7 +42,7 @@ import { useToast } from "@/lib/toast";
 import { ChannelPage, ChannelSkeleton } from "@/pages/ChannelPage";
 import { CodeFileTab } from "./CodeFileTab";
 import { GitDiff, type GitOpened } from "./CodeGit";
-import { CodeGutter, useStoredSize } from "./CodeGutter";
+import { useStoredSize } from "./CodeGutter";
 import { CodePanel, useCodeTab } from "./CodePanel";
 import { CodePlanCard } from "./CodePlan";
 import { CodeDockSky } from "./CodeSky";
@@ -121,7 +122,18 @@ export function CodeSessionView({ sessionId }: { sessionId: string }) {
             </div>
           ))}
         </section>
-        <CodeGutter label={t("codeSessions.view.resize")} size={talk} />
+        <ResizeHandle
+          axis="x"
+          variant="gutter"
+          className="code-gutter"
+          value={talk.size}
+          min={talk.min}
+          max={talk.max}
+          onResize={talk.setSize}
+          onCommit={talk.save}
+          onReset={talk.reset}
+          label={t("codeSessions.view.resize")}
+        />
         <CodePanel
           session={s}
           tab={tab}

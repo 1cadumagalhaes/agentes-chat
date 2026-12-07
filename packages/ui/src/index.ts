@@ -343,6 +343,7 @@ export {
   RecurrencePicker,
   type RecurrencePickerProps,
 } from "./components/RecurrencePicker";
+export { ResizeHandle, type ResizeHandleProps } from "./components/ResizeHandle";
 export { KindMark, RoleMark } from "./components/RoleMark";
 export {
   BrowserMark,

@@ -18,7 +18,8 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  /* The list's width is the person's (its gutter, `CodeGutter`); the gutter is the 8 px between the surfaces. */
+  /* The list's width is the person's (`useStoredSize`); between the surfaces, the 8 px of the kit's `ResizeHandle`
+     that drags it. */
   grid-template-columns: var(--code-list, 296px) 8px minmax(0, 1fr);
 }
 /* The work sheet's edge (`.shell__pages`): a hairline in both themes, a soft lift in light. A border, not an inset
@@ -977,7 +978,8 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
   gap: 0;
   overflow: hidden;
 }
-.code-pane--side > .code-gutter--y {
+/* The drawer's height handle, across the panel's whole width (the kit's `ResizeHandle` draws it). */
+.code-pane--side > .code-gutter {
   grid-area: 3 / 1 / 4 / 3;
 }
 .code-drawer {
@@ -989,40 +991,6 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open, .code
 }
 .code-drawer[hidden] {
   display: none;
-}
-.code-gutter {
-  position: relative;
-  flex: 0 0 8px;
-  cursor: col-resize;
-  touch-action: none;
-}
-.code-gutter::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 3px;
-  width: 2px;
-  height: 36px;
-  border-radius: 1px;
-  background: var(--line2);
-  transform: translateY(-50%);
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.code-gutter:hover::after,
-.code-gutter:focus-visible::after {
-  opacity: 1;
-}
-.code-gutter--y {
-  height: 8px;
-  cursor: row-resize;
-}
-.code-gutter--y::after {
-  top: 3px;
-  left: 50%;
-  width: 36px;
-  height: 2px;
-  transform: translateX(-50%);
 }
 
 /* ── the side panel: tabs, and the sky rising from its foot behind what it shows ── */

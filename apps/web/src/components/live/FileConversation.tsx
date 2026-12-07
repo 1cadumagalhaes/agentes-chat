@@ -3,17 +3,9 @@ import { keys, useFileUnread, useThreadMessages } from "@agenteschat/client";
 import { mayAsk } from "@agenteschat/client/lib/audience";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { badgeCount } from "@agenteschat/client/lib/unread";
-import { Button, CountBadge, CountChip, cx } from "@agenteschat/ui";
+import { Button, CountBadge, CountChip, cx, ResizeHandle } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -201,8 +193,6 @@ export function FileConversationPanel({
 /** The docked conversation's narrowest width, and its widest (and never more than half the window). */
 export const TALK_MIN = 340;
 export const TALK_MAX = 720;
-/** An arrow key's step. */
-const TALK_STEP = 16;
 const talkMax = () => Math.max(TALK_MIN, Math.min(TALK_MAX, Math.round(window.innerWidth / 2)));
 
 /** What a grip sizes: the panel it measures, the length on the work area it sets, and that length's bounds. */
@@ -237,12 +227,12 @@ export const clampTo = (dock: GripDock, work: HTMLElement, width: number) =>
   Math.round(Math.min(dock.max(work), Math.max(dock.min, width)));
 
 /**
- * The handle on a docked panel's left edge (ADR 0199): dragged, the panel takes that width and what is beside it
- * follows as it moves; ←/→ change it a step, Home and End go to the narrowest and the widest, a double click gives
- * back the default. The width is the person's, kept per person and workspace, and set on `work`: the page's work area,
- * whose right padding keeps the page clear of it, the viewer's body beside a picture, a video or a PDF (ADR 0208), or
- * the body of a file opened from a conversation, whose column follows it. `dock`: which panel (a file's conversation by
- * default). `className` places it there.
+ * The handle on a docked panel's left edge (ADR 0199), the kit's `ResizeHandle`: dragged, the panel takes that width
+ * and what is beside it follows as it moves; ←/→ change it a step, Home and End go to the narrowest and the widest, a
+ * double click or a double tap gives back the default. The width is the person's, kept per person and workspace, and
+ * set on `work`: the page's work area, whose right padding keeps the page clear of it, the viewer's body beside a
+ * picture, a video or a PDF (ADR 0208), or the body of a file opened from a conversation, whose column follows it.
+ * `dock`: which panel (a file's conversation by default). `className` places it there.
  */
 export function TalkGrip({
   work,
@@ -258,17 +248,18 @@ export function TalkGrip({
   const key = `${dock.key}.${me.user.id}.${org.id}`;
   const [saved, setSaved] = useState<number | null>(() => readWidth(storage.get(key)));
   const [shown, setShown] = useState<number | null>(null);
-  const drag = useRef<{ pointer: number; x: number; from: number; to: number } | null>(null);
-  const frame = useRef(0);
-  const clamp = (width: number) => clampTo(dock, work, width);
-  const now = () => panelWidth(work, dock);
-  const show = (width: number | null) => showWidth(work, dock, width);
+  // The widest `dock` allows now (a file's conversation: half the window), read again as the window resizes, during a
+  // drag too: the handle clamps to it, and the panel's own width may not change when the window does.
+  const [widest, setWidest] = useState(() => dock.max(work));
+  // A drag or a key is drawing the width: the window's resize leaves it be until it ends.
+  const moving = useRef(false);
 
   // The person's width while docked (within what the window allows now, again as it resizes); the default after.
   // Before the first paint, so the panel never shows at another width first.
   useLayoutEffect(() => {
     const apply = () => {
-      if (drag.current) return;
+      setWidest(dock.max(work));
+      if (moving.current) return;
       showWidth(work, dock, saved === null ? dock.fallback(work) : clampTo(dock, work, saved));
       setShown(panelWidth(work, dock));
     };
@@ -276,7 +267,6 @@ export function TalkGrip({
     window.addEventListener("resize", apply);
     return () => {
       window.removeEventListener("resize", apply);
-      cancelAnimationFrame(frame.current);
       showWidth(work, dock, null);
     };
   }, [saved, work, dock]);
@@ -286,73 +276,28 @@ export function TalkGrip({
     else storage.set(key, String(width));
     setSaved(width);
   };
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    const from = now();
-    drag.current = { pointer: e.pointerId, x: e.clientX, from, to: from };
-    e.currentTarget.dataset.active = "";
-  };
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d || d.pointer !== e.pointerId) return;
-    // The handle is the panel's left edge: leftwards widens it.
-    const to = clamp(d.from + d.x - e.clientX);
-    if (to === d.to) return;
-    d.to = to;
-    e.currentTarget.setAttribute("aria-valuenow", String(to));
-    // One layout a frame, however fast the pointer reports.
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => show(to));
-  };
-  const end = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d || d.pointer !== e.pointerId) return;
-    drag.current = null;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-    delete e.currentTarget.dataset.active;
-    cancelAnimationFrame(frame.current);
-    if (d.to === d.from) return;
-    show(d.to);
-    save(d.to);
-  };
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const next =
-      e.key === "ArrowLeft"
-        ? now() + TALK_STEP
-        : e.key === "ArrowRight"
-          ? now() - TALK_STEP
-          : e.key === "Home"
-            ? dock.min
-            : e.key === "End"
-              ? dock.max(work)
-              : null;
-    if (next === null) return;
-    e.preventDefault();
-    const width = clamp(next);
-    show(width);
-    save(width);
-  };
-  const label = t("live.conversation.resize");
+  // The handle is the panel's left edge: the panel is after it, so leftwards widens it.
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a separator that moves is a control with a value, which `hr` is not.
-    <div
+    <ResizeHandle
+      axis="x"
+      grows="after"
+      variant="edge"
       className={cx("lf-talk-grip", className)}
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={label}
-      aria-valuenow={shown ?? undefined}
-      aria-valuemin={dock.min}
-      aria-valuemax={dock.max(work)}
+      value={shown ?? dock.min}
+      min={dock.min}
+      max={widest}
+      measure={() => panelWidth(work, dock)}
+      onResize={(width) => {
+        moving.current = true;
+        showWidth(work, dock, width);
+      }}
+      onCommit={save}
+      onEnd={() => {
+        moving.current = false;
+      }}
+      onReset={() => save(null)}
+      label={t("live.conversation.resize")}
       title={t("live.conversation.resizeHint")}
-      tabIndex={0}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onDoubleClick={() => save(null)}
-      onKeyDown={onKeyDown}
     />
   );
 }
