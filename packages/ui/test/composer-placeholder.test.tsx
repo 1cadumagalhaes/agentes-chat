@@ -63,4 +63,14 @@ describe("the composer's placeholder", () => {
     expect(document.body.querySelector("span[style*='hidden']")).toBeNull();
     tight();
   });
+
+  test("words that end flush with the box's edge keep the tip", () => {
+    // 50 characters: 400px laid out in a 400px box.
+    const flush = sized(400);
+    render(box());
+    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+      "Mensagem para #geral · use @ para chamar um agente",
+    );
+    flush();
+  });
 });

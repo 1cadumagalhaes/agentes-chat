@@ -560,7 +560,8 @@ function useOneLinePlaceholder(ref: RefObject<HTMLTextAreaElement | null>, place
       probe.remove();
       // A style not computed yet gives "" (NaN), which would read as no room at all.
       const room = el.clientWidth - (Number.parseFloat(s.paddingLeft) || 0) - (Number.parseFloat(s.paddingRight) || 0);
-      setFits(width + 2 <= room);
+      // No slack: the probe is the box's own layout, so words that end flush with its edge still draw whole.
+      setFits(width <= room);
     };
     measure();
     // The web font may land after the first measure, a little wider than the fallback.
