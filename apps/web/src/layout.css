@@ -9247,7 +9247,8 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   flex: none;
 }
 /* 44px tiles: the agent canvas draws at the box's device pixels, so any whole-pixel size stays crisp. */
-.newag__role-head > .ac-avatar {
+.newag__role-face {
+  display: flex;
   width: 44px;
   height: 44px;
 }
@@ -10568,9 +10569,6 @@ html:not([data-pointer]) .agp-cell:focus-visible {
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
-}
-.agp-ficha__card .agp-frow__tail .ac-btn {
-  height: var(--control-h-sm);
 }
 .agp-ficha__card .agp-frow .agp-cell__chev,
 .agp-ficha__card .agp-frow__tail {
@@ -12102,13 +12100,6 @@ html[data-menu-overlay] .shell {
   padding: 0 8px;
   gap: 8px;
   font-size: 14px;
-}
-/* "Criar agente" is one of the rows: their height, its + in their icons' column. */
-.sidebar:not([data-rail="true"]) .sidebar__create.ac-btn {
-  height: 32px;
-  padding: 0 8px;
-  gap: 8px;
-  border-radius: var(--control-r-sm);
 }
 .sidebar:not([data-rail="true"]) .sidebar__foot {
   gap: 4px;

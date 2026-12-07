@@ -31,7 +31,7 @@ let steady: Manifest | undefined;
 test("the stories of an index: no docs pages, narrowed by id or by title and name, or to exact ids", () => {
   const index = JSON.parse(readFileSync(join(SITE, "index.json"), "utf8"));
   expect(storiesOf(index).map((s) => s.id)).not.toContain("fixture-plain--docs");
-  expect(storiesOf(index)).toHaveLength(15);
+  expect(storiesOf(index)).toHaveLength(16);
   expect(storiesOf(index, "Fixture/Motion/*").map((s) => s.id)).toEqual([
     "fixture-motion--animated",
     "fixture-motion--restless",
@@ -160,6 +160,10 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
       }
     }
     expect(hash("fixture-plain--plain", "light-1280")).not.toBe(hash("fixture-plain--plain", "dark-1280"));
+    // The system's scheme follows each shot's theme, a light shot after a dark one in the same tab included, and
+    // motion stays reduced beside it.
+    for (const mode of MODES)
+      expect(hash("fixture-media--system", mode.id)).toBe(hash("fixture-plain--plain", mode.id));
     expect(Object.keys(by["fixture-plain--plain"] ?? {})).toContain("de-390");
     expect(Object.keys(by["fixture-menu--open"] ?? {})).not.toContain("de-390");
 

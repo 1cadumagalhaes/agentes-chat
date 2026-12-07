@@ -53,13 +53,18 @@ export function merge(parts: Manifest[]): Manifest {
   };
 }
 
+/** Text from a pull request's run as inline code, where no link, image or mention renders. */
+export const inlineCode = (text: string) => `\`${text.replaceAll("`", "'")}\``;
+
 /** Why the base can't be compared with, or null when it can. */
 export function incomparable(head: Manifest, base: Manifest | null) {
   if (!base) return "There are no pictures from main to compare with yet, so every picture counts as added.";
   const a = base.environment;
   const b = head.environment;
   if (JSON.stringify(a) === JSON.stringify(b)) return null;
-  const what = (["chrome", "os", "fonts"] as const).filter((k) => a[k] !== b[k]).map((k) => `${k} ${a[k]} → ${b[k]}`);
+  const what = (["chrome", "os", "fonts"] as const)
+    .filter((k) => a[k] !== b[k])
+    .map((k) => `${k} ${inlineCode(a[k])} → ${inlineCode(b[k])}`);
   return `Main's pictures were taken in another environment (${what.join(", ")}), so every picture counts as added.`;
 }
 
@@ -321,7 +326,7 @@ export function summary(
           none: "No picture changed.",
           listed: `${changed} changed, all listed by the author.`,
           unlisted: `${changed} changed, ${storyCount(diff.unlisted)} of them not listed by the author.`,
-          needs_person: `${changed} changed in the kit. A person looks at kit changes.`,
+          needs_person: `${changed} changed in the shared components. A person looks at those.`,
           not_compared: `Not compared with main: ${diff.not_compared}.`,
         }[diff.state];
   return [

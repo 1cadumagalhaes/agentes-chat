@@ -63,6 +63,9 @@ export const outbox = pgTable(
   },
   (t) => [
     index("outbox_due_idx").on(t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
+    // A lane's due jobs (`claimWhere` filters by kind), without reading the other lanes' pending rows. Built
+    // concurrently.
+    index("outbox_pending_kind_idx").on(t.kind, t.nextAttemptAt).where(sql`${t.status} = 'pending'`).concurrently(),
     index("outbox_leased_idx").on(t.lockedUntil).where(sql`${t.status} = 'processing'`),
     // The operator's job list, newest first. With the id: a transaction's jobs share one time, and a page's cursor
     // has to land among them. Built concurrently, as any index of this table has to be: every job the server queues

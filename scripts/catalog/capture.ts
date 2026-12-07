@@ -212,6 +212,19 @@ function paintedBox(margin: number, maxHeight: number) {
 
 type Browser = Awaited<ReturnType<typeof launch>>;
 
+/**
+ * No motion, and the system's colour scheme the mode's theme: what follows the system rather than the app's own theme
+ * (the desktop cover's report panel) is dark in a dark picture.
+ */
+function emulateMedia(call: (method: string, params: object) => Promise<unknown>, theme: Mode["theme"]) {
+  return call("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-reduced-motion", value: "reduce" },
+      { name: "prefers-color-scheme", value: theme },
+    ],
+  });
+}
+
 export async function openTab(browser: Browser, slow = 1) {
   const { targetId } = await browser.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true });
@@ -227,7 +240,7 @@ export async function openTab(browser: Browser, slow = 1) {
   };
   await call("Page.enable");
   await call("Page.addScriptToEvaluateOnNewDocument", { source: `(${prepare})(${JSON.stringify(FIXED_TIME)})` });
-  await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await emulateMedia(call, "light");
   if (slow > 1) await call("Emulation.setCPUThrottlingRate", { rate: slow });
   return { call, run, slow, targetId };
 }
@@ -457,6 +470,8 @@ export async function capture(opts: {
         await tab.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
         await tab.call("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 1 });
       }
+      // Before the first take, so a retake in the same tab draws in the same theme and media.
+      await emulateMedia(tab.call, mode.theme);
       const key = `${story.id} ${mode.id}`;
       const before = firstShots.get(key);
       // Only the first take's picture is a repeat: a story that races may draw main's on one take and another on the

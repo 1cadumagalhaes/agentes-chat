@@ -23,8 +23,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   /** Display name; initials are derived from it unless `initials` is given. */
   name: string;
   initials?: string;
-  /** 18 (receipts), 24, 36 (default), 56 or 112px (the customizer preview). */
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  /** 18 (receipts), 24, 36 (default), 56 or 112px (the customizer preview), or `fill`: the box around it. */
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "fill";
   imageUrl?: string | null;
   /** Agent is executing: its aura (same as `state="thinking"` unless `state` says otherwise). */
   running?: boolean;

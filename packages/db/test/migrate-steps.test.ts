@@ -66,6 +66,35 @@ test("an index of a busy table is built in no transaction, and again when a buil
   }
 }, 180_000);
 
+test("the run and lane indexes build concurrently, and again over a build that was cut short", async () => {
+  const at = migrations.findIndex((m) => m.sql.some((s) => s.includes('"outbox_pending_kind_idx"')));
+  expect(at).toBeGreaterThan(0);
+  const pg = new PGlite({ extensions: { vector } });
+  const db = drizzle(pg);
+  const valid = async () => {
+    const { rows } = await pg.query<{ n: number }>(
+      `select count(*)::int as n from pg_index
+        where indexrelid = any (array['audit_log_run_action_idx', 'outbox_pending_kind_idx']::regclass[]) and indisvalid`,
+    );
+    return rows[0]?.n;
+  };
+  try {
+    await migrateInSteps(db, migrationsFolder, at);
+    expect(await refusal(db)).toContain("CONCURRENTLY cannot run inside a transaction block");
+    await migrateInSteps(db, migrationsFolder, at + 1);
+    expect(await valid()).toBe(2);
+    await pg.exec(
+      `update pg_index set indisvalid = false
+         where indexrelid = any (array['audit_log_run_action_idx', 'outbox_pending_kind_idx']::regclass[]);
+       delete from drizzle.__drizzle_migrations where created_at = ${migrations[at]?.folderMillis}`,
+    );
+    await migrateInSteps(db, migrationsFolder);
+    expect(await valid()).toBe(2);
+  } finally {
+    await pg.close();
+  }
+}, 180_000);
+
 test("the open jobs' key index: one built by hand is kept, one a cut-short build left invalid is built again", async () => {
   const { db, close } = await createTestDatabase();
   const index = async () =>
