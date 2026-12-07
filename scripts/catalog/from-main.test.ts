@@ -9,17 +9,18 @@ import {
   checkedManifest,
   dryFetch,
   kitOf,
+  type MainPictures,
   mergeParent,
-  newerRun,
   notCompared,
   pullsOfRun,
   readManifest,
-  runsForEdit,
+  reportOne,
+  runsOfPull,
   targetOf,
   touchesKit,
   whatToReport,
 } from "./from-main";
-import type { PullRequest } from "./report";
+import { github, type PullRequest } from "./report";
 
 const dir = mkdtempSync(join(tmpdir(), "catalog-from-main-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -71,8 +72,8 @@ describe("which pull requests a run belongs to", () => {
   });
 });
 
-describe("the runs an edit recomputes from", () => {
-  test("catalog.yml's, of this head commit, from this pull request's repository, in their order", () => {
+describe("the runs a result may come from", () => {
+  test("catalog.yml's, of this head commit, from this pull request's repository, not cancelled, newest first", () => {
     const runs = [
       { ...run, id: 1, head_repository: { full_name: "joao/app", owner: { login: "joao" } } },
       { ...run, id: 2, path: ".github/workflows/x.yml" },
@@ -80,9 +81,10 @@ describe("the runs an edit recomputes from", () => {
       { ...run, id: 4 },
       { ...run, id: 5, head_repository: null },
       { ...run, id: 6 },
+      { ...run, id: 7, conclusion: "cancelled" },
     ];
-    expect(runsForEdit(runs, pull(1)).map((r) => r.id)).toEqual([4, 6]);
-    expect(runsForEdit(runs, pull(1, { head: { sha: HEAD, repo: null } }))).toEqual([]);
+    expect(runsOfPull(runs, pull(1)).map((r) => r.id)).toEqual([6, 4]);
+    expect(runsOfPull(runs, pull(1, { head: { sha: HEAD, repo: null } }))).toEqual([]);
   });
 });
 
@@ -169,13 +171,15 @@ describe("the commit main's pictures are compared with", () => {
     }
   });
 
-  test("the merge base when the test merge's parent is not on main", async () => {
-    const { get } = api({
-      [`/repos/acme/app/commits/${MERGE}`]: parents(PARENT, HEAD),
-      [`/repos/acme/app/compare/${PARENT}...main`]: { status: "behind" },
-      ...atStart,
-    });
-    expect(await targetOf(get, "acme/app", MERGE, pull(1))).toBe(START);
+  test("none when the test merge's parent is not on main: pictured against another base", async () => {
+    for (const status of ["behind", "diverged"]) {
+      const { get } = api({
+        [`/repos/acme/app/commits/${MERGE}`]: parents(PARENT, HEAD),
+        [`/repos/acme/app/compare/${PARENT}...main`]: { status },
+        ...atStart,
+      });
+      expect(await targetOf(get, "acme/app", MERGE, pull(1))).toBeNull();
+    }
   });
 
   test("the merge base when the manifest names no test merge of this head, or a commit GitHub doesn't know", async () => {
@@ -211,7 +215,7 @@ describe("what an event asks to report", () => {
     expect(asked).toEqual([pulls, runs, artifacts(1)]);
   });
 
-  test("an older run re-run late reports nothing over the newer run of its commit", async () => {
+  test("an older run re-run late reports the newer run of its commit", async () => {
     const older = { ...run, id: 1, run_attempt: 2 };
     const newer = { ...run, id: 2, run_attempt: 1 };
     const { get, asked } = api({
@@ -219,9 +223,19 @@ describe("what an event asks to report", () => {
       [runs]: { workflow_runs: [older, newer] },
       [artifacts(2)]: { artifacts: [{ id: 60, expired: false }] },
     });
-    const said = await whatToReport("workflow_run", { repository, workflow_run: older }, get, none, "acme/app");
-    expect(said).toContain("Catalog run 2 (attempt 1) of this commit finished after run 1 (attempt 2)");
+    const found = await whatToReport("workflow_run", { repository, workflow_run: older }, get, none, "acme/app");
+    expect(found).toEqual({ pulls: [pull(7)], run: 2, artifact: 60 });
     expect(asked).toEqual([pulls, runs, artifacts(2)]);
+  });
+
+  test("the run that started it counts even when GitHub does not list it as finished yet", async () => {
+    const { get } = api({
+      [pulls]: [pull(7)],
+      [runs]: { workflow_runs: [] },
+      [artifacts(1)]: { artifacts: [{ id: 50, expired: false }] },
+    });
+    const found = await whatToReport("workflow_run", { repository, workflow_run: run }, get, none, "acme/app");
+    expect(found).toEqual({ pulls: [pull(7)], run: 1, artifact: 50 });
   });
 
   test("a newer run that left no list of pictures does not stand in for this one", async () => {
@@ -234,19 +248,6 @@ describe("what an event asks to report", () => {
     });
     const found = await whatToReport("workflow_run", { repository, workflow_run: run }, get, none, "acme/app");
     expect(found).toEqual({ pulls: [pull(7)], run: 1, artifact: 50 });
-  });
-
-  test("a newer run is a higher id or a later attempt of the same commit's runs, never a cancelled one", () => {
-    const listed = [
-      { ...run, id: 1, run_attempt: 2 },
-      { ...run, id: 2, run_attempt: 1 },
-    ];
-    expect(newerRun(listed, { ...run, id: 2 })).toBeUndefined();
-    expect(newerRun(listed, { ...run, id: 1, run_attempt: 1 })).toBeDefined();
-    expect(newerRun([{ ...run, id: 1, run_attempt: 2 }], { ...run, id: 1, run_attempt: 1 })?.run_attempt).toBe(2);
-    expect(newerRun([{ ...run, id: 3, conclusion: "cancelled" }], run)).toBeUndefined();
-    expect(newerRun([{ ...run, id: 3, head_sha: "b".repeat(40) }], run)).toBeUndefined();
-    expect(newerRun([{ ...run, id: 3, path: ".github/workflows/x.yml" }], run)).toBeUndefined();
   });
 
   test.each([
@@ -264,7 +265,7 @@ describe("what an event asks to report", () => {
     expect(await whatToReport("workflow_run", event, empty.get, none, "acme/app")).toContain("No open pull request");
     expect(empty.asked).toEqual([pulls]);
     const bare = api({ [pulls]: [pull(7)], [runs]: { workflow_runs: [run] }, [artifacts(1)]: { artifacts: [] } });
-    expect(await whatToReport("workflow_run", event, bare.get, none, "acme/app")).toContain("no pictures' list");
+    expect(await whatToReport("workflow_run", event, bare.get, none, "acme/app")).toContain("No finished Catalog run");
   });
 
   const edit = (from: string, to: string, number = 7) => ({
@@ -468,5 +469,103 @@ describe("reading the manifest from the artifact's zip", () => {
   });
   test("refuses a zip with no manifest", () => {
     expect(() => readManifest(zipOf("none", { "diff.json": "{}" }))).toThrow("not in the zip");
+  });
+});
+
+describe("one pull request's result", () => {
+  const MERGE = "e".repeat(40);
+  const PARENT = "d".repeat(40);
+  const own = { sha: HEAD, repo: { full_name: "acme/app" } };
+  const head = { ...checkedManifest(structuredClone(good)), commit: MERGE };
+  const answers = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+    "GET /repos/acme/app/pulls/7/files?per_page=100&page=1": [],
+    [`GET /repos/acme/app/commits/${MERGE}`]: { parents: [{ sha: PARENT }, { sha: HEAD }] },
+    [`GET /repos/acme/app/compare/${PARENT}...main`]: { status: "ahead" },
+    "GET /repos/acme/app/pulls/7": pull(7, { head: own }),
+    "GET /repos/acme/app/issues/7/comments?per_page=100&page=1": [],
+    "POST /repos/acme/app/issues/7/comments": {},
+    [`POST /repos/acme/app/statuses/${HEAD}`]: {},
+    ...over,
+  });
+  /** GitHub faked through report.ts's own client: what was sent, by method and path, with its body. */
+  function setup(known: Record<string, unknown>, main: MainPictures | string) {
+    const sent: { call: string; body: Record<string, string> | null }[] = [];
+    const fetch = async (url: string, init?: RequestInit) => {
+      const { pathname, search } = new URL(url);
+      const call = `${init?.method ?? "GET"} ${pathname}${search}`;
+      sent.push({ call, body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
+      if (!(call in known)) return new Response(`no ${call}`, { status: 404 });
+      return Response.json(known[call]);
+    };
+    const env = { GITHUB_TOKEN: "test-token-not-real" };
+    const asked: string[] = [];
+    const mainAt = async (target: string) => {
+      asked.push(target);
+      return main;
+    };
+    const io = {
+      gh: github(fetch, env),
+      mainAt,
+      env,
+      fetch,
+      run: { id: 9, url: "https://example.com/runs/9" },
+      link: "",
+    };
+    const statuses = () =>
+      sent.filter((s) => s.call.startsWith("POST /repos/acme/app/statuses/")).map((s) => s.body ?? {});
+    return { io, sent, asked, statuses };
+  }
+  const steady: MainPictures = { base: { ...head, commit: PARENT }, seen: [], runs: "5" };
+
+  test("main's pictures that could not be fetched: an error on both statuses, and the job fails", async () => {
+    const { io, statuses } = setup(answers(), "Could not ask GitHub for main's pictures: API rate limit exceeded.");
+    await expect(reportOne(pull(7, { head: own, body: "Pictures: none" }), head, io)).rejects.toThrow(
+      "Not compared with main: API rate limit exceeded",
+    );
+    expect(statuses().map((s) => [s.context, s.state])).toEqual([
+      ["Pictures (from main)", "error"],
+      ["Pictures", "error"],
+    ]);
+  });
+
+  test("no pictures of main for its commit: not compared on both statuses, never No picture changed", async () => {
+    const { io, statuses, asked } = setup(answers(), { base: null, seen: [], runs: "none" });
+    const done = await reportOne(pull(7, { head: own, body: "Pictures: none" }), head, io);
+    expect(asked).toEqual([PARENT]);
+    expect(done?.diff.state).toBe("not_compared");
+    expect(statuses().map((s) => [s.context, s.state, s.description])).toEqual([
+      ["Pictures (from main)", "error", "Not compared with main: it has no pictures for this commit"],
+      ["Pictures", "error", "Not compared with main: it has no pictures for this commit"],
+    ]);
+  });
+
+  test("an author who did not opt in: only Pictures (from main), and no comment", async () => {
+    const { io, sent, statuses } = setup(answers(), steady);
+    await reportOne(pull(7, { head: own }), head, io);
+    expect(statuses().map((s) => [s.context, s.state, s.description])).toEqual([
+      ["Pictures (from main)", "success", "No picture changed (1 broken)"],
+    ]);
+    expect(sent.some((s) => s.call.includes("/comments"))).toBe(false);
+  });
+
+  test("a run pictured against another base: not compared, and main's pictures are not fetched", async () => {
+    const { io, statuses, asked } = setup(
+      answers({ [`GET /repos/acme/app/compare/${PARENT}...main`]: { status: "diverged" } }),
+      steady,
+    );
+    const done = await reportOne(pull(7, { head: own, body: "Pictures: none" }), head, io);
+    expect(asked).toEqual([]);
+    expect(done?.text).toContain("another base");
+    expect(statuses().map((s) => [s.context, s.state, s.description])).toEqual([
+      ["Pictures (from main)", "error", "Not compared with main: pictured against another base. Push a commit"],
+      ["Pictures", "error", "Not compared with main: pictured against another base. Push a commit"],
+    ]);
+  });
+
+  test("a head that moved meanwhile: nothing written over the newer head's result", async () => {
+    const moved = pull(7, { head: { sha: "b".repeat(40), repo: own.repo } });
+    const { io, sent } = setup(answers({ "GET /repos/acme/app/pulls/7": moved }), steady);
+    expect(await reportOne(pull(7, { head: own, body: "Pictures: none" }), head, io)).toBeNull();
+    expect(sent.filter((s) => !s.call.startsWith("GET"))).toEqual([]);
   });
 });

@@ -122,7 +122,7 @@ export function commentHead(data: CommentData, description: string, note?: strin
  * A listed name as inline code: titles, modes and errors come from the pull request's run, and as Markdown they could
  * write a line, a link, an image or a mention under the bot's name. No list item but "- and N more" lacks a slash.
  */
-const asCode = (line: string) =>
+export const asCode = (line: string) =>
   line.startsWith("- ") && !/^- and \d+ more$/.test(line) ? `- \`${line.slice(2).replaceAll("`", "'")}\`` : line;
 
 /** `run` is the Catalog run whose pictures the comment speaks for, with its page. */
@@ -537,8 +537,8 @@ export async function reportPull(
         state !== "none" || diff.added.length > 0 || diff.errors.length > 0,
       );
   } catch (e) {
-    // A fork's token may only read: the job summary still has it all. A rate limit is a 403 too, and fails the job.
-    if (e instanceof HttpError && e.status === 403 && (fork || !/rate limit/i.test(e.message))) {
+    // A token that may only read: the job summary still has it all. A rate limit is a 403 too, and fails the job.
+    if (e instanceof HttpError && e.status === 403 && !/rate limit/i.test(e.message)) {
       log("Pictures: GitHub refused the status and comment (403).");
       return status;
     }

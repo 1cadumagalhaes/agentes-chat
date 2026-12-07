@@ -281,15 +281,18 @@ describe("report", () => {
     expect(body).not.toContain("See the pictures");
   });
 
-  test("a rate limit on a pull request from this repository fails the job", async () => {
+  test.each([
+    ["this repository", undefined],
+    ["a fork", "joao/app"],
+  ])("a rate limit on a pull request from %s fails the job", async (_, from) => {
     const { fetch } = fakeFetch({
       "GET /repos/acme/app/issues/7/comments": () => [],
       "POST /repos/acme/app/statuses/head2222abc": () =>
         new Response("API rate limit exceeded for installation", { status: 403 }),
     });
-    await expect(report(input, { ...GH, GITHUB_EVENT_PATH: event("Pictures: none") }, fetch, () => {})).rejects.toThrow(
-      "rate limit",
-    );
+    await expect(
+      report(input, { ...GH, GITHUB_EVENT_PATH: event("Pictures: none", from) }, fetch, () => {}),
+    ).rejects.toThrow("rate limit");
   });
 
   test("main: every picture, the manifest with the coverage, and the catalog", async () => {

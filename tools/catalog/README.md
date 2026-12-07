@@ -307,9 +307,10 @@ the default branch, which is all it checks out. `scripts/catalog/from-main.ts` t
 
 - reports only runs of `.github/workflows/catalog.yml` (`workflow_run` matches workflows by name, and any pull
   request can add one named Catalog), and finds the open pull requests into the default branch whose head is the
-  run's commit (by branch, so forks are found too). A status goes only on that head commit. When the commit has a
-  newer finished run (a higher run id, or the same run re-run since), that run's result stands and this one reports
-  nothing, so a late re-run of an older run never overwrites it. The comment names the Catalog run it speaks for;
+  run's commit (by branch, so forks are found too). A status goes only on that head commit, and nothing is written
+  when the head moved while the report ran. Whichever event starts it, it reports the newest finished run of the head
+  commit (the highest run id) that left its list of pictures, so a late re-run of an older run never overwrites a
+  newer one's result. The comment names the Catalog run it speaks for;
 - reads only `manifest.json` from the run's `picture-manifest`, streamed out of the zip with nothing extracted, refuses
   it when it is larger than 32 MB, out of shape or holds a control character in a text, and keeps only the fields
   `compare.ts` reads. The run's own `diff.json` and `summary.md` are never read;
@@ -318,15 +319,17 @@ the default branch, which is all it checks out. `scripts/catalog/from-main.ts` t
 - finds main's pictures with `base.ts` for the commit the run's test merge sits on (the merge base when the manifest
   names no test merge of this head), and compares with `compare.ts`. When GitHub did not give main's pictures, main
   has none for that commit, or they were taken in another environment, the status says `Not compared with main:
-  <why>` and is an error, never a pass: re-run the report (or the Catalog run) once GitHub answers again;
+  <why>` and is an error, never a pass: re-run the report (or the Catalog run) once GitHub answers again. A run whose
+  test merge sits on a commit that is not on main pictured the pull request merged into another base (one retargeted
+  to main since): it says `Not compared with main: pictured against another base`, and a new commit gets a run;
 - reports the run to the review site when `PICTURES_URL` and main's token are set (never a fork's: its run sent no
   pictures), whose answer then words the status. Main's token is the secret `PICTURES_MAIN_TOKEN` of the environment
   `catalog-main`, which only main may use. A pull request's own picture jobs hold `PICTURES_TOKEN` instead: they run
   the pull request's code, so that token must be able to store pictures and nothing else, or a pull request could
   take it and word its own status;
 - writes the status `Pictures` and the comment when the author opted in, linked to the site's page or else to its job
-  summary, which says which of main's runs it compared with. The comment shows every story name as code, and only a
-  comment of `github-actions[bot]` is ever edited or read back.
+  summary, which says which of main's runs it compared with. The comment and the job summary show every story name
+  as code, and only a comment of `github-actions[bot]` is ever edited or read back.
 
 An edit of the description or the base is recomputed in seconds from the last finished Catalog run of the head commit,
 with no new pictures, after the pull request is read again. Every such edit is, not only one that changes the
@@ -402,7 +405,9 @@ The phone app's screens are pictured on an Android emulator by `.github/workflow
 own manifest (`phone-picture-manifest`), sealed pictures (`phone-pictures-sealed`), status (`Phone pictures`) and
 comment. The same `Pictures:` line opts a pull request in to both, also when it is added to the description after the
 push (both workflows run again on such an edit); phone stories are titled `Phone/<Area>/<Screen>`. The job's check is
-named `Phone pictures (Android)`, so that it is never taken for the status.
+named `Phone pictures (Android)`, so that it is never taken for the status. Unlike `Pictures`, the status `Phone
+pictures` and its comment are still written by the pull request's own run, from the code it carries; moving them to
+main's code, as `catalog-report.yml` does for the web, is still to do.
 
 How a run goes: this commit's JavaScript is bundled with `EXPO_PUBLIC_PICTURES=1`, which makes Metro swap the app's
 api, auth and socket modules for the made-up workspace in `apps/mobile/pictures` (the web tests' fake server, inside

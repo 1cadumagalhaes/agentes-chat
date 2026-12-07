@@ -8,10 +8,10 @@
  *
  *   bun scripts/catalog/from-main.ts --out <dir> [--cache <dir>] [--dry-run]
  *
- * After a Catalog run (`workflow_run`) it reports that run, unless a newer run of the commit finished first; after an
- * edit of a pull request's description or base (`pull_request_target`) it reports the last finished Catalog run of the
- * pull request's head commit, with no new pictures. When GitHub did not give main's pictures, or they were taken in
- * another environment, the status says the run was not compared with main, and is no success. It reports the run with
+ * After a Catalog run (`workflow_run`) or an edit of a pull request's description or base (`pull_request_target`) it
+ * reports the newest finished Catalog run of the pull request's head commit, with no new pictures. When GitHub did not
+ * give main's pictures, they were taken in another environment, or the run pictured the pull request merged into
+ * another base, the status says the run was not compared with main, and is no success. It reports the run with
  * `reportPull` (report.ts): to the review site when PICTURES_URL and PICTURES_TOKEN are set, then the commit statuses
  * and the comment, and writes the job summary. `--cache` is base.ts's: main's lists kept from earlier runs. `--dry-run`
  * reads all it would read and prints what it would write instead, and never calls the review site. Needs
@@ -25,7 +25,7 @@ import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
 import { compare, incomparable, summary } from "./compare";
 import { parseIntent } from "./intent";
-import { contexts, github, type PullRequest, reportPull } from "./report";
+import { asCode, contexts, github, type PullRequest, reportPull } from "./report";
 
 /** The only workflow whose runs are reported: `workflow_run` matches workflows by name, which any pull request can take. */
 export const CATALOG = ".github/workflows/catalog.yml";
@@ -60,29 +60,21 @@ export const pullsOfRun = (run: CatalogRun, pulls: PullRequest[], repo: string, 
           p.base.ref === main,
       );
 
-/** The runs an edit may recompute from, newest first: catalog.yml's, of this pull request's head and repository. */
-export const runsForEdit = (runs: CatalogRun[], pr: PullRequest) =>
-  runs.filter(
-    (r) =>
-      r.path === CATALOG &&
-      r.head_sha === pr.head.sha &&
-      !!pr.head.repo &&
-      r.head_repository?.full_name === pr.head.repo.full_name,
-  );
-
 /**
- * A finished run of the same commit newer than `run` (a higher id, or the same run re-run since), not cancelled: the
- * one the result speaks for. An older run, or an older attempt re-run late, must not overwrite its result.
+ * The runs a result may come from, newest first: catalog.yml's, of this pull request's head and repository, not
+ * cancelled. The newest wins whatever finished last: an older run re-run late never overwrites a newer one's result.
  */
-export const newerRun = (runs: CatalogRun[], run: CatalogRun) =>
-  runs.find(
-    (r) =>
-      r.path === CATALOG &&
-      r.head_sha === run.head_sha &&
-      r.head_repository?.full_name === run.head_repository?.full_name &&
-      r.conclusion !== "cancelled" &&
-      (r.id > run.id || (r.id === run.id && r.run_attempt > run.run_attempt)),
-  );
+export const runsOfPull = (runs: CatalogRun[], pr: PullRequest) =>
+  runs
+    .filter(
+      (r) =>
+        r.path === CATALOG &&
+        r.conclusion !== "cancelled" &&
+        r.head_sha === pr.head.sha &&
+        !!pr.head.repo &&
+        r.head_repository?.full_name === pr.head.repo.full_name,
+    )
+    .sort((a, b) => b.id - a.id);
 
 /** Whether a pull request touches the shared components, from its changed paths (a rename's old path included). */
 export const touchesKit = (paths: string[]) => paths.some((p) => /^packages\/(ui\/src|tokens)\//.test(p));
@@ -114,10 +106,12 @@ export function mergeParent(commit: { parents: { sha: string }[] } | null, head:
 }
 
 /**
- * The commit main's pictures are taken from: the test merge's first parent when it is on the base branch, else the
- * merge base of the base branch and the head.
+ * The commit main's pictures are taken from: the test merge's first parent when it is on the base branch, the merge
+ * base of the base branch and the head when the run's commit is no test merge of the head, and null when it is a test
+ * merge into a commit that is not on the base branch: main only moves forward, so the run pictured the pull request
+ * merged into another base (one retargeted to main since), and only a new run can be compared.
  */
-export async function targetOf(get: Get, repo: string, commit: string, pr: PullRequest) {
+export async function targetOf(get: Get, repo: string, commit: string, pr: PullRequest): Promise<string | null> {
   const merge = (await get(`/repos/${repo}/commits/${commit}`).catch(() => null)) as {
     parents: { sha: string }[];
   } | null;
@@ -128,7 +122,7 @@ export async function targetOf(get: Get, repo: string, commit: string, pr: PullR
       merge_base_commit: { sha: string };
     }>;
   // `ahead` or `identical`: the base branch is at or past the parent, so the parent is on it.
-  if (parent && ["ahead", "identical"].includes((await compared(parent, pr.base.ref)).status)) return parent;
+  if (parent) return ["ahead", "identical"].includes((await compared(parent, pr.base.ref)).status) ? parent : null;
   return (await compared(pr.base.ref, pr.head.sha)).merge_base_commit.sha;
 }
 
@@ -146,9 +140,9 @@ export const dryFetch =
 
 /**
  * What an event asks to report: the Catalog run, its `picture-manifest` artifact and the open pull requests whose head
- * it pictured, or why there is nothing to report. After a run of catalog.yml, that run, unless a newer run of the same
- * commit has finished; after an edit of the description or the base, the newest finished run of the pull request's
- * head that still has its artifact.
+ * it pictured, or why there is nothing to report. After a run of catalog.yml or an edit of the description or the base,
+ * the newest finished run of the pull request's head that still has its artifact: a waiting report is dropped when
+ * another of its commit queues, so the one that runs speaks for the newest run, whichever event started it.
  */
 export async function whatToReport(
   name: string | undefined,
@@ -162,19 +156,23 @@ export async function whatToReport(
   repo: string,
 ): Promise<{ pulls: PullRequest[]; run: number; artifact: number } | string> {
   const main = event.repository.default_branch;
-  const manifestOf = async (id: number) => {
-    const { artifacts } = (await get(`/repos/${repo}/actions/runs/${id}/artifacts?name=picture-manifest`)) as {
-      artifacts: { id: number; expired: boolean }[];
-    };
-    // A re-run uploads it again: the newest is the run's last attempt.
-    return artifacts.filter((a) => !a.expired).sort((a, b) => b.id - a.id)[0]?.id;
-  };
-  const finished = async (sha: string) =>
-    (
+  const newest = async (pulls: PullRequest[], also: CatalogRun[] = []) => {
+    const [pr] = pulls as [PullRequest];
+    const listed = (
       (await get(
-        `/repos/${repo}/actions/workflows/catalog.yml/runs?head_sha=${sha}&event=pull_request&status=completed&per_page=20`,
+        `/repos/${repo}/actions/workflows/catalog.yml/runs?head_sha=${pr.head.sha}&event=pull_request&status=completed&per_page=20`,
       )) as { workflow_runs: CatalogRun[] }
     ).workflow_runs;
+    for (const r of runsOfPull([...also, ...listed.filter((l) => !also.some((a) => a.id === l.id))], pr)) {
+      const { artifacts } = (await get(`/repos/${repo}/actions/runs/${r.id}/artifacts?name=picture-manifest`)) as {
+        artifacts: { id: number; expired: boolean }[];
+      };
+      // A re-run uploads it again: the newest is the run's last attempt.
+      const artifact = artifacts.filter((a) => !a.expired).sort((a, b) => b.id - a.id)[0]?.id;
+      if (artifact !== undefined) return { pulls, run: r.id, artifact };
+    }
+    return "No finished Catalog run of this commit still has its pictures' list: nothing to report.";
+  };
   if (name === "workflow_run" && event.workflow_run) {
     const run = event.workflow_run;
     if (run.event !== "pull_request" || run.path !== CATALOG || !run.head_repository) {
@@ -188,15 +186,8 @@ export async function whatToReport(
       main,
     );
     if (!pulls.length) return `No open pull request into ${main} has this run's commit as its head: nothing to report.`;
-    for (const newer of (await finished(run.head_sha)).filter((r) => newerRun([r], run))) {
-      // A newer run with no list of pictures (one that failed before comparing) speaks for nothing.
-      if (newer.id === run.id || (await manifestOf(newer.id)) !== undefined)
-        return `Catalog run ${newer.id} (attempt ${newer.run_attempt}) of this commit finished after run ${run.id} (attempt ${run.run_attempt}): the result is that run's, so nothing is reported.`;
-    }
-    const artifact = await manifestOf(run.id);
-    if (artifact === undefined)
-      return "This Catalog run has no pictures' list (it failed before comparing): nothing to report.";
-    return { pulls, run: run.id, artifact };
+    // The run that started this is listed too: GitHub may not list it as finished yet.
+    return newest(pulls, [run]);
   }
   if (name === "pull_request_target" && event.pull_request) {
     const { number } = event.pull_request;
@@ -204,11 +195,7 @@ export async function whatToReport(
     // and a waiting edit is dropped when a newer one queues, so the last to run speaks for the description as it is.
     const pr = await pull(repo, number);
     if (pr.state !== "open" || pr.base.ref !== main) return `#${number}: closed, or not into ${main}. Nothing to redo.`;
-    for (const r of runsForEdit(await finished(pr.head.sha), pr)) {
-      const artifact = await manifestOf(r.id);
-      if (artifact !== undefined) return { pulls: [pr], run: r.id, artifact };
-    }
-    return "No finished Catalog run of this commit still has its pictures' list: nothing to report.";
+    return newest([pr]);
   }
   throw new Error(`from-main.ts runs on workflow_run or pull_request_target, not ${name}`);
 }
@@ -312,6 +299,62 @@ export function checkedManifest(value: unknown): Manifest {
   };
 }
 
+/** Main's pictures at a commit, as base.ts left them: its manifest (null: none), the looks before, its runs. */
+export type MainPictures = { base: Manifest | null; seen: Manifest[]; runs: string };
+
+/**
+ * One pull request's result from its run's manifest `head`: main's pictures from `mainAt` (base.ts's last line when it
+ * failed), compared, and reported with `reportPull` on every status `contexts` names. Returns the diff and the job
+ * summary's part, or null when the pull request's head moved meanwhile. Main's pictures that could not be fetched write
+ * an error on every status and throw, so that the job fails and can be re-run.
+ */
+export async function reportOne(
+  pr: PullRequest,
+  head: Manifest,
+  io: {
+    gh: Pick<ReturnType<typeof github>, "get" | "pull" | "status">;
+    mainAt: (target: string) => Promise<MainPictures | string>;
+    env: Record<string, string | undefined>;
+    fetch: Fetch;
+    run: { id: number; url: string };
+    link: string;
+  },
+) {
+  const { gh, env, run, link } = io;
+  const repo = pr.base.repo.full_name;
+  const names = contexts(env, pr.body);
+  const kit = await kitOf(gh.get, repo, pr.number);
+  const target = await targetOf(gh.get, repo, head.commit, pr);
+  const main = target ? await io.mainAt(target) : { base: null, seen: [], runs: "none" };
+  if (typeof main === "string") {
+    const why = notCompared(main);
+    for (const context of names) await gh.status(repo, pr.head.sha, why, link, context);
+    throw new Error(why.description);
+  }
+  const { base, seen } = main;
+  const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen, true);
+  if (!target) diff.not_compared = "pictured against another base. Push a commit";
+  // A report kept waiting (main's pictures under GitHub's rate limit) must not write over a newer head's comment.
+  if ((await gh.pull(repo, pr.number)).head.sha !== pr.head.sha) return null;
+  const lines: string[] = [];
+  // Its lines go in this pull request's part of the job summary, and only there.
+  const quiet = { ...env, GITHUB_STEP_SUMMARY: undefined };
+  await reportPull({ pr, manifest: head, diff, kit, run, names }, quiet, io.fetch, (l) => lines.push(l), link);
+  const why = target
+    ? incomparable(head, base)
+    : "The run pictured this pull request merged into another base than main: a new commit gets a run that can be compared.";
+  const text = [
+    ...lines,
+    "",
+    target
+      ? `Main's pictures: commit \`${target.slice(0, 7)}\`, main's runs ${main.runs} (the first is compared with, the others are looks main drew before).`
+      : "Main's pictures: none.",
+    "",
+    summary(diff, head, why, { base, seen }).split("\n").map(asCode).join("\n"),
+  ].join("\n");
+  return { diff, text };
+}
+
 if (import.meta.main) {
   const { values } = parseArgs({
     options: { out: { type: "string" }, cache: { type: "string" }, "dry-run": { type: "boolean" } },
@@ -364,59 +407,49 @@ if (import.meta.main) {
     throw e;
   }
 
-  let failed = false;
-  for (const pr of pulls) {
-    try {
-      const kit = await kitOf(gh.get, repo, pr.number);
-      const target = await targetOf(gh.get, repo, head.commit, pr);
-      const baseDir = join(out, `base-${target}`);
-      if (!existsSync(baseDir)) {
-        // Main's run still picturing is not waited for: the Catalog run already waited for it, and an edit waiting
-        // behind this job must come in seconds.
-        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", "0"];
-        if (values.cache) args.push("--cache", values.cache);
-        const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
-        process.stdout.write(got.stdout ?? "");
-        if (got.status !== 0) {
-          rmSync(baseDir, { recursive: true, force: true });
-          const line = (got.stdout ?? "").trim().split("\n").at(-1) ?? "";
-          // Said before the statuses are posted: when GitHub's limit is the cause, those posts usually fail too.
-          say(`#${pr.number}: ${line || "base.ts failed"}`);
-          const why = notCompared(line);
-          for (const context of contexts(env, pr.body)) await gh.status(repo, pr.head.sha, why, runUrl, context);
-          throw new Error(why.description);
-        }
+  // Main's pictures at a commit, fetched once for all the run's pull requests.
+  const mainAt = async (target: string): Promise<MainPictures | string> => {
+    const baseDir = join(out, `base-${target}`);
+    if (!existsSync(baseDir)) {
+      // Main's run still picturing is not waited for: the Catalog run already waited for it, and an edit waiting
+      // behind this job must come in seconds.
+      const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", "0"];
+      if (values.cache) args.push("--cache", values.cache);
+      const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
+      process.stdout.write(got.stdout ?? "");
+      if (got.status !== 0) {
+        rmSync(baseDir, { recursive: true, force: true });
+        const line = (got.stdout ?? "").trim().split("\n").at(-1) ?? "";
+        // Said before the statuses are posted: when GitHub's limit is the cause, those posts usually fail too.
+        say(`Main's pictures at ${target.slice(0, 7)}: ${line || "base.ts failed"}`);
+        return line;
       }
-      const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
-      const base = existsSync(join(baseDir, "manifest.json")) ? read(join(baseDir, "manifest.json")) : null;
-      const seenDir = join(baseDir, "seen");
-      const seen = existsSync(seenDir)
+    }
+    const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
+    const seenDir = join(baseDir, "seen");
+    return {
+      base: existsSync(join(baseDir, "manifest.json")) ? read(join(baseDir, "manifest.json")) : null,
+      seen: existsSync(seenDir)
         ? readdirSync(seenDir)
             .map((d) => join(seenDir, d, "manifest.json"))
             .filter(existsSync)
             .map(read)
-        : [];
-      const mainRuns = existsSync(join(baseDir, "runs.txt"))
-        ? readFileSync(join(baseDir, "runs.txt"), "utf8").trim()
-        : "none";
+        : [],
+      runs: existsSync(join(baseDir, "runs.txt")) ? readFileSync(join(baseDir, "runs.txt"), "utf8").trim() : "none",
+    };
+  };
 
-      const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen, true);
-      writeFileSync(join(out, `diff-${pr.number}.json`), `${JSON.stringify(diff, null, 2)}\n`);
-      const lines: string[] = [];
-      const run = { id: runId, url: `${server}/${repo}/actions/runs/${runId}` };
-      // Its lines go in this pull request's part of the job summary, below, and only there.
-      const quiet = { ...env, GITHUB_STEP_SUMMARY: undefined };
-      const names = contexts(env, pr.body);
-      await reportPull({ pr, manifest: head, diff, kit, run, names }, quiet, send, (l) => lines.push(l), runUrl);
+  let failed = false;
+  const run = { id: runId, url: `${server}/${repo}/actions/runs/${runId}` };
+  for (const pr of pulls) {
+    try {
+      const done = await reportOne(pr, head, { gh, mainAt, env, fetch: send, run, link: runUrl });
+      if (done) writeFileSync(join(out, `diff-${pr.number}.json`), `${JSON.stringify(done.diff, null, 2)}\n`);
       say(
         [
           `# Pull request #${pr.number}, Catalog run ${runId}${dry ? " (a dry run: nothing was written)" : ""}`,
           "",
-          ...lines,
-          "",
-          `Main's pictures: commit \`${target.slice(0, 7)}\`, main's runs ${mainRuns} (the first is compared with, the others are looks main drew before).`,
-          "",
-          summary(diff, head, incomparable(head, base), { base, seen }),
+          done?.text ?? "Its head moved while this ran: the newer head's report speaks for it.",
         ].join("\n"),
       );
     } catch (e) {
