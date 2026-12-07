@@ -277,16 +277,22 @@ html:not([data-pointer]) .imp-drop__area:focus-visible {
 /* Its state ends the words' line, or starts its own under them from the row's edge (`.ac-tailrow`). */
 .imp-row {
   --tail-gap: 10px;
+  /* The title's first line: the box (or mark), the lead and the arrow share its middle, the box on its capitals. */
+  --imp-line: 22px;
   display: flex;
   align-items: flex-start;
   gap: var(--tail-gap);
   padding: var(--row-py) 14px;
   border-top: 1px solid var(--line);
 }
-.imp-row > .ac-check,
-.imp-row__mark {
+/* A face's line is the face's height, so the face never reaches past the row's padding. */
+.imp-row:has(> .imp-row__lead > .ac-avatar) {
+  --imp-line: 24px;
+}
+/* The box and the mark are 18px: their middle on the capitals' middle (`.ac-iconline`'s). */
+.imp-row > :is(.ac-check, .ac-radio, .imp-row__mark) {
   flex: none;
-  margin-top: 4px;
+  margin-top: calc(var(--imp-line) / 2 - var(--cap-mid) - 9px);
 }
 .imp-row__mark {
   width: 18px;
@@ -298,12 +304,17 @@ html:not([data-pointer]) .imp-drop__area:focus-visible {
 .imp-row__lead {
   flex: none;
   width: 28px;
-  min-height: 26px;
+  height: var(--imp-line);
   display: grid;
   place-items: center;
   color: var(--ink2);
 }
-/* No width of its own: the kit's ActionRow (`.ac-actrow__text`) sets it, and a page rule would outrank the kit. */
+/* No width of its own: the kit's ActionRow (`.ac-actrow__text`) sets it, and a page rule would outrank the kit. Only
+   its basis gives way to the box and the lead before it, so the words stay beside them on a phone instead of going
+   under them and leaving the box and the lead a line of their own. */
+.imp-row.ac-actrow > .ac-actrow__text {
+  flex-basis: min(24ch, 100% - 46px - 2 * var(--tail-gap));
+}
 .imp-row__text {
   display: flex;
   flex-direction: column;
@@ -316,14 +327,12 @@ label.imp-row__text {
 .imp-row__title {
   font-size: 14px;
   font-weight: 600;
+  line-height: var(--imp-line);
 }
+/* Whole, never cut: a reason a thing stays out is a sentence. */
 .imp-row__line {
   color: var(--muted);
   font-size: 13px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .imp-row__note {
   color: var(--ink2);

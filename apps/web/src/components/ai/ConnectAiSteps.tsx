@@ -1843,7 +1843,7 @@ function GateWait({
     wait = onComputer ? (
       <>
         <SettingNote icon="computer">{t("aiAccounts.connect.noComputer")}</SettingNote>
-        <span>
+        <span className="ai-panel__act">
           <Button size="sm" variant="primary" onClick={onComputer}>
             {t("aiAccounts.connect.addComputer")}
           </Button>
