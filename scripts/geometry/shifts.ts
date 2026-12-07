@@ -147,7 +147,7 @@ export const MEASURE = String.raw`(() => {
     probeL = ls;
     if (moved.length && now - s.lastInput > 500) {
       const value = Math.min(1, area / (innerWidth * innerHeight)) * Math.min(1, far / Math.max(innerWidth, innerHeight));
-      s.jumps.push({ at: Math.round(now), value, sources: moved.slice(0, 4), where: 'since click ' + Math.round(now - (s.clickAt || 0)) + ' ms; ' + notes.slice(0, 12).join(' ; ') });
+      s.jumps.push({ at: Math.round(now), value, sources: moved.slice(0, 4), where: 'since click ' + Math.round(now - (s.clickAt || 0)) + ' ms; landing ' + Boolean(document.querySelector('[data-landing]')) + '; ' + notes.slice(0, 12).join(' ; ') });
     }
   };
   // Each frame as it is about to paint: a ResizeObserver made during the frame runs after the app's (the pin of a list
@@ -443,7 +443,6 @@ async function openTab(
     filming,
     take: () => run<Taken>("window.__shift.take()"),
     close: () => send("Target.closeTarget", { targetId }),
-    cpu: (rate: number) => s("Emulation.setCPUThrottlingRate", { rate }).catch(() => null),
     clear: () =>
       Promise.race([
         s("Storage.clearDataForOrigin", { origin: options.origin ?? "", storageTypes: "indexeddb" }),
@@ -552,18 +551,19 @@ async function screens(
     shots,
   );
   const until = Date.now() + 8 * 60_000;
-  for (let i = 0; i < 12 && Date.now() < until; i++) {
-    const rate = [1, 2, 3, 4][i % 4] as number;
+  const lags = [150, 200, 250, 300, 350, 400, 450, 500, 600, 700];
+  for (let i = 0; i < lags.length && Date.now() < until; i++) {
+    const lag = lags[i] as number;
     await tab.navigate("about:blank");
     await Bun.sleep(300);
     await tab.clear();
-    await tab.cpu(rate);
     await tab.navigate(channel);
     await tab.settle();
-    await measure(`thread-cpu${rate}-${i}`, async () => {
+    await tab.latency(lag);
+    await measure(`thread-lag${lag}`, async () => {
       if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
     });
-    await tab.cpu(1);
+    await tab.latency(LATENCY_MS);
   }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
   // Equipe › every agent picked › Mudar IA: the dialog opens on its preview, then the model goes Fable 5.2 → Haiku 5.5 →
