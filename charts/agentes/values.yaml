@@ -22,10 +22,14 @@ database:
 # AGENTES_SECRET também vive no Secret criado fora do chart.
 secretKeyRef: agentes-secrets
 
-persistence:
-  size: 50Gi
-  storageClass: oci-bv
-  mountPath: /data/files
+# Sem volume de bloco: o limite de block storage da conta está no teto (300 GB).
+# Os uploads vão para o bucket S3-compatível da OCI Object Storage (20 GB grátis).
+s3:
+  endpoint: https://grbuldh52kai.compat.objectstorage.sa-saopaulo-1.oraclecloud.com
+  bucket: agentes-files
+  region: sa-saopaulo-1
+  pathStyle: "true"
+  existingSecret: agentes-secrets
 
 # O runner (na VM) fala com o app por NodePort durante a migração; depois pode
 # usar o nome do tailnet.

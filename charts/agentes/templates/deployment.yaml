@@ -34,8 +34,18 @@ spec:
               valueFrom: {secretKeyRef: {name: {{ .Values.database.existingSecret }}, key: {{ .Values.database.passwordKey }}}}
             - name: AGENTES_SECRET
               valueFrom: {secretKeyRef: {name: {{ .Values.secretKeyRef }}, key: AGENTES_SECRET}}
-            - name: FILES_DIR
-              value: /data/files
+            - name: S3_ENDPOINT
+              value: {{ .Values.s3.endpoint | quote }}
+            - name: S3_BUCKET
+              value: {{ .Values.s3.bucket | quote }}
+            - name: S3_REGION
+              value: {{ .Values.s3.region | quote }}
+            - name: S3_PATH_STYLE
+              value: {{ .Values.s3.pathStyle | quote }}
+            - name: S3_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: {{ .Values.s3.existingSecret }}, key: S3_ACCESS_KEY_ID}}
+            - name: S3_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.s3.existingSecret }}, key: S3_SECRET_ACCESS_KEY}}
             - name: PUBLIC_URL
               value: {{ .Values.publicUrl | quote }}
             - name: EXTRA_TRUSTED_ORIGINS
@@ -51,7 +61,6 @@ spec:
             capabilities: {drop: ["ALL"]}
             readOnlyRootFilesystem: true
           volumeMounts:
-            - {name: files, mountPath: {{ .Values.persistence.mountPath }}}
             - {name: tmp, mountPath: /tmp}
           readinessProbe:
             httpGet: {path: /health, port: http}
@@ -64,7 +73,5 @@ spec:
             failureThreshold: 5
           resources: {{- toYaml .Values.resources | nindent 12 }}
       volumes:
-        - name: files
-          persistentVolumeClaim: {claimName: {{ include "agentes.fullname" . }}-files}
         - name: tmp
           emptyDir: {sizeLimit: 1Gi}
