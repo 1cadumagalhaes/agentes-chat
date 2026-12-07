@@ -31,7 +31,7 @@ let steady: Manifest | undefined;
 test("the stories of an index: no docs pages, narrowed by id or by title and name, or to exact ids", () => {
   const index = JSON.parse(readFileSync(join(SITE, "index.json"), "utf8"));
   expect(storiesOf(index).map((s) => s.id)).not.toContain("fixture-plain--docs");
-  expect(storiesOf(index)).toHaveLength(16);
+  expect(storiesOf(index)).toHaveLength(17);
   expect(storiesOf(index, "Fixture/Motion/*").map((s) => s.id)).toEqual([
     "fixture-motion--animated",
     "fixture-motion--restless",
@@ -137,13 +137,23 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
       "fixture-card--window",
       "fixture-card--alone",
       "fixture-field--focused",
+      "fixture-flaky--once",
     ]) {
       for (const mode of MODES) {
         expect(existsSync(join(outs[0] as string, "pictures", `${hash(id, mode.id)}.png`))).toBe(true);
       }
     }
+    // Its play function failed on each look's first try and passed on the second: pictured, and listed with the first
+    // try's error. The story that always throws is broken with its own error, and not listed.
+    for (const out of outs) {
+      expect(readFileSync(join(out, "second-tries.txt"), "utf8")).toBe(
+        `${MODES.map((m) => `Fixture/Flaky/Once (${m.id}): playFunctionThrewException: no session header`)
+          .sort()
+          .join("\n")}\n`,
+      );
+    }
     for (const mode of MODES) {
-      expect(by["fixture-broken--throws"]?.[mode.id]).toEqual({ error: expect.stringContaining("Acme exploded") });
+      expect(by["fixture-broken--throws"]?.[mode.id]).toEqual({ error: "storyThrewException: Acme exploded" });
       // Both pictures in a row are kept, and where they differ.
       expect(by["fixture-motion--restless"]?.[mode.id]).toEqual({
         unstable: true,
