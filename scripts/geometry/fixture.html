@@ -297,3 +297,6 @@
 <!-- Every modal is the kit's dialog. -->
 <div role="dialog" aria-modal="true" class="bad-dialogshell" style="width: 120px; height: 40px">Janela</div>
 <div role="dialog" aria-modal="true" class="good-dialogshell ac-dialog" style="position: static; transform: none; width: 120px; height: 40px">Janela</div>
+<!-- A layout piece holds its children: a row with no room runs past its box, a wrapping one does not. -->
+<div class="bad-pieceout ac-lay-row ac-lay--gap-2" style="width: 200px"><span style="flex: none; width: 150px">Ada</span><span style="flex: none; width: 150px">Atlas</span></div>
+<div class="good-pieceout ac-lay-row ac-lay--gap-2 ac-lay--wrap" style="width: 200px"><span style="flex: none; width: 150px">Ada</span><span style="flex: none; width: 150px">Atlas</span></div>

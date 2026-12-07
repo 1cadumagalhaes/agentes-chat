@@ -344,6 +344,7 @@ import type {
   SeriesScope,
   ServerTelemetry,
   SetupStep,
+  SharedLocationInput,
   SidebarItem,
   SidebarItems,
   SidebarPlace,
@@ -1789,6 +1790,8 @@ export interface ApiClient {
     answer(orgId: string, questionId: string, input: { choice?: string; text?: string }): Promise<AgentQuestion>;
     /** Skips it: the agent goes on without an answer. */
     dismiss(orgId: string, questionId: string): Promise<AgentQuestion>;
+    /** Shares the person's location once, for a location question (`kind: "location"`): the agent continues. */
+    shareLocation(orgId: string, questionId: string, input: SharedLocationInput): Promise<AgentQuestion>;
   };
   /** Secrets agents ask for (ADR 0027): only the person asked answers; the value goes sealed. */
   secrets: {

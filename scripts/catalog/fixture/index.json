@@ -121,6 +121,14 @@
       "tags": ["dev", "test"],
       "type": "story"
     },
+    "fixture-media--system": {
+      "id": "fixture-media--system",
+      "title": "Fixture/Media",
+      "name": "System",
+      "importPath": "./fixture/media.stories.tsx",
+      "tags": ["dev", "test"],
+      "type": "story"
+    },
     "fixture-hang--forever": {
       "id": "fixture-hang--forever",
       "title": "Fixture/Hang",
