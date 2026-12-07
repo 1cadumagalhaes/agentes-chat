@@ -6,22 +6,24 @@
  * through the API). Main's pictures come from base.ts, the comparison from compare.ts. The run's own `diff.json` and
  * `summary.md` are not read.
  *
- *   bun scripts/catalog/from-main.ts --out <dir>
+ *   bun scripts/catalog/from-main.ts --out <dir> [--cache <dir>]
  *
  * After a Catalog run (`workflow_run`) it reports that run; after an edit of a pull request's description
  * (`pull_request_target`) it reports the last finished Catalog run of the pull request's head commit, with no new
  * pictures. It writes the commit status `Pictures (from main)` and the job summary, which also says whether the status
- * `Pictures` agrees. Needs GITHUB_EVENT_NAME, GITHUB_EVENT_PATH, GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
+ * `Pictures` agrees. When GitHub did not give main's pictures, the status says the run was not compared, and is no
+ * success. `--cache` is base.ts's: main's lists kept from earlier runs. Needs GITHUB_EVENT_NAME, GITHUB_EVENT_PATH,
+ * GITHUB_TOKEN and GITHUB_REPOSITORY (and `gh` and `unzip`).
  */
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest, Shot } from "./capture";
-import { compare, incomparable, storyCount, summary } from "./compare";
+import { compare, incomparable, summary } from "./compare";
 import { editMatters, parseIntent } from "./intent";
-import { github, statusOf } from "./report";
+import { github, statusOfDiff } from "./report";
 
 export const CONTEXT = "Pictures (from main)";
 /** The only workflow whose runs are reported: `workflow_run` matches workflows by name, which any pull request can take. */
@@ -218,7 +220,7 @@ export function checkedManifest(value: unknown): Manifest {
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { out: { type: "string" } } });
+  const { values } = parseArgs({ options: { out: { type: "string" }, cache: { type: "string" } } });
   const { GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: path, GITHUB_REPOSITORY: repo } = process.env;
   if (!values.out || !path || !repo || !process.env.GITHUB_TOKEN) {
     throw new Error("Usage: from-main.ts --out <dir>, with GITHUB_EVENT_PATH, GITHUB_REPOSITORY and GITHUB_TOKEN set");
@@ -320,10 +322,22 @@ if (import.meta.main) {
       const target = await targetOf(gh.get, repo, head.commit, pr);
       const baseDir = join(out, `base-${target}`);
       if (!existsSync(baseDir)) {
-        // After an edit, in seconds: main's run still picturing is not waited for.
-        const wait = name === "pull_request_target" ? "0" : "600";
-        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", wait];
-        if (spawnSync("bun", args, { stdio: "inherit" }).status !== 0) throw new Error("base.ts failed");
+        // Main's run still picturing is not waited for: the Catalog run already waited for it, and this job's
+        // timeout leaves room only for GitHub's limit.
+        const args = [join(import.meta.dir, "base.ts"), "--target", target, "--out", baseDir, "--wait", "0"];
+        if (values.cache) args.push("--cache", values.cache);
+        const got = spawnSync("bun", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
+        process.stdout.write(got.stdout ?? "");
+        if (got.status !== 0) {
+          rmSync(baseDir, { recursive: true, force: true });
+          const why = (got.stdout ?? "").trim().split("\n").at(-1) || "base.ts failed";
+          // Said before the status is posted: when GitHub's limit is the cause, that post usually fails too.
+          say(`#${pr.number}: ${why}`);
+          const short = `Not compared with main: ${why.replace(/^Could not [^:]*: /, "")}`;
+          const status = { state: "error", description: short.length > 140 ? `${short.slice(0, 139)}…` : short };
+          await gh.status(repo, pr.head.sha, status, runUrl, CONTEXT);
+          throw new Error(why);
+        }
       }
       const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Manifest;
       const base = existsSync(join(baseDir, "manifest.json")) ? read(join(baseDir, "manifest.json")) : null;
@@ -338,8 +352,8 @@ if (import.meta.main) {
         ? readFileSync(join(baseDir, "runs.txt"), "utf8").trim()
         : "none";
 
-      const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen);
-      const status = statusOf(diff.state, storyCount(diff.changed), storyCount(diff.unlisted));
+      const diff = compare(head, base, parseIntent(pr.body), kit, undefined, seen, true);
+      const status = statusOfDiff(diff);
       await gh.status(repo, pr.head.sha, status, runUrl, CONTEXT);
       let against: string;
       if (name === "pull_request_target") {
