@@ -105,7 +105,7 @@ describe("statuses, worded as the table says", () => {
     ["none", 0, 0, "success", "No picture changed"],
     ["listed", 4, 0, "success", "4 changed, all listed by the author"],
     ["unlisted", 5, 2, "success", "2 changed that the author did not list"],
-    ["needs_person", 12, 0, "success", "12 changed in the kit"],
+    ["needs_person", 12, 0, "success", "12 changed in the shared components"],
     ["waiting", 12, 0, "pending", "12 changed. Waiting for a person."],
     ["accepted", 12, 0, "success", "12 changed. Accepted by a maintainer."],
     ["sent_back", 12, 0, "failure", "12 changed. Sent back with a note."],
@@ -174,13 +174,16 @@ describe("report", () => {
     expect(status?.body).toEqual({
       context: "Pictures",
       state: "success",
-      description: "1 changed in the kit (1 added)",
+      description: "1 changed in the shared components (1 added)",
     });
     // The result from main's code words the same diff the same way, or the summary says they disagree.
-    expect(statusOfDiff(diff)).toEqual({ state: "success", description: "1 changed in the kit (1 added)" });
+    expect(statusOfDiff(diff)).toEqual({
+      state: "success",
+      description: "1 changed in the shared components (1 added)",
+    });
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
-    expect(posted.body).toContain("**Pictures:** 1 changed in the kit (1 added)");
+    expect(posted.body).toContain("**Pictures:** 1 changed in the shared components (1 added)");
     expect(posted.body).toContain("- `Kit/Actions/Button/Primary`");
     expect(posted.body).toContain("- `Kit/Chip/New (dark-1280)`");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
@@ -278,7 +281,7 @@ describe("report", () => {
       diff,
       manifest,
       { commit: "head2222abc", changed: 1, unlisted: 1, url: null, fork: true },
-      "1 changed in the kit",
+      "1 changed in the shared components",
     );
     expect(body).toContain("Pictures are not available for pull requests from forks");
     expect(body).not.toContain("See the pictures");
@@ -570,7 +573,7 @@ describe("a review site that fails", () => {
     expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toEqual({
       context: "Pictures",
       state: "success",
-      description: "1 changed in the kit (1 added)",
+      description: "1 changed in the shared components (1 added)",
     });
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).not.toContain("See the pictures");
@@ -591,7 +594,7 @@ describe("a review site that fails", () => {
     expect(calls.find((c) => c.url.includes("/statuses/"))?.body).toEqual({
       context: "Pictures",
       state: "success",
-      description: "1 changed in the kit (1 added)",
+      description: "1 changed in the shared components (1 added)",
     });
   });
 
@@ -722,14 +725,14 @@ describe("a pull request's run, from main's code", () => {
   test("opted in by a Pictures line: both statuses with the same words, and one comment, with no picture in it", async () => {
     const { fetch, calls } = fakeFetch(github([{ id: 1, body: "Looks good" }]));
     await fromMain({ ...run, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
-    const words = { state: "success", description: "1 changed in the kit (1 added)", target_url: RUN };
+    const words = { state: "success", description: "1 changed in the shared components (1 added)", target_url: RUN };
     expect(statuses(calls)).toEqual([
       { context: OLD_CONTEXT, ...words },
       { context: "Pictures", ...words },
     ]);
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
-    expect(posted.body).toContain("**Pictures:** 1 changed in the kit (1 added)");
+    expect(posted.body).toContain("**Pictures:** 1 changed in the shared components (1 added)");
     expect(posted.body).toContain("- `Kit/Actions/Button/Primary`");
     expect(posted.body).toContain("- `Kit/Chip/New (dark-1280)`");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
@@ -842,7 +845,7 @@ describe("a pull request's run, from main's code", () => {
     const lines: string[] = [];
     await fromMain({ ...run, pr: pull("Pictures: none") }, { ...SITE, ...GH }, fetch, (l) => lines.push(l), RUN);
     expect(lines[0]).toContain("the review site is not working (HTTP 502)");
-    const words = { state: "success", description: "1 changed in the kit (1 added)", target_url: RUN };
+    const words = { state: "success", description: "1 changed in the shared components (1 added)", target_url: RUN };
     expect(statuses(calls)).toEqual([
       { context: OLD_CONTEXT, ...words },
       { context: "Pictures", ...words },
