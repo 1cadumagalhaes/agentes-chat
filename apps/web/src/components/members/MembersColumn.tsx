@@ -129,8 +129,8 @@ export function MembersSheet({
               <span>{channel.name}</span>
             </span>
             <span className="members-sheet__acts">
-              {isMember && <ChannelThreadsButton channelId={channel.id} channelName={channel.name} />}
-              {isMember && <ChannelPinsButton channelId={channel.id} channelName={channel.name} />}
+              {isMember && <ChannelThreadsButton channelId={channel.id} channelName={channel.name} sheet />}
+              {isMember && <ChannelPinsButton channelId={channel.id} channelName={channel.name} sheet />}
               <button
                 type="button"
                 className="ac-btn ac-btn--ghost ac-btn--icon channel__icon"

@@ -11,13 +11,14 @@ import {
 } from "@agenteschat/client/lib/agent-work";
 import { formatTime, joinNames, relativeTime } from "@agenteschat/client/lib/format";
 import { threadMessageCount, threadTitle } from "@agenteschat/client/lib/threads";
-import { AvatarStack, Button, CountBadge, Icon, Popover } from "@agenteschat/ui";
+import { AvatarStack, Button, CountBadge, Icon } from "@agenteschat/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar, WorkingFace } from "@/components/AgentAvatar";
 import { actorKey, useActors } from "@/components/actors";
 import { useChannelActions } from "@/components/channel-actions";
+import { HeaderList } from "@/components/HeaderList";
 import { useNow } from "@/components/missions/MissionBits";
 import { useOrg } from "@/components/org-context";
 import { WaitMark } from "@/components/RequestCard";
@@ -383,8 +384,16 @@ export function ArchivedThreadsNote({ channelId, count }: { channelId: string; c
   );
 }
 
-/** The channel header's "Threads (N)": a popover with this channel's threads and their state. */
-export function ChannelThreadsButton({ channelId, channelName }: { channelId: string; channelName: string }) {
+/** The channel header's "Threads (N)": a popover with this channel's threads and their state. `sheet`: on the members sheet. */
+export function ChannelThreadsButton({
+  channelId,
+  channelName,
+  sheet,
+}: {
+  channelId: string;
+  channelName: string;
+  sheet?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
@@ -403,13 +412,24 @@ export function ChannelThreadsButton({ channelId, channelName }: { channelId: st
     else void navigate({ to: "/org/$orgId/threads/$threadId", params: { orgId: org.id, threadId } });
   };
   return (
-    <Popover
+    <HeaderList
+      sheet={sheet}
       open={open}
       onOpenChange={setOpen}
-      side="bottom"
       align="end"
       className="thread-pop"
       label={t("threads.popover.label", { channel: channelName })}
+      title={t("threads.popover.in", { channel: channelName })}
+      head={
+        <div className="thread-pop__head">
+          <b>{t("threads.popover.in", { channel: channelName })}</b>
+          <small>
+            {archivedCount > 0
+              ? t("threads.popover.countArchived", { count: threads.length, archived: archivedCount })
+              : threads.length}
+          </small>
+        </div>
+      }
       trigger={
         <button
           type="button"
@@ -422,14 +442,6 @@ export function ChannelThreadsButton({ channelId, channelName }: { channelId: st
         </button>
       }
     >
-      <div className="thread-pop__head">
-        <b>{t("threads.popover.in", { channel: channelName })}</b>
-        <small>
-          {archivedCount > 0
-            ? t("threads.popover.countArchived", { count: threads.length, archived: archivedCount })
-            : threads.length}
-        </small>
-      </div>
       {threads.length === 0 && <p className="thread-pop__empty">{t("threads.popover.empty")}</p>}
       <div className="thread-pop__list">
         {threads.map((thread) => (
@@ -466,6 +478,6 @@ export function ChannelThreadsButton({ channelId, channelName }: { channelId: st
           </Link>
         </Button>
       </div>
-    </Popover>
+    </HeaderList>
   );
 }
