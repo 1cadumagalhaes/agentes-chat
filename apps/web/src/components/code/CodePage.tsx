@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { usePageRoom } from "@/components/live/room";
 import { useOrg } from "@/components/org-context";
 import { CodeBetaDialog } from "./CodeBetaDialog";
-import { useStoredSize } from "./CodeGutter";
 import { CodeList } from "./CodeList";
+import { useCodeListWidth } from "./layout";
 import { useCodeKey, useCodeKeys } from "./shortcuts";
 import "./code.css";
 
@@ -25,7 +25,8 @@ export function CodePage({ activeId, children }: { activeId: string | null; chil
   const { t } = useTranslation();
   const { org } = useOrg();
   const navigate = useNavigate();
-  const list = useStoredSize("code:listWidth", 220, 460, 296);
+  // Kept per person and workspace; the page's other windows follow it (ADR 0215).
+  const list = useCodeListWidth();
   const [main, setMain] = useState<HTMLElement | null>(null);
   // Its keys (`shortcuts.ts`); ⌥⌘N is the home's field, where a session starts.
   useCodeKeys();
@@ -42,8 +43,8 @@ export function CodePage({ activeId, children }: { activeId: string | null; chil
           value={list.size}
           min={list.min}
           max={list.max}
-          onResize={list.setSize}
-          onCommit={list.save}
+          onResize={list.set}
+          onCommit={list.commit}
           onReset={list.reset}
           label={t("codeSessions.list.resize")}
         />

@@ -1,0 +1,47 @@
+/*
+ * The overview's screens (ADR 0215 §4; the phones, §18): a section's body is the agents' sky (`.code-ssky`, code.css)
+ * with a stage standing on it, the computer's (the computer dialog's own, `.code-sstage` in code.css) or a phone's
+ * (PhoneLive's, without its card). Its buttons and its live line are in the section's header.
+ */
+.code-sbody {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A phone's state line (who uses it), on the panel's own ground from side to side: words never sit on the sky. */
+.code-pbody > .dv-screen__banner {
+  position: relative;
+  z-index: var(--z-raised);
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+  background: var(--pane);
+  box-shadow: 0 1px 0 var(--line);
+}
+.code-pbody > .dv-screen__banner > .dv-statusline__text {
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+/* The phone stands centred on the sky, in its own shape, as tall as the section leaves it. Its full screen is the
+   browser's own (the stage in the top layer), so nothing here holds it back. */
+.code-pbody > .dv-screen {
+  position: relative;
+  z-index: var(--z-raised);
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+}
+.code-pbody > .dv-screen:not([data-full]) {
+  container-type: size;
+  padding: var(--space-3);
+  border-radius: 0;
+  background: none;
+}
+.code-pbody > .dv-screen:not([data-full]) > .dv-screen__frame {
+  --dv-screen-h: 100cqh;
+}
+.code-pbody > .dv-screen:not([data-full]):has(> .dv-screen__keys) > .dv-screen__frame {
+  --dv-screen-h: calc(100cqh - var(--control-h-sm) - var(--space-3));
+}

@@ -13275,6 +13275,77 @@ export const ptBR = {
       agent_waiting: "espera você",
       agent_idle: "está livre",
     },
+    /** The session's overview beside its conversation (ADR 0215 §4): changes, each screen, the terminal and files. */
+    overview: {
+      /** The overview's own tab, the first of the session's tabs. */
+      title: "Visão geral",
+      /** The overview's name, for screen readers. */
+      label: "Visão geral da sessão",
+      /** The overview's button that adds a phone's screen to the session (ADR 0215 §18). */
+      addScreen: "Tela",
+      addScreenLabel: "Mostrar a tela de um celular",
+      /** The heading of that button's menu: the phones this person may show. */
+      phones: "Celulares",
+      /** In that menu, beside a phone the session already shows. */
+      inSession: "Na sessão",
+      noPhones: "Nenhum celular que você possa usar está conectado.",
+      connectPhone: "Conectar um celular",
+      /** At the foot of that menu: a phone added to the session is seen by everyone in it. */
+      sharesNote: "Todos na sessão vão ver a tela do celular.",
+      more: "Mais opções da visão geral",
+      collapseAll: "Recolher tudo",
+      expandAll: "Expandir tudo",
+      reset: "Voltar ao arranjo padrão",
+    },
+    /** One section of the overview: its title, its ⋯ menu, its place and its height. */
+    section: {
+      changes: "Mudanças",
+      /** A phone's section, when its name isn't known. */
+      phone: "Celular",
+      /** The name of a section's ⋯ menu, for screen readers: `name` is the section's title. */
+      more: "Mais opções de {{name}}",
+      moveUp: "Mover para cima",
+      moveDown: "Mover para baixo",
+      collapse: "Recolher",
+      expand: "Expandir",
+      /** In a phone section's ⋯ menu: the session stops showing that phone. */
+      removePhone: "Tirar da sessão",
+      /** Said to screen readers after a section moved: `n` is its place now, `total` the sections. */
+      moved: "{{name}}: posição {{n}} de {{total}}",
+      /** The name of the line between two sections that shares their height: `name` is the section's title. */
+      height: "Altura de {{name}}",
+      /** The tooltip of a section's icon, where its header drags. */
+      drag: "Arraste para mudar a ordem",
+    },
+    /** A section's line in its header, after its title: what it holds now, in a few words. */
+    summary: {
+      /** The Changes section: lines added and removed, and in how many files. */
+      changes_one: "+{{added}} −{{removed}} em {{count}} arquivo",
+      changes_other: "+{{added}} −{{removed}} em {{count}} arquivos",
+      noChanges: "Nada mudou ainda",
+      /** A screen's state: it is on and can be watched. */
+      on: "ligado",
+      /** A screen's state: its computer isn't connected now. */
+      offline: "offline",
+      /** A screen's state: its computer is paused. */
+      paused: "pausado",
+      /** After a screen's state: `name` is the agent using it. */
+      agentUses: "{{name}} está usando",
+      /** After a screen's state: `name` is the person controlling it. */
+      personControls: "{{name}} no controle",
+      /** The computer's screen while the agent works on another computer than the session's. */
+      elsewhere: "a sessão está em outro computador",
+      watching_one: "{{count}} pessoa assistindo",
+      watching_other: "{{count}} pessoas assistindo",
+      /** A phone's section: `host` is the computer it is connected to, `status` its state in words. */
+      phone: "em {{host}} · {{status}}",
+      /** The Terminal section while no shell is open. */
+      terminalClosed: "Abre um shell na pasta da sessão",
+      /** The Terminal section while its shell is open: `name` is the terminal's, as its tab says it. */
+      terminalOpen: "{{name}} · aberto",
+      /** The Terminal section while its shell is open, where the header has little room. */
+      open: "aberto",
+    },
     /** A aba Git do painel: a branch, o que não foi commitado, os commits, cada diff no lugar. */
     gitTab: {
       /** On a file's diff: opens the file itself, to edit it. */
@@ -13354,6 +13425,8 @@ export const ptBR = {
       /** The tab of each conversation after the main one (ADR 0215 §16): `n` counts from 2. */
       conversationN: "Conversa {{n}}",
       terminalN: "Terminal {{n}}",
+      /** In the + menu's list of the session's terminals: the one the overview's Terminal section shows. */
+      inOverview: "{{name}} (na visão geral)",
       close: "Fechar {{name}}",
       add: "Nova aba",
       /** In the + menu (New tab): opens another conversation in the session. */
@@ -13410,6 +13483,12 @@ export const ptBR = {
         "O {{name}} está usando outro computador agora. A tela volta aqui quando ele usar {{computer}} de novo.",
       elsewhereText_female:
         "A {{name}} está usando outro computador agora. A tela volta aqui quando ela usar {{computer}} de novo.",
+      /** A live screen, for screen readers: `name` is the computer's or the phone's, `state` its state in words. */
+      alt: "Tela de {{name}}, ao vivo: {{state}}.",
+      /** After that, while the agent works on it: `step` is the agent's last step there. */
+      altStep: "Último passo: {{step}}.",
+      /** In place of a phone's name, where this person's list of devices doesn't have it. */
+      thisPhone: "este celular",
     },
     /** Quem está na sessão: rostos ao lado do botão do git, uma lista onde dá para tirar alguém. */
     who: {
