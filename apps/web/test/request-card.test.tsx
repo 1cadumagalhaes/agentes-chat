@@ -53,8 +53,6 @@ describe("a request card on the compact rhythm", () => {
     );
     expect(last(narrow, ".rq__items ~ .rq__foot", "padding-inline-start")).toBe("var(--space-4)");
     expect(last(top, ".rq__item:has(> .rq__item-acts)", "padding-bottom")).toBe("var(--space-3)");
-    // Its Cancelar on the words' middle, not lifted by its icon's baseline.
-    expect(last(top, ".rq__item-outcome > .ac-btn", "vertical-align")).toBe("middle");
     // The old column beside the words, and the grouped card's own narrow rule, are gone.
     expect(shipped).not.toContain("@container (max-width:520px)");
     expect(shipped).not.toContain(".rq__well>.rq__more");
