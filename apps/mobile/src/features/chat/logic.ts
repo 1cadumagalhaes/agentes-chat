@@ -11,7 +11,13 @@ import type {
   RunConsultation,
   TypingWho,
 } from "@agenteschat/client";
-import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@agenteschat/client/lib/action-cards";
+import {
+  actionCardOf,
+  agentProposalOf,
+  cardKeepsWords,
+  costlyProposalOf,
+  stretchCardOf,
+} from "@agenteschat/client/lib/action-cards";
 import { type ActivityEntry, barEntries, type barWords, markedPieces, markInk } from "@agenteschat/client/lib/activity";
 import { splitChannelRefs } from "@agenteschat/client/lib/channel-refs";
 import type { ChatStyle, ChatTextSize } from "@agenteschat/client/lib/chat-look";
@@ -502,10 +508,17 @@ export function questionOf(meta: Message["meta"]): AgentQuestion | null {
   };
 }
 
+/** An Open card or a rule card that says it all itself, as on the web: its message's text is the fallback for pushes. */
+function cardSaysItAll(meta: Message["meta"]): boolean {
+  const card = actionCardOf(meta);
+  return (card?.kind === "open_page" || card?.kind === "rule_choice") && !cardKeepsWords(card);
+}
+
 /** A message the person never needs to read as text (the card says it all; a question's card repeats it). */
 export const hidesBody = (m: Message) =>
   Boolean(
     approvalIdOf(m.meta) ||
+      cardSaysItAll(m.meta) ||
       secretRequestOf(m.meta) ||
       agentProposalOf(m.meta) ||
       stretchCardOf(m.meta) ||
