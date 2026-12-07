@@ -4700,7 +4700,6 @@
     "name": "Naam",
     "namePlaceholder": "bijv. marketing",
     "namePlaceholderPersonal": "bijv. reis",
-    "nameHelp": "Kleine letters, cijfers en koppeltekens. Wordt getoond als #{{name}}.",
     "nameInvalid": "Gebruik kleine letters, cijfers en koppeltekens, beginnend met een letter of cijfer.",
     "nameInvalidPersonal": "Geef het een naam van maximaal 80 tekens, op één regel.",
     "nameTaken": "Er is al een kanaal #{{name}}.",

@@ -11485,9 +11485,6 @@
   "newChannel.namePlaceholderPersonal": {
     "value": "e.g. trip"
   },
-  "newChannel.nameHelp": {
-    "value": "Lowercase letters, digits and hyphens. Shows as #{{name}}."
-  },
   "newChannel.nameInvalid": {
     "value": "Use lowercase letters, digits and hyphens, starting with a letter or digit."
   },

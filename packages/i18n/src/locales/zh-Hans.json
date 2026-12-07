@@ -4503,7 +4503,6 @@
     "name": "名称",
     "namePlaceholder": "例如 marketing",
     "namePlaceholderPersonal": "例如 trip",
-    "nameHelp": "小写字母、数字和连字符。显示为 #{{name}}。",
     "nameInvalid": "请使用小写字母、数字和连字符，以字母或数字开头。",
     "nameInvalidPersonal": "请起一个不超过 80 个字符的名字，写在一行内。",
     "nameTaken": "已经有一个 #{{name}} 频道了。",

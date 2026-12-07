@@ -5263,7 +5263,6 @@ export const en = {
     name: "Name",
     namePlaceholder: "e.g. marketing",
     namePlaceholderPersonal: "e.g. trip",
-    nameHelp: "Lowercase letters, digits and hyphens. Shows as #{{name}}.",
     nameInvalid: "Use lowercase letters, digits and hyphens, starting with a letter or digit.",
     nameInvalidPersonal: "Give it a name of up to 80 characters, on one line.",
     nameTaken: "There is already a #{{name}} channel.",

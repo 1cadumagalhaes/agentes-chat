@@ -4503,7 +4503,6 @@
     "name": "名前",
     "namePlaceholder": "例: marketing",
     "namePlaceholderPersonal": "例: trip",
-    "nameHelp": "小文字、数字、ハイフンを使えます。#{{name}}と表示されます。",
     "nameInvalid": "小文字、数字、ハイフンを使い、文字か数字で始めてください。",
     "nameInvalidPersonal": "80文字以内、1行で名前を付けてください。",
     "nameTaken": "#{{name}}というチャンネルはすでにあります。",

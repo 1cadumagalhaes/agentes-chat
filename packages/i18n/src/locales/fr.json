@@ -4868,7 +4868,6 @@
     "name": "Nom",
     "namePlaceholder": "par ex. marketing",
     "namePlaceholderPersonal": "par ex. voyage",
-    "nameHelp": "Lettres minuscules, chiffres et tirets. S'affiche comme #{{name}}.",
     "nameInvalid": "Utilisez des lettres minuscules, des chiffres et des tirets, en commençant par une lettre ou un chiffre.",
     "nameInvalidPersonal": "Donnez-lui un nom de 80 caractères maximum, sur une seule ligne.",
     "nameTaken": "Il existe déjà un canal #{{name}}.",

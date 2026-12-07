@@ -4673,7 +4673,6 @@
     "name": "Ad",
     "namePlaceholder": "örn. pazarlama",
     "namePlaceholderPersonal": "örn. tatil",
-    "nameHelp": "Küçük harf, rakam ve tire. #{{name}} olarak görünür.",
     "nameInvalid": "Harf veya rakamla başlayan küçük harf, rakam ve tire kullanın.",
     "nameInvalidPersonal": "Tek satırda, en fazla 80 karakterlik bir ad verin.",
     "nameTaken": "#{{name}} adında bir kanal zaten var.",

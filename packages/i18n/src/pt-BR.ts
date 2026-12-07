@@ -5094,7 +5094,6 @@ export const ptBR = {
     name: "Nome",
     namePlaceholder: "ex.: marketing",
     namePlaceholderPersonal: "ex.: viagem",
-    nameHelp: "Letras minúsculas, números e hífens. Aparece como #{{name}}.",
     nameInvalid: "Use letras minúsculas, números e hífens, começando por letra ou número.",
     nameInvalidPersonal: "Dê um nome de até 80 caracteres, numa linha só.",
     nameTaken: "Já existe um canal #{{name}}.",

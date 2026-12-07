@@ -4703,7 +4703,6 @@
     "name": "Name",
     "namePlaceholder": "z. B. marketing",
     "namePlaceholderPersonal": "z. B. reise",
-    "nameHelp": "Kleinbuchstaben, Ziffern und Bindestriche. Wird als #{{name}} angezeigt.",
     "nameInvalid": "Nutze Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben oder einer Ziffer.",
     "nameInvalidPersonal": "Gib ihr einen Namen mit bis zu 80 Zeichen, in einer Zeile.",
     "nameTaken": "Es gibt schon einen Kanal #{{name}}.",

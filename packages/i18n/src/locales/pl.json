@@ -5035,7 +5035,6 @@
     "name": "Nazwa",
     "namePlaceholder": "np. marketing",
     "namePlaceholderPersonal": "np. wyjazd",
-    "nameHelp": "Małe litery, cyfry i łączniki. Widoczny jako #{{name}}.",
     "nameInvalid": "Użyj małych liter, cyfr i łączników, zaczynając od litery lub cyfry.",
     "nameInvalidPersonal": "Nadaj jej nazwę do 80 znaków, w jednym wierszu.",
     "nameTaken": "Kanał #{{name}} już istnieje.",

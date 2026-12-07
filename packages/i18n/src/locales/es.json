@@ -4859,7 +4859,6 @@
     "name": "Nombre",
     "namePlaceholder": "ej.: marketing",
     "namePlaceholderPersonal": "ej.: viaje",
-    "nameHelp": "Letras minúsculas, números y guiones. Se muestra como #{{name}}.",
     "nameInvalid": "Usa letras minúsculas, números y guiones, empezando con una letra o un número.",
     "nameInvalidPersonal": "Ponle un nombre de hasta 80 caracteres, en una sola línea.",
     "nameTaken": "Ya existe un canal #{{name}}.",

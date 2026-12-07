@@ -4872,7 +4872,6 @@
     "name": "Nome",
     "namePlaceholder": "es. marketing",
     "namePlaceholderPersonal": "es. viaggio",
-    "nameHelp": "Lettere minuscole, cifre e trattini. Appare come #{{name}}.",
     "nameInvalid": "Usa lettere minuscole, cifre e trattini, iniziando con una lettera o una cifra.",
     "nameInvalidPersonal": "Dalle un nome di massimo 80 caratteri, su una sola riga.",
     "nameTaken": "Esiste già un canale #{{name}}.",

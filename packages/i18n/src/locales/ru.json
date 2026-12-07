@@ -5035,7 +5035,6 @@
     "name": "Название",
     "namePlaceholder": "например, marketing",
     "namePlaceholderPersonal": "например, trip",
-    "nameHelp": "Строчные буквы, цифры и дефисы. Отображается как #{{name}}.",
     "nameInvalid": "Используйте строчные буквы, цифры и дефисы, начиная с буквы или цифры.",
     "nameInvalidPersonal": "Дайте ей название до 80 символов, в одну строку.",
     "nameTaken": "Канал #{{name}} уже есть.",

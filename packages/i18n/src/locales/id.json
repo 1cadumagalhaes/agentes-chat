@@ -4521,7 +4521,6 @@
     "name": "Nama",
     "namePlaceholder": "misalnya pemasaran",
     "namePlaceholderPersonal": "misalnya liburan",
-    "nameHelp": "Huruf kecil, angka, dan tanda hubung. Tampil sebagai #{{name}}.",
     "nameInvalid": "Pakai huruf kecil, angka, dan tanda hubung, diawali huruf atau angka.",
     "nameInvalidPersonal": "Beri nama hingga 80 karakter, dalam satu baris.",
     "nameTaken": "Sudah ada kanal #{{name}}.",
