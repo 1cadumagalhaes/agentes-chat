@@ -782,6 +782,32 @@ describe("Drive", () => {
     expect(screen().queryByRole("dialog", { name: "Organograma do time" })).toBeNull();
   });
 
+  test("the viewer's ⋯ has no Compartilhar: the button beside it is the one", async () => {
+    await goDrive();
+    const items = async (scope: HTMLElement, trigger: string) => {
+      const button = within(scope).getByRole("button", { name: trigger });
+      button.focus();
+      await act(async () => {
+        fireEvent.keyDown(button, { key: "Enter" });
+        fireEvent.keyUp(button, { key: "Enter" });
+      });
+      await act(() => new Promise((r) => setTimeout(r, 0)));
+      const names = within(screen().getByRole("menu"))
+        .getAllByRole("menuitem")
+        .map((m) => m.textContent);
+      await keyDown("Escape");
+      await settle(2);
+      return names;
+    };
+    await click(card("Organograma do time"));
+    await settle(6);
+    const viewer = screen().getByRole("dialog", { name: "Organograma do time" });
+    expect(within(viewer).getByRole("button", { name: "Compartilhar" })).toBeTruthy();
+    const entries = await items(viewer, "Mais ações: Organograma do time");
+    expect(entries).toContain("Copiar link");
+    expect(entries).not.toContain("Compartilhar");
+  });
+
   /** A file Atlas left in its DM with me, and one in the Drive only. */
   const withDmFile = async () => {
     const state = seedState();
