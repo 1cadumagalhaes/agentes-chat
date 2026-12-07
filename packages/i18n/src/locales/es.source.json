@@ -49396,9 +49396,6 @@
   "chat.talkCard.state.notFinished": {
     "value": "Didn't finish"
   },
-  "chat.talkCard.state.delivered": {
-    "value": "Delivered"
-  },
   "chat.talkCard.state.stopped": {
     "value": "Stopped"
   },
@@ -49410,18 +49407,6 @@
   },
   "chat.talkCard.state.someAnswered": {
     "value": "{{done}} of {{total}} answered"
-  },
-  "chat.talkCard.state.took": {
-    "value": "Took {{time}}"
-  },
-  "chat.talkCard.stillAnswering": {
-    "value": "Answering…"
-  },
-  "chat.talkCard.see": {
-    "value": "See conversation"
-  },
-  "chat.talkCard.seeMany": {
-    "value": "See conversations"
   },
   "chat.consultation.answered": {
     "value": "{{name}} answered"

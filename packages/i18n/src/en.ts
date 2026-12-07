@@ -21204,7 +21204,7 @@ export const en = {
      * so it starts as a sentence does: the pair's words (`chat.consultPair`) written that way (ADR 0122).
      */
     talkCard: {
-      /** The footer: what the talk is at, then its clock while it runs ("Answering · 12 s", "Took 40 s"). */
+      /** The footer, while the talk is on: what it is at ("Answering", "Waiting for your approval"), no clock. */
       state: {
         answering: "Answering",
         working: "Working on it",
@@ -21218,17 +21218,11 @@ export const en = {
         handedOn: "Waiting on other agents",
         noAnswer: "Didn't answer",
         notFinished: "Didn't finish",
-        delivered: "Delivered",
         stopped: "Stopped",
         neverStarted: "Never started",
         noReply: "Ended without replying",
         someAnswered: "{{done}} of {{total}} answered",
-        took: "Took {{time}}",
       },
-      /** Beside the others' answers, one agent still answering. */
-      stillAnswering: "Answering…",
-      see: "See conversation",
-      seeMany: "See conversations",
     },
     /** The card on top of a reply when the agent asked another agent (`meta.consulted`). */
     consultation: {

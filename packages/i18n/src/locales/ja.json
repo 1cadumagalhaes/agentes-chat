@@ -19419,16 +19419,11 @@
         "handedOn": "ほかのエージェント待ち",
         "noAnswer": "回答なし",
         "notFinished": "完了せず",
-        "delivered": "届きました",
         "stopped": "停止",
         "neverStarted": "未着手",
         "noReply": "返信せずに終了",
-        "someAnswered": "{{total}}件中{{done}}件回答",
-        "took": "{{time}}かかりました"
-      },
-      "stillAnswering": "回答中…",
-      "see": "会話を見る",
-      "seeMany": "すべての会話を見る"
+        "someAnswered": "{{total}}件中{{done}}件回答"
+      }
     },
     "consultation": {
       "answered": "{{name}}が回答しました",

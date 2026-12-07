@@ -20168,16 +20168,11 @@
         "handedOn": "Wacht op andere agents",
         "noAnswer": "Gaf geen antwoord",
         "notFinished": "Niet afgemaakt",
-        "delivered": "Bezorgd",
         "stopped": "Gestopt",
         "neverStarted": "Nooit begonnen",
         "noReply": "Gestopt zonder antwoord",
-        "someAnswered": "{{done}} van {{total}} gaven antwoord",
-        "took": "Duurde {{time}}"
-      },
-      "stillAnswering": "Antwoordt…",
-      "see": "Gesprek bekijken",
-      "seeMany": "Gesprekken bekijken"
+        "someAnswered": "{{done}} van {{total}} gaven antwoord"
+      }
     },
     "consultation": {
       "answered": "{{name}} heeft geantwoord",

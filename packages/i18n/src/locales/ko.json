@@ -19411,16 +19411,11 @@
         "handedOn": "다른 에이전트 대기 중",
         "noAnswer": "답하지 않음",
         "notFinished": "끝내지 못함",
-        "delivered": "전달됨",
         "stopped": "멈춤",
         "neverStarted": "시작 안 함",
         "noReply": "답하지 않고 끝냄",
-        "someAnswered": "{{total}}명 중 {{done}}명 답함",
-        "took": "{{time}} 걸렸어요"
-      },
-      "stillAnswering": "답하는 중…",
-      "see": "대화 보기",
-      "seeMany": "대화 모두 보기"
+        "someAnswered": "{{total}}명 중 {{done}}명 답함"
+      }
     },
     "consultation": {
       "answered": "{{name}}이(가) 답했어요",

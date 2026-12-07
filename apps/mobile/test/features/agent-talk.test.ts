@@ -17,14 +17,15 @@ test("every kind of agents talking draws the one talk card", () => {
   expect(card).toContain(
     'names: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4 },',
   );
-  // The question quiet in two lines at most; one answer in two lines, several in one each.
+  // The question quiet in two lines at most; under it only the state while it says something: no answer, clock or
+  // "View" (the whole card is the tap).
   expect(card).toContain('<Text variant="small" tone="muted" numberOfLines={2} style={styles.question}>');
-  expect(card).toContain("numberOfLines={rows.length > 1 ? 1 : 2}");
+  expect(card).not.toMatch(/TalkCardRow|talkCard\.see|stillAnswering/);
   // A bubble on the agents' column in bubbles, the message card elsewhere; no bar at its side.
   expect(card).toContain("<BubblePartContext.Provider value={part}>");
   expect(card).toContain("plateInset(look, quiet)");
   expect(card).not.toContain("borderLeft");
-  // The whole card is the tap, its state and "View" in one label.
+  // The whole card is the tap, the names, the question and the state in one label.
   expect(card).toContain('accessibilityLabel={[talking, question, foot?.text].filter(Boolean).join(". ")}');
 });
 

@@ -7,7 +7,6 @@ import { shownReceipts } from "../src/lib/shown-receipts";
 import {
   talkCardFoot,
   talkCardQuestion,
-  talkCardRows,
   talkCardWorkFoot,
   talkCardWorking,
   talkFolds,
@@ -170,19 +169,17 @@ describe("the phone's talk card", () => {
     ...over,
   });
 
-  test("a question out: said of the agent answering it, its clock, that agent in its aura, the question in plain words", () => {
+  test("a question out: said of the agent answering it, no clock, that agent in its aura, the question in plain words", () => {
     const items = [item()];
     const pair = consultPair(items, NOW, "theo");
     if (!pair) throw new Error("no pair");
-    expect(talkCardFoot(t, pair)).toEqual({ text: "Respondendo · 12 s", tone: "live" });
-    expect(talkCardFoot(en, pair)?.text).toBe("Answering · 12s");
+    expect(talkCardFoot(t, pair)).toEqual({ text: "Respondendo", tone: "live" });
+    expect(talkCardFoot(en, pair)?.text).toBe("Answering");
     expect(talkCardWorking(items, pair)).toEqual(["atlas"]);
     expect(talkCardQuestion(items, pair)).toBe("O deploy de ontem passou?");
-    // Its footer says it: no row of its own.
-    expect(talkCardRows(items)).toEqual([]);
   });
 
-  test("what waits on the reader is amber and has no clock; nobody is at work meanwhile", () => {
+  test("what waits on the reader is amber; nobody is at work meanwhile", () => {
     const items = [item()];
     const pair = consultPair(items, NOW, "theo", "approval");
     if (!pair) throw new Error("no pair");
@@ -190,48 +187,37 @@ describe("the phone's talk card", () => {
     expect(talkCardWorking(items, pair)).toEqual([]);
   });
 
-  test("came back: how long it took and the answer's start; didn't finish: red, why it couldn't", () => {
+  test("came back: nothing under the question; didn't finish: red", () => {
     const answered = [
       item({ status: "answered", answer: "Passou. Está no ar desde 18:40.", createdAt: at(40_000), answeredAt: at(0) }),
     ];
     const done = consultPair(answered, NOW, "theo");
     if (!done) throw new Error("no pair");
-    expect(talkCardFoot(t, done)).toEqual({ text: "Levou 40 s", tone: "done" });
-    expect(talkCardRows(answered)).toEqual([{ agentId: "atlas", text: "Passou. Está no ar desde 18:40." }]);
+    expect(talkCardFoot(t, done)).toBeNull();
     const failed = [item({ kind: "note", status: "failed", answer: "Não consegui abrir os registros." })];
     const bad = consultPair(failed, NOW, "theo");
     if (!bad) throw new Error("no pair");
     expect(talkCardFoot(t, bad)).toEqual({ text: "Não terminou", tone: "bad" });
-    expect(talkCardRows(failed)[0]?.text).toBe("Não consegui abrir os registros.");
   });
 
-  test("two asked: one answered, the other still answering in its aura, the count with its clock", () => {
+  test("two asked: one answered, the other still answering in its aura, the count", () => {
     const items = [
       item({ status: "answered", answer: "Passou.", answeredAt: at(2_000) }),
       item({ id: "q2", consultedAgentId: "iris" }),
     ];
     const pair = consultPair(items, NOW, "theo");
     if (!pair) throw new Error("no pair");
-    expect(talkCardFoot(t, pair)).toEqual({ text: "1 de 2 responderam · 12 s", tone: "live" });
-    expect(talkCardRows(items)).toEqual([
-      { agentId: "atlas", text: "Passou." },
-      { agentId: "iris", text: null },
-    ]);
+    expect(talkCardFoot(t, pair)).toEqual({ text: "1 de 2 responderam", tone: "live" });
     expect(talkCardWorking(items, pair)).toEqual(["iris"]);
   });
 
-  test("handed work: its line's word as the card's state; done, how long it took", () => {
-    const w = { startedAt: at(120_000), finishedAt: null };
-    expect(talkCardWorkFoot(t, w, { key: "chat.consultPair.working", tone: "working" })).toEqual({
+  test("handed work: its line's word as the card's state; done, none", () => {
+    expect(talkCardWorkFoot(t, { key: "chat.consultPair.working", tone: "working" })).toEqual({
       text: "Trabalhando",
       tone: "live",
     });
-    expect(talkCardWorkFoot(t, w, { key: "chat.consultPair.notFinished", tone: "failed" })?.tone).toBe("bad");
-    expect(talkCardWorkFoot(t, { ...w, finishedAt: at(0) }, null)).toEqual({
-      text: "Levou 2 min",
-      tone: "done",
-    });
-    expect(talkCardWorkFoot(t, w, null)).toBeNull();
+    expect(talkCardWorkFoot(t, { key: "chat.consultPair.notFinished", tone: "failed" })?.tone).toBe("bad");
+    expect(talkCardWorkFoot(t, null)).toBeNull();
   });
 });
 

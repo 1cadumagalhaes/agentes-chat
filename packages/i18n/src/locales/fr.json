@@ -20735,16 +20735,11 @@
         "handedOn": "Attend d’autres agents",
         "noAnswer": "N’a pas répondu",
         "notFinished": "N’a pas terminé",
-        "delivered": "Remis",
         "stopped": "Arrêté",
         "neverStarted": "Jamais commencé",
         "noReply": "A terminé sans répondre",
-        "someAnswered": "{{done}} sur {{total}} ont répondu",
-        "took": "A pris {{time}}"
-      },
-      "stillAnswering": "Répond…",
-      "see": "Voir la conversation",
-      "seeMany": "Voir les conversations"
+        "someAnswered": "{{done}} sur {{total}} ont répondu"
+      }
     },
     "consultation": {
       "answered": "{{name}} a répondu",

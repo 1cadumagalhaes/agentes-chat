@@ -21322,16 +21322,11 @@
         "handedOn": "Ждёт других агентов",
         "noAnswer": "Не ответил",
         "notFinished": "Не закончил",
-        "delivered": "Доставлено",
         "stopped": "Остановлено",
         "neverStarted": "Не начато",
         "noReply": "Закончил без ответа",
-        "someAnswered": "Ответили {{done}} из {{total}}",
-        "took": "Заняло {{time}}"
-      },
-      "stillAnswering": "Отвечает…",
-      "see": "Показать разговор",
-      "seeMany": "Показать разговоры"
+        "someAnswered": "Ответили {{done}} из {{total}}"
+      }
     },
     "consultation": {
       "answered": "{{name}} ответил",

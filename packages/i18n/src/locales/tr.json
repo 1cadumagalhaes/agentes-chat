@@ -20022,16 +20022,11 @@
         "handedOn": "Diğer ajanları bekliyor",
         "noAnswer": "Yanıt vermedi",
         "notFinished": "Bitiremedi",
-        "delivered": "İletildi",
         "stopped": "Durdu",
         "neverStarted": "Başlamadı",
         "noReply": "Yanıt vermeden bitirdi",
-        "someAnswered": "{{total}} ajandan {{done}} tanesi yanıt verdi",
-        "took": "{{time}} sürdü"
-      },
-      "stillAnswering": "Yanıtlıyor…",
-      "see": "Konuşmayı gör",
-      "seeMany": "Konuşmaları gör"
+        "someAnswered": "{{total}} ajandan {{done}} tanesi yanıt verdi"
+      }
     },
     "consultation": {
       "answered": "{{name}} yanıtladı",

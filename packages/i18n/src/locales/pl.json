@@ -21379,16 +21379,11 @@
         "handedOn": "Czeka na innych agentów",
         "noAnswer": "Nie odpowiedział",
         "notFinished": "Nie skończył",
-        "delivered": "Dostarczono",
         "stopped": "Zatrzymano",
         "neverStarted": "Nie zaczęto",
         "noReply": "Skończył bez odpowiedzi",
-        "someAnswered": "Odpowiedziało {{done}} z {{total}}",
-        "took": "Zajęło {{time}}"
-      },
-      "stillAnswering": "Odpowiada…",
-      "see": "Zobacz rozmowę",
-      "seeMany": "Zobacz rozmowy"
+        "someAnswered": "Odpowiedziało {{done}} z {{total}}"
+      }
     },
     "consultation": {
       "answered": "Odpowiedź od: {{name}}",

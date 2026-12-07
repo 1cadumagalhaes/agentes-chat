@@ -1,5 +1,5 @@
 import { namesText } from "@agenteschat/client/lib/format";
-import { type TalkCardFoot, type TalkCardRow, talkSideParts } from "@agenteschat/client/lib/talk-line";
+import { type TalkCardFoot, talkSideParts } from "@agenteschat/client/lib/talk-line";
 import { gradientOf } from "@agenteschat/ui/agent/engine";
 import { WALLPAPER_LIFT } from "@agenteschat/ui/sky/wallpaper";
 import { type ReactNode, useMemo } from "react";
@@ -14,19 +14,18 @@ import { agentLook } from "../shared/logic";
 import { liftedEdge, plateInset, RowPartContext, useMessageCardFrame, useQuietInset, useRowLook } from "./look";
 import { useRowDirectory } from "./row-data";
 
-/** The faces before the names, and the one beside each answer, in points. */
+/** The faces before the names, in points. */
 const NAME_FACE = 20;
-const ROW_FACE = 18;
 /** As wide as a file's card on a large screen; on a phone, the column. */
 const MAX_WIDTH = 480;
 
 /**
- * Agents asking one another, as a card in the conversation (ADR 0095 addendum): "[face] Theo › [face] Atlas", each
+ * Agents asking one another, as a card in the conversation (ADR 0034 addendum): "[face] Theo › [face] Atlas", each
  * face right before its own name, the one at work in its aura, the names wrapping between one another and never
- * inside one; under them the question in the asker's words (quiet, two lines at most), then the start of each answer
- * beside the face of the agent that gave it ("Respondendo…" in its colour while one still answers beside others); last
- * its state in its colour ("Respondendo · 12 s", amber while it waits on the reader, red when it didn't finish, quiet
- * once it came back) and "Ver conversa ›". The whole card is the tap: the two agents' conversation, read only.
+ * inside one; under them the question in the asker's words (quiet, two lines at most), and, while it says something,
+ * its state in its colour ("Respondendo", amber while it waits on the reader, red when it didn't finish), never a
+ * clock. Once it came back the card is the two names and the question. The whole card is the tap: the two agents'
+ * conversation, read only.
  * In a conversation of bubbles it is a bubble on the agents' column (its fill, its corners); in the other looks the
  * raised card with a hairline, on the words' column.
  */
@@ -35,7 +34,6 @@ export function AgentTalkCard({
   asked,
   working = [],
   question = null,
-  rows = [],
   foot,
   onOpen,
   hint,
@@ -47,7 +45,6 @@ export function AgentTalkCard({
   working?: readonly string[];
   /** What was asked, in plain words; null when none was kept. */
   question?: string | null;
-  rows?: readonly TalkCardRow[];
   foot: TalkCardFoot | null;
   onOpen?: (() => void) | undefined;
   /** What the card leaves out (why it failed), read to a screen reader. */
@@ -80,7 +77,6 @@ export function AgentTalkCard({
             asked={asked}
             working={working}
             question={question}
-            rows={rows}
             foot={foot}
             onOpen={onOpen}
             hint={hint}
@@ -97,7 +93,6 @@ function Card({
   asked,
   working,
   question,
-  rows,
   foot,
   onOpen,
   hint,
@@ -106,7 +101,6 @@ function Card({
   asked: readonly string[];
   working: readonly string[];
   question: string | null;
-  rows: readonly TalkCardRow[];
   foot: TalkCardFoot | null;
   onOpen?: (() => void) | undefined;
   hint?: string | null | undefined;
@@ -127,14 +121,11 @@ function Card({
         ? c.amberInk
         : foot?.tone === "bad"
           ? c.danger
-          : foot?.tone === "wait"
-            ? c.muted
-            : c.faint;
+          : c.muted;
   const talking = t("agentTalk.talking", {
     from: namesText(t, askers.map(nameOf), 2),
     to: namesText(t, asked.map(nameOf), 2),
   });
-  const see = t(asked.length > 1 ? "chat.talkCard.seeMany" : "chat.talkCard.see");
   // One side's names as people list them ("Atlas e Íris"), each after its own face; a name stays whole.
   const side = (ids: readonly string[]) =>
     talkSideParts(i18n.language, ids, (count) => t("notifications.namesMore", { count })).map((p, k) => {
@@ -188,38 +179,10 @@ function Card({
           {question}
         </Text>
       ) : null}
-      {rows.length > 0 ? (
-        <View style={styles.rows}>
-          {rows.map((r) => (
-            <View key={r.agentId} style={styles.row}>
-              <View style={styles.rowFace}>
-                <AgentFace agentId={r.agentId} size={ROW_FACE} framed mode="idle" />
-              </View>
-              <Text
-                variant="small"
-                numberOfLines={rows.length > 1 ? 1 : 2}
-                style={[styles.shrink, { color: r.text === null ? colorOf(r.agentId) : c.ink2 }]}
-              >
-                {r.text ?? t("chat.talkCard.stillAnswering")}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-      {foot || onOpen ? (
-        <View style={styles.foot}>
-          <Text variant="footnote" numberOfLines={1} style={[styles.shrink, styles.state, { color: tone }]}>
-            {foot?.text ?? ""}
-          </Text>
-          {onOpen ? (
-            <View style={styles.see} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-              <Text variant="footnote" tone="ink2" style={styles.name}>
-                {see}
-              </Text>
-              <Icon name="right" size={12} color={c.muted} />
-            </View>
-          ) : null}
-        </View>
+      {foot ? (
+        <Text variant="footnote" numberOfLines={1} style={[styles.state, { color: tone }]}>
+          {foot.text}
+        </Text>
       ) : null}
     </PressScale>
   );
@@ -238,11 +201,5 @@ const styles = StyleSheet.create({
   name: { fontWeight: weightOn(os, weights.semibold) },
   shrink: { flexShrink: 1 },
   question: { marginTop: 4 },
-  rows: { marginTop: 8, gap: 4 },
-  row: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  // The face on the first line's middle, however many lines the answer takes.
-  rowFace: { height: 20, justifyContent: "center" },
-  foot: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 },
-  state: { flex: 1, fontVariant: ["tabular-nums"] },
-  see: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 0 },
+  state: { marginTop: 8 },
 });

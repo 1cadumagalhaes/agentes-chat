@@ -154,12 +154,13 @@ for one line, nothing about what was asked.
 - **A card on the agents' column** (`AgentTalkCard` in `apps/mobile/src/features/chat/`, in place of `AgentTalkLine`,
   wherever that drew: a reply's questions, folded rows, an answer far from its reply, another agent's request in a DM,
   a hand-off under the reply that handed it): "[face] Theo › [face] Atlas", the one at work in its aura, the names
-  wrapping between one another and never inside one; the question in the asker's words, quiet, two lines at most; the
-  start of each answer beside its agent's face ("Respondendo…" in its colour while one still answers beside others);
-  last its state in its colour and "Ver conversa ›" ("Respondendo · 12 s", amber "Esperando sua aprovação", red "Não
-  terminou", quiet "Levou 40 s": `talkCardFoot`, `talkCardRows`, `talkCardWorkFoot` in
-  `packages/client/src/lib/talk-line.ts`). In bubbles it is a bubble of the agents' side (its fill and corners); in the
-  other looks the message card with a hairline. The whole card opens the two agents' conversation, as the line did.
+  wrapping between one another and never inside one; the question in the asker's words, quiet, two lines at most;
+  under it, only while it says something, its state in its colour ("Respondendo", amber "Esperando sua aprovação", red
+  "Não terminou": `talkCardFoot`, `talkCardWorkFoot` in `packages/client/src/lib/talk-line.ts`, words of their own,
+  `chat.talkCard.state`). No clock, no answer and no "Ver conversa": once it came back the card is the two names and
+  the question, and the reply under it says the rest. In bubbles it is a bubble of the agents' side (its fill and
+  corners); in the other looks the message card with a hairline. The whole card opens the two agents' conversation,
+  as the line did.
 - **The working line in two lines** while one agent's question or hand-off is out (`consultLines` in
   `packages/client/src/lib/activity.ts`, ADR 0095): whoever does the work now and its time on top ("Atlas · 12 s"), its
   step whole under it ("Respondendo ao Theo", amber "Espera sua aprovação", "Escrevendo, o Atlas respondeu"), its face

@@ -19479,16 +19479,11 @@
         "handedOn": "Menunggu agen lain",
         "noAnswer": "Tidak menjawab",
         "notFinished": "Tidak selesai",
-        "delivered": "Terkirim",
         "stopped": "Berhenti",
         "neverStarted": "Tidak dimulai",
         "noReply": "Selesai tanpa membalas",
-        "someAnswered": "{{done}} dari {{total}} menjawab",
-        "took": "Butuh {{time}}"
-      },
-      "stillAnswering": "Menjawab…",
-      "see": "Lihat percakapan",
-      "seeMany": "Lihat semua percakapan"
+        "someAnswered": "{{done}} dari {{total}} menjawab"
+      }
     },
     "consultation": {
       "answered": "{{name}} sudah menjawab",

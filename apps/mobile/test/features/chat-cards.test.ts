@@ -103,11 +103,10 @@ describe("agents it asked first: the one talk line, before the reply", () => {
     ).toBe(true);
   });
 
-  test("the talk card: 'Theo › Atlas', the question, each answer's start and its state, opening their conversation", () => {
+  test("the talk card: 'Theo › Atlas', the question and its state, opening their conversation", () => {
     const pair = source("ConsultGroup.tsx");
     expect(pair).toContain("<AgentTalkCard");
     expect(pair).toContain("question={talkCardQuestion(items, pair)}");
-    expect(pair).toContain("rows={talkCardRows(items)}");
     expect(pair).toContain("foot={quiet ? null : talkCardFoot(t, pair)}");
     const card = source("AgentTalkCard.tsx");
     expect(card).toContain('t("agentTalk.talking", {');

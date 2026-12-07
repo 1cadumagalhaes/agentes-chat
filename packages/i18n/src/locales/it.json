@@ -20750,16 +20750,11 @@
         "handedOn": "In attesa di altri agenti",
         "noAnswer": "Non ha risposto",
         "notFinished": "Non ha finito",
-        "delivered": "Consegnato",
         "stopped": "Fermato",
         "neverStarted": "Mai iniziato",
         "noReply": "Ha finito senza rispondere",
-        "someAnswered": "{{done}} su {{total}} hanno risposto",
-        "took": "Ha richiesto {{time}}"
-      },
-      "stillAnswering": "Risponde…",
-      "see": "Vedi conversazione",
-      "seeMany": "Vedi conversazioni"
+        "someAnswered": "{{done}} su {{total}} hanno risposto"
+      }
     },
     "consultation": {
       "answered": "{{name}} ha risposto",

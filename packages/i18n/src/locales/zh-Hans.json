@@ -19483,16 +19483,11 @@
         "handedOn": "等待其他智能体",
         "noAnswer": "未回答",
         "notFinished": "未完成",
-        "delivered": "已送达",
         "stopped": "已停止",
         "neverStarted": "未开始",
         "noReply": "结束了，没有回复",
-        "someAnswered": "{{total}} 个中 {{done}} 个已回答",
-        "took": "用了 {{time}}"
-      },
-      "stillAnswering": "正在回答…",
-      "see": "查看对话",
-      "seeMany": "查看所有对话"
+        "someAnswered": "{{total}} 个中 {{done}} 个已回答"
+      }
     },
     "consultation": {
       "answered": "{{name}} 已回答",

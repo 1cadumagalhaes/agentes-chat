@@ -20874,7 +20874,7 @@ export const ptBR = {
      * so it starts as a sentence does: the pair's words (`chat.consultPair`) written that way (ADR 0122).
      */
     talkCard: {
-      /** The footer: what the talk is at, then its clock while it runs ("Respondendo · 12 s", "Levou 40 s"). */
+      /** The footer, while the talk is on: what it is at ("Respondendo", "Esperando sua aprovação"), no clock. */
       state: {
         answering: "Respondendo",
         working: "Trabalhando",
@@ -20888,17 +20888,11 @@ export const ptBR = {
         handedOn: "Esperando outros agentes",
         noAnswer: "Não respondeu",
         notFinished: "Não terminou",
-        delivered: "Entregue",
         stopped: "Parou",
         neverStarted: "Não começou",
         noReply: "Terminou sem responder",
         someAnswered: "{{done}} de {{total}} responderam",
-        took: "Levou {{time}}",
       },
-      /** Beside the others' answers, one agent still answering. */
-      stillAnswering: "Respondendo…",
-      see: "Ver conversa",
-      seeMany: "Ver conversas",
     },
     /** The card on top of a reply when the agent asked another agent (`meta.consulted`). */
     consultation: {

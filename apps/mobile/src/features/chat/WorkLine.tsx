@@ -362,8 +362,8 @@ export function MessageWorkLine({ message, threaded }: { message: Message; threa
 }
 
 /**
- * Under the reply of the agent that handed work over: one talk card per hand-off ("Ada › Atlas", what was handed, the
- * first line of its report once done, its state), and two or more that failed for one reason as one card ("Ada ›
+ * Under the reply of the agent that handed work over: one talk card per hand-off ("Ada › Atlas", what was handed, its
+ * state while it says something), and two or more that failed for one reason as one card ("Ada ›
  * Atlas e Rio", red, why read to a screen reader) whose tap lists each one's card. A tap on a card opens the two
  * agents' conversation. Their end is said here alone: the helper's report and the answer's notice give way to it
  * (`handedReportsShown`, `consultNoticeFolds`).
@@ -378,9 +378,6 @@ export function HandedWorkLines({ message }: { message: Message }) {
   const one = (w: WorkView) => {
     const talk = w.handedBy?.consultationId;
     const state = talkStateOfWork(w, meId);
-    // What came back: the report's first line once done, else what it waits on the person for.
-    const back = w.status === "done" ? w.result?.text : w.state === "waiting_input" ? w.question?.text : null;
-    const answer = back ? plainWords(back) : "";
     return (
       <AgentTalkCard
         key={w.id}
@@ -388,8 +385,7 @@ export function HandedWorkLines({ message }: { message: Message }) {
         asked={[w.agentId]}
         working={state?.tone === "working" && w.status === "live" && w.state === "working" ? [w.agentId] : []}
         question={plainWords(w.title) || null}
-        rows={answer ? [{ agentId: w.agentId, text: answer }] : []}
-        foot={talkCardWorkFoot(t, w, state)}
+        foot={talkCardWorkFoot(t, state)}
         onOpen={talk ? () => router.push(consultationHref(talk, message.channelId)) : undefined}
       />
     );

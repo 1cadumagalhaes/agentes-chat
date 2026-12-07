@@ -20655,16 +20655,11 @@
         "handedOn": "Esperando a otros agentes",
         "noAnswer": "No respondió",
         "notFinished": "No terminó",
-        "delivered": "Entregado",
         "stopped": "Detenido",
         "neverStarted": "No empezó",
         "noReply": "Terminó sin responder",
-        "someAnswered": "Respondieron {{done}} de {{total}}",
-        "took": "Tardó {{time}}"
-      },
-      "stillAnswering": "Respondiendo…",
-      "see": "Ver conversación",
-      "seeMany": "Ver conversaciones"
+        "someAnswered": "Respondieron {{done}} de {{total}}"
+      }
     },
     "consultation": {
       "answered": "{{name}} respondió",

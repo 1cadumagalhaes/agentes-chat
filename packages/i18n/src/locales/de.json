@@ -20108,16 +20108,11 @@
         "handedOn": "Wartet auf andere Agenten",
         "noAnswer": "Hat nicht geantwortet",
         "notFinished": "Nicht fertig geworden",
-        "delivered": "Zugestellt",
         "stopped": "Gestoppt",
         "neverStarted": "Nie angefangen",
         "noReply": "Ohne Antwort aufgehört",
-        "someAnswered": "{{done}} von {{total}} haben geantwortet",
-        "took": "Dauerte {{time}}"
-      },
-      "stillAnswering": "Antwortet…",
-      "see": "Unterhaltung ansehen",
-      "seeMany": "Unterhaltungen ansehen"
+        "someAnswered": "{{done}} von {{total}} haben geantwortet"
+      }
     },
     "consultation": {
       "answered": "{{name}} hat geantwortet",
