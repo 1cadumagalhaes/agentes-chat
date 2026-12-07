@@ -495,6 +495,13 @@
   resize: none;
   outline: none;
 }
+/* Two rows tall: its hint wraps onto the second row where the kit keeps a composer's to one line with "…". */
+.code-start .code-start__text:placeholder-shown {
+  white-space: pre-wrap;
+}
+.code-start .code-start__text::placeholder {
+  white-space: normal;
+}
 .code-start__opts {
   display: flex;
   align-items: center;
@@ -502,9 +509,10 @@
   gap: 6px;
   padding-top: 8px;
 }
+/* Whole beside the pickers, or on a line of its own under them (a phone): never cut while it fits a line. */
 .code-start__hint {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: calc(100% - 8px);
   margin-left: 8px;
   overflow: hidden;
   color: var(--faint);
