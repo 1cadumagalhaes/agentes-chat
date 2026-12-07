@@ -26,6 +26,18 @@ on:
       - "packages/tokens/**"
       - "packages/i18n/**"
       - "tools/catalog/**"
+      # Every email the server sends is pictured too (scripts/catalog/emails.ts).
+      - "packages/engine/src/email.ts"
+      - "packages/engine/src/email/**"
+      - "packages/engine/src/feedback.ts"
+      - "packages/engine/test/email-samples.ts"
+      # What rendering calls outside them: dayAndTime, isAgentesCloud (the self-hosted footer), the calendar
+      # invitation's formatWhen, nanoUsdToUsd. Helpers that run only when an email is queued are left out: the
+      # samples carry their result.
+      - "packages/engine/src/format.ts"
+      - "packages/engine/src/telemetry.ts"
+      - "packages/engine/src/calendar.ts"
+      - "packages/providers/src/catalog.ts"
       - "scripts/catalog/**"
       - ".github/workflows/catalog.yml"
       # A dependency bump changes pictures; capture.ts starts Chrome with scripts/geometry/check.ts.
@@ -190,7 +202,7 @@ jobs:
         working-directory: tools/catalog
         run: bun install --frozen-lockfile
       # Not "typecheck": the root's `bun run --filter '*' typecheck` would find it, where this package is not installed.
-      - name: Type-check the stories
+      - name: Type-check the stories and the emails' samples
         if: matrix.shard == 1
         working-directory: tools/catalog
         run: bun run typecheck:stories
