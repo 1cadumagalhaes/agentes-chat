@@ -2,7 +2,7 @@ import type { ApiClient } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { shownWhole } from "@agenteschat/client/lib/message-length";
 import { isAppLocale } from "@agenteschat/i18n/locale";
-import { redrawSkies, seededRandom, trackInput } from "@agenteschat/ui";
+import { redrawSkies, SKY_FRAME_MS, seededRandom, trackInput } from "@agenteschat/ui";
 import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { AppProviders, type AppServices } from "@/app/providers";
@@ -131,8 +131,9 @@ const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 // Taken before any story runs: a story may stop `performance.now` to hold its skies still.
 const clock = performance.now.bind(performance);
 /**
- * One second in: the same instant on every run, and before any story's play ends. Never ahead of the page's frames: a
- * sky that wakes compares their times with this clock, and one ahead of them never draws (blank after a resize).
+ * One second in: the instant every picture is held at. The workspace sky's stars twinkle from the clock, so a page held
+ * at any other instant shows them in another phase. Never ahead of the page's frames: a sky that wakes compares their
+ * times with this clock, and one ahead of them draws late (blank after a resize).
  */
 const STILL_AT = 1000;
 
@@ -209,8 +210,9 @@ async function arrived(app: App, notice = false) {
 async function holdStill() {
   const ending = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
   await Promise.all(ending.map((a) => a.finished.catch(() => undefined)));
-  const still = Math.min(clock(), STILL_AT);
-  performance.now = () => still;
+  // A fast machine ends a play before then: the page's frames reach the instant first, a sky's frame past it after.
+  while (clock() < STILL_AT + SKY_FRAME_MS) await frame();
+  performance.now = () => STILL_AT;
   redrawSkies();
   await frame();
   await frame();
