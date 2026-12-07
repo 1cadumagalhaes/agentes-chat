@@ -344,6 +344,33 @@
   "approval.sheet.nextTime": {
     "value": "Next time"
   },
+  "approval.sheet.asks": {
+    "value": "{{name}} asks for your approval"
+  },
+  "approval.sheet.asksOther": {
+    "value": "{{name}} asks for approval"
+  },
+  "approval.sheet.asked": {
+    "value": "{{name}} asked for your approval"
+  },
+  "approval.sheet.askedOther": {
+    "value": "{{name}} asked for approval"
+  },
+  "approval.sheet.wholeEmail": {
+    "value": "See the whole email"
+  },
+  "approval.sheet.emailTitle": {
+    "value": "The email"
+  },
+  "approval.sheet.whenAsks": {
+    "value": "When {{name}} asks"
+  },
+  "approval.sheet.nextOnes": {
+    "value": "Applies to the next requests."
+  },
+  "approval.sheet.nextOnesLikeWorkspace": {
+    "value": "Same as the workspace. Applies to the next requests."
+  },
   "approval.fromMailbox": {
     "value": "from {{from}}"
   },

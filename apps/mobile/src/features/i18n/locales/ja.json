@@ -141,7 +141,16 @@
       "request": "リクエスト内容",
       "why": "理由",
       "service": "サービス",
-      "nextTime": "次回以降"
+      "nextTime": "次回以降",
+      "asks": "{{name}}があなたの承認を求めています",
+      "asksOther": "{{name}}が承認を求めています",
+      "asked": "{{name}}があなたの承認を求めました",
+      "askedOther": "{{name}}が承認を求めました",
+      "wholeEmail": "メール全体を見る",
+      "emailTitle": "メール",
+      "whenAsks": "{{name}}が確認を求めるとき",
+      "nextOnes": "次回以降の依頼に適用されます。",
+      "nextOnesLikeWorkspace": "ワークスペースと同じです。次回以降の依頼に適用されます。"
     },
     "fromMailbox": "{{from}}から",
     "details": {

@@ -141,7 +141,16 @@
       "request": "Isi permintaan",
       "why": "Alasan",
       "service": "Layanan",
-      "nextTime": "Lain kali"
+      "nextTime": "Lain kali",
+      "asks": "{{name}} meminta persetujuanmu",
+      "asksOther": "{{name}} meminta persetujuan",
+      "asked": "{{name}} sudah meminta persetujuanmu",
+      "askedOther": "{{name}} sudah meminta persetujuan",
+      "wholeEmail": "Lihat seluruh email",
+      "emailTitle": "Email",
+      "whenAsks": "Kapan {{name}} bertanya",
+      "nextOnes": "Berlaku untuk permintaan berikutnya.",
+      "nextOnesLikeWorkspace": "Sama seperti ruang kerja. Berlaku untuk permintaan berikutnya."
     },
     "fromMailbox": "dari {{from}}",
     "details": {

@@ -147,7 +147,16 @@
       "request": "Het verzoek",
       "why": "Waarom",
       "service": "Dienst",
-      "nextTime": "Volgende keer"
+      "nextTime": "Volgende keer",
+      "asks": "{{name}} vraagt je goedkeuring",
+      "asksOther": "{{name}} vraagt om goedkeuring",
+      "asked": "{{name}} vroeg je goedkeuring",
+      "askedOther": "{{name}} vroeg om goedkeuring",
+      "wholeEmail": "Hele e-mail bekijken",
+      "emailTitle": "De e-mail",
+      "whenAsks": "Wanneer {{name}} vraagt",
+      "nextOnes": "Geldt voor de volgende verzoeken.",
+      "nextOnesLikeWorkspace": "Zoals de werkruimte. Geldt voor de volgende verzoeken."
     },
     "fromMailbox": "vanaf {{from}}",
     "details": {
