@@ -11,7 +11,10 @@
   flex: 1 1 0;
   min-width: 300px;
 }
-/* The top row, at the height of the conversation's own (`.code-head`), with its hairline at its foot. */
+/*
+ * The top row, at the height of the conversation's own (`.code-head`), with its hairline at its foot: a bottom border
+ * as there, not an inset shadow, which would ring the pane's rounded top corners.
+ */
 .code-ov__head {
   flex: none;
   display: flex;
@@ -19,7 +22,7 @@
   gap: var(--space-2);
   height: 56px;
   padding: 0 var(--space-2) 0 var(--space-4);
-  box-shadow: inset 0 -1px 0 var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .code-ov__title {
   flex: 1 1 auto;
@@ -32,12 +35,13 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* "+" and "⋯": icon buttons side by side stand 8 apart, as the kit's do. */
 .code-ov__acts {
   flex: none;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 /* It scrolls only when the open sections' least heights don't fit (the kit draws its scrollbar). */
 .code-ov__stack {

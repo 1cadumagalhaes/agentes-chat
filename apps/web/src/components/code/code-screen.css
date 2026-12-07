@@ -45,3 +45,29 @@
 .code-pbody > .dv-screen:not([data-full]):has(> .dv-screen__keys) > .dv-screen__frame {
   --dv-screen-h: calc(100cqh - var(--control-h-sm) - var(--space-3));
 }
+/*
+ * A phone with no picture (opening, someone else's, out of reach): its words are the section's own, across the stage
+ * on the panel's ground, as the computer's waiting covers are (code.css). In the phone's shape a short section left them
+ * a sliver, one word a line. The shape and the sky come back with the picture.
+ */
+.code-pbody > .dv-screen:not([data-full]) > .dv-screen__frame:has(> .dv-screen__cover) {
+  position: static;
+  visibility: hidden;
+}
+.code-pbody > .dv-screen:not([data-full]) > .dv-screen__frame > .dv-screen__cover {
+  visibility: visible;
+  justify-content: safe center;
+  background: none;
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.code-pbody > .dv-screen:not([data-full]) > .dv-screen__frame > .dv-screen__cover > :is(strong, span) {
+  max-width: 420px;
+}
+.code-pbody > .dv-screen:not([data-full]) > .dv-screen__frame > .dv-screen__cover > span {
+  color: var(--muted);
+}
+.code-pbody:has(> .dv-screen:not([data-full]) > .dv-screen__frame > .dv-screen__cover) > .code-ssky {
+  visibility: hidden;
+}

@@ -680,17 +680,23 @@
   flex: none;
   display: flex;
   align-items: stretch;
+  gap: var(--space-1);
   height: 36px;
   background: var(--sunken);
   /* Its hairline runs under every tab, the one on screen too: the row ends where what it shows begins. */
   border-bottom: 1px solid var(--line);
 }
 .code-tabs {
+  /* Holds what a tab says only to screen readers (absolute, the kit's visually hidden): a tab scrolled out of view
+     never widens the page. */
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: stretch;
   overflow-x: auto;
+  /* Sideways only: a tab's focus ring never makes it scroll a pixel up and down. */
+  overflow-y: hidden;
   /* No bar, so a finger still swipes it: "More" lists what it hides. */
   scrollbar-width: none;
 }
@@ -1010,11 +1016,12 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   font-size: 12.5px;
   white-space: nowrap;
 }
+/* Its icon buttons stand 8 apart, as the kit's buttons side by side do. */
 .code-fhead__r {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2);
 }
 /* The change dissolves into the sky at the panel's foot, where its agent stands; its end scrolls above it. */
 .code-dscroll {
@@ -1084,6 +1091,18 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   box-sizing: border-box;
   width: min(100cqw, 100cqh * 1280 / 900);
   aspect-ratio: 1280 / 900;
+}
+/*
+ * A section too short for the screen's shape to leave the opening's card its words on a line or two (the shape under
+ * 300 wide): the sky spreads across the whole stage, the card in its middle. The screen still opens in its own shape.
+ */
+@container (height < 212px) {
+  .code-sstage .cmp-body > .cmp-stage > .brw-dim--sky,
+  .code-sstage .cmp-body > .dsk > .dsk-stage > .brw-dim--sky {
+    place-self: stretch;
+    width: auto;
+    aspect-ratio: auto;
+  }
 }
 /*
  * A cover that waits for someone (a fix to run there, a switch, try again) has no screen opening under it. In a short
