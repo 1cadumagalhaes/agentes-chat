@@ -532,17 +532,35 @@ function useOneLinePlaceholder(ref: RefObject<HTMLTextAreaElement | null>, place
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !placeholder?.includes(" · ")) return;
-    const pen = document.createElement("canvas").getContext("2d");
-    if (!pen) return;
     let live = true;
     const measure = () => {
       // Hidden (a closed panel): it keeps the last answer.
       if (!live || !el.clientWidth) return;
       const s = getComputedStyle(el);
-      pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      // The words laid out in the box's own type. A canvas can't stand in for it: it knows neither the app's
+      // font-size-adjust nor its font features, so it measured them narrower than the box draws them.
+      const probe = document.createElement("span");
+      probe.textContent = placeholder;
+      const { fontFamily, fontSize, fontStyle, fontWeight, fontStretch, fontSizeAdjust, fontFeatureSettings } = s;
+      Object.assign(probe.style, {
+        position: "absolute",
+        visibility: "hidden",
+        whiteSpace: "pre",
+        fontFamily,
+        fontSize,
+        fontStyle,
+        fontWeight,
+        fontStretch,
+        fontSizeAdjust,
+        fontFeatureSettings,
+        letterSpacing: s.letterSpacing,
+      });
+      (el.parentElement ?? document.body).append(probe);
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
       // A style not computed yet gives "" (NaN), which would read as no room at all.
       const room = el.clientWidth - (Number.parseFloat(s.paddingLeft) || 0) - (Number.parseFloat(s.paddingRight) || 0);
-      setFits(pen.measureText(placeholder).width + 2 <= room);
+      setFits(width + 2 <= room);
     };
     measure();
     // The web font may land after the first measure, a little wider than the fallback.
