@@ -60,12 +60,14 @@ export function sectionKind(key: SectionKey): SectionKind {
 /**
  * Each kind's default, the same for everyone until they change it: open or folded, its share of the height (the
  * flex-grow it gets while open) and the least its body takes (px). A phone opens for whoever added it and when the
- * agent turns to it; the Terminal opens in a session only once it was opened there.
+ * agent turns to it; the Terminal opens in a session only once it was opened there. The least heights keep Changes'
+ * branch, whole change and first file in sight, and let Changes, the computer and a phone, open together, fit a window
+ * 800 high.
  */
 export const SECTION_DEFAULTS: Readonly<Record<SectionKind, { expanded: boolean; weight: number; min: number }>> = {
-  changes: { expanded: true, weight: 1, min: 140 },
-  computer: { expanded: true, weight: 1.5, min: 200 },
-  phone: { expanded: false, weight: 1.2, min: 240 },
+  changes: { expanded: true, weight: 1, min: 184 },
+  computer: { expanded: true, weight: 1.5, min: 160 },
+  phone: { expanded: false, weight: 1.2, min: 180 },
   files: { expanded: false, weight: 1, min: 140 },
   terminal: { expanded: false, weight: 0.8, min: 120 },
 };

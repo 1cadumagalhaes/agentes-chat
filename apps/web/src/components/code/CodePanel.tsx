@@ -66,10 +66,11 @@ import { endKeptTerminal, TerminalPane } from "./TerminalPane";
 import "./code-overview.css";
 
 /**
- * Under these widths the overview gives way: "+ Screen" keeps only its icon and an open section drops its line; then
- * the title goes, and a folded section's line keeps only its state word.
+ * Under these widths the overview gives way: "+ Screen" keeps only its icon and an open section drops its line; then a
+ * screen's buttons keep only theirs, so its title stays whole; then a folded section's line keeps only its state word.
  */
 const ROW_NARROW = 440;
+const ROW_COMPACT = 420;
 const ROW_TIGHT = 350;
 
 /**
@@ -171,6 +172,7 @@ export function CodeOverview({
   const [pane, setPane] = useState<HTMLElement | null>(null);
   const width = useWidth(pane);
   const narrow = width > 0 && width < ROW_NARROW;
+  const compact = width > 0 && width < ROW_COMPACT;
   const tight = width > 0 && width < ROW_TIGHT;
   const stacked = useMatchMedia(STACKED);
   const [stack, setStack] = useState<HTMLDivElement | null>(null);
@@ -522,11 +524,12 @@ export function CodeOverview({
       ref={setPane}
       className="code-pane code-ov"
       data-narrow={narrow || undefined}
+      data-compact={compact || undefined}
       data-stacked={stacked || undefined}
       aria-label={t("codeSessions.overview.label")}
     >
       <div className="code-ov__head">
-        {!tight && <h2 className="code-ov__title">{t("codeSessions.overview.title")}</h2>}
+        <h2 className="code-ov__title">{t("codeSessions.overview.title")}</h2>
         <span className="code-ov__acts">
           <AddPhoneMenu
             narrow={narrow}

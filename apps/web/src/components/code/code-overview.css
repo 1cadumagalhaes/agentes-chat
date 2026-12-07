@@ -23,10 +23,14 @@
 }
 .code-ov__title {
   flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .code-ov__acts {
   flex: none;
@@ -250,6 +254,20 @@ html:not([data-pointer]) .code-sec__toggle[data-draggable]:focus-visible .code-s
 }
 .code-sec__acts:empty {
   display: none;
+}
+/* Narrower still, a screen's buttons keep only their icons, as the computer dialog's do on a phone (computer.css): its
+   title stays whole, and their words stay for a screen reader. */
+.code-ov[data-compact] .code-sec__acts > .ac-btn:has(> .ac-icon) {
+  width: var(--control-h-sm);
+  padding: 0;
+}
+.code-ov[data-compact] .code-sec__acts > .ac-btn :is(.ac-btn__label, .cmp-act-label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .code-sec__more {
   flex: none;
