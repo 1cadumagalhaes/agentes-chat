@@ -623,6 +623,7 @@ async function boot(
     quickSlots: config.OUTBOX_QUICK_SLOTS,
     // The runs a restart left waiting start over a minute, the starting long slots in their first 10 seconds.
     startupRamp: { perSecond: Math.max(1, Math.ceil(slots.long / 10)), forMs: STARTUP_RAMP_MS },
+    ...(config.OUTBOX_MAX_PER_WORKSPACE && { maxPerWorkspace: config.OUTBOX_MAX_PER_WORKSPACE }),
     ...(worker && { skipKinds: APP_JOB_KINDS }),
     // The built-in database is one process's, on one computer: its slots stay where they start.
     ...(database.client && {

@@ -229,3 +229,23 @@ export async function ensureMessagePartitions(db: Database, monthsAhead = 2): Pr
 export function rowsOf<T>(result: unknown): T[] {
   return (Array.isArray(result) ? result : (result as { rows: T[] }).rows) as T[];
 }
+
+/** How many times `tryXactLock` looks, `TRY_LOCK_PAUSE_MS` apart: its holders keep it for a few short queries. */
+export const TRY_LOCK_TRIES = 4;
+export const TRY_LOCK_PAUSE_MS = 25;
+
+/**
+ * Takes the transaction's advisory lock on `key` if it is free within a few short looks (under 100 ms, so a gate that
+ * merely raced another one isn't turned away for its whole retry); false when another transaction still holds it.
+ * Never waits on the lock itself. Same key space as `pg_advisory_xact_lock(hashtext(key))`, so it excludes those too.
+ */
+export async function tryXactLock(tx: Executor, key: string): Promise<boolean> {
+  for (let tries = 1; ; tries++) {
+    const [row] = rowsOf<{ ok: boolean }>(
+      await tx.execute(sql`select pg_try_advisory_xact_lock(hashtext(${key})) as ok`),
+    );
+    if (row?.ok === true) return true;
+    if (tries >= TRY_LOCK_TRIES) return false;
+    await Bun.sleep(TRY_LOCK_PAUSE_MS);
+  }
+}
