@@ -176,14 +176,17 @@ type Wait = (ms: number) => Promise<unknown>;
 /** How long before each retry of a call to the review site: four tries in all. */
 export const WAITS = [1000, 3000, 9000];
 
-/** Tries again on no answer, 429 and 5xx. No answer at the last try is an HttpError with status 0. */
-function retrying(fetch: Fetch, wait: Wait, waits: number[]): Fetch {
+/**
+ * Tries again on no answer, 429 and 5xx. A try longer than `limit` ms is no answer, so a site that takes the connection
+ * and never answers cannot outlast the job. No answer at the last try is an HttpError with status 0.
+ */
+function retrying(fetch: Fetch, wait: Wait, waits: number[], limit: number): Fetch {
   return async (url, init) => {
     for (let i = 0; ; i++) {
       const pause = waits[i];
       let r: Response;
       try {
-        r = await fetch(url, init);
+        r = await fetch(url, { ...init, signal: AbortSignal.timeout(limit) });
       } catch (e) {
         if (pause === undefined) throw new HttpError(0, `${init?.method ?? "GET"} ${url}: no answer (${e})`);
         await wait(pause);
@@ -191,7 +194,7 @@ function retrying(fetch: Fetch, wait: Wait, waits: number[]): Fetch {
       }
       if (pause === undefined || (r.status !== 429 && r.status < 500)) return r;
       const after = Number(r.headers.get("retry-after") ?? Number.NaN);
-      await wait(after >= 0 && after <= 30 ? after * 1000 : pause);
+      await wait(after > 0 && after <= 30 ? after * 1000 : pause);
     }
   };
 }
@@ -199,10 +202,12 @@ function retrying(fetch: Fetch, wait: Wait, waits: number[]): Fetch {
 export function site(fetch: Fetch, env: Env, wait: Wait = sleep) {
   const base = (env.PICTURES_URL ?? "").replace(/\/+$/, "");
   const headers = { authorization: `Bearer ${env.PICTURES_TOKEN}` };
-  const again = retrying(fetch, wait, WAITS);
-  const once = retrying(fetch, wait, []);
+  const again = retrying(fetch, wait, WAITS, 30_000);
+  // The catalog is a whole site, which the review site unpacks and stores file by file.
+  const slow = retrying(fetch, wait, WAITS, 120_000);
   // Every call but a pull request's run is safe to repeat: the site stores a repeated run twice.
-  const via = (path: string) => (path === "/api/ci/runs" ? once : again);
+  const once = retrying(fetch, wait, [], 30_000);
+  const via = (path: string) => (path === "/api/ci/runs" ? once : path.startsWith("/api/ci/catalog/") ? slow : again);
   const json = (method: string, path: string, body?: unknown) =>
     call(via(path), `${base}${path}`, {
       method,
@@ -235,12 +240,35 @@ export function hashesToSend(manifest: Manifest, diff: Diff | null) {
 const missingOf = async (service: ReturnType<typeof site>, hashes: string[]) =>
   ((await service.json("POST", "/api/ci/blobs/missing", { hashes })) as { missing: string[] }).missing;
 
-/** A picture that cannot be sent is counted in `failed` and the others still go. */
+/** How many of `hashes` the site lacks: a post that relies on one would show a hole on the site. One request. */
+export const lacking = async (service: ReturnType<typeof site>, hashes: string[]) =>
+  (await missingOf(service, hashes)).length;
+
+/** A site that is down or failing: never a reason to fail a run. A refused token or request still is. */
+export const siteDown = (e: unknown): e is HttpError =>
+  e instanceof HttpError && (e.status === 0 || e.status === 429 || e.status >= 500);
+
+const why = (e: unknown) => (e instanceof HttpError ? (e.status ? `HTTP ${e.status}` : "no answer") : String(e));
+
+export const lackingLine = (n: number) =>
+  `Pictures: the review site lacks ${n} of this run's pictures, so it keeps what it showed before until a later run has sent them.`;
+export const downLine = (e: HttpError) =>
+  `Pictures: the review site is not working (${why(e)}), so it keeps what it showed before; the next run reports again.`;
+
+/** Pictures that failed all their tries on a site that is down, after which the rest are not tried. */
+const GIVE_UP = 3;
+
+/**
+ * A picture that cannot be sent is counted in `failed` and the others still go, until GIVE_UP of them found the site
+ * down: then the rest count as failed, so a site that refuses every picture costs seconds, not the job's time limit.
+ */
 async function sendBlobs(service: ReturnType<typeof site>, hashes: string[], dirs: string[]) {
   const queue = await missingOf(service, hashes);
   let sent = 0;
   let absent = 0;
   let failed = 0;
+  let downs = 0;
+  let reason = "";
   await Promise.all(
     Array.from({ length: 8 }, async () => {
       for (let hash = queue.shift(); hash; hash = queue.shift()) {
@@ -252,17 +280,16 @@ async function sendBlobs(service: ReturnType<typeof site>, hashes: string[], dir
         try {
           await service.bytes(`/api/ci/blobs/${hash}`, readFileSync(file), "image/png");
           sent++;
-        } catch {
+        } catch (e) {
           failed++;
+          reason ||= why(e);
+          if (siteDown(e) && ++downs === GIVE_UP) failed += queue.splice(0).length;
         }
       }
     }),
   );
-  return { sent, absent, failed };
+  return { sent, absent, failed, reason };
 }
-
-/** A site that is down or failing: never a reason to fail a run. A refused token or request still is. */
-const siteDown = (e: unknown) => e instanceof HttpError && (e.status === 0 || e.status === 429 || e.status >= 500);
 
 export type ReportInput = {
   manifest: Manifest;
@@ -290,10 +317,7 @@ export async function report(
   };
   const down = (e: unknown) => {
     if (!siteDown(e)) throw e;
-    const why = (e as HttpError).status ? `HTTP ${(e as HttpError).status}` : "no answer";
-    say(
-      `Pictures: the review site is not working (${why}), so it keeps what it showed before; the next run reports again.`,
-    );
+    say(downLine(e));
   };
 
   if (input.part === "blobs") {
@@ -301,7 +325,7 @@ export async function report(
     const blobs = await sendBlobs(service, hashesToSend(input.manifest, input.diff), input.pictures);
     if (input.catalog)
       await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
-    const line = `Pictures: ${blobs.sent} new pictures sent${input.catalog ? " and the catalog" : ""}${blobs.failed ? `, ${blobs.failed} could not be sent` : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`;
+    const line = `Pictures: ${blobs.sent} new pictures sent${input.catalog ? " and the catalog" : ""}${blobs.failed ? `, ${blobs.failed} could not be sent (${blobs.reason})` : ""}${blobs.absent ? `, ${blobs.absent} not found here` : ""}.`;
     if (blobs.failed) throw new Error(line);
     return log(line);
   }
@@ -311,12 +335,9 @@ export async function report(
    */
   const held = async (service: ReturnType<typeof site>, hashes: string[]) => {
     const blobs = input.part === "run" ? null : await sendBlobs(service, hashes, input.pictures);
-    const lacking = blobs ? blobs.failed + blobs.absent : (await missingOf(service, hashes)).length;
-    if (lacking)
-      say(
-        `Pictures: the review site lacks ${lacking} of this run's pictures, so it keeps what it showed before; the next run sends them.`,
-      );
-    return { blobs, held: !lacking };
+    const n = blobs ? blobs.failed + blobs.absent : await lacking(service, hashes);
+    if (n) say(lackingLine(n));
+    return { blobs, held: !n };
   };
 
   if (!input.diff) {
@@ -324,13 +345,14 @@ export async function report(
     try {
       const { blobs, held: ok } = await held(service, hashesToSend(input.manifest, null));
       if (!ok) return;
+      // The catalog first: once main is posted, the site no longer keeps what it showed before.
+      if (input.catalog)
+        await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
       await service.json("POST", "/api/ci/main", {
         commit: input.manifest.commit,
         manifest: input.manifest,
         coverage: input.coverage,
       });
-      if (input.catalog)
-        await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
       return log(
         `Pictures: main at ${input.manifest.commit.slice(0, 7)} sent${blobs ? `, ${blobs.sent} new pictures` : ""}${input.catalog ? " and the catalog" : ""}.`,
       );
