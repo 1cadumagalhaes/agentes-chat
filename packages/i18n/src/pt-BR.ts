@@ -7387,6 +7387,8 @@ export const ptBR = {
       handle: "Menções",
     },
     lines: {
+      changed_one: "{{count}} linha alterada",
+      changed_other: "{{count}} linhas alteradas",
       added_one: "{{count}} linha nova",
       added_other: "{{count}} linhas novas",
       removed_one: "{{count}} removida",

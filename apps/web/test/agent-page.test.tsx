@@ -1178,7 +1178,11 @@ describe("agent page rules", () => {
     expect(runMatches(run, "failed", "", { where: "#eng", routine: false })).toBe(true);
     expect(runMatches(run, "routines", "", { where: "#eng", routine: false })).toBe(false);
     expect(runMatches(run, "all", "eng", { where: "#eng", routine: false })).toBe(true);
-    expect(lineChanges("a\nb", "a\nc\nb")).toEqual({ added: 1, removed: 0 });
+    expect(lineChanges("a\nb", "a\nc\nb")).toEqual({ changed: 0, added: 1, removed: 0 });
+    // An edited line is one changed line, not one added and one removed.
+    expect(lineChanges("Be brief.", "Be brief and kind.")).toEqual({ changed: 1, added: 0, removed: 0 });
+    expect(lineChanges("a\nb", "x\ny\nz")).toEqual({ changed: 2, added: 1, removed: 0 });
+    expect(lineChanges("a\nb\nc", "x")).toEqual({ changed: 1, added: 0, removed: 2 });
     expect(agentSearch({ tab: "memory", sec: "nope" })).toEqual({ tab: "memory", sec: undefined });
     // The old "Modelo e chave" anchor lands on "Quem pensa".
     expect(agentSearch({ tab: "settings", sec: "model" })).toEqual({ tab: "settings", sec: "brain" });
