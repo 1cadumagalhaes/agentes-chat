@@ -14,6 +14,7 @@ import { routeTree } from "@/routeTree.gen";
 import { createFakeApi, type FakeState, fakeLiveOf, NOW, seedState } from "../test/fake-api";
 import { createFakeAuth } from "../test/fake-auth";
 import { FakeSocket, fakeSockets } from "../test/fake-socket";
+import { type DesktopApp, openInDesktopApp } from "./desktop";
 import { englishAnswers, inEnglish } from "./english";
 
 export { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../test/fake-api";
@@ -32,6 +33,8 @@ type ScreenOptions = {
   play?: StoryObj["play"];
   /** The story pictures the root's crash or not-found screen: any other story that lands on one fails. */
   notice?: boolean;
+  /** The page inside the desktop app's main window (`desktop.ts`), on a Mac with `{}`. */
+  desktop?: DesktopApp;
 };
 
 /**
@@ -94,6 +97,7 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
   englishAnswers(api);
   await options.prepare?.(api);
   const i18n = await loadI18n(locale);
+  openInDesktopApp(options.desktop, i18n, state);
   const toasts = createToastStore();
   const queryClient = createQueryClient({
     onUnauthorized: () => {},
