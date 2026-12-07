@@ -7545,12 +7545,6 @@ html:not([data-pointer]) .run-continue:focus-visible {
 /* ---------- The pixel sky in the app ----------
  * The sky is the agents' world: the same blue in both themes, ink on it is
  * the deep sky ink. It shows only where the subject is the agents. */
-:root {
-  --sky-ink: #04203f;
-  --sky-ink2: rgba(4, 32, 63, 0.78);
-  --sky-glass: rgba(241, 248, 255, 0.74);
-  --sky-line: rgba(4, 32, 63, 0.12);
-}
 /* A label on a sky (a name, a state): the kit's chip in the sky's glass and ink, readable on every tone of the sky's
    dither in both themes. */
 .ac-chip.sky-chip {
@@ -12383,7 +12377,6 @@ html:not([data-pointer]) .sidebar__section-toggle:focus-visible {
   flex-direction: column;
   padding-top: 12px;
 }
-.channel-settings__pane > .ac-dialog__body,
 .channel-settings__pane > .ac-dialog__list {
   padding-bottom: var(--dialog-pad);
 }
