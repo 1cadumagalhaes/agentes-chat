@@ -30,6 +30,12 @@ test("what ships wraps a hold from its top, its lead and its button on the first
   expect(last(shipped, ".hold-banner>.outage__acts", "margin-block")).toBe("calc(11px - var(--control-h-sm) / 2)");
   expect(last(phone, ".hold-banner>.outage__acts", "margin-block")).toBe("0");
 
+  // Who waits for an offline computer goes under its title when the line has no room for it, whole, never cut.
+  expect(last(shipped, ".outage__text", "flex-wrap")).toBe("wrap");
+  for (const part of [".outage__text", ".outage__text b", ".outage__text span"]) {
+    expect(last(shipped, part, "text-overflow")).toBeUndefined();
+    expect(last(shipped, part, "white-space")).toBeUndefined();
+  }
   // The offline computer and setup notices keep their centred one-line strip, the × at the buttons' own gap.
   expect(last(shipped, ".outage", "align-items")).toBe("center");
   expect(last(shipped, ".outage", "min-height")).toBe("44px");

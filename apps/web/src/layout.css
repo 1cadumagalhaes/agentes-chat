@@ -268,28 +268,22 @@ p {
   flex: none;
   color: var(--attention);
 }
+/* The title, then who waits on its line while that fits whole; else that goes under it, and wraps there. */
 .outage__text {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  overflow: hidden;
-  white-space: nowrap;
+  column-gap: 8px;
 }
 .outage__text b {
-  flex: none;
-  max-width: 70%;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .outage__text span {
   min-width: 0;
   font-size: 13px;
   color: var(--ink-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .outage__crew {
   display: inline-flex;
