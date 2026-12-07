@@ -1,6 +1,7 @@
 import {
   type AgentScope,
   type GitSyncRepo,
+  isUuid,
   MISSION_WORKTREE_PROTOCOL,
   type MissionWorktreeEnsured,
   type PubSub,
@@ -21,6 +22,8 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lte,
+  ne,
   type SQL,
   schema,
   sql,
@@ -30,7 +33,8 @@ import { audienceError, audienceSql, canTalkTo, REACH_COLUMNS, type Speaker, spe
 import { isComputerBrain } from "./brains/types";
 import { caches } from "./cache";
 import { stopRun } from "./cancel";
-import { postRefusal, requireChannelAccess } from "./channels";
+import { peopleAllIn, postRefusal, requireChannelAccess } from "./channels";
+import { cliWorkLine, lastCliWork } from "./cli-work";
 import {
   CODE_SESSION_DEVICES_MAX,
   type CodeSessionDeviceView,
@@ -42,9 +46,10 @@ import {
 import { announceCodeSession } from "./code-session-events";
 import { type CodeSessionWriter, claimCodeSessionWrite, codeSessionWriter } from "./code-session-write";
 import { activeConnections } from "./connectors/connections";
+import { deliverNotice, publishDelivery } from "./delivery";
 import { ACCESS_REQUEST_MS } from "./device-resolve";
 import { type DeviceRule, machineRule, mayUseDevice, phoneRule, sessionAllows } from "./devices";
-import { createAgentRuns } from "./dispatch";
+import { createAgentRuns, eligibleChannelAgents } from "./dispatch";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent } from "./events";
 import { cutTextEnd, trimEdges } from "./format";
@@ -56,10 +61,13 @@ import { cancelOrgTasks, type TaskCall } from "./machine-tasks";
 import { getMachine, MachineOfflineError, MachinePausedError } from "./machines";
 import { getMessage } from "./messages";
 import { branchSlug } from "./mission-worktree";
+import type { Notice } from "./notices";
 import { can, getMembership } from "./organizations";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
 import type { SystemStopReason } from "./runs";
 import { codeRunning } from "./sandbox";
+import { insertOriginRange } from "./threads";
+import { quotedUntrusted } from "./untrusted";
 import { withoutTrailingSlashes } from "./url-text";
 
 /*
@@ -118,8 +126,9 @@ const CLONE_RETRIES = 40;
  */
 const GIT_READ_SECONDS = 20;
 const GIT_READ_ANSWER_MS = 25_000;
-/** A read the computer cut at `GIT_READ_SECONDS`: the same words as one it never answered. */
-const slowRead = () => new MachineRequestError("timeout", `the computer did not answer within ${GIT_READ_SECONDS} s`);
+/** A read the computer cut at `seconds`: the same words as one it never answered. */
+const slowRead = (seconds = GIT_READ_SECONDS) =>
+  new MachineRequestError("timeout", `the computer did not answer within ${seconds} s`);
 /** The diff the panel reads: past this, the files are listed without their patch. */
 const DIFF_MAX_CHARS = 1_500_000;
 /** What a failed worktree keeps of the reason. */
@@ -156,6 +165,19 @@ export interface CodeSessionMeta {
   from?: CodeSessionFrom;
   /** A conversation added beside the main one (ADR 0215 §16): its number, from 2. The main one's root has none. */
   conversation?: number;
+  /**
+   * The milestones told in the conversation it was opened from (ADR 0215 §8), on the main root: written only by
+   * `tellCodeSessionOrigin`'s claim, read raw (`toldOf`), never by `codeSessionOf`.
+   */
+  told?: CodeSessionTold;
+}
+
+/** Each milestone told once where a session came from: the pull requests told opened and merged, when it closed. */
+export interface CodeSessionTold {
+  pr_opened?: number;
+  pr_merged?: number;
+  /** When it was closed (ISO). */
+  closed?: string;
 }
 
 const fromOf = (v: unknown): CodeSessionFrom | undefined => {
@@ -416,8 +438,9 @@ export async function hasSavedWork(
 
 /**
  * What a run in the session reads about it (in its context, never shown): the repository, the branch and where it
- * started, the folder it works in, and how to work there. `first`: the conversation's first turn; on the main one the
- * project may need installing. `conversation`: its number when it isn't the main one (ADR 0215 §16).
+ * started, the folder it works in, and how to work there; for its own agent, the conversation it was opened from (ADR
+ * 0215 §11). `first`: the conversation's first turn; on the main one the project may need installing. `conversation`:
+ * its number when it isn't the main one (ADR 0215 §16).
  */
 export async function codeSessionBrief(
   db: Database,
@@ -441,6 +464,8 @@ export async function codeSessionBrief(
     lines.push(
       `This is the session's conversation ${n}, opened beside its main one: the person reads each conversation apart, and this one starts without the others' history.`,
     );
+  const cited = own ? await originCitation(db, row) : null;
+  if (cited) lines.push(cited);
   const at = own
     ? placeIn(
         row,
@@ -502,6 +527,38 @@ export async function codeSessionBrief(
       );
   }
   return lines.join("\n");
+}
+
+/**
+ * Where the session was opened from, for its own agent's brief (ADR 0215 §11): the conversation of the suggestion, to
+ * read with `read_conversation` when the request needs more of it than its thread's range holds. Only while it isn't
+ * archived and everyone who reads the session also reads it (`peopleAllIn`); null for a session opened from Code. A
+ * DM is never named by its internal name.
+ */
+async function originCitation(db: Database, row: CodeSessionRow): Promise<string | null> {
+  const from = codeSessionOf((await getMessage(db, row.orgId, row.rootMessageId))?.meta)?.from;
+  if (!from) return null;
+  const [origin] = await db
+    .select({ kind: channels.kind, name: channels.name })
+    .from(channels)
+    .where(
+      and(
+        eq(channels.orgId, row.orgId),
+        eq(channels.id, from.channelId),
+        isNull(channels.archivedAt),
+        isNull(channels.deletedAt),
+      ),
+    );
+  if (!origin || !(await peopleAllIn(db, row.orgId, row.channelId, from.channelId))) return null;
+  const where =
+    origin.kind === "dm"
+      ? "your DM with the person who opened it"
+      : origin.kind === "channel"
+        ? `#${origin.name}`
+        : "another conversation";
+  const place = from.threadId ? `a thread in ${where}` : where;
+  const read = from.threadId ? `thread_id ${from.threadId}` : `message ${from.messageId}`;
+  return `It was opened from ${place}: read more of it with read_conversation (${read}) when the request needs it.`;
 }
 
 /**
@@ -774,6 +831,20 @@ export interface CreateCodeSessionInput {
 }
 
 /**
+ * The conversation a session is opened from, checked once more (ADR 0215 §11): a live message there, in the place it
+ * names, that this person reads. Not found otherwise, as any message they can't read.
+ */
+async function requireOrigin(db: Database, userId: string, orgId: string, from: CodeSessionFrom) {
+  const notFound = () => new NotFoundError("Message not found");
+  await requireChannelAccess(db, userId, orgId, from.channelId).catch((error) => {
+    throw error instanceof ForbiddenError || error instanceof NotFoundError ? notFound() : error;
+  });
+  const message = await getMessage(db, orgId, from.messageId);
+  if (!message || message.deletedAt || message.channelId !== from.channelId || message.threadId !== from.threadId)
+    throw notFound();
+}
+
+/**
  * Opens a session: its conversation (a `code` channel with the person and the agent as members, and the root), the
  * row, then the request as the first reply through the chat's own path. The worktree is made after (`prepare`); the
  * request waits for it (`codeAgentSql` reads only a ready session) and goes to the agent once it is ready.
@@ -814,6 +885,7 @@ export async function createCodeSession(
       agent: agent.name,
       repo,
     });
+  if (input.from) await requireOrigin(deps.db, userId, orgId, input.from);
 
   const id = Bun.randomUUIDv7();
   const title = sessionTitle(input.title) || titleOfRequest(text);
@@ -850,6 +922,15 @@ export async function createCodeSession(
       })
       .returning({ id: messages.id });
     if (!root) throw new Error("root insert returned nothing");
+    // The conversation it was opened from becomes its thread's context range (ADR 0029, ADR 0215 §11).
+    if (input.from)
+      await insertOriginRange(tx, {
+        orgId,
+        channelId: channel.id,
+        rootMessageId: root.id,
+        createdBy: userId,
+        from: input.from,
+      });
     await tx.insert(channelMembers).values([
       { orgId, channelId: channel.id, userId },
       { orgId, channelId: channel.id, agentId: agent.id, autoReply: true },
@@ -1279,9 +1360,10 @@ export async function renameCodeSession(
 }
 
 /**
- * Closes the session, at once: out of everyone's list and its conversation archived. Its work ends after, in the
- * background (`closeCodeSessionWork`): the worktree leaves the computer with what wasn't committed kept there (ADR
- * 0215 §17), and its branch stays (pushed work is not lost). Who opened it, or an administrator.
+ * Closes the session, at once: out of everyone's list and its conversation archived, and the conversation it was
+ * opened from told so, once (ADR 0215 §8). Its work ends after, in the background (`closeCodeSessionWork`): the
+ * worktree leaves the computer with what wasn't committed kept there (ADR 0215 §17), and its branch stays (pushed work
+ * is not lost). Who opened it, or an administrator.
  */
 export async function archiveCodeSession(deps: CodeSessionDeps, userId: string, orgId: string, sessionId: string) {
   const row = await requireCodeSession(deps.db, userId, orgId, sessionId);
@@ -1294,7 +1376,19 @@ export async function archiveCodeSession(deps: CodeSessionDeps, userId: string, 
     await tx.update(channels).set({ archivedAt: now }).where(eq(channels.id, row.channelId));
   });
   await announceCodeSession(deps, row);
+  // Never what holds the close up: the session is closed whatever its origin hears.
+  try {
+    await tellCodeSessionOrigin(deps, row, "closed", { by: await personName(deps.db, userId) });
+  } catch (error) {
+    deps.log?.warn("code session close: telling its origin failed", { sessionId: row.id, error: String(error) });
+  }
   void closeCodeSessionWork(deps, row.id, userId).catch(() => null);
+}
+
+/** A person's name, as agents read who did something. */
+async function personName(db: Executor, userId: string): Promise<string | null> {
+  const [user] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, userId));
+  return user?.name ?? null;
 }
 
 /** Where closing keeps a session's work that wasn't committed, on its computer (ADR 0215 §17): never pushed. */
@@ -1594,14 +1688,27 @@ export interface CodeDiff {
   truncated: boolean;
 }
 
-/** A read-only git command in the session's worktree, as its agent (the runner's command policy reads it as a read). */
-async function gitRead(deps: CodeSessionDeps, row: CodeSessionRow, args: string): Promise<string> {
+/** What reading git in a session's worktree needs: the database, and the hub that reaches its computer. */
+type GitReadDeps = { db: Database; hub?: Pick<MachineCaller, "call"> | null };
+
+/**
+ * A read-only git command in the session's worktree, as its agent (the runner's command policy reads it as a read).
+ * `answerMs`: how long its computer has to answer, for a reader that can't wait the panel's time (the command is cut a
+ * second before).
+ */
+async function gitRead(
+  deps: GitReadDeps,
+  row: CodeSessionRow,
+  args: string,
+  options: { answerMs?: number } = {},
+): Promise<string> {
   if (!deps.hub || !row.machineId)
     throw new ConflictError("This session's computer isn't reachable", "code_session.offline");
   if (row.worktreeState !== "ready" || !row.worktreePath)
     throw new ConflictError("The worktree isn't ready yet", "code_session.not_ready");
   const agent = await getAgentCached(deps.db, row.orgId, row.agentId);
   if (!agent) throw new NotFoundError("Agent not found");
+  const seconds = options.answerMs ? Math.max(1, Math.floor(options.answerMs / 1000) - 1) : GIT_READ_SECONDS;
   let out: { exitCode: number; stdout: string; stderr: string; timedOut?: boolean };
   try {
     out = await deps.hub.call<"exec">(
@@ -1610,18 +1717,18 @@ async function gitRead(deps: CodeSessionDeps, row: CodeSessionRow, args: string)
         op: "exec",
         command: `git --no-pager ${args}`,
         cwd: row.worktreePath,
-        timeoutSeconds: GIT_READ_SECONDS,
+        timeoutSeconds: seconds,
         stream: false,
         agent: { id: agent.id, handle: agent.handle },
       },
-      { timeoutMs: GIT_READ_ANSWER_MS },
+      { timeoutMs: options.answerMs ?? GIT_READ_ANSWER_MS },
     );
   } catch (error) {
     if (error instanceof MachineOfflineError || error instanceof MachinePausedError)
       throw new ConflictError("This session's computer isn't reachable", "code_session.offline");
     throw error;
   }
-  if (out.timedOut) throw slowRead();
+  if (out.timedOut) throw slowRead(seconds);
   if (out.exitCode !== 0) throw new ConflictError(out.stderr.trim() || "git failed", "code_session.git_failed");
   return out.stdout;
 }
@@ -1725,6 +1832,7 @@ export interface CodeGitState {
   next: "commit" | "push" | "pr" | "merge" | null;
 }
 
+/** Where the session's git stands, for the header's button, for whoever reads the session (`codeSessionGitState`). */
 export async function codeSessionGit(
   deps: CodeSessionDeps,
   userId: string,
@@ -1732,7 +1840,21 @@ export async function codeSessionGit(
   sessionId: string,
 ): Promise<CodeGitState> {
   const row = await requireCodeSession(deps.db, userId, orgId, sessionId);
-  const status = await gitRead(deps, row, "status --porcelain=v1 --branch");
+  return codeSessionGitState(deps, row);
+}
+
+/**
+ * Where the session's git stands, read now in its worktree as its agent: for the header's button (`codeSessionGit`),
+ * and where a fresh session of its agent's CLI picks the work up (`codeSessionResume`). `answerMs`: how long each read
+ * may take on its computer, for a reader that can't wait the panel's time.
+ */
+export async function codeSessionGitState(
+  deps: GitReadDeps,
+  row: CodeSessionRow,
+  options: { answerMs?: number } = {},
+): Promise<CodeGitState> {
+  const read = (args: string) => gitRead(deps, row, args, options);
+  const status = await read("status --porcelain=v1 --branch");
   const lines = status.split("\n").filter(Boolean);
   const head = lines[0]?.startsWith("## ") ? (lines.shift() ?? "") : "";
   const uncommitted = lines.length;
@@ -1742,22 +1864,22 @@ export async function codeSessionGit(
   if (!upstream && row.branch) {
     // Pushed without tracking (`git push origin <branch>`): the remote branch's local copy says what is still ahead.
     const remote = `refs/remotes/origin/${row.branch}`;
-    const known = await gitRead(deps, row, `rev-parse --verify --quiet ${shellQuote(remote)}`).catch(() => "");
+    const known = await read(`rev-parse --verify --quiet ${shellQuote(remote)}`).catch(() => "");
     if (known.trim()) {
       upstream = true;
-      const count = await gitRead(deps, row, `rev-list --count ${shellQuote(remote)}..HEAD`).catch(() => "0");
+      const count = await read(`rev-list --count ${shellQuote(remote)}..HEAD`).catch(() => "0");
       ahead = Number(count.trim()) || 0;
     }
   }
   if (!upstream && row.baseSha) {
-    const count = await gitRead(deps, row, `rev-list --count ${shellQuote(row.baseSha)}..HEAD`).catch(() => "0");
+    const count = await read(`rev-list --count ${shellQuote(row.baseSha)}..HEAD`).catch(() => "0");
     ahead = Number(count.trim()) || 0;
   }
   const pr = row.prNumber ? { number: row.prNumber, url: row.prUrl } : null;
   if (isLocalSession(row)) {
     // What the base branch doesn't have yet (merging it there clears it).
     const base = row.baseBranch ?? "main";
-    const count = await gitRead(deps, row, `rev-list --count ${shellQuote(base)}..HEAD`).catch(() => "0");
+    const count = await read(`rev-list --count ${shellQuote(base)}..HEAD`).catch(() => "0");
     const unmerged = Number(count.trim()) || 0;
     const next = uncommitted > 0 ? "commit" : unmerged > 0 ? "merge" : null;
     return { uncommitted, ahead: unmerged, upstream: false, local: true, pr: null, next };
@@ -1767,15 +1889,165 @@ export async function codeSessionGit(
   return { uncommitted, ahead, upstream, local: false, pr, next };
 }
 
+/* ───────── where its agent left off (ADR 0215 §3) ───────── */
+
+/** How long "Where you left off" waits for the session's git at most: past it, the size last counted stands in. */
+export const RESUME_GIT_MS = 5_000;
+/** How long each git read there may take on the computer, under `RESUME_GIT_MS`. */
+const RESUME_ANSWER_MS = 4_000;
+/** The agent's own last lines of work it reads there, at most. */
+const RESUME_STEPS = 6;
+
+/** `work`'s answer, or null once `ms` went by (it may still finish: its answer is dropped). */
+async function within<T>(work: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The session's git read now for "Where you left off": null when it failed or took past `RESUME_GIT_MS`. */
+function resumeGit(db: Database, hub: Pick<MachineCaller, "call">, row: CodeSessionRow): Promise<CodeGitState | null> {
+  const reading = codeSessionGitState({ db, hub }, row, { answerMs: RESUME_ANSWER_MS }).catch(() => null);
+  return within(reading, RESUME_GIT_MS);
+}
+
+/**
+ * "# Where you left off in this session" (ADR 0215 §3): what the session's own agent reads when its CLI starts a fresh
+ * session of its own in a session it already worked in (a run's first turn that resumes nothing: after an hour away,
+ * a session cut for its size, a changed prompt), so it goes on instead of asking or redoing work. The pinned plan, its
+ * git read now (cut at `RESUME_GIT_MS`, the size last counted otherwise), the pull request, and its own last lines of
+ * work in the session (`lastCliWork`), oldest first. Null for a session that is closed or isn't this agent's, on its
+ * first run there, and when there is nothing to say. Read as a turn block, never in the session's prompt key.
+ */
+export async function codeSessionResume(
+  deps: { db: Database; hub?: Pick<MachineCaller, "call"> | null },
+  at: { orgId: string; channelId: string; agentId: string; runId: string },
+): Promise<string | null> {
+  const { db } = deps;
+  const row = await codeSessionOfChannel(db, at.orgId, at.channelId);
+  if (!row || row.archivedAt || row.agentId !== at.agentId) return null;
+  const [earlier] = await db
+    .select({ id: agentRuns.id })
+    .from(agentRuns)
+    .where(
+      and(
+        eq(agentRuns.orgId, at.orgId),
+        eq(agentRuns.channelId, at.channelId),
+        eq(agentRuns.agentId, at.agentId),
+        ne(agentRuns.id, at.runId),
+        lte(
+          agentRuns.createdAt,
+          sql`coalesce((select b.created_at from ${agentRuns} b
+            where b.org_id = ${at.orgId}::uuid and b.id = ${at.runId}::uuid), now())`,
+        ),
+      ),
+    )
+    .limit(1);
+  if (!earlier) return null;
+  // Read only where there is a worktree to read: else the size last counted stands in, as is.
+  const hub = deps.hub && row.machineId && row.worktreeState === "ready" ? deps.hub : null;
+  const [steps, git, told] = await Promise.all([
+    lastCliWork(db, at.orgId, at.channelId, at.agentId, at.runId, RESUME_STEPS),
+    hub ? resumeGit(db, hub, row) : null,
+    row.prNumber ? getMessage(db, at.orgId, row.rootMessageId).then((root) => toldOf(root?.meta)) : null,
+  ]);
+  const lines = [
+    resumePlanLine(row.plan),
+    resumeGitLine(row, git, hub !== null),
+    resumePrLine(row, told?.pr_merged === row.prNumber),
+    steps.length > 0
+      ? `- Your last steps in this session, oldest first: ${steps.map((s) => cliWorkLine(s)).join("; ")}.`
+      : null,
+  ].filter((line): line is string => line !== null);
+  if (lines.length === 0) return null;
+  return [
+    "# Where you left off in this session",
+    "You start a new session of your own here: your earlier turns in this conversation aren't in it. Where the work stands:",
+    ...lines,
+    "Go on from there; look at the worktree yourself before you change anything.",
+  ].join("\n");
+}
+
+/** The plan's line: how much of it is done, what is being done, what comes next (people's words: quoted). */
+function resumePlanLine(plan: schema.CodeSessionPlan | null): string | null {
+  const items = plan && Array.isArray(plan.items) ? plan.items : [];
+  if (items.length === 0) return null;
+  const done = items.filter((i) => i.status === "done").length;
+  const doing = items.find((i) => i.status === "doing");
+  const next = items.find((i) => i.status === "todo");
+  const now = doing ? `; doing ${quotedUntrusted(doing.title, 120)}` : "";
+  const then = next ? `; next ${quotedUntrusted(next.title, 120)}` : "";
+  return `- Plan: ${done} of ${items.length} done${now}${then}.`;
+}
+
+/**
+ * The git line: what a read just now found and the step it leaves (pushing and pull requests only when the person
+ * asks), or the size last counted when the computer didn't answer in time (`asked`) or wasn't asked. Null when there
+ * is nothing to say: no change since the worktree started, or nothing read nor counted.
+ */
+function resumeGitLine(row: CodeSessionRow, state: CodeGitState | null, asked: boolean): string | null {
+  const many = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+  const counted = row.statAt ? `+${row.added} −${row.removed} in ${many(row.files, "file")}` : null;
+  if (!state) {
+    if (!counted) return null;
+    return asked
+      ? `- Git: your computer didn't answer in time. Last counted: ${counted}.`
+      : `- Git, last counted: ${counted}.`;
+  }
+  const base = row.baseBranch ?? "main";
+  const notOut = state.local ? `not merged into \`${base}\`` : "not pushed";
+  const parts: string[] = [];
+  if (state.uncommitted > 0) parts.push(`${many(state.uncommitted, "file")} changed and not committed`);
+  if (state.ahead > 0) parts.push(`${many(state.ahead, "commit")} ${notOut}`);
+  if (parts.length === 0) {
+    if (!state.upstream) return null;
+    parts.push("everything is committed and pushed");
+  }
+  const next = nextGitStep(state, base);
+  const then = next ? ` Next: ${next}.` : "";
+  return `- Git, read just now on branch \`${row.branch ?? "?"}\`: ${parts.join("; ")}.${then}`;
+}
+
+/** The step a git state leaves, as its agent reads it: pushing and pull requests only when the person asks. */
+function nextGitStep(state: CodeGitState, base: string): string | null {
+  switch (state.next) {
+    case "commit":
+      return state.local ? "commit" : "commit (push and open a pull request only when the person asks)";
+    case "push":
+      return "push, when the person asks";
+    case "pr":
+      return "open a pull request, when the person asks";
+    case "merge":
+      // A hosted session's pull request is the person's to merge: its own line says it is open.
+      return state.local ? `merge into \`${base}\` on the computer when the person asks` : null;
+    default:
+      return null;
+  }
+}
+
+/** The pull request's line (a hosted session's): open, or merged as told where the session came from. */
+function resumePrLine(row: CodeSessionRow, merged: boolean): string | null {
+  if (isLocalSession(row) || !row.prNumber) return null;
+  return `- Pull request #${row.prNumber} ${merged ? "was merged" : "is open"}${row.prUrl ? `: ${row.prUrl}` : "."}`;
+}
+
 /**
  * The open session working on `branch` of `repo` (`owner/name`, in any case: GitHub's events spell it their way), if
  * any: what GitHub's events on that branch reach (a check that failed there, a pull request opened from it).
+ * `archived`: a closed one too (a merge is told where it came from, ADR 0215 §8), the open one first, else the newest.
  */
 export async function codeSessionOnBranch(
   db: Executor,
   orgId: string,
   repo: string,
   branch: string,
+  options: { archived?: boolean } = {},
 ): Promise<CodeSessionRow | null> {
   const [row] = await db
     .select()
@@ -1785,9 +2057,10 @@ export async function codeSessionOnBranch(
         eq(codeSessions.orgId, orgId),
         sql`lower(${codeSessions.repo}) = lower(${repo})`,
         eq(codeSessions.branch, branch),
-        isNull(codeSessions.archivedAt),
+        options.archived ? undefined : isNull(codeSessions.archivedAt),
       ),
     )
+    .orderBy(sql`${codeSessions.archivedAt} is not null`, desc(codeSessions.createdAt))
     .limit(1);
   return row ?? null;
 }
@@ -1854,17 +2127,246 @@ export async function recordCodeSessionPush(
   }
 }
 
-/** Records the pull request opened from the session's branch (the agent's `open_pull_request`, or GitHub's event). */
+/**
+ * Records the pull request opened from the session's branch (the agent's `open_pull_request`, or GitHub's event), and
+ * tells the conversation the session was opened from, once (ADR 0215 §8). `tell: false`: recorded only (a merge heard
+ * before its opening is told as the merge, `codeSessionPrMerged`).
+ */
 export async function recordCodeSessionPr(
   deps: Pick<CodeSessionDeps, "db" | "pubsub">,
   orgId: string,
   repo: string,
   branch: string,
   pr: { number: number; url: string | null },
+  options: { tell?: boolean } = {},
 ) {
   const row = await codeSessionOnBranch(deps.db, orgId, repo, branch);
   if (!row || (row.prNumber === pr.number && (row.prUrl === pr.url || !pr.url))) return row;
-  return setSession(deps, row, { prNumber: pr.number, prUrl: pr.url });
+  const fresh = await setSession(deps, row, { prNumber: pr.number, prUrl: pr.url });
+  // A milestone said or not, the pull request is kept: telling never fails recording it.
+  if (options.tell !== false && row.prNumber !== pr.number)
+    await tellCodeSessionOrigin(deps, fresh, "pr_opened", pr).catch(() => false);
+  return fresh;
+}
+
+/**
+ * A pull request merged from a session's branch (GitHub's event), told once in the conversation the session was opened
+ * from (ADR 0215 §8), an opening that went unheard told as the merge. A closed session's too: its branch stays, and
+ * people merge after closing; its pull request is kept on it when it had another one or none. False when nothing was
+ * told.
+ */
+export async function codeSessionPrMerged(
+  deps: Pick<CodeSessionDeps, "db" | "pubsub">,
+  orgId: string,
+  repo: string,
+  branch: string,
+  pr: { number: number; url: string | null },
+): Promise<boolean> {
+  const row = await codeSessionOnBranch(deps.db, orgId, repo, branch, { archived: true });
+  if (!row) return false;
+  let fresh = row;
+  if (row.prNumber !== pr.number) fresh = await setSession(deps, row, { prNumber: pr.number, prUrl: pr.url });
+  return tellCodeSessionOrigin(deps, fresh, "pr_merged", pr);
+}
+
+/* ───────── milestones in the conversation it was opened from (ADR 0215 §8, §11) ───────── */
+
+/** What a session's origin is told: its pull request opened, then merged, and the session closed. */
+export type CodeSessionMilestone = "pr_opened" | "pr_merged" | "closed";
+
+/** The milestones already told, read raw from a session's main root (`codeSessionOf` leaves them out). */
+function toldOf(meta: Record<string, unknown> | null | undefined): CodeSessionTold {
+  const told = (meta?.codeSession as { told?: unknown } | null | undefined)?.told;
+  if (!told || typeof told !== "object") return {};
+  const { pr_opened, pr_merged, closed } = told as Record<string, unknown>;
+  return {
+    ...(typeof pr_opened === "number" ? { pr_opened } : {}),
+    ...(typeof pr_merged === "number" ? { pr_merged } : {}),
+    ...(typeof closed === "string" ? { closed } : {}),
+  };
+}
+
+/**
+ * Tells the conversation a session was opened from one of its milestones, once (ADR 0215 §8): a quiet notice from the
+ * session's agent there (`code_session`), drawn by the apps as the session's live card and waking nobody. Only while
+ * that conversation is live and the agent still answers there (`eligibleChannelAgents`). Each milestone is claimed on
+ * the session's main root (`meta.codeSession.told`) in the notice's own transaction, so two events never tell it
+ * twice; a merge claims its opening too. False when nothing was told.
+ */
+export async function tellCodeSessionOrigin(
+  deps: Pick<CodeSessionDeps, "db" | "pubsub">,
+  row: CodeSessionRow,
+  milestone: CodeSessionMilestone,
+  input: { number?: number; url?: string | null; by?: string | null } = {},
+): Promise<boolean> {
+  const { db } = deps;
+  const from = codeSessionOf((await getMessage(db, row.orgId, row.rootMessageId))?.meta)?.from;
+  if (!from) return false;
+  const [origin] = await db
+    .select({ id: channels.id })
+    .from(channels)
+    .where(
+      and(
+        eq(channels.orgId, row.orgId),
+        eq(channels.id, from.channelId),
+        isNull(channels.archivedAt),
+        isNull(channels.deletedAt),
+      ),
+    );
+  if (!origin) return false;
+  const answers = await eligibleChannelAgents(db, row.orgId, from.channelId, [row.agentId]);
+  if (answers.length === 0) return false;
+  const number = input.number ?? row.prNumber;
+  if (milestone !== "closed" && !number) return false;
+  const url = input.url ?? row.prUrl;
+  const by = input.by ?? null;
+  const n = String(number ?? "");
+  // The claim: the milestone written on the root only when it wasn't told yet (for this pull request).
+  const unclaimed =
+    milestone === "pr_opened"
+      ? sql`coalesce(${messages.meta} #>> '{codeSession,told,pr_opened}', '') <> ${n}`
+      : milestone === "pr_merged"
+        ? sql`coalesce(${messages.meta} #>> '{codeSession,told,pr_merged}', '') <> ${n}`
+        : sql`${messages.meta} #> '{codeSession,told,closed}' is null`;
+  const patch: CodeSessionTold =
+    milestone === "pr_opened"
+      ? { pr_opened: Number(n) }
+      : milestone === "pr_merged"
+        ? { pr_opened: Number(n), pr_merged: Number(n) }
+        : { closed: new Date().toISOString() };
+  const told = sql`coalesce(${messages.meta} #> '{codeSession,told}', '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb`;
+  const notice: Notice = {
+    kind: "code_session",
+    from: `Code session ${quotedUntrusted(row.title, 80)}`,
+    text: milestoneText(row, milestone, { number: n, url, by }),
+    refs: {
+      sessionId: row.id,
+      milestone,
+      title: row.title,
+      repo: row.repo,
+      ...(milestone !== "closed" ? { number: n } : {}),
+      ...(milestone !== "closed" && url ? { url } : {}),
+      ...(milestone === "closed" && by ? { by } : {}),
+    },
+  };
+  const delivered = await db.transaction(async (tx) => {
+    const [claimed] = await tx
+      .update(messages)
+      .set({ meta: sql`jsonb_set(${messages.meta}, '{codeSession,told}', ${told})` })
+      .where(and(eq(messages.orgId, row.orgId), eq(messages.id, row.rootMessageId), unclaimed))
+      .returning({ id: messages.id });
+    if (!claimed) return null;
+    return deliverNotice(tx, {
+      orgId: row.orgId,
+      agentId: row.agentId,
+      channelId: from.channelId,
+      threadId: from.threadId,
+      hop: 0,
+      stretchId: null,
+      notice,
+      wake: false,
+    });
+  });
+  if (!delivered) return false;
+  await publishDelivery(deps.pubsub, delivered);
+  return true;
+}
+
+/** A milestone as the session's agent reads it where the session was opened from. */
+function milestoneText(
+  row: CodeSessionRow,
+  milestone: CodeSessionMilestone,
+  at: { number: string; url: string | null; by: string | null },
+): string {
+  const what =
+    milestone === "pr_opened"
+      ? `Its pull request #${at.number} is open (${row.repo})${at.url ? `: ${at.url}` : ""}.`
+      : milestone === "pr_merged"
+        ? `Its pull request #${at.number} was merged (${row.repo}).`
+        : `${at.by || "A person"} closed it; its branch stays.`;
+  return [
+    what,
+    "You are told here because the session was opened from this conversation; nothing to do unless someone asks.",
+  ].join(" ");
+}
+
+/** A session as its card in the conversation it was opened from shows it (`codeSessionLink`). */
+export interface CodeSessionLinkView {
+  sessionId: string;
+  title: string;
+  /** `owner/name`, or the local project's name. */
+  repo: string;
+  /** A project only on the agent's computer (no pull requests). */
+  local: boolean;
+  /** The session's agent: the card is its. */
+  agentId: string;
+  /** Where it stands now: open, with a pull request open, merged (as told there), or closed. */
+  state: "open" | "pr" | "merged" | "closed";
+  pr: { number: number; url: string | null } | null;
+  /** The last known size of its change; `at` null while never counted. */
+  stat: { files: number; added: number; removed: number; at: string | null };
+  /** Whether this person is in the session, so the card opens it (else it offers nothing to open). */
+  member: boolean;
+}
+
+/**
+ * The session a `code_session` notice is about, as its card shows it now (ADR 0215 §8): only for a person who reads
+ * that notice's conversation, and only when the session was opened from that conversation. Not found otherwise, as any
+ * message they can't read.
+ */
+export async function codeSessionLink(
+  db: Database,
+  userId: string,
+  orgId: string,
+  messageId: string,
+): Promise<CodeSessionLinkView> {
+  const notFound = () => new NotFoundError("Code session not found");
+  const message = await getMessage(db, orgId, messageId);
+  const notice = message?.meta.notice as { kind?: unknown; refs?: { sessionId?: unknown } } | undefined;
+  const sessionId = notice?.refs?.sessionId;
+  if (!message || message.deletedAt || notice?.kind !== "code_session" || !isUuid(sessionId)) throw notFound();
+  await requireChannelAccess(db, userId, orgId, message.channelId).catch((error) => {
+    throw error instanceof ForbiddenError || error instanceof NotFoundError ? notFound() : error;
+  });
+  const [row] = await db
+    .select()
+    .from(codeSessions)
+    .where(and(eq(codeSessions.orgId, orgId), eq(codeSessions.id, sessionId)));
+  if (!row) throw notFound();
+  const root = await getMessage(db, orgId, row.rootMessageId);
+  if (codeSessionOf(root?.meta)?.from?.channelId !== message.channelId) throw notFound();
+  const told = toldOf(root?.meta);
+  const [membership] = await db
+    .select({ id: channelMembers.id })
+    .from(channelMembers)
+    .where(
+      and(
+        eq(channelMembers.orgId, orgId),
+        eq(channelMembers.channelId, row.channelId),
+        eq(channelMembers.userId, userId),
+      ),
+    )
+    .limit(1);
+  const state =
+    row.prNumber !== null && told.pr_merged === row.prNumber
+      ? "merged"
+      : row.archivedAt
+        ? "closed"
+        : row.prNumber !== null
+          ? "pr"
+          : "open";
+  return {
+    sessionId: row.id,
+    title: row.title,
+    repo: row.repo,
+    local: isLocalSession(row),
+    agentId: row.agentId,
+    state,
+    pr: row.prNumber !== null ? { number: row.prNumber, url: row.prUrl } : null,
+    stat: { files: row.files, added: row.added, removed: row.removed, at: row.statAt?.toISOString() ?? null },
+    // A closed session opens for nobody.
+    member: !row.archivedAt && membership !== undefined,
+  };
 }
 
 /* ───────── the panel's Git and Files tabs (ADR 0215) ───────── */

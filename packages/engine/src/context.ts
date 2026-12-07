@@ -27,7 +27,11 @@ import { isSandboxedBrain } from "./brains/types";
 import { caches } from "./cache";
 import { summarizeScopes } from "./capabilities";
 import { peopleAllIn } from "./channels";
-import { agentFolderOf, codeSessionBrief } from "./code-sessions";
+import { cliStepOf, cliWorkLine, cliWorkSql } from "./cli-work";
+import { codeSessionDevicesBrief } from "./code-session-devices";
+import { codeSessionsBlock, sessionsReadByAll } from "./code-session-readers";
+import { codeSessionTurnBlock } from "./code-session-write";
+import { agentFolderOf, codeSessionBrief, codeSessionOf } from "./code-sessions";
 import {
   CONFIDENTIAL_NOT_SHOWN,
   confidentialThreadSql,
@@ -96,7 +100,7 @@ import { type VoiceStatus, voiceStatusText } from "./speech-settings";
 import { stretchCardOf } from "./stretch";
 import { type SurfaceConfig, surfaceOn } from "./surfaces/config";
 import { surfaceOfRun } from "./surfaces/deliveries";
-import { channelReaderSql, channelReadersSql } from "./task-access";
+import { channelReaderSql, everyReaderSql } from "./task-access";
 import { taskConversationOf } from "./task-conversation";
 import { loadTeam, rosterScopeNames, TEAM_IN_PROMPT, teammatesFor, teammatesNowPrompt, teamPrompt } from "./team";
 import { rangeStillVisible, threadRunInfo } from "./threads";
@@ -356,6 +360,8 @@ type ActionRow = {
   run_id: string;
   /** Its run answers in a confidential thread (ADR 0190). */
   confidential: boolean;
+  /** Elsewhere, in a code session: its title, which names the place (ADR 0215 §19); null anywhere else. */
+  session_title: string | null;
 };
 
 /** Reads that would crowd "your recent work" (the actions themselves are what matters). */
@@ -920,6 +926,18 @@ export async function buildRunContext(
   // Like the open tasks: not for a routine's own task, and not between agents (that run answers one agent).
   const handOffs =
     options.routine || run.background || isAgentOnlyDm(channel) ? null : handOffsFrom(db, run).catch(() => null);
+  // Its code sessions everyone here also takes part in (ADR 0215 §19): like the open tasks, not for a routine's own
+  // task nor background work, and not inside a session or between agents, where no person reads.
+  const sessionsHere =
+    options.routine || run.background || channel.kind === "code" || isAgentOnlyDm(channel)
+      ? null
+      : sessionsReadByAll(db, run.orgId, agent.id, run.channelId, { open: true, limit: 20 })
+          .then((rows) => codeSessionsBlock(rows, agent.id, new Date()))
+          .catch(() => null);
+  // In a code session: who changes its files now, when it isn't this run, and that its conversations share the
+  // worktree (ADR 0215 §15, §16).
+  const writerHere =
+    channel.kind === "code" ? codeSessionTurnBlock(db, run.orgId, channel.id, agent.id, run).catch(() => null) : null;
 
   // What was here when it was asked: a trigger placed before its post (`PLACE_KEPT_MS`) has what people sent before it
   // was posted after it.
@@ -967,7 +985,9 @@ export async function buildRunContext(
           .where(and(scope, eq(messages.threadId, run.threadRootId), upToTrigger))
           .orderBy(desc(messages.createdAt), desc(messages.id))
           .limit(options.maxMessages),
-    background
+    // A code session's conversation is its own thread, after the range it was opened from: nothing comes before the
+    // main one, and one added beside it starts without the others' history (ADR 0215 §16).
+    background || (!range && channel.kind === "code")
       ? Promise.resolve([] as Message[])
       : range
         ? // The range instead of "the channel before the root": its messages still in the
@@ -1108,8 +1128,9 @@ export async function buildRunContext(
     originNotes(db, run.orgId, agent.id, run.channelId, history, trigger.authorUserId),
     handedHere,
   ]);
-  // One statement, two parts: what agents already did in this thread (or DM),
-  // and this agent's own work in other conversations the requester is in.
+  // One statement, three parts: what agents already did in this thread (or DM, or code session, where the CLIs' own
+  // calls of work count too, ADR 0215 §7), this agent's own work in other conversations the requester is in, and,
+  // apart so it never crowds out the rest, the work its CLI did right in code sessions there.
   const requester = trigger.authorUserId;
   // Another agent's request made for a person: this agent's work with that person elsewhere counts too.
   const workedFor = requester ?? samePerson?.personId ?? null;
@@ -1119,9 +1140,9 @@ export async function buildRunContext(
   // A channel's conversations: its main timeline (runs asked there answer there) and each thread.
   const sameConversation = flat ? inChannelRun(sql`r`) : sql`r.thread_root_id = ${run.threadRootId}::uuid`;
   const actionRows = rowsOf<ActionRow>(
-    await db.execute(sql`with here_readers as materialized ${channelReadersSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`)}
+    await db.execute(sql`with here_readers as materialized ${everyReaderSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`)}
       (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id,
-          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential
+          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential, null::text as session_title
         from agent_run_steps s
         join agent_runs r on r.id = s.run_id
         join agents a on a.id = r.agent_id
@@ -1135,14 +1156,15 @@ export async function buildRunContext(
                     where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid))`
                 : sql`and ${sameConversation}`
           }
-          and r.id <> ${run.id}::uuid and s.kind = 'tool_result'
+          and r.id <> ${run.id}::uuid and (s.kind = 'tool_result' or ${cliWorkSql("s")})
         order by s.created_at desc limit 40)
       union all
       (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id,
-          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential
+          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential, cs.title as session_title
         from agent_run_steps s
         join agent_runs r on r.id = s.run_id
         join channels c on c.id = r.channel_id
+        left join code_sessions cs on cs.org_id = r.org_id and cs.channel_id = r.channel_id
         where r.org_id = ${run.orgId}::uuid and r.agent_id = ${agent.id}::uuid
           and r.created_at > now() - interval '14 days'
           and ${workedFor && !options.routine && !background ? sql`true` : sql`false`}
@@ -1156,11 +1178,30 @@ export async function buildRunContext(
             ${channel.kind !== "channel" ? sql`` : sql`and ${sameConversation}`})
           and exists (select 1 from channel_members m
             where m.channel_id = r.channel_id and m.user_id = ${workedFor ?? ""})
-          -- Everyone who reads here reads the reply (administrators outside a channel too): what stayed in a DM or a
-          -- private channel shows only if they all read it there too.
+          -- Everyone who may read here (the whole workspace in a public channel, administrators outside a channel too)
+          -- reads the reply: what stayed in a DM or a private channel shows only if they all read it there too.
           and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
             select 1 from here_readers h where not ${channelReaderSql(sql`r.channel_id`, sql`h.user_id`)}))
-        order by s.created_at desc limit 30)`),
+        order by s.created_at desc limit 30)
+      union all
+      -- The work its CLI did right in code sessions there (ADR 0215 §7), under the same rules.
+      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id,
+          ${confidentialThreadSql(sql`r.org_id`, sql`r.thread_root_id`)} as confidential, cs.title as session_title
+        from agent_run_steps s
+        join agent_runs r on r.id = s.run_id
+        join channels c on c.id = r.channel_id
+        left join code_sessions cs on cs.org_id = r.org_id and cs.channel_id = r.channel_id
+        where r.org_id = ${run.orgId}::uuid and r.agent_id = ${agent.id}::uuid
+          and r.created_at > now() - interval '14 days'
+          and ${workedFor && !options.routine && !background ? sql`true` : sql`false`}
+          and ${cliWorkSql("s")} and coalesce((s.data->'cliTool'->>'ok')::boolean, true)
+          and not (r.channel_id = ${run.channelId}::uuid
+            ${channel.kind !== "channel" ? sql`` : sql`and ${sameConversation}`})
+          and exists (select 1 from channel_members m
+            where m.channel_id = r.channel_id and m.user_id = ${workedFor ?? ""})
+          and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
+            select 1 from here_readers h where not ${channelReaderSql(sql`r.channel_id`, sql`h.user_id`)}))
+        order by s.created_at desc limit 15)`),
   );
   // A result read from outside never shows here (ADR 0117): only that the tool read it. Nor does anything a run of
   // a confidential thread did (ADR 0190): what it called next may repeat what it read.
@@ -1185,12 +1226,28 @@ export async function buildRunContext(
       // In the agents' DM, only what was done for the same person.
       .filter((r) => !r.elsewhere && (!samePerson || samePerson.runIds.has(r.run_id)))
       .map((a) => {
+        // A CLI's own call in a code session (ADR 0215 §7): what it did and how it went, never its output.
+        const cli = cliStepOf(a.data);
+        if (cli) {
+          const did = a.confidential ? CONFIDENTIAL_NOT_SHOWN : cliWorkLine(cli);
+          const line = `- @${a.handle} ${did} (${cli.ok ? "ok" : "error"})`;
+          return { key: line, line };
+        }
         const d = a.data as { name?: string; content?: string; isError?: boolean; data?: { outside?: unknown } };
         const line = `- @${a.handle} ${d.name ?? "?"} → ${firstLine(d, a.confidential)} (${d.isError ? "error" : "ok"})`;
         return { key: line, line };
       }),
     RECENT_ACTIONS_MAX,
   );
+  /** Where "Recent actions" were done, for their heading. */
+  const actionsWhere =
+    channel.kind === "code"
+      ? "in this session"
+      : channel.kind === "dm"
+        ? "in this DM"
+        : flat
+          ? "in this channel"
+          : "in this thread";
   const requesterName = requester ? (names.get(requester) ?? "this person") : "this person";
   // The agents' DM: the person behind this exchange, if any (no one reads it there, so named here).
   const behind = samePerson?.personId ?? null;
@@ -1201,13 +1258,24 @@ export async function buildRunContext(
     actionRows
       .filter((r) => r.elsewhere)
       .map((a) => {
-        const d = a.data as { name?: string; content?: string; data?: { outside?: unknown } };
+        // A code session by its title (ADR 0215 §19): people's words, quoted.
         const where =
-          a.kind === "dm" ? `DM with ${requester ? requesterName : (behindName ?? requesterName)}` : `#${a.name}`;
+          a.kind === "code" && a.session_title
+            ? `the code session ${quotedUntrusted(a.session_title, 80)}`
+            : a.kind === "dm"
+              ? `DM with ${requester ? requesterName : (behindName ?? requesterName)}`
+              : `#${a.name}`;
+        const at = ago(new Date(a.created_at));
         // Keyed without the time: the same call repeated shows once, with its latest time.
+        const cli = cliStepOf(a.data);
+        if (cli) {
+          const did = a.confidential ? CONFIDENTIAL_NOT_SHOWN : cliWorkLine(cli);
+          return { key: `${where}|cli|${did}`, line: `- ${where}, ${at}: ${did}` };
+        }
+        const d = a.data as { name?: string; content?: string; data?: { outside?: unknown } };
         return {
           key: `${where}|${d.name}|${firstLine(d, a.confidential)}`,
-          line: `- ${where}, ${ago(new Date(a.created_at))}: ${d.name ?? "?"} → ${firstLine(d, a.confidential)}`,
+          line: `- ${where}, ${at}: ${d.name ?? "?"} → ${firstLine(d, a.confidential)}`,
         };
       }),
     WORK_ELSEWHERE_MAX,
@@ -1296,13 +1364,29 @@ export async function buildRunContext(
       ? await fileConversationBrief(db, run.orgId, root.meta, agent.id).catch(() => null)
       : null;
   // A code session's conversation (ADR 0215): the repository, branch and worktree it works in, read from the session
-  // now. Its first turn is told to install the project when the worktree is new.
+  // now. Its first turn is told to install the project when the worktree is new: an agent's message from where the
+  // session was opened (its range, ADR 0029) is no turn of its own. A conversation after the first knows its number
+  // (ADR 0215 §16).
   const codeBrief =
     channel.kind === "code"
       ? await codeSessionBrief(db, run.orgId, channel.id, agent.id, {
-          first: !history.some((m) => m.authorType === "agent"),
+          first: !history.some((m) => m.authorType === "agent" && m.channelId === run.channelId),
+          conversation: codeSessionOf(root?.meta)?.conversation,
         }).catch(() => null)
       : null;
+  // The session's phones (ADR 0215 §18), for its own agent with its tools: only in a workspace that has phones, as
+  // the roster read above says.
+  const phonesBrief =
+    channel.kind === "code" && (await otherDevices)?.phones.length
+      ? await codeSessionDevicesBrief(db, run.orgId, channel.id, agent.id).catch(() => null)
+      : null;
+  // Where a thread's range comes from (ADR 0029), read once: a DM never by its name.
+  const rangeFrom = range
+    ? range.channelId === run.channelId
+      ? channel
+      : await getChannelCached(db, run.orgId, range.channelId)
+    : null;
+  const rangeLabel = rangeFrom ? (rangeFrom.kind === "dm" ? "a DM" : `#${rangeFrom.name}`) : "another channel";
 
   // A routine's background run: its routine block, time line and where it reports (ADR 0053 §4).
   const routine = background ? await routineContext(db, run, agent, trigger, zone, personal) : null;
@@ -1455,7 +1539,7 @@ export async function buildRunContext(
           {
             found: true,
             text: [
-              `# Recent actions ${channel.kind === "dm" ? "in this DM" : flat ? "in this channel" : "in this thread"}`,
+              `# Recent actions ${actionsWhere}`,
               "What the agents already did here, with the tools' real results:",
               ...recentActions,
               "This really happened. Never say you didn't do, or deny, something that shows here as ok. To check details (criteria, labels, content), use the specific tool (`list_issues`, `read_artifact`, `list_events`…), not `search_context`.",
@@ -1492,13 +1576,11 @@ export async function buildRunContext(
       ? [
           {
             conversation: true,
-            text: `# Where this thread comes from\nThis thread was started from part of the conversation in ${
-              range.channelId === run.channelId
-                ? `#${channel.name}`
-                : `#${(await getChannelCached(db, run.orgId, range.channelId))?.name ?? "another channel"}`
-            }${range.title ? ` ("${range.title}")` : ""}: those messages come first in the history${
-              rangeCut ? ", the oldest ones left out" : ""
-            }. They are the subject of this thread.`,
+            // A code session's range is the conversation it was opened from (ADR 0029): what its request is about.
+            text:
+              channel.kind === "code"
+                ? `# Where this session comes from\nThis session was opened from part of the conversation in ${rangeLabel}${range.title ? ` ("${range.title}")` : ""}: those messages come first in the history, before the session's own${rangeCut ? " (the oldest ones left out)" : ""}. They are what the request is about.`
+                : `# Where this thread comes from\nThis thread was started from part of the conversation in ${rangeLabel}${range.title ? ` ("${range.title}")` : ""}: those messages come first in the history${rangeCut ? ", the oldest ones left out" : ""}. They are the subject of this thread.`,
           },
         ]
       : []),
@@ -1506,6 +1588,8 @@ export async function buildRunContext(
     ...(issueBrief ? [{ conversation: true, text: issueBrief }] : []),
     ...(fileBrief ? [{ conversation: true, text: fileBrief }] : []),
     ...(codeBrief ? [{ conversation: true, text: codeBrief }] : []),
+    // Follows the session's phones as people add or take them out: a resumed session reads it again when it changed.
+    ...(phonesBrief ? [{ conversation: true, refresh: true, text: phonesBrief }] : []),
     ...(machineAccess
       ? await machineAccess.then((a) =>
           a
@@ -1615,12 +1699,16 @@ export async function buildRunContext(
                   : ""
               }`,
     },
+    // In a code session: who changes its files now, when it isn't this run (ADR 0215 §15). Per turn, out of the cached
+    // prompt, and read whole.
+    ...(writerHere ? await writerHere.then((text) => (text ? [{ turn: true, found: true, text }] : [])) : []),
     // Per turn and read whole (after "Where you are" it would be the first thing clipped), and read again when the
     // run resumes (`teammatesNowAgain`): how they are changes while it waits.
     ...(teammatesNow ? [{ turn: true, found: true, text: teammatesNow, teammates: listed }] : []),
     // Per turn and read whole, like memory: it changes between runs, and a live computer session keeps the
     // system prompt it started with.
     ...(openTasks ? await openTasks.then((text) => (text ? [{ turn: true, found: true, text }] : [])) : []),
+    ...(sessionsHere ? await sessionsHere.then((text) => (text ? [{ turn: true, found: true, text }] : [])) : []),
     ...(works ? await works.then((text) => (text ? [{ turn: true, found: true, text }] : [])) : []),
     ...(heldElsewhere ? await heldElsewhere.then((text) => (text ? [{ turn: true, found: true, text }] : [])) : []),
     ...(openRequests ? await openRequests.then((text) => (text ? [{ turn: true, found: true, text }] : [])) : []),
