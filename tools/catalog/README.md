@@ -333,9 +333,10 @@ the default branch, which is all it checks out. `scripts/catalog/from-main.ts` t
   to main since): it says `Not compared with main: pictured against another base`, and a new commit gets a run;
 - reports the run to the review site when `PICTURES_URL` and main's token are set (never a fork's: its run sent no
   pictures), whose answer then words the status. Main's token is the secret `PICTURES_MAIN_TOKEN` of the environment
-  `catalog-main`, which only main may use. A pull request's own picture jobs hold `PICTURES_TOKEN` instead: they run
-  the pull request's code, so that token must be able to store pictures and nothing else, or a pull request could
-  take it and word its own status;
+  `catalog-main`, which only main may use. A pull request's own picture jobs hold the secret `PICTURES_STORE_TOKEN`
+  instead: they run the pull request's code, so that token must be able to store pictures and nothing else, or a pull
+  request could take it and word its own status. No secret is named `PICTURES_TOKEN`: a branch whose own copy of the
+  workflow still reports a run reads that name, and with it unset sends nothing;
 - writes the status `Pictures` and the comment when the author opted in, linked to the site's page or else to its job
   summary, which says which of main's runs it compared with. The comment and the job summary show every story name
   as code, and only a comment of `github-actions[bot]` is ever edited or read back.
