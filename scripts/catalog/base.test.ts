@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { earlier, type GhResult, type Io, type MainRun, PATIENCE, pickBase, resolve, Unanswered } from "./base";
+import { suiteOf } from "./suites";
 
 const run = (headSha: string, status = "completed", conclusion: string | null = "success"): MainRun => ({
   databaseId: headSha.charCodeAt(0),
@@ -102,7 +103,7 @@ function world(opts: {
     asked.push(path);
     const failure = opts.fail?.(args, asked);
     if (failure) return failure;
-    if (path.includes("/workflows/catalog.yml/runs?")) return ok(JSON.stringify(runs));
+    if (/\/workflows\/\w+\.yml\/runs\?/.test(path)) return ok(JSON.stringify(runs));
     const compare = /compare\/(\w+)\.\.\.(\w+)\?per_page=100&page=(\d+)/.exec(path);
     if (compare) {
       const [, from = "", to = "", page = "1"] = compare;
@@ -288,6 +289,15 @@ describe("resolving main's runs", () => {
     expect(w.asked).toContain("repos/acme/app/actions/runs/1037/artifacts?name=picture-manifest");
     expect(JSON.parse(readFileSync(join(o.out, "manifest.json"), "utf8"))).toEqual({ run: "1037" });
     expect(existsSync(join(cache, "1037", "manifest.json"))).toBe(true);
+  });
+
+  test("the phone suite asks for its own workflow's runs and its own manifest", async () => {
+    const w = world({ history, target: "c37", runs: mainRuns });
+    const o = options("phone", { suite: suiteOf("phone") });
+    expect((await resolve(o, w.io))[0]).toBe(1037);
+    expect(w.asked[0]).toStartWith("repos/acme/app/actions/workflows/phone.yml/runs?");
+    expect(w.asked).toContain("repos/acme/app/actions/runs/1037/artifacts?name=phone-picture-manifest");
+    expect(w.asked.some((p) => p.includes("catalog.yml") || p.endsWith("name=picture-manifest"))).toBe(false);
   });
 
   test("GitHub answered that main has no run: none, and no other call", async () => {
