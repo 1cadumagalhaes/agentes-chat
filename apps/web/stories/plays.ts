@@ -22,8 +22,8 @@ export async function plateGone() {
 }
 
 /**
- * The first element that matches `selector`, once it is on the page. A screen's data settling is not its last draw:
- * a part loaded on demand comes a moment later, and a single look for it then fails on a slower machine.
+ * The first element that matches `selector`, once it is on the page. A screen that has settled can still draw a part
+ * a moment later on a slower machine, and a single look for that part then finds nothing.
  */
 export function onPage(selector: string) {
   return waitFor(
