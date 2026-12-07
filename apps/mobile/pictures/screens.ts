@@ -21,7 +21,7 @@ export type Shot = {
 export const SHOTS: Shot[] = [
   {
     area: "Chat",
-    screen: "Conversas",
+    screen: "Chats",
     state: "Team workspace",
     world: "team",
     route: "(app)/(main,sheet)/(tabs)/(chats)/index.tsx",
@@ -215,7 +215,7 @@ export const SHOTS: Shot[] = [
   },
   {
     area: "Chat",
-    screen: "Conversas",
+    screen: "Chats",
     state: "First day",
     world: "first-day",
     route: "(app)/(main,sheet)/(tabs)/(chats)/index.tsx",
@@ -247,7 +247,7 @@ export const SHOTS: Shot[] = [
   },
   {
     area: "Chat",
-    screen: "Conversas",
+    screen: "Chats",
     state: "Agents working now",
     world: "working",
     route: "(app)/(main,sheet)/(tabs)/(chats)/index.tsx",
