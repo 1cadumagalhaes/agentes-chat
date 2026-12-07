@@ -1,7 +1,12 @@
 import "../../../apps/web/src/styles.css";
 import type { Decorator, Preview } from "@storybook/react-vite";
+import { forgetBrowserStorage } from "../../../apps/web/stories/fresh-browser";
 import { LOCALE_CODES } from "../../../packages/i18n/src/locale";
 import { switchTheme } from "../../../packages/ui/src/theme";
+
+// Before any story's modules load: some read the browser's storage once, as they load (the sidebar folded to its
+// rail), and the storage is the previous page's, the story pictured before this one in the same browser.
+forgetBrowserStorage();
 
 // The pseudo-states addon rewrites every stylesheet of the page after each render. It is loaded only for a story that
 // sets `parameters.pseudo`, so every other picture (each one is its own page load) is taken exactly as without it.
