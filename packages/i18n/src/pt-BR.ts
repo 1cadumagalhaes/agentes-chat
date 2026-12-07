@@ -13301,10 +13301,7 @@ export const ptBR = {
       task: "A tarefa “{{title}}” está mudando arquivos. Aqui, {{agent}} só lê até ela terminar.",
     },
     panel: {
-      label: "Painel da sessão",
-      screen: "Tela",
       terminal: "Terminal",
-      terminalHeight: "Altura do terminal",
       notReady: "A worktree ainda está sendo preparada.",
       agent_preparing: "está preparando a worktree",
       agent_failed: "não conseguiu preparar a worktree",
@@ -13502,17 +13499,7 @@ export const ptBR = {
     screen: {
       computer: "Computador do {{name}}",
       computer_female: "Computador da {{name}}",
-      menu: "Telas que o {{name}} usa",
-      menu_female: "Telas que a {{name}} usa",
-      computerHint: "Onde a worktree está",
-      onHost: "em {{host}}",
       exitFull: "Sair da tela cheia",
-      /** The Screen's picker: the group of phones the session shows (ADR 0215 §18). */
-      inSession: "Nesta sessão",
-      /** The Screen's picker: the group of phones the person may add to the session. */
-      addPhones: "Mostrar nesta sessão",
-      /** With one of the session's phones on the Screen: takes it out of the session (`name` is the phone's). */
-      removePhone: "Tirar {{name}} da sessão",
       /** Over the Screen while the agent is on another computer than the session's: `computer` is the session's. */
       elsewhere: "A sessão está em {{computer}}",
       /** Over the Screen while the agent is on another computer: `name` is the agent's, `computer` the session's. */
@@ -18868,7 +18855,6 @@ export const ptBR = {
       noTake: "Só o dono, um admin ou a pessoa para quem {{agent}} trabalha pode assumir o controle.",
       personControls: "{{name}} está no controle",
       home: "Início",
-      fullExit: "Sair da tela cheia",
       opening: "Abrindo a tela…",
       offline: "{{name}} não está acessível agora",
       offlineText: "A tela volta sozinha assim que {{host}} encontrar o celular.",

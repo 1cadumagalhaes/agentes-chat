@@ -13384,10 +13384,7 @@ export const en = {
       task: "The task “{{title}}” is changing files. Here {{agent}} only reads until it ends.",
     },
     panel: {
-      label: "Session panel",
-      screen: "Screen",
       terminal: "Terminal",
-      terminalHeight: "Terminal height",
       notReady: "The worktree is still being prepared.",
       agent_preparing: "is preparing the worktree",
       agent_failed: "couldn't prepare the worktree",
@@ -13585,17 +13582,7 @@ export const en = {
     screen: {
       computer: "{{name}}'s computer",
       computer_female: "{{name}}'s computer",
-      menu: "Screens {{name}} uses",
-      menu_female: "Screens {{name}} uses",
-      computerHint: "Where the worktree is",
-      onHost: "on {{host}}",
       exitFull: "Exit full screen",
-      /** The Screen's picker: the group of phones the session shows (ADR 0215 §18). */
-      inSession: "In this session",
-      /** The Screen's picker: the group of phones the person may add to the session. */
-      addPhones: "Show in this session",
-      /** With one of the session's phones on the Screen: takes it out of the session (`name` is the phone's). */
-      removePhone: "Remove {{name}} from the session",
       /** Over the Screen while the agent is on another computer than the session's: `computer` is the session's. */
       elsewhere: "The session is on {{computer}}",
       /** Over the Screen while the agent is on another computer: `name` is the agent's, `computer` the session's. */
@@ -19082,7 +19069,6 @@ export const en = {
       noTake: "Only its owner, an admin or the person {{agent}} works for can take control.",
       personControls: "{{name}} is in control",
       home: "Home",
-      fullExit: "Exit full screen",
       opening: "Opening the screen…",
       offline: "{{name}} isn't reachable right now",
       offlineText: "It shows again by itself once {{host}} sees it.",
