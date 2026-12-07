@@ -113,7 +113,7 @@
           root.innerHTML =
             system === theme && matchMedia("(prefers-reduced-motion: reduce)").matches
               ? "<h1>Acme</h1><p>Walter added Ada to the channel.</p>"
-              : `<p>System ${system}, page ${theme}</p>`;
+              : "<p>Another colour scheme or motion</p>";
         },
         "fixture-broken--throws": () => {
           throw new Error("Acme exploded");
