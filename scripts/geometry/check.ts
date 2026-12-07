@@ -69,7 +69,13 @@ export function compare(found: Iterable<string>, baseline: string[]) {
 
 const VOID = /^(area|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 
-/** Every parent and child pair of tags with their classes: what CSS selectors and flex and grid rows act on. */
+/** An icon's tones: only its color, so left out of pairs here as `sig` in rules.js leaves them out of a finding's name. */
+const ICON_TONE = /^ac-icon--(faint|muted|ink|ink2|ok|warn|danger)$/;
+
+/**
+ * Every parent and child pair of tags with their classes: what CSS selectors and flex and grid rows act on. A screen
+ * that asks the kit for an icon's tone makes no new pair, so it picks no screen main skipped.
+ */
 export function edgesOf(html: string) {
   const edges = new Set<string>();
   const stack = ["root"];
@@ -78,7 +84,11 @@ export function edgesOf(html: string) {
       stack.pop();
       continue;
     }
-    const me = `${tag}.${attrs?.match(/class="([^"]*)"/)?.[1] ?? ""}`;
+    const classes = (attrs?.match(/class="([^"]*)"/)?.[1] ?? "")
+      .split(" ")
+      .filter((c) => !ICON_TONE.test(c))
+      .join(" ");
+    const me = `${tag}.${classes}`;
     edges.add(`${stack.at(-1)}>${me}`);
     if (!VOID.test(tag as string) && !attrs?.endsWith("/")) stack.push(me);
   }
