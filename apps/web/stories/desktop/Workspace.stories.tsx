@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { fakeMachinesOf } from "../../test/fake-api";
 import { ADA_ID, ENG_ID, ORG_ID, screen } from "../app";
 import { dialogOpen, press, rightClick } from "../plays";
 import { edited, openNav } from "../shell/shell";
@@ -157,6 +158,11 @@ WorkspaceMenu.name = "Workspace menu with other servers";
 /** The agent's computer: its window centres in the room under the title bar, not in the whole window. */
 export const ComputerWindow: StoryObj = screen(`/org/${ORG_ID}/agents/${ADA_ID}`, {
   desktop: {},
+  // On a self-hosted server an agent with no computer has nothing to open: Ada gets one.
+  prepare: async (api) => {
+    const machine = fakeMachinesOf.get(api)?.pair({ id: "m-mini", name: "Mac mini", os: "darwin" });
+    if (machine) await api.sandbox.setTarget(ORG_ID, ADA_ID, machine.id);
+  },
   play: async () => {
     await press("Open");
     await dialogOpen();
