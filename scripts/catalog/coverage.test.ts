@@ -66,6 +66,7 @@ describe("coverage", () => {
           "apps/web/src/components/Row.tsx",
         ],
       },
+      webInDesktop: { covered: [], uncovered: [] },
       desktop: { covered: [], uncovered: [] },
     });
   });
@@ -166,7 +167,7 @@ export const AllSet = desktopWindow("window=popover", { covers: ["popover/allSet
     "window/cover",
     "window/report",
   ]);
-  expect(unknownCovers(root)).toEqual(["desktop: popover/gone"]);
+  expect(unknownCovers(root)).toEqual(["desktop window: popover/gone"]);
   // A base from before the desktop was counted: nothing to compare with.
   const { desktop: _, ...older } = c;
   expect(newlyUncovered(c, older as typeof c)).toEqual([]);
@@ -198,4 +199,23 @@ test("every desktop story is fixed-size: its window is the same at any width, pi
     const meta = /const meta = \{([\s\S]*?)\} satisfies Meta/.exec(readFileSync(join(dir, file), "utf8"))?.[1] ?? "";
     expect({ file, fixed: /tags:\s*\[[^\]]*"fixed-size"/.test(meta) }).toEqual({ file, fixed: true });
   }
+});
+
+test("the web app's looks in the desktop app: covered by name, a name that does not exist refused", () => {
+  const root = tree({
+    ...base,
+    "apps/web/src/lib/desktop.ts": "export const inDesktopApp = () => Boolean(window.__agentesDesktop);\n",
+    "apps/web/src/components/Bar.tsx": "export function Bar() {\n  return inDesktopApp() && <header />;\n}\n",
+    "apps/web/src/desktop.css": 'html[data-desktop="mac"] .bar { padding: 0; }\n',
+    "apps/web/stories/desktop/Bar.stories.tsx": `const meta = {
+  parameters: { covers: { desktop: ["components/Bar.tsx#Bar", "components/Gone.tsx#Gone"] } },
+};`,
+  });
+  expect(coverage(root).webInDesktop).toEqual({
+    covered: ["components/Bar.tsx#Bar"],
+    uncovered: ["css/html[data-desktop=mac] .bar"],
+  });
+  expect(unknownCovers(root)).toEqual(["desktop: components/Gone.tsx#Gone"]);
+  const before = { ...coverage(root), webInDesktop: undefined } as unknown as Parameters<typeof newlyUncovered>[1];
+  expect(newlyUncovered(coverage(root), before)).toEqual([]);
 });

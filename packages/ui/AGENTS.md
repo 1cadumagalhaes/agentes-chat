@@ -8,8 +8,9 @@ commit it sits on). [advisory]: nothing fails yet. [judgment]: a reviewer decide
 
 ## Tokens
 
-- `src/styles/tokens.css` is a copy of `docs/design/design-system/tokens.css`: change both. Icons are generated from
-  `docs/design/icons` (`bun run icons` here). [`test/design-source.test.ts`]
+- `src/styles/tokens.css` is the one source of the tokens: after a change, `bun run tokens` in `packages/tokens`
+  regenerates the TypeScript twin the phone, the emails and the error page read. [`packages/tokens/test/tokens.test.ts`]
+  Icons are generated from `docs/design/icons` (`bun run icons` here). [`test/design-source.test.ts`]
 - Spacing is `--space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-6` 24, `-8` 32, `--form-gap`, `--row-py`, `--dialog-pad`:
   `tokens.css` is the one sheet with raw values. [counters `spacing-raw`, `spacing-offscale`,
   `apps/web/test/spacing-ratchet.test.ts`]

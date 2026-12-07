@@ -102,6 +102,29 @@ To picture one area while you write its stories, start the workflow by hand with
 gh workflow run catalog.yml --ref <your branch> -f only='Web/Settings/**'
 ```
 
+## The web app inside the desktop app
+
+The desktop app's main window loads the web app, which draws differently there: its own title bar with room for a
+Mac's window buttons (`apps/web/src/desktop.css`), This Mac, a right click's menu, sign-in through the browser. The
+option `desktop` of `screen()` opens a story as that window does (`apps/web/stories/desktop.ts`): it sets
+`window.__agentesDesktop` as `main_window.rs` does, `data-desktop`, `data-desktop-renderer` and `data-fullscreen` on
+`<html>` as `main.tsx` and the app do, the user agent as each system's web view says it, and answers the app's
+`this_mac` command with what the story gives. With `status: { local: true }` (the server the app runs on this
+computer) the fake server is a self-hosted one.
+
+```tsx
+export const ServerHere: StoryObj = screen("/login", { desktop: { status: { local: true } } });
+export const Windows: StoryObj = screen(path, { desktop: { platform: "windows" } });
+```
+
+These stories are in `apps/web/stories/desktop/`, titled `Desktop/Web app/<Screen>`, named by what differs and tagged
+`fixed-size`: the app's window is 960 wide or more with a mouse, so they are pictured at 1280 only. Their
+`covers.desktop` names what they show, from what `scripts/catalog/desktop-looks.ts` lists: each place in
+`apps/web/src` that asks whether it is in the app (`<file>#<function>`), each rule of `desktop.css` that draws
+(`css/<media condition> <selector>`, quotes dropped), and each rule of another stylesheet whose selector names the
+app's attributes on `<html>` (`css/<file> <media condition> <selector>`). Coverage prints the ones no story shows. What no picture can show
+(where a sign-in comes back, the Dock's badge) is in its `UNSEEN` list with the reason.
+
 ## A desktop window story
 
 The desktop app (`apps/desktop`) draws its own windows with web code: the tray popover, the notch, the main window's
@@ -180,10 +203,11 @@ the line in the description is read without a new push.
 Nothing here blocks a merge. The Catalog check fails when an install does not match its lockfile, the catalog does
 not build or type-check, a story file is missing from its index, a story's `covers` names a route or a file that does
 not exist, a picture script crashes or its tests fail, a quarter of the stories could not be pictured, main's pictures
-to compare with could not be fetched, or the pull request has a broken story: in a story file it touched, or a story
-that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for). A changed picture
-never fails it. When a part's props or a screen's words change, fix their stories in the same pull request: the
-check's log names the story and the error.
+to compare with could not be fetched, the pull request has a broken story: in a story file it touched, or a story
+that main pictures whole (the pull request broke it, often by renaming a word its `play` looks for), or more than 1%
+of the run's pictures, and more than 5, are unstable in its own takes (the run then compared too few: the log names
+them). A changed picture never fails it. When a part's props or a screen's words change, fix their stories in the
+same pull request: the check's log names the story and the error.
 
 ## Pictures stay private
 
@@ -206,6 +230,39 @@ When the repository variable `PICTURES_URL` names a review site, runs of this re
 pictures there (`scripts/catalog/report.ts`), and what a reviewer decides comes back to the pull request
 (`scripts/catalog/decisions.ts`). A quarter whose pictures did not reach the site says so in the summary, and the run
 is still compared. Forks get the summary and the sealed pictures only.
+
+### An unstable picture's two takes
+
+A picture that differs from main's is taken a second time on a CPU slowed four times. It counts as changed when the
+second take repeats the first. A second take that doesn't is taken again, twice at most (the manifest's `retakes`, and
+the count in the summary's "Pictured again" line). A picture is unstable when two takes of it still differ: two
+pictures in a row, or the first take and the last second take. A second take that draws main's picture is no repeat:
+a story that draws main's look on one take and another look on the next is unstable, not unchanged. Both takes are
+kept, sealed with the run's pictures in `takes/`, named by story and mode and never by a hash, so neither can pass for
+a picture. Two pictures in a row of the first take that differ are `takes/<story id>.<mode>.1.png` and `.2.png`; those
+of the second take are `takes/<story id>.<mode>.again.1.png` and `.again.2.png`, the earlier first (the first take's
+picture, when the second take did not repeat it).
+The manifest records where they differ (`differs`: the box around the differing pixels, in the picture's own pixels
+from its top left, and how many differ), and the summary's "Unstable" list says it:
+
+```
+- Web/Shell/Sidebar/Member (dark-1280): differs from one take to the next: 16 pixels differ, in 4×4 at 243,8
+```
+
+Open the two files of that story and mode side by side at that box: what differs there is what the story does not
+hold still. What it has been so far:
+
+- A 4×4 box in a sky (a star, a cloud's edge): the sky draws it from `performance.now()`. A screen's picture is held at
+  one instant (`holdStill` in `apps/web/stories/app.tsx`, which also asks every sky to draw again there): a sky that
+  ignores that redraw keeps an older frame.
+- A whole sky a shade apart behind a full-screen menu: the same, a sky that did not draw again under the menu.
+- The whole page a few pixels up or down: a smooth scroll still under way. Under reduced motion, which the capture
+  asks for, a scroll goes at once (`scrollMotion()` from `@agenteschat/ui`).
+- Another state altogether (a drawer open in one take, closed in the other): the story's `play` looked for something
+  before the page had drawn it. Wait for it with a `find…` query, never with a pause.
+- One to a few pixels a level or two apart on a rounded corner or an icon's edge: the renderer's anti-aliasing. The
+  capture's Chrome runs with switches that make it raster every frame the same way (`launch` in
+  `scripts/geometry/check.ts`).
 
 ## The result from main's code
 
@@ -243,8 +300,8 @@ what `workflow_run` and `pull_request_target` must never do.
 ## Coverage and twins
 
 `scripts/catalog/coverage.ts` lists what exists in code with no story: kit components, the web app's routes, its
-files that open a dialog, a menu, a popover or a sheet, and the desktop app's windows and their states. The run's
-summary prints the four counts.
+files that open a dialog, a menu, a popover or a sheet, its looks inside the desktop app, and the desktop app's own
+windows and their states. The run's summary prints the five counts.
 
 `scripts/catalog/parity.ts` knows which components the phone app re-implements from the web (`twins.json` holds the
 pairs a shared name cannot find). A pull request that changes one side of a twin is told so. A line `Phone: <why>` or
