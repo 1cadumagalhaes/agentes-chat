@@ -356,9 +356,9 @@ describe("the baseline only shrinks", () => {
     // A modifier on the box renames too.
     const roles = "clip@320 div.roles-row in div.ac-list.ac-list--settled.roles-list";
     expect(unexplained([roles], [roles.replace("--settled", "--settled.ac-list--x")], rules, new Set())).toEqual([]);
-    expect(unexplained([roles], ["clip@320 div.roles-row in div.ac-list.ac-list--x.roles-list"], rules, new Set())).toEqual(
-      [],
-    );
+    expect(
+      unexplained([roles], ["clip@320 div.roles-row in div.ac-list.ac-list--x.roles-list"], rules, new Set()),
+    ).toEqual([]);
     // A name left a bare tag without its modifiers names nothing.
     const orbit = "clip@320 span.ac-icon--orbit in div.foo";
     const chip = "clip@320 span.ac-chip--x in div.foo";
