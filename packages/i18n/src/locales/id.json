@@ -19449,6 +19449,28 @@
       "notDone": "{{to}} tidak selesai. {{from}} sedang menulis",
       "handedOff": "{{to}} mengerjakan yang diserahkan {{from}}"
     },
+    "consultLine": {
+      "answering": "Menjawab {{name}}",
+      "helping": "Membantu {{name}}",
+      "yourApproval": "Menunggu persetujuanmu",
+      "yourAnswer": "Menunggu jawabanmu",
+      "waitingApproval": "Menunggu persetujuan",
+      "waitingInput": "Menunggu jawaban",
+      "waitingComputer": "Menunggu komputer",
+      "waitingProvider": "AI tidak merespons · mencoba lagi sendiri",
+      "waitingAgents": "Menyerahkan sebagian dan sedang menunggu kabar",
+      "queued": "Dalam antrean",
+      "answered": "Sedang menulis, {{name}} sudah menjawab",
+      "done": "Sedang menulis, {{name}} sudah selesai",
+      "notDone": "Sedang menulis, {{name}} tidak selesai",
+      "writing": "Sedang menulis"
+    },
+    "talkCard": {
+      "answering": "menjawab",
+      "stillAnswering": "Menjawab…",
+      "see": "Lihat percakapan",
+      "seeMany": "Lihat semua percakapan"
+    },
     "consultation": {
       "answered": "{{name}} sudah menjawab",
       "expired": "{{name}} tidak menjawab tepat waktu",

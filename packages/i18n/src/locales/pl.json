@@ -21349,6 +21349,28 @@
       "notDone": "{{to}} nie skończył. {{from}} pisze",
       "handedOff": "{{to}} pracuje nad tym, co przekazał {{from}}"
     },
+    "consultLine": {
+      "answering": "Odpowiada agentowi {{name}}",
+      "helping": "Pomaga agentowi {{name}}",
+      "yourApproval": "Czeka na twoje zatwierdzenie",
+      "yourAnswer": "Czeka na twoją odpowiedź",
+      "waitingApproval": "Czeka na zatwierdzenie",
+      "waitingInput": "Czeka na odpowiedź",
+      "waitingComputer": "Czeka na komputer",
+      "waitingProvider": "AI nie odpowiada · ponowi próbę automatycznie",
+      "waitingAgents": "Przekazał część dalej i czeka na odpowiedź",
+      "queued": "W kolejce",
+      "answered": "Pisze, jest odpowiedź od: {{name}}",
+      "done": "Pisze, {{name}}: gotowe",
+      "notDone": "Pisze, {{name}}: nie skończono",
+      "writing": "Pisze"
+    },
+    "talkCard": {
+      "answering": "odpowiada",
+      "stillAnswering": "Odpowiada…",
+      "see": "Zobacz rozmowę",
+      "seeMany": "Zobacz rozmowy"
+    },
     "consultation": {
       "answered": "Odpowiedź od: {{name}}",
       "expired": "{{name}} nie odpowiedział na czas",

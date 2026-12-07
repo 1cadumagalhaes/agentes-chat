@@ -19453,6 +19453,28 @@
       "notDone": "{{to}} 没有完成。{{from}} 正在撰写",
       "handedOff": "{{to}} 正在处理 {{from}} 交给它的工作"
     },
+    "consultLine": {
+      "answering": "正在回答 {{name}}",
+      "helping": "正在协助 {{name}}",
+      "yourApproval": "正在等你批准",
+      "yourAnswer": "正在等你回答",
+      "waitingApproval": "正在等待批准",
+      "waitingInput": "正在等待回答",
+      "waitingComputer": "正在等待电脑",
+      "waitingProvider": "AI 没有响应 · 会自动重试",
+      "waitingAgents": "把部分工作交了出去，正在等待回复",
+      "queued": "正在排队",
+      "answered": "正在撰写，{{name}} 已回答",
+      "done": "正在撰写，{{name}} 已完成",
+      "notDone": "正在撰写，{{name}} 没有完成",
+      "writing": "正在撰写"
+    },
+    "talkCard": {
+      "answering": "正在回答",
+      "stillAnswering": "正在回答…",
+      "see": "查看对话",
+      "seeMany": "查看所有对话"
+    },
     "consultation": {
       "answered": "{{name}} 已回答",
       "expired": "{{name}} 没有及时回答",

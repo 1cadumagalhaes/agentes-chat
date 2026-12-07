@@ -1,6 +1,9 @@
 import { listParts } from "@agenteschat/i18n/format";
+import type { TFunction } from "i18next";
 import type { WorkView } from "../api/types";
 import { type ConsultPair, type ConsultPairItem, handOffOf, pairItemOf } from "./consult-group";
+import { capitalize, durationText } from "./format";
+import { plainLines } from "./markdown";
 import { consultationOfNotice } from "./notices";
 
 /**
@@ -142,4 +145,97 @@ export function talkSides(list: readonly Pick<TalkNotice, "askerId" | "askedId">
   asked: string[];
 } {
   return { askers: unique(list.map((x) => x.askerId)), asked: unique(list.map((x) => x.askedId)) };
+}
+
+/**
+ * The phone's talk card (the line's place in the conversation): "[face] Theo › [face] Atlas", the question in the
+ * asker's words, the start of each answer beside its agent's face, and a footer with its state and "View".
+ * `live`: the agent's colour; `you`: amber, it waits on the reader; `wait`: on someone or something else; `bad`: red;
+ * `done`: quiet.
+ */
+export type TalkCardTone = "live" | "you" | "wait" | "bad" | "done";
+
+export interface TalkCardFoot {
+  text: string;
+  tone: TalkCardTone;
+}
+
+/** One line under the question: an asked agent's answer (its start, in plain words), or that it still answers. */
+export interface TalkCardRow {
+  agentId: string;
+  /** Null: it still answers ("Respondendo…" in its colour). */
+  text: string | null;
+}
+
+/** The most answers a card lists; past that, its conversation has them. */
+export const TALK_CARD_ROWS = 3;
+
+/** Markdown in plain words on one line, for a card's few lines. */
+export const plainWords = (markdown: string) => plainLines(markdown).join(" ").trim();
+
+/** The question the card quotes: the one its tap opens, in plain words; null when none was kept. */
+export function talkCardQuestion(items: readonly ConsultPairItem[], pair: Pick<ConsultPair, "opens">): string | null {
+  const shown = items.find((x) => x.id === pair.opens) ?? items[0];
+  return shown?.question ? plainWords(shown.question) || null : null;
+}
+
+/**
+ * The answers under the question: each one that came back (or why it couldn't), and, beside others, each one still
+ * out. A single question still out shows none: its footer says it ("Respondendo · 12 s").
+ */
+export function talkCardRows(items: readonly ConsultPairItem[]): TalkCardRow[] {
+  const several = items.length > 1;
+  return items.slice(0, TALK_CARD_ROWS).flatMap((c) => {
+    if (c.status === "open") return several ? [{ agentId: c.consultedAgentId, text: null }] : [];
+    const text = c.answer ? plainWords(c.answer) : "";
+    return text ? [{ agentId: c.consultedAgentId, text }] : [];
+  });
+}
+
+/** The agents still at work on what they were asked: each in its aura. */
+export const talkCardWorking = (items: readonly ConsultPairItem[], pair: Pick<ConsultPair, "tone">) =>
+  pair.tone === "live" ? items.filter((c) => c.status === "open").map((c) => c.consultedAgentId) : [];
+
+/**
+ * The card's footer, the pair's word starting with a capital and its time: "Respondendo · 12 s", "Esperando sua
+ * aprovação", "1 de 2 responderam · 30 s", "Levou 40 s", "Não terminou". A question out is said from the side of the
+ * agent that answers it, whose face leads the work. Null when there is nothing to say (an answer with no times).
+ */
+export function talkCardFoot(t: TFunction, locale: string, pair: ConsultPair): TalkCardFoot | null {
+  const say = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  const time = pair.seconds ? durationText(t, pair.seconds * 1000) : null;
+  if (pair.tone === null) {
+    // It all came back: how long it took, or a note that needed no answer.
+    if (pair.word) return { text: capitalize(say(pair.word.key, pair.word.values), locale), tone: "done" };
+    return time ? { text: capitalize(say("chat.consultPair.took", { time }), locale), tone: "done" } : null;
+  }
+  const key =
+    pair.word?.key === "chat.consultPair.asking"
+      ? "chat.talkCard.answering"
+      : pair.word?.key === "chat.consultGroup.progress"
+        ? "chat.consultPair.someAnswered"
+        : pair.word?.key;
+  if (!key) return null;
+  const word = capitalize(say(key, pair.word?.values), locale);
+  // What waits on the reader says no clock (no countdown on what is theirs to do); an ending, none either.
+  const timed = time && (pair.tone === "live" || pair.tone === "wait");
+  return { text: timed ? `${word} · ${time}` : word, tone: pair.tone };
+}
+
+/** A handed work's footer, from its line's word (`talkStateOfWork`); done, how long it took. */
+export function talkCardWorkFoot(
+  t: TFunction,
+  locale: string,
+  w: Pick<WorkView, "startedAt" | "finishedAt">,
+  state: AgentTalkState | null,
+): TalkCardFoot | null {
+  const say = t as unknown as (key: string, options?: Record<string, unknown>) => string;
+  if (state) {
+    const tone: TalkCardTone = state.tone === "waiting" ? "you" : state.tone === "failed" ? "bad" : "live";
+    return { text: capitalize(say(state.key, state.values), locale), tone };
+  }
+  const took = w.finishedAt ? Date.parse(w.finishedAt) - Date.parse(w.startedAt) : Number.NaN;
+  if (Number.isNaN(took)) return null;
+  const time = durationText(t, Math.max(1000, took));
+  return { text: capitalize(say("chat.consultPair.took", { time }), locale), tone: "done" };
 }

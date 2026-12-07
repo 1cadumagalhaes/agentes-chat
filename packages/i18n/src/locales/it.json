@@ -20720,6 +20720,28 @@
       "notDone": "{{to}} non ha finito. {{from}} sta scrivendo",
       "handedOff": "{{to}} lavora su ciò che {{from}} gli ha passato"
     },
+    "consultLine": {
+      "answering": "Risponde a {{name}}",
+      "helping": "Aiuta {{name}}",
+      "yourApproval": "Aspetta la tua approvazione",
+      "yourAnswer": "Aspetta la tua risposta",
+      "waitingApproval": "Aspetta un'approvazione",
+      "waitingInput": "Aspetta una risposta",
+      "waitingComputer": "Aspetta il computer",
+      "waitingProvider": "L'IA non risponde · riprova da sola",
+      "waitingAgents": "Ha passato una parte ad altri e aspetta notizie",
+      "queued": "In coda",
+      "answered": "Sta scrivendo, {{name}} ha risposto",
+      "done": "Sta scrivendo, {{name}} ha finito",
+      "notDone": "Sta scrivendo, {{name}} non ha finito",
+      "writing": "Sta scrivendo"
+    },
+    "talkCard": {
+      "answering": "risponde",
+      "stillAnswering": "Risponde…",
+      "see": "Vedi conversazione",
+      "seeMany": "Vedi conversazioni"
+    },
     "consultation": {
       "answered": "{{name}} ha risposto",
       "expired": "{{name}} non ha risposto in tempo",

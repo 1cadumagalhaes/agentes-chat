@@ -21199,6 +21199,18 @@ export const en = {
       notDone: "Writing, {{name}} didn't finish",
       writing: "Writing",
     },
+    /**
+     * The phone's card for agents asking one another (`AgentTalkCard`): its footer's words start with a capital
+     * (`talkCardFoot`), as the pair's words do.
+     */
+    talkCard: {
+      /** A question out, said of the agent answering it: "Answering · 12 s". */
+      answering: "answering",
+      /** Beside the others' answers, one agent still answering. */
+      stillAnswering: "Answering…",
+      see: "See conversation",
+      seeMany: "See conversations",
+    },
     /** The card on top of a reply when the agent asked another agent (`meta.consulted`). */
     consultation: {
       answered: "{{name}} answered",

@@ -20078,6 +20078,28 @@
       "notDone": "{{to}} ist nicht fertig geworden. {{from}} schreibt",
       "handedOff": "{{to}} arbeitet an dem, was {{from}} übergeben hat"
     },
+    "consultLine": {
+      "answering": "Antwortet {{name}}",
+      "helping": "Hilft {{name}}",
+      "yourApproval": "Wartet auf deine Freigabe",
+      "yourAnswer": "Wartet auf deine Antwort",
+      "waitingApproval": "Wartet auf eine Freigabe",
+      "waitingInput": "Wartet auf eine Antwort",
+      "waitingComputer": "Wartet auf den Computer",
+      "waitingProvider": "Die KI antwortet nicht · versucht es von selbst erneut",
+      "waitingAgents": "Hat einen Teil weitergegeben und wartet auf Rückmeldung",
+      "queued": "In der Warteschlange",
+      "answered": "Schreibt, {{name}} hat geantwortet",
+      "done": "Schreibt, {{name}} ist fertig",
+      "notDone": "Schreibt, {{name}} ist nicht fertig geworden",
+      "writing": "Schreibt"
+    },
+    "talkCard": {
+      "answering": "antwortet",
+      "stillAnswering": "Antwortet…",
+      "see": "Unterhaltung ansehen",
+      "seeMany": "Unterhaltungen ansehen"
+    },
     "consultation": {
       "answered": "{{name}} hat geantwortet",
       "expired": "{{name}} hat nicht rechtzeitig geantwortet",

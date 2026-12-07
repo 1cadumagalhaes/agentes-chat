@@ -19389,6 +19389,28 @@
       "notDone": "{{to}}は完了できませんでした。{{from}}が書いています",
       "handedOff": "{{to}}は{{from}}から任された作業をしています"
     },
+    "consultLine": {
+      "answering": "{{name}}に回答中",
+      "helping": "{{name}}を手伝っています",
+      "yourApproval": "あなたの承認を待っています",
+      "yourAnswer": "あなたの回答を待っています",
+      "waitingApproval": "承認を待っています",
+      "waitingInput": "回答を待っています",
+      "waitingComputer": "コンピューターを待っています",
+      "waitingProvider": "AIが応答していません · 自動で再試行します",
+      "waitingAgents": "一部を引き継ぎ、返事を待っています",
+      "queued": "順番待ちです",
+      "answered": "書いています。{{name}}が回答しました",
+      "done": "書いています。{{name}}が完了しました",
+      "notDone": "書いています。{{name}}は完了できませんでした",
+      "writing": "書いています"
+    },
+    "talkCard": {
+      "answering": "回答中",
+      "stillAnswering": "回答中…",
+      "see": "会話を見る",
+      "seeMany": "すべての会話を見る"
+    },
     "consultation": {
       "answered": "{{name}}が回答しました",
       "expired": "{{name}}は時間内に回答しませんでした",

@@ -20869,6 +20869,18 @@ export const ptBR = {
       notDone_female: "Escrevendo, a {{name}} não terminou",
       writing: "Escrevendo",
     },
+    /**
+     * The phone's card for agents asking one another (`AgentTalkCard`): its footer's words start with a capital
+     * (`talkCardFoot`), as the pair's words do.
+     */
+    talkCard: {
+      /** A question out, said of the agent answering it: "Respondendo · 12 s". */
+      answering: "respondendo",
+      /** Beside the others' answers, one agent still answering. */
+      stillAnswering: "Respondendo…",
+      see: "Ver conversa",
+      seeMany: "Ver conversas",
+    },
     /** The card on top of a reply when the agent asked another agent (`meta.consulted`). */
     consultation: {
       answered: "{{name}} respondeu",
