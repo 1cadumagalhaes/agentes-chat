@@ -16,7 +16,6 @@ import { createFakeAuth } from "../test/fake-auth";
 import { FakeSocket, fakeSockets } from "../test/fake-socket";
 import { type DesktopApp, openInDesktopApp } from "./desktop";
 import { englishAnswers, inEnglish } from "./english";
-import { forgetBrowserStorage } from "./fresh-browser";
 
 export { ADA_ID, ATLAS_ID, ENG_ID, GENERAL_ID, NOW, ORG_ID } from "../test/fake-api";
 
@@ -81,9 +80,10 @@ async function startApp(path: string, options: ScreenOptions, globals: StoryCont
     isAppLocale(globals.locale) && globals.locale !== "en" ? globals.locale : (options.locale ?? "en");
   const theme = globals.theme === "dark" ? "dark" : "light";
   // What a browser keeps between visits is the app's start here: each story starts like a fresh browser, or one
-  // story's saved view (a sidebar section folded, a list picked over cards) is the next one's picture. The catalog's
-  // preview empties it too, before the app's modules read it as they load.
-  forgetBrowserStorage();
+  // story's saved view (a sidebar section folded, a list picked over cards) is the next one's picture. Storybook's own
+  // keys share the origin and stay.
+  for (const area of [localStorage, sessionStorage])
+    for (const key of Object.keys(area)) if (!/storybook/i.test(key)) area.removeItem(key);
   shownWhole.clear();
   // The app follows the person's picks (this browser's and the server's) over the catalog's toolbar: they are the
   // toolbar's here. The fake server's Walter picked Portuguese otherwise.

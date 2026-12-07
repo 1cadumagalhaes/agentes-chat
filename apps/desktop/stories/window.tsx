@@ -4,7 +4,6 @@ import type { StoryContext, StoryObj } from "@storybook/react-vite";
 import { I18nextProvider } from "react-i18next";
 import "../src/styles.css";
 import { within } from "storybook/test";
-import { forgetBrowserStorage as freshStorage } from "../../web/stories/fresh-browser";
 import { AppProvider } from "../src/app";
 import { DesktopStore } from "../src/control/store";
 import { fakeHostAt } from "../src/dev/address";
@@ -35,8 +34,11 @@ export function putAddress(address: string) {
 /** The `route=` of a design address: the app layer's first route. */
 export const routeAt = (route: LayerRoute) => `route=${encodeURIComponent(JSON.stringify(route))}`;
 
-/** Each story starts like a freshly installed app: no preference of a story before. */
-export { freshStorage };
+/** Each story starts like a freshly installed app: no preference of a story before. Storybook's own keys stay. */
+export function freshStorage() {
+  for (const area of [localStorage, sessionStorage])
+    for (const key of Object.keys(area)) if (!/storybook/i.test(key)) area.removeItem(key);
+}
 
 /** The app's language from the catalog's toolbar, as if picked in its settings (the cover reads it there too). */
 export function pickedLocale(globals: StoryContext["globals"]) {
