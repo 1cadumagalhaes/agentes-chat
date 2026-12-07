@@ -90,7 +90,7 @@ export function statusOf(
       // Advisory: an unlisted change doesn't fail anything yet.
       return { state: "success", description: `${unlisted} changed that the author did not list${tail}` };
     case "needs_person":
-      return { state: "success", description: `${changed} changed in the kit${tail}` };
+      return { state: "success", description: `${changed} changed in the shared components${tail}` };
     case "not_compared":
       return { state: "error", description: `Not compared with main: ${why}` };
     case "waiting":
