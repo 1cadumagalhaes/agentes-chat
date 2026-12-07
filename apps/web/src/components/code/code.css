@@ -1086,6 +1086,39 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   aspect-ratio: 1280 / 900;
 }
 /*
+ * A cover that waits for someone (a fix to run there, a switch, try again) has no screen opening under it. In a short
+ * section the screen's shape left it a narrow card inside the section, its words one to a line and its command cut:
+ * here it is the section's own content instead, flat on the panel's ground across the whole stage (no sky, frost or
+ * box under its words), and it scrolls in the stage when the section is shorter than what it says. The sky's covers
+ * (the screen opening, ready) and a question over the live screen keep the screen's shape.
+ */
+.code-sstage .cmp-body > .cmp-stage > .brw-dim:not(.brw-dim--sky, .is-clear),
+.code-sstage .cmp-body > .dsk > .dsk-stage > .brw-dim:not(.brw-dim--sky, .is-clear) {
+  place-self: stretch;
+  width: auto;
+  aspect-ratio: auto;
+  place-items: safe center;
+  padding: 4px 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.code-sstage .cmp-body > .cmp-stage > .brw-dim:not(.brw-dim--sky, .is-clear) > .brw-dim__box,
+.code-sstage .cmp-body > .dsk > .dsk-stage > .brw-dim:not(.brw-dim--sky, .is-clear) > .brw-dim__box {
+  max-width: min(420px, 100%);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.code-sstage .cmp-body > .cmp-stage:has(> .brw-dim:not(.brw-dim--sky, .is-clear)) > .cmp-stage__box,
+.code-sstage .cmp-body > .dsk:not([data-state="live"]) > .dsk-stage:has(> .brw-dim:not(.brw-dim--sky, .is-clear)) > .dsk-screen,
+.code-sbody:has(> .code-sstage .cmp-body > .cmp-stage > .brw-dim:not(.brw-dim--sky, .is-clear)) > .code-ssky,
+.code-sbody:has(> .code-sstage .cmp-body > .dsk > .dsk-stage > .brw-dim:not(.brw-dim--sky, .is-clear)) > .code-ssky {
+  visibility: hidden;
+}
+/*
  * Under the screen, what programs there can see is an ⓘ at the panel's bottom right (`notice: "hint"`): the panel has no
  * room for a sentence, and words never sit on the sky's pixels. The agent's steps and the keys' line in control are the
  * panel's foot, on the panel's own ground from side to side, reaching through the body's 20 px.
