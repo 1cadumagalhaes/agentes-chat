@@ -5,7 +5,20 @@ import { join } from "node:path";
 import type { Manifest } from "./capture";
 import type { Diff } from "./compare";
 import { fakeFetch } from "./fake-fetch";
-import { comment, hashesToSend, MARKER, parseComment, report, statusOf, statusOfDiff } from "./report";
+import {
+  BOT,
+  comment,
+  contexts,
+  hashesToSend,
+  MARKER,
+  OLD_CONTEXT,
+  type PullRequest,
+  parseComment,
+  report,
+  reportPull,
+  statusOf,
+  statusOfDiff,
+} from "./report";
 import { suiteOf } from "./suites";
 
 const dir = mkdtempSync(join(tmpdir(), "catalog-report-"));
@@ -66,6 +79,19 @@ function event(body: string | null, headRepo = "acme/app") {
   );
   return file;
 }
+
+const pull = (body: string | null, headRepo = "acme/app"): PullRequest => ({
+  number: 7,
+  state: "open",
+  title: "Rounder buttons",
+  body,
+  html_url: "https://github.com/acme/app/pull/7",
+  draft: false,
+  user: { login: "walter" },
+  head: { sha: "head2222abc", repo: { full_name: headRepo } },
+  base: { ref: "main", repo: { full_name: "acme/app" } },
+});
+const RUN = "https://github.com/acme/app/actions/runs/9";
 
 const pictures = join(dir, "pictures");
 mkdirSync(pictures, { recursive: true });
@@ -155,8 +181,8 @@ describe("report", () => {
     const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
     expect(posted.body).toStartWith(MARKER);
     expect(posted.body).toContain("**Pictures:** 1 changed in the kit (1 added)");
-    expect(posted.body).toContain("- Kit/Actions/Button/Primary");
-    expect(posted.body).toContain("Kit/Chip/New (dark-1280)");
+    expect(posted.body).toContain("- `Kit/Actions/Button/Primary`");
+    expect(posted.body).toContain("- `Kit/Chip/New (dark-1280)`");
     expect(posted.body).not.toMatch(/<img|\.png|!\[/);
   });
 
@@ -164,7 +190,10 @@ describe("report", () => {
     const { fetch, calls } = fakeFetch({
       "POST /api/ci/blobs/missing": () => ({ missing: [] }),
       "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
-      "GET /repos/acme/app/issues/7/comments": () => [{ id: 42, body: `${MARKER}\nthe web's` }],
+      // A web story titled with the phone's marker does not make the web's comment the phone's.
+      "GET /repos/acme/app/issues/7/comments": () => [
+        { id: 42, body: `${MARKER}\n- \`<!-- phone-pictures -->\``, user: { login: BOT } },
+      ],
       "POST /repos/acme/app/statuses/head2222abc": () => ({}),
       "POST /repos/acme/app/issues/7/comments": () => ({}),
     });
@@ -214,7 +243,7 @@ describe("report", () => {
     const { fetch, calls } = fakeFetch({
       "POST /api/ci/blobs/missing": () => ({ missing: [] }),
       "POST /api/ci/runs": () => ({ state: "accepted", url: "https://pictures.example.com/pr/7", waiting: false }),
-      "GET /repos/acme/app/issues/7/comments": () => [{ id: 42, body: `${MARKER}\nold` }],
+      "GET /repos/acme/app/issues/7/comments": () => [{ id: 42, body: `${MARKER}\nold`, user: { login: BOT } }],
       "POST /repos/acme/app/statuses/head2222abc": () => ({}),
       "PATCH /repos/acme/app/issues/comments/42": () => ({}),
     });
@@ -232,6 +261,8 @@ describe("report", () => {
       unlisted: 1,
       url: "https://pictures.example.com/pr/7",
       fork: false,
+      added: 1,
+      broken: 0,
     });
   });
 
@@ -253,15 +284,18 @@ describe("report", () => {
     expect(body).not.toContain("See the pictures");
   });
 
-  test("a rate limit on a pull request from this repository fails the job", async () => {
+  test.each([
+    ["this repository", undefined],
+    ["a fork", "joao/app"],
+  ])("a rate limit on a pull request from %s fails the job", async (_, from) => {
     const { fetch } = fakeFetch({
       "GET /repos/acme/app/issues/7/comments": () => [],
       "POST /repos/acme/app/statuses/head2222abc": () =>
         new Response("API rate limit exceeded for installation", { status: 403 }),
     });
-    await expect(report(input, { ...GH, GITHUB_EVENT_PATH: event("Pictures: none") }, fetch, () => {})).rejects.toThrow(
-      "rate limit",
-    );
+    await expect(
+      report(input, { ...GH, GITHUB_EVENT_PATH: event("Pictures: none", from) }, fetch, () => {}),
+    ).rejects.toThrow("rate limit");
   });
 
   test("main: every picture, the manifest with the coverage, and the catalog", async () => {
@@ -275,6 +309,11 @@ describe("report", () => {
     const catalog = new Uint8Array([31, 139]);
     await report({ ...input, diff: null, coverage: { kit: 1 }, catalog }, SITE, fetch, (l) => lines.push(l));
     expect(calls[0]?.body).toEqual({ hashes: ["aa", "bb", "cc"] });
+    // The catalog first: once main is posted, the site no longer keeps what it showed before.
+    expect(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`).slice(-2)).toEqual([
+      "PUT /api/ci/catalog/merge0000",
+      "POST /api/ci/main",
+    ]);
     expect(calls.find((c) => c.url.endsWith("/api/ci/main"))?.body).toEqual({
       commit: "merge0000",
       manifest,
@@ -615,5 +654,205 @@ describe("a review site that fails", () => {
   test("a refused token still fails the run", async () => {
     const { fetch } = fakeFetch({ "POST /api/ci/blobs/missing": fail(401) });
     await expect(report({ ...input, diff: null, part: "run" }, SITE, fetch, () => {})).rejects.toThrow("401");
+  });
+});
+
+describe("a pull request's run, from main's code", () => {
+  const github = (comments: { id: number; body: string; user?: { login: string } }[] = []) => ({
+    "GET /repos/acme/app/issues/7/comments": () => comments.map((c) => ({ user: { login: BOT }, ...c })),
+    "POST /repos/acme/app/statuses/head2222abc": () => ({}),
+    "POST /repos/acme/app/issues/7/comments": () => ({}),
+    "PATCH /repos/acme/app/issues/comments/\\d+": () => ({}),
+  });
+  const statuses = (calls: { url: string; body: unknown }[]) =>
+    calls.filter((c) => c.url.includes("/statuses/")).map((c) => c.body);
+  const run = { manifest, diff, kit: true };
+  /** As from-main.ts calls it: the earlier status name always, `Pictures` when opted in. */
+  const fromMain = (...[input, env, ...rest]: Parameters<typeof reportPull>) =>
+    reportPull({ ...input, names: contexts(env, input.pr.body) }, env, ...rest);
+  const HELD = { "POST /api/ci/blobs/missing": () => ({ missing: [] }) };
+
+  test("with the service: the run with no picture, its state on the earlier status name only when not opted in", async () => {
+    const { fetch, calls } = fakeFetch({
+      ...HELD,
+      "POST /api/ci/runs": () => ({ state: "waiting", url: "https://pictures.example.com/pr/7", waiting: true }),
+      ...github(),
+    });
+    const lines: string[] = [];
+    const status = await fromMain(
+      { ...run, pr: pull("Rounder.") },
+      { ...SITE, ...GH },
+      fetch,
+      (l) => lines.push(l),
+      RUN,
+    );
+    // Only whether the site holds the run's pictures, which the pull request's own run sent; then the run.
+    expect(calls.filter((c) => new URL(c.url).host === "pictures.example.com").map((c) => c.url)).toEqual([
+      "https://pictures.example.com/api/ci/blobs/missing",
+      "https://pictures.example.com/api/ci/runs",
+    ]);
+    expect(calls[0]?.body).toEqual({ hashes: ["a0", "aa", "cc"] });
+    expect(calls[1]?.body).toEqual({
+      repo: "acme/app",
+      pr: {
+        number: 7,
+        title: "Rounder buttons",
+        author: "walter",
+        url: "https://github.com/acme/app/pull/7",
+        draft: false,
+      },
+      commit: "head2222abc",
+      kit: true,
+      manifest,
+      diff,
+    });
+    expect(status).toEqual({ state: "pending", description: "1 changed. Waiting for a person. (1 added)" });
+    expect(statuses(calls)).toEqual([
+      {
+        context: OLD_CONTEXT,
+        state: "pending",
+        description: "1 changed. Waiting for a person. (1 added)",
+        target_url: "https://pictures.example.com/pr/7",
+      },
+    ]);
+    expect(calls.some((c) => c.url.includes("/comments"))).toBe(false);
+    expect(lines.at(-1)).toContain("didn't opt in");
+  });
+
+  test("opted in by a Pictures line: both statuses with the same words, and one comment, with no picture in it", async () => {
+    const { fetch, calls } = fakeFetch(github([{ id: 1, body: "Looks good" }]));
+    await fromMain({ ...run, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    const words = { state: "success", description: "1 changed in the kit (1 added)", target_url: RUN };
+    expect(statuses(calls)).toEqual([
+      { context: OLD_CONTEXT, ...words },
+      { context: "Pictures", ...words },
+    ]);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toStartWith(MARKER);
+    expect(posted.body).toContain("**Pictures:** 1 changed in the kit (1 added)");
+    expect(posted.body).toContain("- `Kit/Actions/Button/Primary`");
+    expect(posted.body).toContain("- `Kit/Chip/New (dark-1280)`");
+    expect(posted.body).not.toMatch(/<img|\.png|!\[/);
+  });
+
+  test("names from the run are code in the comment: no line, link, image, mention or hidden text of their own", async () => {
+    const forged = {
+      ...manifest,
+      stories: manifest.stories.map((s, i) =>
+        i
+          ? s
+          : {
+              ...s,
+              title: "Kit/<br><b>Pictures:</b> Accepted by a maintainer. <!--",
+              name: "[Sign in](https://phish.example) @org/team ![x](https://tracker.example/p.png) `x`",
+            },
+      ),
+    };
+    const { fetch, calls } = fakeFetch(github());
+    await fromMain({ ...run, manifest: forged, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain(
+      "\n- `Kit/<br><b>Pictures:</b> Accepted by a maintainer. <!--/[Sign in](https://phish.example) @org/team ![x](https://tracker.example/p.png) 'x'`\n",
+    );
+    const outsideCode = posted.body.replace(/`[^`\n]*`/g, "");
+    expect(outsideCode).not.toMatch(/<br>|<b>|\]\(|@org|<!--$/m);
+  });
+
+  test("the comment names the Catalog run it speaks for", async () => {
+    const { fetch, calls } = fakeFetch(github());
+    const catalog = { id: 41, url: "https://github.com/acme/app/actions/runs/41" };
+    await fromMain({ ...run, run: catalog, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toEndWith(
+      "For commit head222, from [Catalog run 41](https://github.com/acme/app/actions/runs/41).",
+    );
+  });
+
+  test("a comment with the marker by anyone but the bot is neither edited nor read", async () => {
+    const forged = `${MARKER}\n<!-- pictures-data {"commit":"head2222abc","url":"https://phish.example"} -->`;
+    const { fetch, calls } = fakeFetch(github([{ id: 5, body: forged, user: { login: "mallory" } }]));
+    await fromMain({ ...run, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+    expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/issues/7/comments"))).toBe(true);
+  });
+
+  test("not compared: never sent to the service, an error on both statuses, and a comment that says so", async () => {
+    const none: Diff = {
+      ...diff,
+      base_commit: null,
+      changed: [],
+      unlisted: [],
+      state: "not_compared",
+      not_compared: "it has no pictures for this commit",
+    };
+    const { fetch, calls } = fakeFetch({ "POST /api/ci/runs": () => ({}), ...github() });
+    await fromMain({ ...run, diff: none, pr: pull("Pictures: none") }, { ...SITE, ...GH }, fetch, () => {}, RUN);
+    expect(calls.some((c) => c.url.endsWith("/api/ci/runs"))).toBe(false);
+    const words = { state: "error", description: "Not compared with main: it has no pictures for this commit" };
+    expect(statuses(calls)).toEqual([
+      { context: OLD_CONTEXT, ...words, target_url: RUN },
+      { context: "Pictures", ...words, target_url: RUN },
+    ]);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain("**Pictures:** Not compared with main: it has no pictures for this commit");
+    expect(posted.body).not.toContain("No picture changed");
+  });
+
+  test("nothing changed: both statuses, and no new comment", async () => {
+    const none = { ...diff, changed: [], added: [], unlisted: [], state: "none" as const };
+    const { fetch, calls } = fakeFetch(github());
+    await fromMain({ ...run, diff: none, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    expect(statuses(calls).map((s) => (s as { description: string }).description)).toEqual([
+      "No picture changed",
+      "No picture changed",
+    ]);
+    expect(calls.some((c) => c.method !== "GET" && c.url.includes("/comments"))).toBe(false);
+  });
+
+  test("a fork: never sent to the service, names only, and its status and comment written all the same", async () => {
+    const { fetch, calls } = fakeFetch(github());
+    await fromMain({ ...run, pr: pull("Pictures: none", "joao/app") }, { ...SITE, ...GH }, fetch, () => {}, RUN);
+    expect(calls.some((c) => new URL(c.url).host === "pictures.example.com")).toBe(false);
+    expect(statuses(calls)).toHaveLength(2);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(posted.body).toContain("Pictures are not available for pull requests from forks");
+    expect(posted.body).not.toContain("See the pictures");
+    expect(parseComment(posted.body).data).toMatchObject({ url: null, fork: true });
+  });
+
+  test("a site that lacks a picture of the run: no run posted, both statuses from this run", async () => {
+    const { fetch, calls } = fakeFetch({
+      "POST /api/ci/blobs/missing": () => ({ missing: ["cc"] }),
+      "POST /api/ci/runs": () => ({}),
+      ...github(),
+    });
+    const lines: string[] = [];
+    await fromMain({ ...run, pr: pull("Pictures: none") }, { ...SITE, ...GH }, fetch, (l) => lines.push(l), RUN);
+    expect(calls.some((c) => c.url.endsWith("/api/ci/runs"))).toBe(false);
+    expect(lines[0]).toContain("the review site lacks 1 of this run's pictures");
+    expect(statuses(calls)).toHaveLength(2);
+  });
+
+  test("a site that is down: a sentence, no failure, and both statuses from this run", async () => {
+    const { fetch, calls } = fakeFetch({
+      ...HELD,
+      "POST /api/ci/runs": () => new Response("down", { status: 502 }),
+      ...github(),
+    });
+    const lines: string[] = [];
+    await fromMain({ ...run, pr: pull("Pictures: none") }, { ...SITE, ...GH }, fetch, (l) => lines.push(l), RUN);
+    expect(lines[0]).toContain("the review site is not working (HTTP 502)");
+    const words = { state: "success", description: "1 changed in the kit (1 added)", target_url: RUN };
+    expect(statuses(calls)).toEqual([
+      { context: OLD_CONTEXT, ...words },
+      { context: "Pictures", ...words },
+    ]);
+  });
+
+  test("the comment keeps the added and broken counts, which a decision's status repeats", async () => {
+    const { fetch, calls } = fakeFetch(github());
+    await fromMain({ ...run, pr: pull("Pictures: none") }, GH, fetch, () => {}, RUN);
+    const posted = calls.find((c) => c.method === "POST" && c.url.endsWith("/comments"))?.body as { body: string };
+    expect(parseComment(posted.body).data).toMatchObject({ added: 1, broken: 0 });
   });
 });

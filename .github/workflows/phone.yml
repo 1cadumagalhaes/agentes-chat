@@ -316,9 +316,12 @@ jobs:
         env:
           PICTURES_URL: ${{ vars.PICTURES_URL }}
           PICTURES_TOKEN: ${{ secrets.PICTURES_MAIN_TOKEN }}
+        # In two calls, as catalog.yml does: pictures that could not be sent fail the first, and so leave the warning
+        # below; the second says in the log when the site is down or lacks a picture, and posts nothing then.
         run: |
-          bun scripts/catalog/report.ts --suite phone --manifest phone-out/result/manifest.json \
+          bun scripts/catalog/report.ts --suite phone --part blobs --manifest phone-out/result/manifest.json \
             --pictures phone-out/head/pictures
+          bun scripts/catalog/report.ts --suite phone --part run --manifest phone-out/result/manifest.json
       - name: The pictures did not reach the review site
         if: steps.send.outcome == 'failure'
         run: |
