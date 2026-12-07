@@ -5,18 +5,20 @@
  * GitHub: no picture ever goes there.
  *
  *   bun scripts/catalog/report.ts --manifest <file> [--diff <file> --kit true|false] [--pictures <dir>]...
- *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run]
+ *     [--coverage <file>] [--catalog <built catalog .tar.gz>] [--part blobs|run] [--suite web|phone]
  *
  * With `--diff` it reports a pull request (from GITHUB_EVENT_PATH); without, main's run with every picture and the
  * coverage. Changed pictures never fail it. `--part` does one half where the run is reported from several jobs: `blobs`
  * sends the pictures the service lacks (and the catalog, when given) and nothing else; `run` all the rest, no picture.
+ * `--suite phone` reports the phone app's pictures under their own status (`Phone pictures`) and comment.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { Manifest } from "./capture";
-import { type Diff, details, HINT, storyCount } from "./compare";
+import { type Diff, details, hint, storyCount } from "./compare";
 import { parseIntent } from "./intent";
+import { type Suite, suiteOf, WEB } from "./suites";
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 type Env = Record<string, string | undefined>;
@@ -33,70 +35,92 @@ type PullRequest = {
   base: { repo: { full_name: string } };
 };
 
-export const MARKER = "<!-- pictures -->";
-const DETAILS = "<!-- pictures-details -->";
+const markerOf = (suite: Suite) => `<!-- ${suite.marker} -->`;
+const detailsOf = (suite: Suite) => `<!-- ${suite.marker}-details -->`;
+export const MARKER = markerOf(WEB);
 /** What a later decision needs to rewrite the comment's first lines: the counts and the page. */
+/** The status for a comparison; the pull request's run and the one from main's code both word it here, so they agree. */
+export const statusOfDiff = (diff: Diff, state: Diff["state"] | ServerState = diff.state) =>
+  statusOf(state, storyCount(diff.changed), storyCount(diff.unlisted), diff.not_compared, {
+    added: storyCount(diff.added),
+    broken: storyCount(diff.errors),
+  });
+
 export type CommentData = { commit: string; changed: number; unlisted: number; url: string | null; fork: boolean };
 
-/** The commit status for a state, worded as people read it in the pull request's checks. */
+/**
+ * The commit status for a state, worded as people read it in the pull request's checks. `why` says why a run was not
+ * compared. `more`: the stories added and broken, which no state counts: an app that breaks every screen changes no
+ * picture.
+ */
 export function statusOf(
   state: Diff["state"] | ServerState,
   changed: number | null,
   unlisted = 0,
-): { state: "success" | "pending" | "failure"; description: string } {
+  why = "",
+  more: { added: number; broken: number } = { added: 0, broken: 0 },
+): { state: "success" | "pending" | "failure" | "error"; description: string } {
   const n = changed === null ? "" : `${changed} changed. `;
+  const extra = [
+    ...(more.added ? [`${more.added} added`] : []),
+    ...(more.broken ? [`${more.broken} broken`] : []),
+  ].join(", ");
+  const tail = extra ? ` (${extra})` : "";
   switch (state) {
     case "none":
-      return { state: "success", description: "No picture changed" };
+      return { state: "success", description: `No picture changed${tail}` };
     case "listed":
-      return { state: "success", description: `${changed} changed, all listed by the author` };
+      return { state: "success", description: `${changed} changed, all listed by the author${tail}` };
     case "unlisted":
       // Advisory: an unlisted change doesn't fail anything yet.
-      return { state: "success", description: `${unlisted} changed that the author did not list` };
+      return { state: "success", description: `${unlisted} changed that the author did not list${tail}` };
     case "needs_person":
-      return { state: "success", description: `${changed} changed in the kit` };
+      return { state: "success", description: `${changed} changed in the kit${tail}` };
+    case "not_compared":
+      return { state: "error", description: `Not compared with main: ${why}` };
     case "waiting":
-      return { state: "pending", description: `${n}Waiting for a person.` };
+      return { state: "pending", description: `${n}Waiting for a person.${tail}` };
     case "accepted":
-      return { state: "success", description: `${n}Accepted by a maintainer.` };
+      return { state: "success", description: `${n}Accepted by a maintainer.${tail}` };
     case "sent_back":
-      return { state: "failure", description: `${n}Sent back with a note.` };
+      return { state: "failure", description: `${n}Sent back with a note.${tail}` };
   }
 }
 
 /** The comment's first lines: what the status says, the page, and a sent-back note. */
-export function commentHead(data: CommentData, description: string, note?: string) {
+export function commentHead(data: CommentData, description: string, note?: string, suite: Suite = WEB) {
   return [
-    MARKER,
-    `<!-- pictures-data ${JSON.stringify(data)} -->`,
-    `**Pictures:** ${description}`,
+    markerOf(suite),
+    `<!-- ${suite.marker}-data ${JSON.stringify(data)} -->`,
+    `**${suite.heading}:** ${description}`,
     ...(note ? ["", `Note: ${note}`] : []),
     ...(data.fork
       ? ["", "Pictures are not available for pull requests from forks: names only."]
       : data.url
         ? ["", `[See the pictures](${data.url})`]
         : []),
-    DETAILS,
+    detailsOf(suite),
   ].join("\n");
 }
 
-export function comment(diff: Diff, manifest: Manifest, data: CommentData, description: string) {
+export function comment(diff: Diff, manifest: Manifest, data: CommentData, description: string, suite: Suite = WEB) {
   return [
-    commentHead(data, description),
+    commentHead(data, description, undefined, suite),
     ...details(diff, manifest),
-    ...(diff.changed.length && !diff.listed ? ["", HINT] : []),
+    ...(diff.changed.length && !diff.listed ? ["", hint(suite.example)] : []),
     "",
     `For commit ${data.commit.slice(0, 7)}.`,
   ].join("\n");
 }
 
 /** The data `commentHead` wrote, and the details after it. */
-export function parseComment(body: string) {
-  const data = /<!-- pictures-data (\{.*\}) -->/.exec(body)?.[1];
-  const at = body.indexOf(DETAILS);
+export function parseComment(body: string, suite: Suite = WEB) {
+  const data = new RegExp(`<!-- ${suite.marker}-data (\\{.*\\}) -->`).exec(body)?.[1];
+  const end = detailsOf(suite);
+  const at = body.indexOf(end);
   return {
     data: data ? (JSON.parse(data) as CommentData) : null,
-    rest: at < 0 ? "" : body.slice(at + DETAILS.length),
+    rest: at < 0 ? "" : body.slice(at + end.length),
   };
 }
 
@@ -117,7 +141,7 @@ async function call(fetch: Fetch, url: string, init: RequestInit) {
   return text ? JSON.parse(text) : null;
 }
 
-export function github(fetch: Fetch, env: Env) {
+export function github(fetch: Fetch, env: Env, suite: Suite = WEB) {
   const api = env.GITHUB_API_URL ?? "https://api.github.com";
   const headers = {
     authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -133,7 +157,7 @@ export function github(fetch: Fetch, env: Env) {
         id: number;
         body: string;
       }[];
-      const found = list.find((c) => c.body.includes(MARKER));
+      const found = list.find((c) => c.body.includes(markerOf(suite)));
       if (found || list.length < 100) return found ?? null;
     }
   };
@@ -145,7 +169,7 @@ export function github(fetch: Fetch, env: Env) {
       sha: string,
       s: { state: string; description: string },
       url: string | null,
-      context = "Pictures",
+      context: string = suite.context,
     ) =>
       req("POST", `/repos/${repo}/statuses/${sha}`, {
         context,
@@ -217,6 +241,10 @@ async function sendBlobs(service: ReturnType<typeof site>, hashes: string[], dir
   return { sent, absent: absent.length };
 }
 
+/** The site requires coverage on main's report; a suite with no catalog (the phone) covers nothing. */
+const none = { covered: [], uncovered: [] };
+const NO_COVERAGE = { kit: none, routes: none, overlays: none };
+
 export type ReportInput = {
   manifest: Manifest;
   diff: Diff | null;
@@ -226,9 +254,13 @@ export type ReportInput = {
   catalog: Uint8Array | null;
   /** One half of the report; both when absent. */
   part?: "blobs" | "run";
+  suite?: Suite;
 };
 
 export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (line: string) => void) {
+  const suite = input.suite ?? WEB;
+  /** The site tells suites apart by this field; the web's runs go without it, as before suites. */
+  const named = suite.name === "web" ? {} : { suite: suite.name };
   const hasSite = !!(env.PICTURES_URL && env.PICTURES_TOKEN);
   const service = hasSite ? site(fetch, env) : null;
 
@@ -248,9 +280,10 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     if (!service) return log("Pictures: PICTURES_URL is not set, so main's pictures stay in CI.");
     const blobs = await send(hashesToSend(input.manifest, null));
     await service.json("POST", "/api/ci/main", {
+      ...named,
       commit: input.manifest.commit,
       manifest: input.manifest,
-      coverage: input.coverage,
+      coverage: input.coverage ?? NO_COVERAGE,
     });
     if (input.catalog)
       await service.bytes(`/api/ci/catalog/${input.manifest.commit}`, input.catalog, "application/gzip");
@@ -268,9 +301,11 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
 
   let state: Diff["state"] | ServerState = diff.state;
   let url: string | null = null;
-  if (service) {
+  // A run that compared nothing is not one to review.
+  if (service && diff.state !== "not_compared") {
     const blobs = await send(hashesToSend(input.manifest, diff));
     const answer = (await service.json("POST", "/api/ci/runs", {
+      ...named,
       repo,
       pr: { number: pr.number, title: pr.title, author: pr.user.login, url: pr.html_url, draft: !!pr.draft },
       commit: pr.head.sha,
@@ -289,7 +324,7 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     return log("Pictures: no status or comment on this pull request (its author didn't opt in); see the job summary.");
   }
   const changed = storyCount(diff.changed);
-  const status = statusOf(state, changed, storyCount(diff.unlisted));
+  const status = statusOfDiff(diff, state);
   const data: CommentData = {
     commit: pr.head.sha,
     changed,
@@ -297,13 +332,18 @@ export async function report(input: ReportInput, env: Env, fetch: Fetch, log: (l
     url: fork ? null : url,
     fork,
   };
-  const gh = github(fetch, env);
+  const gh = github(fetch, env, suite);
   try {
     await gh.status(repo, pr.head.sha, status, fork ? null : url);
-    await gh.putComment(repo, pr.number, comment(diff, input.manifest, data, status.description), state !== "none");
+    await gh.putComment(
+      repo,
+      pr.number,
+      comment(diff, input.manifest, data, status.description, suite),
+      state !== "none" || diff.added.length > 0 || diff.errors.length > 0,
+    );
   } catch (e) {
-    // A fork's token may only read: the job summary still has it all.
-    if (e instanceof HttpError && e.status === 403)
+    // A fork's token may only read: the job summary still has it all. A rate limit is a 403 too, and fails the job.
+    if (e instanceof HttpError && e.status === 403 && (fork || !/rate limit/i.test(e.message)))
       return log("Pictures: GitHub refused the status and comment (403).");
     throw e;
   }
@@ -320,6 +360,7 @@ if (import.meta.main) {
       coverage: { type: "string" },
       catalog: { type: "string" },
       part: { type: "string" },
+      suite: { type: "string" },
     },
   });
   if (values.part !== undefined && values.part !== "blobs" && values.part !== "run") {
@@ -340,6 +381,7 @@ if (import.meta.main) {
       coverage: json(values.coverage),
       catalog: values.catalog ? readFileSync(values.catalog) : null,
       part: values.part,
+      suite: suiteOf(values.suite),
     },
     process.env,
     fetch,
