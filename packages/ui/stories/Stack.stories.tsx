@@ -66,7 +66,7 @@ export const ZeroSizeChild: Story = {
 };
 export const Aligned: Story = {
   render: () => (
-    <Row gap={6} align="start">
+    <Row gap={2} align="start">
       {(["start", "center", "end", "stretch"] as const).map((align) => (
         <Fill key={align}>
           <Stack align={align} gap={2}>
@@ -135,6 +135,22 @@ export const RowWrap: Story = {
     <div style={{ width: 390, maxWidth: "100%" }}>
       <Row gap={2} wrap rowGap={2}>
         {tiles(many)}
+      </Row>
+    </div>
+  ),
+};
+/** A fill never takes a line of its own in a wrapping row: it is squeezed to what its line leaves. */
+export const RowWrapWithFill: Story = {
+  name: "Row wrap with fill",
+  render: () => (
+    <div style={{ width: 390, maxWidth: "100%" }}>
+      <Row gap={2} wrap rowGap={2}>
+        <Tile>Ada</Tile>
+        <Fill>
+          <Tile style={{ display: "block" }}>Reads the Acme planning channel every morning</Tile>
+        </Fill>
+        <Button size="sm">Open</Button>
+        <Button size="sm">Mute</Button>
       </Row>
     </div>
   ),

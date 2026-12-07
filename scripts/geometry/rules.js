@@ -56,7 +56,9 @@
     const classes = (typeof el.className === "string" ? el.className : (el.className?.baseVal ?? ""))
       .split(/\s+/)
       // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size.
-      .filter((c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c))
+      .filter(
+        (c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|ac-lay-|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c),
+      )
       .slice(0, 3);
     return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join("");
   };

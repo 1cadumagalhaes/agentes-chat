@@ -14,6 +14,13 @@
   min-width: 0;
 }
 
+/* A list as a piece: the browser's list margin, padding and bullets go. No weight, so any author rule still wins. */
+:where(ul, ol):where(.ac-lay-stack, .ac-lay-row) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .ac-lay-fill {
   flex: 1 1 0;
   min-width: 0;

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createRef } from "react";
 import { setupDom } from "../testing/dom";
 
 setupDom();
@@ -67,10 +68,38 @@ describe("the layout pieces", () => {
       "justify-content",
       "min-width",
     ]);
-    const used = [...css.matchAll(/^\s*([a-z-]+)\s*:/gm)].map((m) => m[1] as string);
-    expect(used.length).toBeGreaterThan(0);
-    expect(used.filter((p) => !allowed.has(p))).toEqual([]);
-    for (const selector of css.matchAll(/^([^{}\n]+)\{/gm)) expect(selector[1]?.trim()).toMatch(/^\.ac-lay-/);
+    // The one exception: a list piece drops the browser's list styles, with no weight to beat an author's rule.
+    const LIST_RESET = ":where(ul, ol):where(.ac-lay-stack, .ac-lay-row)";
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      selector: (m[1] as string).trim(),
+      props: [...(m[2] as string).matchAll(/([a-z-]+)\s*:/g)].map((p) => p[1] as string),
+    }));
+    expect(rules.length).toBeGreaterThan(0);
+    for (const { selector, props } of rules) {
+      if (selector === LIST_RESET) {
+        expect(props.sort()).toEqual(["list-style", "margin", "padding"]);
+        continue;
+      }
+      expect(selector).toMatch(/^\.ac-lay-/);
+      expect(props.filter((p) => !allowed.has(p))).toEqual([]);
+    }
+    expect(rules.map((r) => r.selector)).toContain(LIST_RESET);
+  });
+
+  test("a ref reaches the piece's element", () => {
+    const row = createRef<HTMLElement>();
+    const stack = createRef<HTMLElement>();
+    const fill = createRef<HTMLElement>();
+    render(
+      <Stack ref={stack} as="ul">
+        <Row ref={row} as="li">
+          <Fill ref={fill} />
+        </Row>
+      </Stack>,
+    );
+    expect(stack.current?.tagName).toBe("UL");
+    expect(row.current?.tagName).toBe("LI");
+    expect(fill.current?.className).toBe("ac-lay-fill");
   });
 
   test("the pieces' sheet comes before the parts', so a part's own rule wins a tie with a piece", () => {
