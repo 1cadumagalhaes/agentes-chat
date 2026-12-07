@@ -5528,18 +5528,35 @@
     "skip": "Überspringen",
     "skipFailed": "Die Frage konnte nicht übersprungen werden. Versuch es noch einmal.",
     "dismissed": "{{name}} hat diese Frage übersprungen.",
-    "dismissedByYou": "Du hast diese Frage übersprungen."
+    "dismissedByYou": "Du hast diese Frage übersprungen.",
+    "location": {
+      "group": "Standortanfrage von {{agent}}",
+      "share": "Teilen",
+      "decline": "Ablehnen",
+      "blocked": "Erlaube den Standort für diese Seite in deinem Browser und versuch es dann noch einmal.",
+      "unavailable": "Dein Standort konnte nicht ermittelt werden. Versuch es noch einmal.",
+      "failed": "Dein Standort konnte nicht geteilt werden. Versuch es noch einmal.",
+      "declineFailed": "Ablehnen hat nicht geklappt. Versuch es noch einmal.",
+      "shared": "Geteilt",
+      "sharedBy": "Geteilt von {{name}}",
+      "approximate": "ungefähr",
+      "declinedByYou": "Du hast abgelehnt",
+      "declined": "{{name}} hat abgelehnt",
+      "answeredInChat": "Im Gespräch beantwortet"
+    }
   },
   "ask": {
     "kindOther": {
       "approval": "Bittet um Freigabe",
+      "location": "Bittet um einen Standort",
       "browser": "Braucht jemanden im Browser",
       "desktop": "Braucht jemanden am Computer"
     },
     "kind": {
       "approval": "Bittet um deine Freigabe",
       "secret": "Bittet um ein Secret",
-      "question": "Fragt",
+      "question": "Frage",
+      "location": "Bittet um deinen Standort",
       "browser": "Braucht dich im Browser",
       "desktop": "Braucht dich am Computer",
       "proposal": "Schlägt eine Änderung vor",
@@ -5547,6 +5564,20 @@
       "team": "Schlägt ein Team vor",
       "firstTask": "Erste Aufgabe",
       "code": "Schlägt eine Code-Sitzung vor"
+    },
+    "kindDone": {
+      "approval": "Hat um deine Freigabe gebeten",
+      "secret": "Hat um ein Secret gebeten",
+      "question": "Hat gefragt",
+      "location": "Hat um deinen Standort gebeten",
+      "browser": "Brauchte dich im Browser",
+      "desktop": "Brauchte dich am Computer"
+    },
+    "kindDoneOther": {
+      "approval": "Hat um Freigabe gebeten",
+      "location": "Hat um einen Standort gebeten",
+      "browser": "Brauchte jemanden im Browser",
+      "desktop": "Brauchte jemanden am Computer"
     },
     "waitingYou": "wartet auf dich",
     "waitingFor": "wartet auf {{name}}",
@@ -5557,6 +5588,7 @@
       "approval": "<b>{{name}}</b> wartet auf deine Freigabe",
       "secret": "<b>{{name}}</b> wartet auf ein Secret",
       "question": "<b>{{name}}</b> wartet auf eine Antwort",
+      "location": "<b>{{name}}</b> wartet auf deinen Standort",
       "browser": "<b>{{name}}</b> braucht dich im Browser",
       "desktop": "<b>{{name}}</b> braucht dich am Computer",
       "proposal": "<b>{{name}}</b> schlägt eine Änderung vor",
@@ -20256,6 +20288,7 @@
         "checkingCalendar": "Den Kalender geprüft",
         "schedulingEvent": "Im Kalender eingetragen",
         "askingQuestion": "Eine Frage gestellt",
+        "askingLocation": "Nach dem Standort gefragt",
         "reacting": "Auf die Nachricht reagiert",
         "sendingGif": "Ein GIF gesendet",
         "sendingSticker": "Einen Sticker gesendet",
@@ -20381,6 +20414,7 @@
       "checkingCalendar": "Prüfen des Kalenders",
       "schedulingEvent": "Planen eines Termins",
       "askingQuestion": "Vorbereiten einer Frage",
+      "askingLocation": "Fragen nach dem Standort",
       "reacting": "Reagieren",
       "sendingGif": "Senden eines GIFs",
       "sendingSticker": "Senden eines Stickers",
@@ -20695,6 +20729,10 @@
     "ask_user": {
       "label": "Die Person fragen",
       "description": "Stellt eine kurze Frage und wartet auf die Antwort."
+    },
+    "ask_location": {
+      "label": "Nach dem Standort fragen",
+      "description": "Bittet die Person, einmal mitzuteilen, wo sie ist, für das, worum sie gebeten hat (Orte in der Nähe, Routen)."
     },
     "vault_list": {
       "label": "Im Vault nachsehen",

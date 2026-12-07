@@ -4495,6 +4495,22 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         });
         return structuredClone(q);
       },
+      // A location request (ADR 0277): only a location question, once; the card keeps the place the device named.
+      shareLocation: async (orgId, questionId, input) => {
+        log("questions.shareLocation", orgId, questionId, input);
+        const msg = state.messages.find((m) => (m.meta?.question as AgentQuestion | undefined)?.id === questionId);
+        const q = msg?.meta?.question as AgentQuestion | undefined;
+        if (!q) throw new ApiError(404, "not_found", "Question not found");
+        if (q.kind !== "location") throw new ApiError(400, "validation", "This question doesn't ask for a location");
+        if (q.status === "answered") throw new ApiError(409, "conflict", "This request was already answered");
+        Object.assign(q, {
+          status: "answered",
+          answer: null,
+          answeredByUserId: state.me?.user.id ?? null,
+          sharedLocation: { address: input.address ?? null, approximate: input.approximate === true },
+        });
+        return structuredClone(q);
+      },
     },
     secrets: {
       // "Save to the Vault" on the card (ADR 0144): logged, so a test can check it came after the delivery.

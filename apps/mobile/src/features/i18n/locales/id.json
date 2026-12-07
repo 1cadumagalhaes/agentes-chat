@@ -427,6 +427,11 @@
       "taken": "Pertanyaan ini sudah dijawab atau ditutup.",
       "closed": "Ditutup tanpa jawaban."
     },
+    "location": {
+      "denied": "Lokasi tidak diizinkan. Ketuk Bagikan untuk mengizinkannya.",
+      "blocked": "Akses lokasi mati. Nyalakan di Pengaturan.",
+      "off": "Lokasi mati di perangkat ini. Nyalakan untuk membagikan."
+    },
     "approvalPreview": "Permintaan untuk disetujui",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "Seorang agen bereaksi dengan {{emoji}}",

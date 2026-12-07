@@ -64,6 +64,22 @@ export function restylesKit(selector: string) {
   return KIT_CLASS.test(last) || !last.includes(".");
 }
 
+/** The selectors of a list, split at its top-level commas only: `.a :is(b, .c), .d` is two selectors. */
+export function selectorsOf(list: string) {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === "(") depth++;
+    else if (list[i] === ")") depth--;
+    else if (list[i] === "," && depth === 0) {
+      out.push(list.slice(start, i));
+      start = i + 1;
+    }
+  }
+  return [...out, list.slice(start)];
+}
+
 export const COUNTERS: Counter[] = [
   {
     id: "kit-boundary",
@@ -75,8 +91,7 @@ export const COUNTERS: Counter[] = [
         const group = m[1] ?? "";
         if (group.trim().startsWith("@")) continue;
         let at = m.index;
-        // Commas inside :not(...) or :is(...) do not separate selectors.
-        for (const part of group.split(/,(?![^()]*\))/)) {
+        for (const part of selectorsOf(group)) {
           if (restylesKit(part)) out.push(at + part.length - part.trimStart().length);
           at += part.length + 1;
         }

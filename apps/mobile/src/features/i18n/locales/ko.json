@@ -427,6 +427,11 @@
       "taken": "이미 답했거나 닫힌 질문이에요.",
       "closed": "답변 없이 닫혔어요."
     },
+    "location": {
+      "denied": "위치가 허용되지 않았어요. 허용하려면 공유를 탭하세요.",
+      "blocked": "위치 접근이 꺼져 있어요. 설정에서 켜 주세요.",
+      "off": "이 기기의 위치 서비스가 꺼져 있어요. 공유하려면 켜 주세요."
+    },
     "approvalPreview": "승인 요청",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "에이전트가 {{emoji}}(으)로 반응했어요",
