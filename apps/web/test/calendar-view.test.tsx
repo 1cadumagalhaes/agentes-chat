@@ -96,6 +96,7 @@ describe("Calendário: views, moves and series", () => {
     expect(chip.querySelector(".cal-chip__repeat")).not.toBeNull();
     await drag(chip, HOUR_PX);
     const prompt = screen().getByRole("dialog", { name: "Alterar evento recorrente" });
+    expect(prompt.textContent).toContain("O que você quer mudar?");
     for (const name of ["Só este", "Este e os próximos", "Todos"])
       expect(within(prompt).getByRole("button", { name })).toBeTruthy();
     await click(within(prompt).getByRole("button", { name: "Só este" }));
@@ -109,6 +110,27 @@ describe("Calendário: views, moves and series", () => {
     expect(new Date(patch.start).getHours()).toBe(9);
     // That day moved; the others stayed.
     expect(within(col).getByRole("button", { name: "Standup, 09:00–09:30" })).toBeTruthy();
+  });
+
+  test("deleting a recurring event asks which events to delete, not what to change", async () => {
+    await go((api) =>
+      api.calendar.create(ORG_ID, {
+        title: "Standup",
+        start: at(8).toISOString(),
+        end: at(8, 30).toISOString(),
+        recurrence: "none",
+        participants: [],
+        rule: { freq: "daily", interval: 1, times: ["08:00"], timezone: localZone, start: toYmd(today) },
+      }),
+    );
+    const col = document.querySelector(`[data-day="${toYmd(today)}"]`) as HTMLElement;
+    await click(within(col).getByRole("button", { name: "Standup, 08:00–08:30" }));
+    await settle(3);
+    await click(screen().getByRole("button", { name: "Apagar" }));
+    await settle(2);
+    const prompt = screen().getByRole("dialog", { name: "Apagar evento recorrente" });
+    expect(prompt.textContent).toContain("Quais eventos você quer apagar?");
+    expect(prompt.textContent).not.toContain("O que você quer mudar?");
   });
 
   test("an invitation's link opens its event on the event's week; closing it drops the link", async () => {
