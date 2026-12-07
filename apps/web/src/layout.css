@@ -2023,6 +2023,11 @@ html:not([data-pointer]) .artifact-tile__open:focus-visible {
   border: 0;
   padding: 0;
 }
+/* A thumbnail's code fades out at its foot: the line its box cuts never shows as a stray sliver. */
+.artifact-diagram--failed.artifact-diagram--compact {
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 40%, transparent calc(100% - 1.25em));
+}
 
 .artifact-viewer {
   display: grid;

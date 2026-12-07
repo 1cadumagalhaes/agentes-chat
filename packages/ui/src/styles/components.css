@@ -46,11 +46,13 @@ body {
 :lang(zh-Hans) em {
   font-style: normal;
 }
+/* Code reads as written: the mono font's ligatures would draw "-->" as one long arrow and "!=" as "≠". */
 code,
 kbd,
 pre,
 samp {
   font-family: var(--font-mono);
+  font-variant-ligatures: none;
 }
 
 /*
