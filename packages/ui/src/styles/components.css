@@ -10637,14 +10637,17 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
    line sits beside the control. */
 .ac-pagehead__metaline {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
   min-width: 0;
   margin-top: calc(-1 * var(--space-6));
 }
-/* Wraps beside the control rather than ending in "…": the counts are the line's point, and a phone has no hover. */
+/* The counts keep one line: when they and the control don't fit side by side, the control goes under them. Words
+   longer than the whole line still wrap rather than end in "…": they are the line's point, and a phone has no hover. */
 .ac-pagehead__metaline > .ac-pagehead__meta {
-  flex: 1 1 0;
+  contain: none;
+  flex: 1 1 auto;
   margin: 0;
 }
 .ac-pagehead__metaacts {
