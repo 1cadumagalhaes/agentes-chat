@@ -443,6 +443,11 @@
       "taken": "Bu soru zaten yanıtlandı ya da kapatıldı.",
       "closed": "Yanıtsız kapatıldı."
     },
+    "location": {
+      "denied": "Konuma izin verilmedi. İzin vermek için Paylaş'a dokunun.",
+      "blocked": "Konum erişimi kapalı. Ayarlar'dan açın.",
+      "off": "Bu cihazda konum kapalı. Paylaşmak için açın."
+    },
     "approvalPreview": "Onay isteği",
     "reactionLabel": "{{emoji}} {{count}}",
     "agentReacted": "Bir ajan {{emoji}} ile tepki verdi",

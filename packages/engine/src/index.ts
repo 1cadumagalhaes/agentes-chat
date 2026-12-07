@@ -225,6 +225,7 @@ export * from "./live-activity";
 export * from "./live-activity-channels";
 export * from "./live-activity-queue";
 export { LOCAL_TOOL_CARDS, localMcpTool, localToolPrompt, ownMcpFields } from "./local-mcp";
+export * from "./location-request";
 export * from "./machine-access";
 export * from "./machine-accounts";
 export * from "./machine-clis";

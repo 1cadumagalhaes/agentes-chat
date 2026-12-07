@@ -533,9 +533,6 @@ html:not([data-pointer]) .ap-link:focus-visible {
     gap: 4px 10px;
     padding: 14px 14px 16px;
   }
-  .ap-card__actions > .ac-btn {
-    flex: 1;
-  }
   .ap-card__actions .ap-grow,
   .ap-card__hint {
     display: none;
