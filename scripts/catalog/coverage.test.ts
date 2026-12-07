@@ -66,6 +66,7 @@ describe("coverage", () => {
           "apps/web/src/components/Row.tsx",
         ],
       },
+      webInDesktop: { covered: [], uncovered: [] },
     });
   });
 
@@ -103,4 +104,23 @@ test("a story's covers naming a route or a file that does not exist", () => {
   });
   expect(unknownCovers(root)).toEqual(["route: /settings/", "file: apps/web/src/components/Gone.tsx"]);
   expect(unknownCovers(tree(base))).toEqual([]);
+});
+
+test("the web app's looks in the desktop app: covered by name, a name that does not exist refused", () => {
+  const root = tree({
+    ...base,
+    "apps/web/src/lib/desktop.ts": "export const inDesktopApp = () => Boolean(window.__agentesDesktop);\n",
+    "apps/web/src/components/Bar.tsx": "export function Bar() {\n  return inDesktopApp() && <header />;\n}\n",
+    "apps/web/src/desktop.css": 'html[data-desktop="mac"] .bar { padding: 0; }\n',
+    "apps/web/stories/desktop/Bar.stories.tsx": `const meta = {
+  parameters: { covers: { desktop: ["components/Bar.tsx#Bar", "components/Gone.tsx#Gone"] } },
+};`,
+  });
+  expect(coverage(root).webInDesktop).toEqual({
+    covered: ["components/Bar.tsx#Bar"],
+    uncovered: ["css/html[data-desktop=mac] .bar"],
+  });
+  expect(unknownCovers(root)).toEqual(["desktop: components/Gone.tsx#Gone"]);
+  const before = { ...coverage(root), webInDesktop: undefined } as unknown as Parameters<typeof newlyUncovered>[1];
+  expect(newlyUncovered(coverage(root), before)).toEqual([]);
 });

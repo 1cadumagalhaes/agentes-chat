@@ -1,19 +1,25 @@
 /**
- * What exists in code with no story: the kit's components, the web app's routes, and the web app's files that open a
- * dialog, a menu, a popover or a sheet.
+ * What exists in code with no story: the kit's components, the web app's routes, the web app's files that open a
+ * dialog, a menu, a popover or a sheet, and where the web app looks different inside the desktop app
+ * (`desktop-looks.ts`).
  *
  *   bun scripts/catalog/coverage.ts --out <file> [--base <file>] [--enforce]
  *
  * Kit stories cover what their meta names in `component` and `subcomponents`; screen stories what their meta names in
- * `parameters.covers: { route?: string; files?: string[] }` (paths from the repository's root or from apps/web/src).
+ * `parameters.covers: { route?: string; files?: string[]; desktop?: string[] }` (paths from the repository's root or
+ * from apps/web/src; `desktop` names what `desktopLooks` lists).
  * With `--base` it prints what is uncovered here and wasn't there, and with `--enforce` fails on it. It fails when a
  * story's `covers` names a route or a file that does not exist.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
+import { desktopCovers, desktopLooks } from "./desktop-looks";
 
-export type Coverage = Record<"kit" | "routes" | "overlays", { covered: string[]; uncovered: string[] }>;
+export type Coverage = Record<
+  "kit" | "routes" | "overlays" | "webInDesktop",
+  { covered: string[]; uncovered: string[] }
+>;
 
 const KIT = "packages/ui/src";
 const WEB = "apps/web/src";
@@ -71,6 +77,7 @@ export function covered(root: string) {
   const components = new Set<string>();
   const routes = new Set<string>();
   const files = new Set<string>();
+  const desktop = new Set<string>();
   for (const dir of STORIES) {
     for (const file of scan(root, dir, "**/*.stories.tsx")) {
       const source = read(root, file);
@@ -82,6 +89,7 @@ export function covered(root: string) {
         }
       }
       for (const [, covers] of source.matchAll(/\bcovers:\s*\{([^}]*)\}/g)) {
+        for (const name of desktopCovers(covers ?? "")) desktop.add(name);
         const route = /\broute:\s*["']([^"']+)["']/.exec(covers ?? "")?.[1];
         if (route) routes.add(route);
         const list = /\bfiles:\s*\[([^\]]*)\]/.exec(covers ?? "")?.[1] ?? "";
@@ -91,7 +99,7 @@ export function covered(root: string) {
       }
     }
   }
-  return { components, routes, files };
+  return { components, routes, files, desktop };
 }
 
 const split = (all: string[], have: Set<string>) => ({
@@ -105,22 +113,31 @@ export function coverage(root: string): Coverage {
     kit: split(kitComponents(root), have.components),
     routes: split(routes(root), have.routes),
     overlays: split(overlayFiles(root), have.files),
+    webInDesktop: split(desktopLooks(root).seen, have.desktop),
   };
 }
 
-/** What the stories' `covers` name that does not exist: a route not in the route tree, a file not in the repository. */
+/**
+ * What the stories' `covers` name that does not exist: a route not in the route tree, a file not in the repository, a
+ * desktop look `desktopLooks` doesn't list.
+ */
 export function unknownCovers(root: string) {
   const have = covered(root);
   const known = new Set(routes(root));
+  const looks = desktopLooks(root);
+  const desktop = new Set([...looks.seen, ...looks.unseen]);
   return [
     ...[...have.routes].filter((r) => !known.has(r)).map((r) => `route: ${r}`),
     ...[...have.files].filter((f) => !existsSync(join(root, f))).map((f) => `file: ${f}`),
+    ...[...have.desktop].filter((d) => !desktop.has(d)).map((d) => `desktop: ${d}`),
   ];
 }
 
 /** What is uncovered now and wasn't before: new code with no story. */
 export function newlyUncovered(now: Coverage, base: Coverage) {
-  return (["kit", "routes", "overlays"] as const).flatMap((k) => {
+  return (["kit", "routes", "overlays", "webInDesktop"] as const).flatMap((k) => {
+    // A base from before a group existed has nothing to compare it with.
+    if (!base[k]) return [];
     const before = new Set(base[k].uncovered);
     return now[k].uncovered.filter((x) => !before.has(x)).map((x) => `${k}: ${x}`);
   });
@@ -136,8 +153,9 @@ if (import.meta.main) {
   writeFileSync(values.out, `${JSON.stringify(now, null, 2)}\n`);
   const count = (k: keyof Coverage) => `${now[k].covered.length} of ${now[k].covered.length + now[k].uncovered.length}`;
   console.log(
-    `Stories cover kit components ${count("kit")}, routes ${count("routes")}, overlay files ${count("overlays")}`,
+    `Stories cover kit components ${count("kit")}, routes ${count("routes")}, overlay files ${count("overlays")}, web app looks in the desktop app ${count("webInDesktop")}`,
   );
+  for (const look of now.webInDesktop.uncovered) console.log(`  a desktop look with no story: ${look}`);
   const unknown = unknownCovers(join(import.meta.dir, "../.."));
   for (const line of unknown) console.log(`  a story covers what does not exist, ${line}`);
   if (unknown.length) process.exitCode = 1;
