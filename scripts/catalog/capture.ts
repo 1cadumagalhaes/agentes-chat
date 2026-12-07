@@ -411,6 +411,12 @@ export function serve(site: string) {
   }
 }
 
+/**
+ * A catalog broken as a whole (no story renders) would spend a second settle on every look and run past the job's
+ * time with no list of what broke: a run spends this many second tries, then records a first error as it comes.
+ */
+const SECOND_TRIES = 25;
+
 export async function capture(opts: {
   site: string;
   out: string;
@@ -421,6 +427,8 @@ export async function capture(opts: {
   browsers: number;
   first?: string;
   retakes?: number;
+  /** How many second tries one run may spend (`SECOND_TRIES` when left out). */
+  secondTries?: number;
 }) {
   const index = JSON.parse(readFileSync(join(opts.site, "index.json"), "utf8"));
   const shotsIn = (file?: string) =>
@@ -445,6 +453,7 @@ export async function capture(opts: {
   const jobs = stories.flatMap((story) => modesFor(story.tags ?? []).map((mode) => ({ story, mode })));
   const shots = new Map<string, Record<string, Shot>>(stories.map((s) => [s.id, {}]));
   const secondTries: string[] = [];
+  let triesLeft = opts.secondTries ?? SECOND_TRIES;
   mkdirSync(join(opts.out, "pictures", "takes"), { recursive: true });
 
   const server = serve(opts.site);
@@ -491,7 +500,9 @@ export async function capture(opts: {
         let one = await once();
         // A play function's wait that runs out on a busy machine fails once and passes on the next load: the first
         // take gets one second try. Broken twice, it keeps the first error, the one a person goes and reads.
-        if (n === 0 && one && "error" in one) {
+        if (n === 0 && one && "error" in one && triesLeft > 0) {
+          if (--triesLeft === 0)
+            console.error(`No second try is left in this run (${opts.secondTries ?? SECOND_TRIES} used).`);
           firstError = one.error;
           one = await once();
         }

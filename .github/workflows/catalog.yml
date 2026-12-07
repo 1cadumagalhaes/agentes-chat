@@ -451,13 +451,13 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then args+=(--body catalog-out/body.txt --kit "$KIT"); fi
           bun scripts/catalog/compare.ts "${args[@]}"
           cat catalog-out/shards/shard-*/note.md >> catalog-out/result/summary.md 2>/dev/null || true
-          # Pictured, but their scripted steps failed once: a warning, never a failure.
+          # Pictured, but their first try broke: a warning, never a failure.
           tries=catalog-out/second-tries.txt
           sort -u catalog-out/shards/shard-*/*/second-tries.txt > "$tries" 2>/dev/null || true
           if [ -s "$tries" ]; then
-            { echo; echo "### Pictured on a second try: their scripted steps failed once"; echo; sed 's/^/- /' "$tries"; } \
+            { echo; echo "### Pictured on a second try: their first try broke"; echo; sed 's/^/- /' "$tries"; } \
               >> catalog-out/result/summary.md
-            echo "::warning::Pictured on a second try: $(wc -l < "$tries" | tr -d ' ') (their scripted steps failed once; the job's summary lists them)."
+            echo "::warning::Pictured on a second try: $(wc -l < "$tries" | tr -d ' ') (their first try broke; the job's summary lists them)."
           fi
           echo "compared=true" >> "$GITHUB_OUTPUT"
       - name: Stories and coverage

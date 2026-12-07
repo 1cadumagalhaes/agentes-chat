@@ -220,6 +220,24 @@ test("the fixture catalog: the same hashes twice, the broken and the restless re
   }
 }, 240_000);
 
+test("a run spends only so many second tries: past them a first error is recorded as it comes", async () => {
+  const out = mkdtempSync(join(tmpdir(), "catalog-tries-"));
+  try {
+    // One browser, so the looks come one after another: the first one's break gets the run's only second try.
+    const m = await capture({ site: SITE, out, ids: ["fixture-flaky--once"], browsers: 1, secondTries: 1 });
+    const shots = Object.values(m.stories[0]?.shots ?? {});
+    expect(shots).toHaveLength(MODES.length);
+    expect(shots.filter((shot) => "hash" in shot)).toHaveLength(1);
+    expect(shots.filter((shot) => "error" in shot)).toHaveLength(MODES.length - 1);
+    for (const shot of shots) {
+      if ("error" in shot) expect(shot.error).toBe("playFunctionThrewException: no session header");
+    }
+    expect(readFileSync(join(out, "second-tries.txt"), "utf8").trim().split("\n")).toHaveLength(1);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}, 120_000);
+
 test("a story that hangs its page is broken in every mode, its Chrome is replaced when it stops answering too, and every story after it is pictured as in a steady run", async () => {
   // Its own temporary folder: the Chrome profiles in it tell this run's Chromes from any other on the machine.
   const tmp = mkdtempSync(join(tmpdir(), "catalog-hang-"));
