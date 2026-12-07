@@ -1,7 +1,7 @@
 import { type CalItem, type DayEntry, dayEntries, sameDay } from "@agenteschat/client/lib/calendar";
 import { toYmd } from "@agenteschat/client/lib/format";
 import { Popover } from "@agenteschat/ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { dayLabel, EventChip } from "./EventChip";
 
@@ -37,6 +37,7 @@ export function MonthView({
   onFocusDay: (d: Date) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const cells = useRef(new Map<string, HTMLDivElement>());
   const weekdays = days.slice(0, 7);
   const row = (e: DayEntry) => (
     <EventChip
@@ -65,6 +66,10 @@ export function MonthView({
           return (
             <div
               key={toYmd(d)}
+              ref={(el) => {
+                if (el) cells.current.set(toYmd(d), el);
+                else cells.current.delete(toYmd(d));
+              }}
               className="cal-month__cell"
               data-day={toYmd(d)}
               data-other={d.getMonth() !== month || undefined}
@@ -85,6 +90,7 @@ export function MonthView({
                 <Popover
                   label={dayLabel(i18n.language, d)}
                   side="bottom"
+                  placeBy={{ current: cells.current.get(toYmd(d)) ?? null }}
                   className="cal-more"
                   trigger={
                     <button type="button" className="cal-month__more" aria-label={t("calendar.more", { count: rest })}>
