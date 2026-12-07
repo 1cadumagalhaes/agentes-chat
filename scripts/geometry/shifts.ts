@@ -143,6 +143,10 @@ export const MEASURE = String.raw`(() => {
       }
     }
     before = seen;
+    const landingNow = Boolean(document.querySelector('[data-landing]'));
+    if (landingNow) s.landingSeen = true;
+    if (s.landingSeen && !landingNow && !s.landingEndAt) s.landingEndAt = now;
+    if (!s.rowsAt && s.clickAt && document.querySelector('.thread-panel .channel__messages > article.ac-msg')) s.rowsAt = now;
     probeH = hs;
     probeL = ls;
     if (moved.length && now - s.lastInput > 500) {
@@ -175,6 +179,9 @@ export const MEASURE = String.raw`(() => {
     const el = all.find((e) => e.getBoundingClientRect().height > 0);
     if (!el) return false;
     s.clickAt = performance.now();
+    s.rowsAt = 0;
+    s.landingEndAt = 0;
+    s.landingSeen = false;
     el.click();
     return true;
   };
@@ -443,6 +450,7 @@ async function openTab(
     filming,
     take: () => run<Taken>("window.__shift.take()"),
     close: () => send("Target.closeTarget", { targetId }),
+    cpu: (rate: number) => s("Emulation.setCPUThrottlingRate", { rate }).catch(() => null),
     clear: () =>
       Promise.race([
         s("Storage.clearDataForOrigin", { origin: options.origin ?? "", storageTypes: "indexeddb" }),
@@ -551,7 +559,7 @@ async function screens(
     shots,
   );
   const until = Date.now() + 8 * 60_000;
-  const lags = [150, 200, 250, 300, 350, 400, 450, 500, 600, 700];
+  const lags = [1.5, 2, 2.5, 1.5, 2, 2.5, 1.75, 2.25, 1.75, 2.25];
   for (let i = 0; i < lags.length && Date.now() < until; i++) {
     const lag = lags[i] as number;
     await tab.navigate("about:blank");
@@ -559,11 +567,14 @@ async function screens(
     await tab.clear();
     await tab.navigate(channel);
     await tab.settle();
-    await tab.latency(lag);
-    await measure(`thread-lag${lag}`, async () => {
+    await tab.cpu(lag);
+    await measure(`thread-cpu${lag}-${i}`, async () => {
       if (!(await tab.run<boolean>("window.__shift.click('.thread-line')"))) throw new Error("no thread line to click");
     });
-    await tab.latency(LATENCY_MS);
+    console.log(
+      `probe ${size.name} cpu ${lag}: ${await tab.run<string>("'rows at ' + Math.round(window.__shift.rowsAt - window.__shift.clickAt) + ' ms, landing ended at ' + Math.round(window.__shift.landingEndAt - window.__shift.clickAt) + ' ms'")}`,
+    );
+    await tab.cpu(1);
   }
   await measure("dm", () => tab.navigate(`${app}/org/${ids.orgId}/dm/agent/${ids.ninaId}`), shots);
   // Equipe › every agent picked › Mudar IA: the dialog opens on its preview, then the model goes Fable 5.2 → Haiku 5.5 →
