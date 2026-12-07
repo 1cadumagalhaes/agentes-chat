@@ -587,10 +587,11 @@ export async function handleGitHubAppEvent(
 
 /**
  * A check that failed on an agent's own branch, to the code session working on that branch (ADR 0215): a notice in
- * its conversation that wakes its agent to read why and fix it, once per check and commit (GitHub's Redeliver, or the
- * same check run again on that commit, adds nothing). Its run goes on from the session's last one, for whoever is
- * behind that (`refs.runId`, which `messageRoot` follows): the check is that work's. Nothing when no open session
- * works on that branch, or its agent was taken out of it.
+ * the conversation whose turn last pushed the branch (`push_thread_id`, ADR 0215 §16; the first one before any push)
+ * that wakes its agent to read why and fix it, once per check and commit across the session's conversations
+ * (GitHub's Redeliver, or the same check run again on that commit, adds nothing). Its run goes on from that
+ * conversation's last one, for whoever is behind that (`refs.runId`, which `messageRoot` follows): the check is that
+ * work's. Nothing when no open session works on that branch, or its agent was taken out of it.
  */
 async function deliverFailedCheck(
   deps: { db: Database; pubsub?: PubSub },
@@ -603,6 +604,7 @@ async function deliverFailedCheck(
   const agent = await getAgent(db, orgId, session.agentId);
   if (!agent || agent.archivedAt) return "ignored";
   if ((await eligibleChannelAgents(db, orgId, session.channelId, [agent.id])).length === 0) return "ignored";
+  const thread = session.pushThreadId ?? session.rootMessageId;
   const [told] = await db
     .select({ id: messages.id })
     .from(messages)
@@ -610,7 +612,6 @@ async function deliverFailedCheck(
       and(
         eq(messages.orgId, orgId),
         eq(messages.channelId, session.channelId),
-        eq(messages.threadId, session.rootMessageId),
         gte(messages.createdAt, session.createdAt),
         eq(messages.authorAgentId, agent.id),
         sql`${messages.meta}->'notice'->>'kind' = 'github_check'`,
@@ -627,7 +628,7 @@ async function deliverFailedCheck(
       and(
         eq(agentRuns.orgId, orgId),
         eq(agentRuns.channelId, session.channelId),
-        eq(agentRuns.threadRootId, session.rootMessageId),
+        eq(agentRuns.threadRootId, thread),
         eq(agentRuns.agentId, agent.id),
         eq(agentRuns.background, false),
       ),
@@ -655,7 +656,7 @@ async function deliverFailedCheck(
       orgId,
       agentId: agent.id,
       channelId: session.channelId,
-      threadId: session.rootMessageId,
+      threadId: thread,
       hop: 0,
       stretchId: null,
       notice,

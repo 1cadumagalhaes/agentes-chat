@@ -227,7 +227,15 @@ export type ArtifactLink = {
   /** A picture's size (`pictureSize`): its card's box before it loads. */
   width?: number;
   height?: number;
+  /** A phone's recording or screenshot (ADR 0215 §6): in a code session it opens as one of the session's tabs. */
+  capture?: ArtifactCapture;
 };
+
+/**
+ * Which phone took a recording or screenshot (ADR 0215 §6), on its file's link: the device tools set it, and the
+ * reply's `meta.artifacts` keeps it as it is. `device`: the phone's name; `seconds`: a recording's length.
+ */
+export type ArtifactCapture = { kind: "video" | "screenshot"; phoneId: string; device: string; seconds?: number };
 
 /**
  * Most files one reply carries as cards. A run that saves more (a hundred uploads, a batch of pictures) leaves the rest
