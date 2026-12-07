@@ -11869,6 +11869,14 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
 .ac-menu--select {
   max-width: calc(100vw - 24px);
 }
+/* Beside its trigger it can't slide along the screen as one under it does: never wider than the room on its side. No
+   more specific than the class alone, so a popover's own narrower cap still wins. */
+.ac-popover:where([data-side="left"], [data-side="right"]) {
+  max-width: min(calc(100vw - 24px), var(--radix-popover-content-available-width, 100vw));
+}
+.ac-menu--dropdown:where([data-side="left"], [data-side="right"]) {
+  max-width: min(calc(100vw - 24px), var(--radix-dropdown-menu-content-available-width, 100vw));
+}
 /* And a name wider than that wraps in its row, never cut at the menu's edge. A row with a face keeps its one line. */
 :is(.ac-menu--dropdown, .ac-menu--select) .ac-menu__item:not(:has(> .ac-menu__leading > .ac-avatar)) > .ac-menu__label {
   white-space: normal;

@@ -65,3 +65,18 @@ test("a paragraph or a list in a stack takes the stack's gap, never its browser 
     "0",
   );
 });
+
+test("a popover or menu beside its button is no wider than the room on its side, Agora and Who can talk included", async () => {
+  const kit = await sheet("packages/ui/src/styles/components.css");
+  expect(last(declarations(kit, '.ac-popover:where([data-side="left"], [data-side="right"])'), "max-width")).toBe(
+    "min(calc(100vw - 24px), var(--radix-popover-content-available-width, 100vw))",
+  );
+  expect(
+    last(declarations(kit, '.ac-menu--dropdown:where([data-side="left"], [data-side="right"])'), "max-width"),
+  ).toBe("min(calc(100vw - 24px), var(--radix-dropdown-menu-content-available-width, 100vw))");
+  // Neither keeps a cap of its own that would undo it.
+  const card = await sheet("apps/web/src/components/profile-card.css");
+  const agora = await sheet("apps/web/src/components/agora.css");
+  expect(last(declarations(card, ".mcard-audience.ac-popover"), "max-width")).toBeUndefined();
+  expect(last(declarations(agora, ".agora.ac-popover"), "max-width")).toBeUndefined();
+});
